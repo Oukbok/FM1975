@@ -42,8 +42,8 @@ const SUF: Record<string, string[]> = {
   xx: ['a', 'o', 'ani', 'ez', 'ov'],
 };
 const LANG_ORIGIN: Record<string, string> = { es: 'esp', pt: 'por', fr: 'fra', it: 'ita', de: 'ger', en: 'eng', nl: 'ned', sl: 'srb', sc: 'swe', tr: 'tur', af: 'civ', ar: 'mar', gr: 'gre', hu: 'hun', ro: 'yug' };
-const DENY = {
-  first: ['Matthäus', 'Karl-Heinz', 'Rüdiger', 'Keegan', 'Cristiano', 'Rubens', 'Lothar', 'Jupp', 'Berti', 'Clinton', 'Michelangelo', 'Xavi', 'Brecht', 'Aílton'],
+export const DENY = {
+  first: ['Matthäus', 'Karl-Heinz', 'Rüdiger', 'Keegan', 'Cristiano', 'Rubens', 'Lothar', 'Jupp', 'Berti', 'Clinton', 'Michelangelo', 'Xavi', 'Brecht', 'Aílton', 'Kennedy'],
   last: ['Neuberger', 'Castilla'],
 };
 const VOW = new Set('aeiouyäöüéèáíóúàìòùâêîôûãõ');
@@ -114,7 +114,7 @@ export function alias(first: string, last: string, nat: string, pid: string): [s
   const pool = (data.origins[org] ?? data.origins.eng).first;
   const f0 = (first || 'A')[0].toUpperCase();
   let same = pool.filter((x) => !DENY.first.includes(x) && x.slice(0, 1).toUpperCase() === f0 && x.toLowerCase() !== (first || '').toLowerCase() && lev(x, first || '') >= 2);
-  if (!same.length) same = pool.filter((x) => x.toLowerCase() !== (first || '').toLowerCase());
+  if (!same.length) same = pool.filter((x) => !DENY.first.includes(x) && x.toLowerCase() !== (first || '').toLowerCase());
   const newFirst = same.length ? same[(h >>> 4) % same.length] : first;
   if (realFull.has(`${newFirst} ${newLast}`.toLowerCase())) newLast += lang === 'it' ? 'i' : 'e';
   return [newFirst, newLast];

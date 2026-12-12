@@ -21,6 +21,9 @@ import { DashBox, DashPage, Empty, KV } from '../../../ui/DashPage';
 import { fmtPrice } from '../../../ui/format';
 import { ClubCell, Face, KnowBar, OvEst, StarEst, ValueEst } from './poolParts';
 import { personOf } from '../../../game/person';
+import { EmptyStage, photoFor } from '../../../ui/photo/PhotoKit';
+import { openScreen } from '../../../ui/screenOpener';
+import { yearOf } from '../../../engine/economy';
 
 type ScoutTab = 'auftraege' | 'software' | 'ausland' | 'jugend';
 
@@ -35,7 +38,7 @@ export function ScoutingView({ g, onChange = () => {} }: { g: Game; onChange?: (
   ];
   return (
     <SubTabsPage tabs={tabs} active={tab} onSelect={setTab}>
-      {tab === 'auftraege' && <JobsTab g={g} onChange={onChange} />}
+      {tab === 'auftraege' && <JobsTab g={g} onChange={onChange} onYouth={() => setTab('jugend')} />}
       {tab === 'software' && <SoftwareTab g={g} onChange={onChange} />}
       {tab === 'ausland' && <AbroadTab g={g} onChange={onChange} />}
       {tab === 'jugend' && <YouthScoutTab g={g} onChange={onChange} />}
@@ -43,7 +46,7 @@ export function ScoutingView({ g, onChange = () => {} }: { g: Game; onChange?: (
   );
 }
 
-function JobsTab({ g, onChange }: { g: Game; onChange: () => void }) {
+function JobsTab({ g, onChange, onYouth }: { g: Game; onChange: () => void; onYouth: () => void }) {
   const [, setTick] = useState(0);
   const s = scoutingOf(g);
   const { rows, clubs } = poolRows(g);
@@ -55,6 +58,37 @@ function JobsTab({ g, onChange }: { g: Game; onChange: () => void }) {
   const slots = scoutSlots(g);
   const home = jobTerms(g, false, false), abroad = jobTerms(g, true, false);
   const cancel = (id: string) => { cancelScouting(g, id); setTick((t) => t + 1); onChange(); };
+
+  const dept = (
+  <DashBox title="Abteilung" rows={2}>
+    <KV k="Aufträge gleichzeitig" v={slots} info="scouting" />
+    <KV k="Ziel" v="wählbar 50–100 %" info="scoutDauer" />
+    <KV k="Üblich Inland" v={`${home.days} Tage · ${fmtPrice(home.cost)}`} />
+    <KV k="Üblich Ausland" v={`${abroad.days} Tage · ${fmtPrice(abroad.cost)}`} />
+    <KV k="Jugendspieler" v="+4 Tage" />
+    <div className="dnote mt8">Jeder Scouting-Mitarbeiter (Scout, Chefscout, internationaler Scout, Nachwuchskoordinator) übernimmt einen weiteren Auftrag; Scouts im Ausland belegen ebenfalls einen Platz. Ein internationaler Scout macht Auslandsreisen kürzer und billiger, Video- und Datenanalysten beschleunigen jede Beobachtung, gute Scouts liefern genauere Berichte.</div>
+    <div className="dnote mt8">Wie gut du einen Spieler kennst, hängt auch ohne Scout von vielem ab: Spieler deiner Liga und Gegner, gegen die du oft spielst, kennst du gut, Stars kennt jeder, Amateure, Jugendliche und kleine Auslandsligen kaum. Mit Fernsehen, Internet und Datenbanken wächst das Wissen über die Jahrzehnte. Berichte veralten nach einigen Jahren.</div>
+  </DashBox>
+  );
+  // Leerzustand als Fotobühne (Wahl Pascal 12.12.2026, Mockup foto/10 Variante 1).
+  if (!s.jobs.length && !(s.queue?.length) && !reports.length) {
+    return (
+      <DashPage>
+        <DashBox title="Scouting" bare span={2} rows={2} className="pk-box">
+          <EmptyStage src={photoFor(yearOf(g.calendar.currentDate), { news: ['scouting'] }, 'empty-scouting')}
+            cap={`Scouting · 0 von ${slots} unterwegs`} title="Noch kein Scout unterwegs"
+            sub={`Schick bis zu ${slots === 1 ? 'einen Scout' : `${slots} Scouts gleichzeitig`} los. Berichte erscheinen hier, sobald der erste zurück ist.`}
+            actions={[{ label: 'Spieler suchen', onClick: () => openScreen('spielerpool'), primary: true }, { label: 'Jugend-Sichtung', onClick: onYouth }]}
+            steps={[
+              { t: 'Spieler wählen', s: 'im Spielerpool, über den Steckbrief oder per Rechtsklick' },
+              { t: 'Genauigkeit festlegen', s: '50–100 % · die Prognose zeigt Dauer und Kosten' },
+              { t: 'Bericht lesen', s: 'Stärke, Potenzial und Wert genauer als vorher' },
+            ]} />
+        </DashBox>
+        {dept}
+      </DashPage>
+    );
+  }
 
   return (
     <DashPage>
@@ -85,15 +119,7 @@ function JobsTab({ g, onChange }: { g: Game; onChange: () => void }) {
         })}
       </DashBox>
 
-      <DashBox title="Abteilung" rows={2}>
-        <KV k="Aufträge gleichzeitig" v={slots} info="scouting" />
-        <KV k="Ziel" v="wählbar 50–100 %" info="scoutDauer" />
-        <KV k="Üblich Inland" v={`${home.days} Tage · ${fmtPrice(home.cost)}`} />
-        <KV k="Üblich Ausland" v={`${abroad.days} Tage · ${fmtPrice(abroad.cost)}`} />
-        <KV k="Jugendspieler" v="+4 Tage" />
-        <div className="dnote mt8">Jeder Scouting-Mitarbeiter (Scout, Chefscout, internationaler Scout, Nachwuchskoordinator) übernimmt einen weiteren Auftrag; Scouts im Ausland belegen ebenfalls einen Platz. Ein internationaler Scout macht Auslandsreisen kürzer und billiger, Video- und Datenanalysten beschleunigen jede Beobachtung, gute Scouts liefern genauere Berichte.</div>
-        <div className="dnote mt8">Wie gut du einen Spieler kennst, hängt auch ohne Scout von vielem ab: Spieler deiner Liga und Gegner, gegen die du oft spielst, kennst du gut, Stars kennt jeder, Amateure, Jugendliche und kleine Auslandsligen kaum. Mit Fernsehen, Internet und Datenbanken wächst das Wissen über die Jahrzehnte. Berichte veralten nach einigen Jahren.</div>
-      </DashBox>
+      {dept}
 
       <DashBox title="Berichte" span={2} flush right={`${reports.length}`}>
         {reports.length ? (

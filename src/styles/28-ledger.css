@@ -1,81 +1,22 @@
-/* Finanzen › Bilanz (views/finance/ledger/): gestapelte Balken je Saison, Legende, Tooltip. */
-.bil-main .dbox-body { display: flex; flex-direction: column; overflow: hidden; }
-.bil-chart { position: relative; display: flex; flex: 1 1 auto; min-height: 0; }
-.bil-axis { flex: none; }
-.bil-scroll { flex: 1 1 auto; min-width: 0; overflow-x: auto; overflow-y: hidden; scrollbar-width: thin; }
-.bil-scroll svg { display: block; }
-.bil-tick { fill: var(--text-3); font-size: var(--fs-s); font-family: var(--font-ui); }
-.bil-grid { stroke: var(--border-soft); stroke-width: 1; }
-.bil-base { stroke: var(--border-strong); stroke-width: 1; }
-.bil-label { fill: var(--text-2); font-size: var(--fs-s); font-weight: 700; font-family: var(--font-ui); }
-.bil-label.sub { fill: var(--text-3); font-size: var(--fs-xs); font-weight: 500; }
-.bil-col { cursor: pointer; }
-/* Summe über der Balkenspitze (Wunsch Pascal): klein, fett, Einheit darunter. */
-.bil-top { fill: var(--text); font-family: var(--font-ui); font-size: var(--fs-xs); font-weight: 800; font-variant-numeric: tabular-nums; pointer-events: none; }
-.bil-top .bil-top-u { fill: var(--text-3); font-size: 10px; font-weight: 700; }
-.bil-col.live .bil-top { fill: var(--text-2); }
-.bil-colbg { fill: transparent; }
-.bil-col:hover .bil-colbg { fill: rgba(var(--ink-rgb), 0.04); }
-.bil-col.sel .bil-colbg { fill: rgba(var(--ink-rgb), 0.08); stroke: var(--border); }
-.bil-col.sel .bil-label { fill: var(--text); }
-.bil-col.live .bil-seg { opacity: 0.8; }
-.bil-seg { stroke: rgba(var(--bg-rgb), 0.55); stroke-width: 1; }
-.bil-seg.on { stroke: var(--text); stroke-width: 1.5; opacity: 1; }
-.bil-hatch-bg.in { fill: var(--bil-in-8); }
-.bil-hatch-bg.out { fill: var(--bil-out-7); }
-.bil-hatch-line { stroke: var(--bil-hatch); stroke-width: 3; }
-.bil-tip { position: absolute; z-index: 3; pointer-events: none; min-width: 210px; max-width: 250px; padding: 8px 11px; border-radius: var(--btn-radius); background: var(--elevated); border: 1px solid var(--border); box-shadow: var(--shadow); }
-.bil-tip-h { color: var(--text-3); font-size: var(--fs-s); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
-.bil-tip-cat { display: flex; align-items: center; gap: 7px; margin-top: 4px; color: var(--text); font-size: var(--fs-m); }
-.bil-tip-cat i { flex: none; width: 11px; height: 11px; border-radius: var(--r-s); }
-.bil-tip-v { margin-top: 2px; color: var(--text); font-family: var(--font-display); font-size: 19px; font-weight: 600; }
-.bil-tip-s { color: var(--text-3); font-size: var(--fs-s); }
-.bil-note { flex: none; margin-top: 6px; font-size: var(--fs-s); }
-.bil-key { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-s); }
-.bil-key i { display: inline-block; width: 12px; height: 12px; border-radius: var(--r-s); margin-left: 8px; }
-.bil-main .bil-key { flex: none; display: flex; justify-content: flex-end; margin: 0 0 4px; color: var(--text-2); }
-.bil-key i.carry { background: var(--bil-kz-carry); }
-.bil-key i.gain { background: var(--bil-in-1); }
-.bil-key i.loss { background: var(--bil-out-2); }
-.bil-key i.in { background: var(--bil-in-2); }
-.bil-key i.out { background: var(--bil-out-2); }
-.bil-key i.fin, .bil-legend i.fin { background: repeating-linear-gradient(45deg, var(--bil-in-8) 0 3px, var(--bil-hatch) 3px 5px) !important; }
-.bil-legend { display: flex; flex-direction: column; gap: 3px; }
-.bil-leg-row { display: grid; grid-template-columns: 12px 1fr auto; align-items: center; gap: 8px; font-size: var(--fs-m); }
-.bil-leg-row i { width: 12px; height: 12px; border-radius: var(--r-s); }
-.bil-leg-row.zero { opacity: 0.45; }
-.bil-leg-l { color: var(--text-2); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.bil-leg-v { color: var(--text); font-weight: 700; font-variant-numeric: tabular-nums; }
-[data-ui] .bil-leg-row { font-size: var(--fs-s); }
-[data-ui] .bil-note { font-size: var(--fs-s); }
-
-/* Kennzahlen (LedgerFigures.tsx): 2 × 2 Kacheln mit kleinen Balken je Saison. */
-.bil-figs .dbox-body { display: flex; flex-direction: column; overflow: hidden; }
-.bkz-grid { flex: 1 1 auto; min-height: 0; display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) minmax(0, 1fr); gap: 14px 18px; }
-.bkz-tile { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
-.bkz-head { flex: none; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; padding-bottom: 3px; border-bottom: 1px solid var(--border-soft); }
-.bkz-title { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--text-3); font-size: var(--fs-s); font-weight: 700; text-transform: uppercase; letter-spacing: 0.4px; }
-.bkz-now { flex: none; color: var(--text); font-family: var(--font-display); font-size: 17px; font-weight: 600; font-variant-numeric: tabular-nums; white-space: nowrap; }
-.bkz-plot { flex: 1 1 auto; min-height: 0; overflow: hidden; }
-.bkz-plot svg { display: block; }
-.bkz-base { stroke: var(--border-strong); stroke-width: 1; }
-.bkz-guide { stroke: var(--text-3); stroke-width: 1; stroke-dasharray: 4 3; }
-.bkz-empty { display: flex; align-items: center; justify-content: center; text-align: center; color: var(--text-3); font-size: var(--fs-s); }
-.bkz-col { cursor: pointer; }
-.bkz-colbg { fill: transparent; }
-.bkz-col:hover .bkz-colbg { fill: rgba(var(--ink-rgb), 0.04); }
-.bkz-col.sel .bkz-colbg { fill: rgba(var(--ink-rgb), 0.08); stroke: var(--border); }
-.bkz-col.live .bkz-seg { opacity: 0.8; }
-.bkz-seg { stroke: rgba(var(--bg-rgb), 0.55); stroke-width: 1; }
-.bkz-seg.carry { fill: var(--bil-kz-carry); }
-.bkz-seg.gain { fill: var(--bil-in-1); }
-.bkz-seg.loss { fill: var(--bil-out-2); }
-.bkz-seg.bal { fill: var(--bil-kz-bal); }
-.bkz-seg.debt { fill: var(--bil-kz-debt); }
-.bkz-seg.wage { fill: var(--bil-kz-wage); }
-.bkz-seg.wage.hi { fill: var(--bil-kz-wage-hi); }
-.bkz-val { fill: var(--text); font-family: var(--font-ui); font-size: var(--fs-xs); font-weight: 800; font-variant-numeric: tabular-nums; pointer-events: none; }
-.bkz-val.neg { fill: var(--red); }
-.bkz-val .bkz-u { fill: var(--text-3); font-size: 10px; font-weight: 700; }
-.bkz-season { fill: var(--text-2); font-family: var(--font-ui); font-size: var(--fs-xs); font-weight: 700; }
-.bkz-col.sel .bkz-season { fill: var(--text); }
+/* Finanzen › Bilanz im Foto-Stil (views/finance/ledger/LedgerView.tsx, Wahl Pascal 12.12.2026). */
+.bil2-res .dbox-body { display: flex; flex-direction: column; overflow: hidden; }
+.bil2-chart { flex: 1 1 auto; min-height: 0; display: flex; gap: 8px; padding-bottom: 26px; }
+.bil2-col { position: relative; flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; padding: 0; border: 0; border-radius: 3px; background: transparent; cursor: pointer; }
+.bil2-col:hover { background: rgba(var(--ink-rgb), .04); }
+.bil2-col.on { background: rgba(var(--ink-rgb), .07); }
+.bil2-up, .bil2-dn { flex: 1 1 0; display: flex; flex-direction: column; align-items: center; }
+.bil2-up { justify-content: flex-end; border-bottom: 1px solid var(--border-strong); }
+.bil2-up i, .bil2-dn i { display: block; width: 56%; min-height: 1px; }
+.bil2-up i.p { background: var(--navy-mark, var(--navy)); }
+.bil2-dn i.n { background: var(--neg); opacity: .8; }
+.bil2-x { position: absolute; bottom: -22px; left: 0; right: 0; text-align: center; font: 600 12.5px var(--font-ui); color: var(--text-3); white-space: nowrap; }
+.bil2-col.on .bil2-x { color: var(--text); font-weight: 800; }
+.bil2-nav { display: inline-flex; gap: 4px; }
+.bil2-nav button { min-width: 26px; height: 24px; border: 1px solid var(--navy-line); border-radius: 4px; background: transparent; color: var(--navy-ink); font: 700 15px var(--font-ui); cursor: pointer; }
+.bil2-nav button:disabled { opacity: .35; cursor: default; }
+.bil2-in .dbox-body { overflow: hidden; }
+.bil2-bar { display: grid; grid-template-columns: 150px 1fr auto; gap: 12px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border-soft); font: 15px var(--font-ui); }
+.bil2-bl { color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bil2-track { display: block; height: 10px; border-radius: 2px; background: rgba(var(--ink-rgb), .07); overflow: hidden; }
+.bil2-track i { display: block; height: 100%; background: var(--text-4); }
+.bil2-bv { text-align: right; font-weight: 700; white-space: nowrap; }

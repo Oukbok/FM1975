@@ -41,6 +41,7 @@ import './28-registration.css'; // Kader › Kader: Registrierung (Box + Popup)
 import './28-estimate.css'; // geschätzte Werte fremder Spieler (Spannen)
 import './28-market.css'; // Transfermarkt › Transfermarkt (Spielertabelle)
 import './28-playerlist.css'; // Spielerlisten nach dem Design-Vorbild (components/playerList/)
+import './28-squadviews.css'; // Aufstellung › Kaderliste: Ansichten + Umschalter (Mockups 12/2026)
 import './28-marketinfo.css'; // Transfermarkt › Spielerinfo-Box rechts neben der Tabelle
 import './28-watchlists.css'; // Transfermarkt › Beobachtung (eigene Listen)
 import './28-national.css'; // Wettbewerbe › Nationalteams
@@ -66,6 +67,7 @@ import './28-icons.css';
 import './28-camp.css';
 import './28-camp2.css';
 import './28-camp3.css'; // Trainingslager-Planer: Prüfliste, Kalender mit Terminen, Reisegruppe
+import './28-photo.css'; // Foto-Stil: Fotobühne, Fotokarten (ui/photo/PhotoKit.tsx)
 import './28-youthcomp.css';
 import './28-euro2.css';
 import './28-status2.css';

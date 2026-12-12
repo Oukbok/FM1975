@@ -287,15 +287,17 @@ Unten im Bild Ruhe lassen (dort steht Text bzw. die Jahreszahl), Motiv eher oben
 
 | Datei | Motiv | Größe | Einsatz |
 |---|---|---|---|
-| `newgame/era-1975.webp` | Libero-Zeit: Betonränge, Flutlichtmasten, Holzbanden, Zuschauer in Parkas, Schwarzweiß-Fernsehkamera | 1920×1080 (16:9) | Schritt Epoche, Startjahr 1975–79 |
-| `newgame/era-1980.webp` | Kraft und Kondition, halbleere Kurve im Regen, Aschenbahn | 1920×1080 | 1980–86 |
-| `newgame/era-1987.webp` | Das Fernsehen kommt: Ü-Wagen, erste Werbebanden, Video-Kamerakran | 1920×1080 | 1987–91 |
-| `newgame/era-1992.webp` | Rückpassregel und Meisterliga: Torwart mit dem Ball am Fuß, Flutlicht, Sitzschalen | 1920×1080 | 1992–94 |
-| `newgame/era-1995.webp` | Bosman: Spieler mit Koffer vor dem Stadion, Vertragsmappe, bunte 90er-Trikots | 1920×1080 | 1995–99 |
-| `newgame/era-2000.webp` | Euro und Leistungszentren: Nachwuchsplätze, Jugendinternat, Euro-Münzen auf Taktiktafel | 1920×1080 | 2000–04 |
-| `newgame/era-2005.webp` | Arenen und Heim-WM: neue Arena mit Membrandach, volle Ränge, Fahnenmeer | 1920×1080 | 2005–10 |
-| `newgame/era-2011.webp` | Gegenpressing und Daten: Analyst vor Bildschirmen, Pressing-Grafik auf Tablet | 1920×1080 | 2011–19 |
-| `newgame/era-2020.webp` | Fünf Wechsel, volle Kalender: Bank mit vielen Ersatzspielern, LED-Banden | 1920×1080 | 2020–29 |
+| `newgame/era-1975.webp` | Libero-Zeit: Betonränge, Flutlichtmasten, Holzbanden, Zuschauer in Parkas, Fernsehkamera auf Holzpodest | 1920×1080 (16:9) | Schritt Epoche, Startjahr 1975–79 |
+| `newgame/era-1980.webp` | Kraft und Kondition: Zweikampf im Regen auf schwerem Boden, Aschenbahn, halbleere Ränge | 1920×1080 | 1980–84 |
+| `newgame/era-1985.webp` | Das Fernsehen kommt: Ü-Wagen, erste Werbebanden, Kamerakran | 1920×1080 | 1985–89 |
+| `newgame/era-1990.webp` | Neue Regeln: Torwart mit dem Ball am Fuß, Flutlicht, Sitzschalen | 1920×1080 | 1990–94 |
+| `newgame/era-1995.webp` | Bosman: Spieler mit Rollkoffer und Vertragsmappe vor dem Stadion, Schaufenster mit 90er-Trikots | 1920×1080 | 1995–99 |
+| `newgame/era-2000.webp` | Leistungszentren: Jugendtrainer mit Nachwuchsgruppe auf Kunstrasen, Internat | 1920×1080 | 2000–04 |
+| `newgame/era-2005.webp` | Neue Arenen: volle Arena mit Ringdach, Schals in gemischten Farben | 1920×1080 | 2005–09 |
+| `newgame/era-2010.webp` | Gegenpressing und Daten: Analyst vor Bildschirmen, Pressing-Grafik auf Tablet | 1920×1080 | 2010–14 |
+| `newgame/era-2015.webp` | Weltstars: Spielertunnel vor dem Einlaufen, Kameramann und Fotografen | 1920×1080 | 2015–19 |
+| `newgame/era-2020.webp` | Fünf Wechsel, volle Kalender: Bank mit vielen Ersatzspielern, LED-Banden | 1920×1080 | 2020–24 |
+| `newgame/era-2025.webp` | Daten und volle Kalender: Co-Trainer mit Tablet und Spieler mit GPS-Weste auf der Bank, Seilkamera | 1920×1080 | 2025–29 |
 | `newgame/era-2030.webp` | Zukunft: Hightech-Arena, LED-Dach, Drohnenkamera | 1920×1080 | ab 2030 |
 | `newgame/realism-historic.webp` | Alte Chronik/Archivbücher mit Wimpeln, „Geschichte, wie sie war“ | 900×1200 (3:4) | Schritt Realismus, Karte Historisch |
 | `newgame/realism-standard.webp` | Weggabelung/Weiche: Fußball auf einer Landkarte mit mehreren Pfaden | 900×1200 | Karte Lebendige Geschichte |
@@ -329,3 +331,9 @@ Im Spiel zeigen die Erfolge schlichte Linien-Symbole (Pokal/Schloss). Steam verl
 | `steam/achievements/<API_NAME>.jpg` | Symbol des Erfolgs (z. B. Pokal, Aufstiegspfeil, Kalenderblatt 2000) im Look der Taktiktafel: Navy, Creme, Salbeigrün, keine Schrift | 256×256 | Steamworks › Stats & Achievements, „Achieved“ |
 | `steam/achievements/<API_NAME>_locked.jpg` | dasselbe in Graustufen | 256×256 | „Unachieved“ |
 Liste der API-Namen: `node scripts/run-ts.mjs scripts/steam-achievements.ts` (28 Erfolge). Gezeichneter Ersatz: keiner nötig (nur Steam).
+
+## Vereinsfarben-Fotos für die Seiten im Foto-Stil (Wunsch Pascal 12.12.2026) – Prompt geliefert, Bilder offen
+- Zweck: Fotokarten und Bühnen (`ui/photo/PhotoKit.tsx`: Bilanz, Kartenverkauf, Familie, Leerzustände, später Fans und Turniere) zeigen Bilder in den Farben des eigenen Vereins statt zufälliger Trikotfarben.
+- Umfang: 16 Farbpaare (blue-white, red-white, green-white, red-black, black-white, red-blue, yellow-blue, yellow-black, claret-white, white-black, skyblue-white, blue-yellow, red-yellow, purple-white, orange-black, green-black; ≈ 92 % aller Vereine) × 6 Epochen (1975/1980/1990/2000/2010/2020) × 8 Motive (fans, celebration, duel, training, youth, shop, stand, press) = 768 Bilder.
+- Datei: `images/club/<epoche>/<farbpaar>/<motiv>.webp` (3:2 geliefert, Mitte wichtig, unten Platz für Text). Zuordnung beim Einbau: nächstes Farbpaar zu `club.colors.primary/secondary`, sonst nach Hauptfarbe; ohne Bild das bisherige Presse-/Nachrichtenfoto (`photoFor`).
+- Prompt: Projektordner `bilder/vereinsfarben/prompt-vereinsfarben.md`.

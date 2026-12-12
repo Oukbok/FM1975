@@ -12,6 +12,7 @@
 //     ablehnen).
 // Logik: game/loanTalks.ts, game/loanMarket.ts, game/loanLife.ts, Regeln data/loanRules.ts.
 // =============================================================================
+import { EmptyStage, photoFor } from '../../../ui/photo/PhotoKit';
 import { useState } from 'react';
 import { ovSpan, shownPlayer } from '../../../game/knowledge';
 import { EstValue } from '../../../components/EstValue';
@@ -168,9 +169,11 @@ function AusgeliehenTab({ g, onChange }: { g: Game; onChange: () => void }) {
   };
   return (
     <DashPage>
-      <DashBox title="Deine Leihspieler" info="leihspieler" span={2} flush right={`${inn.length} ausgeliehen`}>
+      <DashBox title="Deine Leihspieler" info="leihspieler" span={2} flush className={inn.length ? '' : 'pk-box'} right={`${inn.length} ausgeliehen`}>
         {inn.length ? <LoanTable g={g} list={inn} out={false} sel={selIn} onSelect={setSelIn} />
-          : <Empty icon="swap">Du hast keinen Spieler ausgeliehen. Unten findest du Kandidaten; jeden anderen Spieler fragst du über Spielerprofil oder Rechtsklick an („Leihe anfragen“).</Empty>}
+          : <EmptyStage src={photoFor(Number(g.calendar.currentDate.slice(0, 4)), { press: ['nachwuchs', 'training'] }, 'empty-loans')}
+            cap="Leihen" title="Kein Spieler ausgeliehen"
+            sub="Unten stehen Kandidaten, die bei dir spielen würden. Jeden anderen Spieler fragst du über Spielerprofil oder Rechtsklick an („Leihe anfragen“)." />}
       </DashBox>
       <RulesBox g={g} />
       <DashBox title="Leihkandidaten" info="leihen" span={2} flush right={<span className="dbtnrow">

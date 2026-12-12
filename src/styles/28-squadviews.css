@@ -1,0 +1,46 @@
+/* =============================================================================
+   Aufstellung › Kaderliste: Ansichten Übersicht / Leistung / Karriere und Reiterleiste
+   (components/lineup/squadViews.tsx, SquadViewSwitch.tsx) – Wunsch Pascal 12.12.2026.
+   ============================================================================= */
+.sqv-wrap { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.sqv-wrap > .lu-pl { flex: 1 1 auto; min-height: 0; height: auto; }
+
+/* Spaltenbreiten (Maße wie 28-playerlist.css, × --s) */
+.mk .pl-table th.sqv-w-pot { width: calc(116px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-age { width: calc(84px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-state { width: calc(120px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-n { width: calc(76px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-min { width: calc(88px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-grade { width: calc(80px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-apps2 { width: calc(96px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-share { width: calc(140px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-scorer { width: calc(96px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-gradebar { width: calc(124px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-intl { width: calc(176px * var(--s)) !important; }
+
+/* Zellen */
+.lu-pl .sqv-dim { color: var(--text-4); }
+.lu-pl .sqv-subflag { display: inline-flex; vertical-align: middle; margin-right: calc(8px * var(--s)); }
+.lu-pl .sqv-subflag .cflag-nat { display: inline-flex; }
+.lu-pl .sqv-state { display: inline-flex; align-items: center; gap: calc(10px * var(--s)); }
+.lu-pl .sqv-apps { display: inline-flex; align-items: baseline; gap: calc(6px * var(--s)); }
+.lu-pl .sqv-apps small, .lu-pl .sqv-cs small, .lu-pl .sqv-intl small { font-size: calc(15px * var(--s)); color: var(--text-3); font-weight: 500; }
+.lu-pl .sqv-cs { display: inline-flex; align-items: baseline; gap: calc(4px * var(--s)); font-weight: 600; }
+.lu-pl .sqv-scorer span { color: var(--text-4); margin: 0 calc(4px * var(--s)); }
+.lu-pl .sqv-share, .lu-pl .sqv-gbar { display: flex; align-items: center; gap: calc(10px * var(--s)); padding-right: calc(10px * var(--s)); }
+.lu-pl .sqv-share .mk-num { width: calc(46px * var(--s)); text-align: right; color: var(--text-2); font-size: calc(17px * var(--s)); }
+.lu-pl .sqv-gbar b { width: calc(34px * var(--s)); }
+.lu-pl .sqv-bar { flex: 1 1 auto; height: calc(7px * var(--s)); border-radius: 4px; background: rgba(var(--ink-rgb), 0.08); overflow: hidden; }
+.lu-pl .sqv-bar i { display: block; height: 100%; background: var(--navy-mark); border-radius: 4px; }
+.lu-pl .sqv-intl { display: inline-flex; align-items: center; gap: calc(6px * var(--s)); }
+/* Sterne kleiner als im Transfermarkt (schmale Box) */
+.mk .pl-table .sqv-pot .mk-stars svg { width: calc(100px * var(--s)); height: calc(18.8px * var(--s)); }
+/* Beim Ziehen (FitGlow): die Stärke leuchtet wie früher die Eignung */
+.lu-pl tr.lu-row.fit .lu-stglow { padding: 0 calc(6px * var(--s)); border-radius: 4px; box-shadow: 0 0 0 1.5px var(--fit), 0 0 12px 1px color-mix(in srgb, var(--fit) 55%, transparent); }
+
+/* Reiterleiste über der Tabelle: gewählter Reiter Navy gefüllt */
+.sqv-tabbar { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border-soft); }
+.sqv-seg { display: inline-flex; gap: 6px; flex: 1 1 auto; }
+.sqv-seg .dchip { flex: 1 1 0; justify-content: center; }
+.sqv-seg .dchip.on, .sqv-seg .dchip.on:hover:not(:disabled) { background: var(--navy-on); border-color: var(--navy-on); color: var(--navy-ink); }
+.sqv-count { margin-left: auto; color: var(--text-3); font-size: 14px; font-weight: 600; white-space: nowrap; }

@@ -65,11 +65,13 @@ export function AcademyView({ g, onChange }: { g: Game; onChange: () => void }) 
   const blockRow = (key: YouthBlockKey) => {
     const def = BLOCK_BY_KEY[key];
     const lvl = key === 'pitches' ? pitchLevel(club, inv) : inv.levels[key] ?? 0;
-    const max = def.levels.length - 1;
+    // Nur die Stufen, die es in dieser Zeit schon gibt (Wunsch Pascal 12.12.2026): spätere bleiben unsichtbar.
     const avail = maxLevelIn(key, year);
+    const max = Math.max(avail, lvl);
     const pending = inv.builds.find((b) => b.key === key);
     const q = quoteUpgrade(club, key, year);
-    const next = def.levels[(pending?.target ?? lvl) + 1];
+    const nextIdx = (pending?.target ?? lvl) + 1;
+    const next = nextIdx <= avail ? def.levels[nextIdx] : undefined;
     const label = `${def.levels[lvl].name}${key === 'coaches' ? ` · ${inv.coachCount} Trainer` : ''}`;
     return (
       <div key={key} className="ac-card" title={def.what}>
@@ -79,7 +81,7 @@ export function AcademyView({ g, onChange }: { g: Game; onChange: () => void }) 
           <div className="dnote">{label}</div>
           <div className="dnote ac-next">
             {pending ? <>→ {def.levels[pending.target].name} ab {fmtDay(pending.done)}</> : next ? (q.ok ? <>→ {next.name}{q.build > 0 ? ` · Bau ${fmtPrice(q.build)}` : ''}{q.months > 0 ? ` · ${q.months} Mon.` : ''} · +{fmtPrice(q.upkeepDelta)}/J.</>
-              : <>→ {next.name}: {q.reason}</>) : avail < max ? <>mehr ab {def.levels[avail + 1].from}</> : <>höchste Stufe</>}
+              : <>→ {next.name}: {q.reason}</>) : <>höchste Stufe</>}
           </div>
         </div>
         <div className="ac-act">
