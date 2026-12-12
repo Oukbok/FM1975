@@ -20,6 +20,7 @@
   --navy-fg: #a9bde0;                                   /* Navy als Schrift/Linie/Symbol auf Graphit */
   --navy-mark: #8fa6cf;                                 /* Balken, Punkte, Marken */
   --navy-on: #355286;                                   /* gewählte kleine Knöpfe/Reiter */
+  --tsym-from: oklch(0.80 0.11 232); --tsym-to: oklch(0.72 0.15 308); --tsym-frame: #55595f;   /* Taktik-Symbole je Stufe */
   --accent-fg: var(--club-accent-dark, #e0646f);        /* Vereinsfarbe als Schrift: aufgehellt */
   --dm-bar: #152238;                                    /* Kopfleiste/Bereichskopf */
   --pick-on-bg: #355286; --pick-on-hover: #3e5e96;

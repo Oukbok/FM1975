@@ -111,7 +111,24 @@ export function symbolSvg(key: InstrKey, lv: number): string {
   return s;
 }
 
-/** Symbol als SVG; Farbe über `color` des Elternelements. */
-export function TacticSymbol({ k, lv, size = 96, className = '' }: { k: InstrKey; lv: number; size?: number; className?: string }) {
-  return <svg className={`tsym ${className}`} viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" dangerouslySetInnerHTML={{ __html: symbolSvg(k, lv) }} />;
+/**
+ * Farbe der Stufe `i` von `n` (Wunsch Pascal 12.12.2026, Mockup D): ganz links Hellblau, ganz rechts
+ * Lila, dazwischen gleichmäßig verteilt. Töne über `--tsym-from`/`--tsym-to` (hell 31-dossier.css,
+ * Nachtholz 35-dark.css).
+ */
+export function stepColor(i: number, n: number): string {
+  const pct = n < 2 ? 0 : Math.round((Math.max(0, Math.min(i, n - 1)) / (n - 1)) * 100);
+  return `color-mix(in oklch, var(--tsym-to) ${pct}%, var(--tsym-from))`;
+}
+
+/** Feld/Hilfslinien (blasse Teile) grau statt in der Stufenfarbe. */
+const greyFrame = (svg: string) => svg.replace(/<[^>]*opacity="\.28"[^>]*>/g, (m) => m.replace(/currentColor/g, 'var(--tsym-frame)').replace(' opacity=".28"', ''));
+
+/**
+ * Symbol als SVG; Farbe über `color` des Elternelements. Mit `tone` (Stufe i von n) färbt es sich
+ * nach der Stufe (Hellblau → Lila), Feld und Hilfslinien bleiben grau.
+ */
+export function TacticSymbol({ k, lv, size = 96, className = '', tone }: { k: InstrKey; lv: number; size?: number; className?: string; tone?: number }) {
+  const svg = symbolSvg(k, lv);
+  return <svg className={`tsym ${className}`} viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" style={tone != null ? { color: stepColor(lv, tone) } : undefined} dangerouslySetInnerHTML={{ __html: tone != null ? greyFrame(svg) : svg }} />;
 }

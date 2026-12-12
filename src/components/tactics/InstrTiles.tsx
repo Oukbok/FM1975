@@ -3,14 +3,15 @@
 // Kacheln mit großem Symbol (tactics/TacticSymbol.tsx), gruppiert in Mit Ball / Gegen den
 // Ball / Umschalten und Kraft. Spielraum (Wunsch Pascal: verständlich statt Striche):
 // Pfeile ‹ › nur dort, wohin man ohne neue Taktik verstellen darf; Schloss = fest bis zur
-// nächsten neuen Taktik. Klick auf die Kachel öffnet das Fenster der Anweisung.
+// nächsten neuen Taktik. Klick auf die Kachel öffnet das Fenster der Anweisung. Symbol und Leiste
+// färben sich je Stufe von Hellblau (links) bis Lila (rechts) (Wahl Pascal 12.12.2026, Mockup D).
 // =============================================================================
 import type { Tactics } from '../../types';
 import { tacticLimits } from '../../engine/tacticEra';
 import Icon from '../Icon';
 import { INSTR_BY_KEY, instructionState, type InstrKey } from './instructions';
 import { FIXED_KEYS, FREE_KEYS, roomLocks, type TacticBase } from './tacticBase';
-import { TacticSymbol } from './TacticSymbol';
+import { TacticSymbol, stepColor } from './TacticSymbol';
 
 export const GROUPS: { id: string; label: string; keys: InstrKey[] }[] = [
   { id: 'ball', label: 'Mit Ball', keys: ['style', 'buildup', 'tempo', 'width', 'cross'] },
@@ -41,14 +42,14 @@ function Tile({ k, t, year, base, onOpen, set }: { k: InstrKey; t: Tactics; year
     <div className="tix" data-instr={k}>
       <button type="button" className="tix-open" onClick={() => onOpen(k)} aria-label={`${d.label}: ${d.opts[a.i].label}`}>
         <span className="tix-lab">{d.label}</span>
-        <TacticSymbol k={k} lv={a.i} size={78} />
+        <TacticSymbol k={k} lv={a.i} size={78} tone={d.opts.length} />
         <span className="tix-val">{d.opts[a.i].label}</span>
       </button>
       {a.fixed && <span className="tix-lock" title="Fest bis zur nächsten neuen Taktik."><Icon name="lockClosed" size={16} /></span>}
       {(
         <span className={`tix-room${base && free ? ' free' : ''}${a.fixed ? ' fixed' : ''}`}>
           <button type="button" className="tix-arr" data-dir="-1" disabled={!canL} aria-label={`${d.label} eine Stufe zurück`} title={canL ? d.opts[a.i - 1].label : a.reason[a.i - 1] ?? undefined} onClick={() => step(-1)}><Icon name="navPrev" size={16} /></button>
-          <span className="tix-pips">{d.opts.map((_, i) => <i key={i} className={i === a.i ? 'on' : a.ok[i] ? 'ok' : ''} />)}</span>
+          <span className="tix-pips tone">{d.opts.map((_, i) => <i key={i} className={i === a.i ? 'on' : a.ok[i] ? 'ok' : ''} style={{ background: stepColor(i, d.opts.length) }} />)}</span>
           <button type="button" className="tix-arr" data-dir="1" disabled={!canR} aria-label={`${d.label} eine Stufe weiter`} title={canR ? d.opts[a.i + 1].label : a.reason[a.i + 1] ?? undefined} onClick={() => step(1)}><Icon name="navNext" size={16} /></button>
         </span>
       )}
@@ -75,7 +76,7 @@ export function InstrTiles({ t, year, base, onOpen, set }: { t: Tactics; year: n
                   ) : (
                     <p>Noch keine Grundidee: alles ist frei. Mit „Neue Taktik erstellen“ legst du eine Grundidee fest; danach stellst du im Alltag nur noch eine Stufe um sie herum.</p>
                   )}
-                  <span className="tix-room-ex"><span className="tix-pips"><i /><i className="ok" /><i className="on" /><i className="ok" /><i /></span> hell = erreichbar, dunkel = gewählt</span>
+                  <span className="tix-room-ex"><span className="tix-pips tone">{['', 'ok', 'on', 'ok', ''].map((c, i) => <i key={i} className={c} style={{ background: stepColor(i, 5) }} />)}</span> kräftig = gewählt, blass = erreichbar. Farbe = Stufe: links Hellblau, rechts Lila.</span>
                 </div>
               )}
             </div>
