@@ -38,7 +38,7 @@ export const ALBUM_WIKI: WikiArticle = {
 
 ## Glanzbilder
 - **Meisterschaft**, **Landespokal**, **Aufstieg** (unterhalb der 1. Liga) und **Spieler der Saison** haben auf jeder Seite einen festen Platz. Nicht erreichte bleiben als leerer Rahmen stehen.
-- Dazu kommen Europapokal, Weltpokal und Supercups, die **beste Platzierung der Vereinsgeschichte** und der **Vereinsrekord für Saisontore** (ab 10 Toren, mehr als auf allen früheren Seiten).
+- Dazu kommen Europapokal, Transatlantik-Pokal und Gipfelpokale, die **beste Platzierung der Vereinsgeschichte** und der **Vereinsrekord für Saisontore** (ab 10 Toren, mehr als auf allen früheren Seiten).
 
 ## Sammlung
 Links steht, wie viele Bilder eingeklebt sind, wie viele verschiedene Spieler seit Beginn für dich gespielt haben und wie viele Glanzbilder du hast. Ältere Spielstände bekommen ihre vergangenen Seiten beim Laden aus den Spielerstationen – Lücken kennen diese Seiten nicht.`,
@@ -52,7 +52,7 @@ export const MUSEUM_WIKI: WikiArticle = {
   body: `Unter **Verein › Erfolge › Museum** sammelt dein Verein seit dem Spielstart Erinnerungsstücke.
 
 ## Woher die Stücke kommen
-- **Meisterball** (Wert 5), **Endspielball** des Landespokals (3), **Finaltrikot** aus dem Europapokal (4–5), **Nachbildung** von Welt- und Kontinentalpokalen (4–5), **Wimpel** von Supercups (2), Jugend- und Hallentiteln (1).
+- **Meisterball** (Wert 5), **Endspielball** des Landespokals (3), **Finaltrikot** aus dem Europapokal (4–5), **Nachbildung** von Welt- und Kontinentalpokalen (4–5), **Wimpel** von Gipfelpokalen (2), Jugend- und Hallentiteln (1).
 - **Aufstiegsschal** (2) nach jedem Aufstieg.
 - **Ehrenplakette** (2), wenn ein Spieler deines Vereins Spieler der Saison wird.
 - **Spielball des Rekordsiegs** (2): ein Sieg mit mindestens fünf Toren Unterschied, höher als alle bisherigen.

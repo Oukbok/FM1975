@@ -8,9 +8,8 @@
 //    Absteiger + Größenänderung (wächst die Liga, steigen mehr auf als ab, schrumpft sie, umgekehrt);
 //  • Absteiger aus der 2. Ebene in den Unterbau = Zweitligisten von y−1, die in y weder in der
 //    1. noch in der 2. Ebene stehen (nur wenn beide Saisons eine 2. Liga in den Daten haben).
-// Ungerade Größen (19, 21, 17, 13 …) werden auf die nächste gerade Zahl ABGERUNDET – wie beim
-// Spielstart (game/worldCompose.ts `composeHome` streicht den Schwächsten), weil der Spielplan
-// (Kreisverfahren, engine/league.ts) eine gerade Zahl braucht. Beispiel England 1987/88: 21 → 20.
+// Ungerade Größen (19, 21, 17, 13 …) bleiben wie in echt (seit 12/2026, Wunsch Pascal): der Spielplan gibt je
+// Spieltag einem Verein spielfrei (engine/league.ts, game/worldLeagues.ts). Beispiel England 1987/88: 21.
 // Wo Daten fehlen: vor der ersten/nach der letzten Saison und in Lücken gilt die nächste bekannte
 // Größe; Auf-/Abstieg dann wie im letzten „ruhigen“ Saisonwechsel ohne Größenänderung. Länder ohne
 // 2. Liga in den Daten: `t2` = null (die Hintergrund-Welt behält ihre bisherige 2. Liga).
@@ -26,11 +25,11 @@ import { rowGroups } from './secondGroups';
 export interface WorldStructure {
   /** Saison (Startjahr). */
   year: number;
-  /** Größe der 1. Liga (gerade). */
+  /** Größe der 1. Liga. */
   t1: number;
-  /** Gesamtgröße der 2. Ebene (gerade) oder null = keine 2. Liga in den Daten. */
+  /** Gesamtgröße der 2. Ebene oder null = keine 2. Liga in den Daten. */
   t2: number | null;
-  /** Staffelgrößen der 2. Ebene (je gerade; eine Zahl = eingleisig) oder null. */
+  /** Staffelgrößen der 2. Ebene (eine Zahl = eingleisig) oder null. */
   groups: number[] | null;
   /** Aufsteiger in die 1. Liga zu dieser Saison. */
   up: number;
@@ -42,7 +41,7 @@ export interface WorldStructure {
   src: 'data' | 'carry';
 }
 
-const even = (n: number) => n - (n % 2);
+const even = (n: number) => n; // früher auf gerade abgerundet; Name bleibt für die Aufrufer
 const second = (r: SeasonRow) => [...(r.t2 ?? []), ...(r.t2b ?? [])];
 
 /** Staffelgrößen der 2. Ebene einer Saison (t2b = weitere Staffeln in t2-Größe hintereinander). */
@@ -53,7 +52,7 @@ function groupsOf(r: SeasonRow): number[] | null {
 
 interface Step { up: number; down: number; down2: number | null }
 
-/** Saisonwechsel prev → cur aus den Daten (Größen bereits gerade gerundet). */
+/** Saisonwechsel prev → cur aus den Daten (Größen wie in den Daten). */
 function stepOf(prev: SeasonRow, cur: SeasonRow): Step {
   const t1p = even(prev.t1.length), t1c = even(cur.t1.length);
   let down = prev.t1.filter((id) => !cur.t1.includes(id)).length;

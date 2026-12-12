@@ -21,6 +21,7 @@ import { marketInfoFor } from '../src/game/marketInfoBox';
 import { characterKnowledge } from '../src/game/characterView';
 import { scoutKnowledge } from '../src/game/transferTalks';
 import { poolRows } from '../src/game/playerPool';
+import { readWorldPool } from '../src/game/worldPool';
 import { seasonsAtClub } from '../src/game/potentialKnowledge';
 import { KNOWN_AFTER_SEASONS } from '../src/engine/scouting';
 import { attrSpan, knownSpans, ovSpan, shownPlayer, spansOf, suitSpan } from '../src/game/knowledge';
@@ -46,6 +47,12 @@ function load(f: string): Game {
 const saves = process.env.SAVE ? [process.env.SAVE] : ['public/saves/test-10-jahre.txt', 'public/saves/test-50-jahre.txt', 'tests/fixtures/saves/liga1-2025_2026-12-01_3747c57.txt'];
 for (const f of saves) {
   const g = load(f);
+  // Alles darin liest nur (Scouting-Berichte zählen nicht zum Weltpool): ein Abgleich des Weltpools statt einer je
+  // Aufruf – sonst lief der 50-Jahre-Stand über 20 Minuten (≈ 15 ms Abgleich × zehntausende Aufrufe).
+  readWorldPool(() => checkSave(g, f));
+}
+
+function checkSave(g: Game, f: string): void {
   console.log(`\n== ${f} (${g.calendar.currentDate})`);
   const snap = JSON.stringify(Object.values(g.players).map((p) => [p.id, p.scoutedPotentialMin, p.scoutedPotentialMax, p.potentialStars]));
 

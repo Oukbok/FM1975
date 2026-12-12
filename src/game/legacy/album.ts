@@ -53,8 +53,8 @@ export interface AlbumState { v: 1; pages: Record<string, AlbumPage> }
 const TITLE_GLOSS: Partial<Record<TitleKind, [GlossKind, string]>> = {
   meister: ['meister', 'Meisterschaft'], ddr: ['meister', 'Meisterschaft'], pokal: ['pokal', 'Landespokal'],
   ec: ['europa', 'Meisterpokal'], cwc: ['europa', 'Pokalsiegerpokal'], uefa: ['europa', 'Europapokal'],
-  weltpokal: ['welt', 'Weltpokal'], klubwm: ['welt', 'Klub-Weltmeisterschaft'], intercup: ['welt', 'Interkontinentalpokal'],
-  super: ['super', 'Supercup'], ligapokal: ['super', 'Ligapokal'], uefasuper: ['super', 'Europäischer Supercup'],
+  weltpokal: ['welt', 'Transatlantik-Pokal'], klubwm: ['welt', 'Klub-Weltturnier'], intercup: ['welt', 'Kontinentalsieger-Pokal'],
+  super: ['super', 'Gipfelpokal'], ligapokal: ['super', 'Auftaktpokal'], uefasuper: ['super', 'Europäischer Gipfelpokal'],
 };
 
 export function albumOf(g: Game): AlbumState | undefined { return humanDataPeek(g)?.album; }

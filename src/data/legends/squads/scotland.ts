@@ -93,7 +93,7 @@ export const SQUAD_SCOTLAND: string[] = [
   "k-mackworth;Johnny;MacKworth;2000-04-07;SCO;LV;;L;aussen;2;178;;22:68 23:61 24:64 25:58 26:61;;;2021-07-01 sco-aberdeen|2025-07-01 eng-plymouth",
   "k-maclfield;Ryan;Maclfield;2006-02-03;SCO;MS;RA;R;sprinter;2;172;;22:49 24:62;;;2022-07-01 sco-dundee|2023-07-01 ? L|2024-07-01 eng-southampton L|2025-07-01 sco-dunfermline",
   "k-macmore;George;Macmore;1990-08-31;SCO;RA;LA;L;dribbler;2;173;;22:68 23:64 24:55 25:54;;;2016-07-01 sco-glasgow-gruen|2017-07-01 sco-aberdeen|2019-07-01 eng-york|2020-07-01 ?|2021-07-01 sco-edinburgh-weinrot|2023-07-01 sco-kilmarnock|2025-07-01 sco-dingwall|2026-07-01 sco-glasgow-rot-gelb",
-  "k-macphstone;Curtis;MacPhstone;1998-12-29;SCO;ZM;IV;R;regisseur;1;180;;22:58 23:57 26:50;;;2018-07-01 sco-paisley|2021-07-01 sco-perth L|2022-07-01 sco-perth|2024-07-01 ? L|2025-07-01 sco-greenock|2026-07-01 sco-livingston",
+  "k-macphstone;Curtis;MacPhstone;1998-12-29;SCO;ZM;IV;R;regisseur;1;180;;22:58 23:57 26:50;;;2018-07-01 sco-paisley|2021-07-01 sco-perth L|2022-07-01 sco-perth|2024-07-01 w_ct_usa_tam L|2025-07-01 sco-greenock|2026-07-01 sco-livingston",
   "k-macson;Robin;Macson;1999-02-28;SCO;MS;;R;wandspieler;1;189;;23:56 24:56 25:56 26:56;;;2019-07-01 sco-motherwell|2020-07-01 sco-glasgow-rot-gelb L|2021-07-01 ? L|2022-07-01 ?|2023-07-01 sco-falkirk",
   "k-magby-2;Kevin;Magby;1998-08-26;SCO;ZM;;L;antreiber;1.5;180;;22:62 23:61 24:53 25:53;;;2016-07-01 sco-paisley|2020-07-01 sco-edinburgh-gruen|2023-07-01 sco-kilmarnock|2026-07-01 ?",
   "k-magford-2;Brendan;Magford;1998-04-27;SCO;ZM;IV;R;regisseur;1;180;;22:57;;;2017-07-01 sco-motherwell|2018-07-01 sco-dumfries L|2019-07-01 sco-motherwell B|2022-07-01 sco-dundee-blau L|2023-07-01 ? L|2024-07-01 sco-hamilton|2026-07-01 ?",

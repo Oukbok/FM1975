@@ -169,7 +169,7 @@ export function causesFor(ev: Omit<DevEvent, 'causes'>, c: Ctx): Cause[] {
     const weeks = Math.round(x.days / 7);
     out.push({
       kind: 'injury', title: `Verletzung: ${x.description}`,
-      detail: `${weeks >= 2 ? `${weeks} Wochen` : `${x.days} Tage`} Ausfall ab ${utcDate(x.date)}${x.fromTraining ? ' (im Training)' : ''} · ${back > today ? `Comeback voraussichtlich ${utcDate(back)}` : `Comeback ${utcDate(back)}`}`,
+      detail: `${weeks >= 2 ? `${weeks} Wochen` : x.days === 1 ? '1 Tag' : `${x.days} Tage`} Ausfall ab ${utcDate(x.date)}${x.fromTraining ? ' (im Training)' : ''} · ${back > today ? `Comeback voraussichtlich ${utcDate(back)}` : `Comeback ${utcDate(back)}`}`,
     });
   }
 

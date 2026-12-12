@@ -39,7 +39,7 @@ export const MILESTONES: MilestoneDef[] = [
   { id: 'spiele600', label: '600 Spiele', text: '600 Pflichtspiele als Manager.', rank: 'gold' },
   { id: 'treue10', label: 'Vereinsikone', text: 'Zehn Jahre beim selben Verein.', rank: 'silver', area: 'team' },
   // Titel (frei bzw. Mannschaft)
-  { id: 'super1', label: 'Erster Pokal', text: 'Einen Supercup oder den Ligapokal gewinnen.', rank: 'silver', area: 'team', xp: 100 },
+  { id: 'super1', label: 'Erster Pokal', text: 'Einen Gipfelpokal oder den Auftaktpokal gewinnen.', rank: 'silver', area: 'team', xp: 100 },
   { id: 'jugend1', label: 'Nachwuchsmeister', text: 'Mit einer Jugendmannschaft einen Titel holen.', rank: 'silver', area: 'team', xp: 80 },
   { id: 'pokal1', label: 'Pokalsieger', text: 'Den Landespokal gewinnen.', rank: 'gold', xp: 250 },
   { id: 'meister1', label: 'Meister', text: 'Die Meisterschaft der 1. Liga gewinnen.', rank: 'gold', xp: 400 },
@@ -50,7 +50,7 @@ export const MILESTONES: MilestoneDef[] = [
   { id: 'uefa1', label: 'Europapokalsieger', text: 'Den Europa-Pokal gewinnen.', rank: 'platinum', xp: 600 },
   { id: 'ec1', label: 'Meister der Meister', text: 'Den Pokal der Landesmeister gewinnen.', rank: 'platinum', xp: 1000 },
   { id: 'ec2', label: 'Dynastie', text: 'Den Pokal der Landesmeister ein zweites Mal gewinnen.', rank: 'platinum', xp: 600, hidden: true },
-  { id: 'welt1', label: 'Weltspitze', text: 'Den Weltpokal oder das Klub-Weltturnier gewinnen.', rank: 'platinum', xp: 800 },
+  { id: 'welt1', label: 'Weltspitze', text: 'Den interkontinentalen Vereinstitel gewinnen (bestes Team der Welt).', rank: 'platinum', xp: 800 },
   // Training (Eigengewächse)
   { id: 'eigen1', label: 'Aus der eigenen Jugend', text: 'Ein Eigengewächs macht 15 Spiele in einer Saison.', rank: 'bronze', area: 'training' },
   { id: 'eigenNat', label: 'Nationalspieler aus dem Verein', text: 'Ein Eigengewächs spielt für die Nationalmannschaft.', rank: 'silver', area: 'training' },
