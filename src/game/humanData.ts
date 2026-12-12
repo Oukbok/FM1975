@@ -39,6 +39,8 @@ export interface HumanBundle {
    * Gilt nur, solange der Spieler bei diesem Verein ist. Fehlt = noch nicht nachgetragen (alte Stände).
    */
   known?: Record<string, string>;
+  /** Begleitete erste Saison: Co-Trainer-Hinweise (game/coachGuide.ts). Fehlt = keine Hinweise (alte Stände). */
+  guide?: import('./coachGuide').CoachGuideState;
 }
 
 /** Grundidee der Taktik eines Menschen (nur für den Verein `clubId`). */

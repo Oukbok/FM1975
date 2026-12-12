@@ -403,6 +403,11 @@ export interface AppSettings {
    * Alte Werte 'normal'/'gross'/'aus' liest `pressFreqOf` mit.
    */
   pressConf?: 'off' | 'occasional' | 'frequent' | 'normal' | 'gross' | 'aus';
+  /**
+   * Begleitete erste Saison (game/coachGuide.ts) – nur die Vorgabe für neue Spiele (Standard an).
+   * Im Spiel gilt der Wert je Manager (`game.humans[id].guide`).
+   */
+  coachGuide?: boolean;
   /** Spielbericht nach „Simulieren“: immer (Standard), nur Pokal/Europapokal oder nie (Ergebnis dann nur im Newscenter). */
   matchReport?: 'immer' | 'pokal' | 'nie';
   /** Zuletzt gewählte Spielart (Hauptknopf der Vorschau). */

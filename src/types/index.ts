@@ -2279,6 +2279,8 @@ export type Difficulty = 'easy' | 'normal' | 'hard';
 /** Gesammelte Optionen für ein neues Spiel (aus dem Erstellungs-Screen). */
 export interface NewGameOptions {
   managedClubId: string;
+  /** Begleitete erste Saison (game/coachGuide.ts); fehlt = an. App.tsx legt den Zustand an. */
+  coachGuide?: boolean;
   manager: ManagerProfile;
   difficulty: Difficulty;
   /** Realistische Kader (an) oder zufälligere Streuung (aus). */

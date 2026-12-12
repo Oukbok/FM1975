@@ -82,6 +82,11 @@ function ShowsTab({ s, set, inGame }: P) {
           : 'Wie oft dich die Presse vor und nach Spielen befragt. Vorgabe für neue Spiele, im Spiel jederzeit änderbar.'}>
           <Seg value={pressFreqOf(s.pressConf)} options={[['off', 'Aus'], ['occasional', 'Gelegentlich'], ['frequent', 'Häufig']]} onChange={(v) => set({ pressConf: v })} />
         </SetRow>
+        <SetRow title="Co-Trainer-Hinweise" note={inGame
+          ? 'Kurze Hinweise unten rechts, was gerade wichtig ist. Laufen bis zum Saisonende, gelten für diesen Spielstand.'
+          : 'Begleitete erste Saison: kurze Hinweise des Co-Trainers. Vorgabe für neue Spiele, im Spiel jederzeit änderbar.'}>
+          <Switch on={s.coachGuide !== false} onChange={(v) => set({ coachGuide: v })} />
+        </SetRow>
         <SetRow title="Transferfenster-Rückblick" note="Top-Transfers und eigene Transferbilanz nach jedem Fensterschluss.">
           <Switch on={s.transferWindowShow !== false} onChange={(v) => set({ transferWindowShow: v })} />
         </SetRow>

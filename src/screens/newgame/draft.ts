@@ -37,6 +37,8 @@ export interface NewGameDraft {
   realismScope: RealismScope;
   briefingAuto: boolean;
   briefingIntro: boolean;
+  /** Begleitete erste Saison (game/coachGuide.ts): Co-Trainer-Hinweise, Standard an. */
+  coachGuide: boolean;
   /** Starspieler (game/legendsGame.ts), Standard an. */
   legends: boolean;
   /** Hallenturniere (game/indoorMode.ts): historisch (Standard), halb historisch oder durchgängig. */
@@ -188,6 +190,7 @@ export function gameOptions(d: NewGameDraft): NewGameOptions {
     ...(d.futureRules ? {} : { futureRules: false }),
     ...(d.indoorMode && d.indoorMode !== 'historic' ? { indoorMode: d.indoorMode } : {}),
     ...(d.ironman ? { ironman: true } : {}),
+    ...(d.coachGuide ? {} : { coachGuide: false }),
     ...(d.startYear !== 1975 ? { startYear: d.startYear } : {}),
     ...(d.country !== 'ger' ? { country: d.country } : {}),
     ...((d.nationalOn || d.nationalOnly) && d.nationalTeam ? { nationalTeam: d.nationalTeam, ...(d.nationalSackable ? {} : { nationalSackable: false }) } : {}),
