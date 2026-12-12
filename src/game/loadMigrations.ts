@@ -3,6 +3,7 @@
 // (vorher inline in App.tsx). Reihenfolge ist verbindlich; jede Migration ist
 // idempotent. Genutzt von App.tsx (Laden) und tests/season-test.ts.
 // =============================================================================
+import { worldPoolBusy } from './worldPool';
 import { migrateManagerSkills } from './managerSkills/apply';
 import { retireLibero } from './liberoEra';
 import { refreshMarketValues } from '../engine/clubEconomy';
@@ -132,7 +133,9 @@ export function migrateMarketSpread(g: Game): void {
   g.mvSpread = 1;
 }
 
-export function prepareLoadedGame(g: Game): void {
+/** Geladenen Spielstand vorbereiten (Weltpool-Abgleich bei jeder Abfrage wie bisher, `worldPoolBusy`). */
+export function prepareLoadedGame(g: Game): void { worldPoolBusy(() => prepareLoadedGameInner(g)); }
+function prepareLoadedGameInner(g: Game): void {
   // Modul-Zustand des vorigen Spiels verwerfen; die Nachrüstungen/bind-Funktionen unten setzen die Werte dieses Spielstands.
   resetModuleState();
   bindGameIds(g); // IDs aus dem Spielstand (ältere Stände: Zähler ab 0, neues Format ohne Uhrzeit)

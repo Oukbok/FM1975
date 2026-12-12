@@ -35,9 +35,9 @@ import { isForeignId } from '../engine/world';
 import { unfoldedPotential } from '../engine/talent';
 import { staffEffectsOf } from './staffGame';
 import type { Game } from './state';
-import { ensureWorldPool, worldClubs, worldValue, WP_FIELD as W, type WorldClubInfo } from './worldPool';
+import { ensureWorldPool, worldClubs, worldClubsNow, worldValue, WP_FIELD as W, type WorldClubInfo, type WP } from './worldPool';
 import { scoutReport } from './scoutingGame';
-import { worldYouthPoolRows, worldYouthRev } from './worldYouth';
+import { isWorldYouthId, worldYouthPoolRow, worldYouthPoolRows, worldYouthRev } from './worldYouth';
 import { softBoostFor, softProfile, type SoftItem } from './scoutSoftware';
 import { areaMap } from './scoutAbroad';
 import { regionOfCountry } from '../data/scoutingProducts';
@@ -91,41 +91,50 @@ export function h01(s: string): number {
 
 let cache: { key: string; rows: PoolRow[]; clubs: Map<string, WorldClubInfo> } | null = null;
 /** Zwischenspeicher leeren (game/resetModuleState.ts; der Schlüssel kennt den Spielstand nicht). */
-export function clearPoolCache(): void { cache = null; }
+export function clearPoolCache(): void { cache = null; wpIndex = null; }
+
+const poolKey = (g: Game, wp: { p: unknown[]; next: number }) =>
+  `${g.calendar.currentDate}|${Object.keys(g.players).length}|${Object.keys(g.youthPlayers ?? {}).length}|${wp.p.length}|${wp.next}|${g.managedClubId}|${worldYouthRev(g)}`;
+
+/** Zeile eines vollen Spielers (Profi oder Jugend); null = steht nicht im Pool. */
+function fromPlayer(g: Game, p: Player, kind: PoolKind, year: number): PoolRow | null {
+  if (!p.clubId) return null;
+  if ((p as Player & { world?: boolean }).world) return null; // steht als Weltspieler im Pool
+  if (isForeignId(p.clubId) && p.clubId !== g.managedClubId) return null; // alte Europapokal-Kader: der Weltpool ersetzt sie
+  const info = clubFormOf(g, p.clubId);
+  return {
+    id: p.id, kind, name: p.fullName, clubId: p.clubId, country: info.country, level: info.level, nat: p.nationality || 'GER', face: p.face ?? '',
+    age: p.age, born: Number(p.dateOfBirth?.slice(0, 4)) || year - p.age, pos: p.naturalPosition, ov: p.overall,
+    pot: Math.max(p.overall, p.development ? unfoldedPotential(p) : p.overall),
+    value: p.contract?.transferValue ?? 0, youth: kind === 'youth' || p.age <= 18, foot: p.preferredFoot, height: p.height,
+    contractEnd: p.contract?.expiryDate, player: p,
+  };
+}
+
+/** Zeile eines Weltspielers (Tupel des Weltpools). */
+function fromWorld(w: WP, c: WorldClubInfo, year: number, startYear: number): PoolRow {
+  return {
+    id: w[W.id], kind: 'world', name: `${w[W.first]} ${w[W.last]}`, clubId: c.id, country: c.country, level: c.level, nat: w[W.nat], face: w[W.face],
+    age: startYear - w[W.born], born: w[W.born], pos: w[W.pos], ov: w[W.ov], pot: w[W.pot], value: worldValue(w, year), youth: !!w[W.youth],
+    foot: w[W.foot] === 1 ? 'left' : w[W.foot] === 2 ? 'both' : 'right', height: w[W.height],
+  };
+}
 
 /** Alle Spieler der Welt (Zwischenspeicher je Spieltag und Bestand). */
 export function poolRows(g: Game): { rows: PoolRow[]; clubs: Map<string, WorldClubInfo> } {
   const wp = ensureWorldPool(g);
-  const key = `${g.calendar.currentDate}|${Object.keys(g.players).length}|${Object.keys(g.youthPlayers ?? {}).length}|${wp.p.length}|${wp.next}|${g.managedClubId}|${worldYouthRev(g)}`;
+  const key = poolKey(g, wp);
   if (cache?.key === key) return cache;
   const year = Number(g.calendar.currentDate.slice(0, 4));
   const startYear = Number(g.season.slice(0, 4));
   const clubs = worldClubs(g);
   const rows: PoolRow[] = [];
-  const realInfo = (id: string) => clubFormOf(g, id);
-  const fromPlayer = (p: Player, kind: PoolKind): PoolRow | null => {
-    if (!p.clubId) return null;
-    if ((p as Player & { world?: boolean }).world) return null; // steht als Weltspieler im Pool
-    if (isForeignId(p.clubId) && p.clubId !== g.managedClubId) return null; // alte Europapokal-Kader: der Weltpool ersetzt sie
-    const info = realInfo(p.clubId);
-    return {
-      id: p.id, kind, name: p.fullName, clubId: p.clubId, country: info.country, level: info.level, nat: p.nationality || 'GER', face: p.face ?? '',
-      age: p.age, born: Number(p.dateOfBirth?.slice(0, 4)) || year - p.age, pos: p.naturalPosition, ov: p.overall,
-      pot: Math.max(p.overall, p.development ? unfoldedPotential(p) : p.overall),
-      value: p.contract?.transferValue ?? 0, youth: kind === 'youth' || p.age <= 18, foot: p.preferredFoot, height: p.height,
-      contractEnd: p.contract?.expiryDate, player: p,
-    };
-  };
-  for (const p of Object.values(g.players)) { const r = fromPlayer(p, 'pro'); if (r) rows.push(r); }
-  for (const p of Object.values(g.youthPlayers ?? {})) { const r = fromPlayer(p, 'youth'); if (r) rows.push(r); }
+  for (const p of Object.values(g.players)) { const r = fromPlayer(g, p, 'pro', year); if (r) rows.push(r); }
+  for (const p of Object.values(g.youthPlayers ?? {})) { const r = fromPlayer(g, p, 'youth', year); if (r) rows.push(r); }
   for (const w of wp.p) {
     const c = clubs.get(w[W.club]);
     if (!c) continue;
-    rows.push({
-      id: w[W.id], kind: 'world', name: `${w[W.first]} ${w[W.last]}`, clubId: c.id, country: c.country, level: c.level, nat: w[W.nat], face: w[W.face],
-      age: startYear - w[W.born], born: w[W.born], pos: w[W.pos], ov: w[W.ov], pot: w[W.pot], value: worldValue(w, year), youth: !!w[W.youth],
-      foot: w[W.foot] === 1 ? 'left' : w[W.foot] === 2 ? 'both' : 'right', height: w[W.height],
-    });
+    rows.push(fromWorld(w, c, year, startYear));
   }
   worldYouthPoolRows(g, clubs, year, rows); // Jugendmannschaften der Weltvereine (game/worldYouth.ts)
   cache = { key, rows, clubs };
@@ -134,12 +143,44 @@ export function poolRows(g: Game): { rows: PoolRow[]; clubs: Map<string, WorldCl
 
 // Zeilen nach ID (je Zwischenspeicher von poolRows einmal gebaut).
 const rowIndex = new WeakMap<PoolRow[], Map<string, PoolRow>>();
-/** Zeile des Spielerpools zu einer ID (undefined = nicht im Pool, z. B. vereinslos). */
+// Weltspieler nach ID (Leistung: einzelne Zeilen ohne den ganzen Pool). Gilt für genau dieses Array
+// in dieser Länge mit diesem Zähler – jede Aufnahme erhöht `next`, jede Entnahme ändert die Länge.
+let wpIndex: { arr: WP[]; len: number; next: number; m: Map<string, WP> } | null = null;
+function worldTupleOf(wp: { p: WP[]; next: number }, id: string): WP | undefined {
+  if (!wpIndex || wpIndex.arr !== wp.p || wpIndex.len !== wp.p.length || wpIndex.next !== wp.next) {
+    const m = new Map<string, WP>();
+    for (const w of wp.p) m.set(w[W.id], w); // letzte Fundstelle gewinnt wie in der Map über alle Zeilen
+    wpIndex = { arr: wp.p, len: wp.p.length, next: wp.next, m };
+  }
+  const w = wpIndex.m.get(id);
+  return w && w[W.id] === id ? w : undefined;
+}
+
+/**
+ * Zeile des Spielerpools zu einer ID (undefined = nicht im Pool, z. B. vereinslos). Gleiches Ergebnis
+ * wie die volle Liste von `poolRows`; liegt sie für den Tag nicht vor, wird nur diese eine Zeile
+ * gebaut (Leistung: Vorschau, Newscenter, Profile fragen einzelne fremde Spieler ab – vorher entstand
+ * dafür jeden Tag die Liste aller ≈ 50 000 Spieler der Welt). Reihenfolge wie dort: bei gleicher ID
+ * gewinnt die später gebaute Zeile (Weltjugend > Weltspieler > Jugend > Profis).
+ */
 export function poolRowOf(g: Game, id: string): PoolRow | undefined {
-  const rows = poolRows(g).rows;
-  let m = rowIndex.get(rows);
-  if (!m) { m = new Map(rows.map((r) => [r.id, r])); rowIndex.set(rows, m); }
-  return m.get(id);
+  const wp = ensureWorldPool(g);
+  if (cache && cache.key === poolKey(g, wp)) {
+    const rows = cache.rows;
+    let m = rowIndex.get(rows);
+    if (!m) { m = new Map(rows.map((r) => [r.id, r])); rowIndex.set(rows, m); }
+    return m.get(id);
+  }
+  const year = Number(g.calendar.currentDate.slice(0, 4));
+  let clubs: Map<string, WorldClubInfo> | undefined;
+  const clubsOf = () => (clubs ??= worldClubsNow(g));
+  if (isWorldYouthId(id)) { const r = worldYouthPoolRow(g, clubsOf(), year, id); if (r) return r; }
+  const w = worldTupleOf(wp, id);
+  if (w) { const c = clubsOf().get(w[W.club]); if (c) return fromWorld(w, c, year, Number(g.season.slice(0, 4))); }
+  const y = g.youthPlayers?.[id];
+  if (y) { const r = fromPlayer(g, y, 'youth', year); if (r) return r; }
+  const p = g.players[id];
+  return p ? fromPlayer(g, p, 'pro', year) ?? undefined : undefined;
 }
 
 /** Treffen deines Vereins mit diesem Verein in den letzten drei Jahren. */

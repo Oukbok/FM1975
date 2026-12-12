@@ -36,7 +36,7 @@ import { freezeWorldGone } from './formerPlayers';
 import { noteWorldRetirees } from './worldCoaches';
 import { FIXED_SHIRTS_FROM, numberSquad } from '../engine/shirtNumbers';
 import { worldSummerWindow, worldWinterWindow } from './worldTransfers';
-import { fallbackClub, isWorldYouthId, removeWorldYouth, syncWorldYouth, worldYouthClub, worldYouthEntry, worldYouthOf, worldYouthSeason, youthAsWP } from './worldYouth';
+import { fallbackClub, isWorldYouthId, removeWorldYouth, syncWorldYouth, worldYouthClub, worldYouthEntry, worldYouthOf, worldYouthRev, worldYouthSeason, youthAsWP } from './worldYouth';
 
 /** [id, Verein, Vorname, Nachname, Nation, Ethnie, Geburtsjahr, Position, Stärke, Potenzial, Fuß 0 r/1 l/2 b, Größe, Jugend 0/1, Rückennummer?] */
 export type WP = [string, string, string, string, string, string, number, Position, number, number, number, number, number, number?];
@@ -254,11 +254,33 @@ export function readWorldPool<T>(fn: () => T): T {
   try { return fn(); } finally { if (--readDepth === 0) readPool = null; }
 }
 
+// Abgleich je Aufgabe (Leistung, 12/2026): Die Oberfläche fragt beim Zeichnen einer Seite oft hunderte
+// Spieler ab (Kenntnis, Spannen, Marktwerte), jede Abfrage glich den ganzen Weltpool ab (≈ 10 ms).
+// Innerhalb derselben synchronen Aufgabe genügt ein Abgleich, solange sich der Pool nicht sichtbar
+// geändert hat (gleiches Array, Länge, Zähler, Weltjugend-Stand) und kein Spielablauf läuft
+// (`worldPoolBusy`: Tagesablauf, Saisonwechsel, Laden, Spielstart gleichen wie bisher jedes Mal ab).
+// Zurückgesetzt wird am Ende der Aufgabe (Microtask).
+let busy = 0;
+let tick: { g: Game; pool: WorldPool; arr: WP[]; len: number; next: number; yrev: string; clubs: Map<string, WorldClubInfo> } | null = null;
+let lastSyncClubs: Map<string, WorldClubInfo> | null = null;
+let tickReset = false;
+/** `fn` ändert den Spielstand (Tagesablauf u. ä.): darin wird der Weltpool bei jeder Abfrage abgeglichen. */
+export function worldPoolBusy<T>(fn: () => T): T {
+  busy++; tick = null;
+  try { return fn(); } finally { busy--; tick = null; }
+}
+
 /** Pool anlegen bzw. mit den aktuellen Vereinen abgleichen (fehlende Kader erzeugen, veraltete entfernen). */
 export function ensureWorldPool(g: Game): WorldPool {
   if (readDepth && readPool?.g === g && g.worldPool === readPool.pool) return readPool.pool;
+  const t = tick;
+  if (!busy && t && t.g === g && g.worldPool === t.pool && t.pool.p === t.arr && t.arr.length === t.len && t.pool.next === t.next && worldYouthRev(g) === t.yrev) return t.pool;
   const pool = syncWorldPool(g);
   if (readDepth) readPool = { g, pool };
+  if (!busy) {
+    tick = { g, pool, arr: pool.p, len: pool.p.length, next: pool.next, yrev: worldYouthRev(g), clubs: lastSyncClubs! };
+    if (!tickReset) { tickReset = true; queueMicrotask(() => { tick = null; tickReset = false; }); }
+  }
   return pool;
 }
 
@@ -297,7 +319,19 @@ function syncWorldPool(g: Game): WorldPool {
   if (fresh) startTopCalibration(pool, year);
   numberWorldPool(pool, year);
   syncWorldYouth(g, clubs, year); // Jugendmannschaften der Weltvereine
+  lastSyncClubs = clubs;
   return pool;
+}
+
+/**
+ * Vereine der Welt wie `worldClubs`, innerhalb derselben Aufgabe aus dem letzten Abgleich (Leistung:
+ * Einzelabfragen im Spielerpool, game/playerPool.ts `poolRowOf`). Gleiche Gültigkeit wie der Abgleich
+ * je Aufgabe in `ensureWorldPool`; im Tagesablauf immer frisch.
+ */
+export function worldClubsNow(g: Game): Map<string, WorldClubInfo> {
+  ensureWorldPool(g);
+  const t = tick;
+  return !busy && t && t.g === g ? t.clubs : worldClubs(g);
 }
 
 /** Nummer entfernen (Wechsel, neue klassische Saison): `numberWorldPool` vergibt dann eine neue. */
