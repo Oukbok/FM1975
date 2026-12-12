@@ -20,6 +20,7 @@ import { addResultToTour, tourRanking, type TourStat } from '../engine/indoor';
 import { isForeignId } from '../engine/world';
 import type { Game } from './state';
 import type { IndoorWinter } from './winterShared';
+import { tr } from '../i18n';
 
 // -----------------------------------------------------------------------------
 // Wertung: Schnitt (historisch, Standard) oder Platzierungspunkte (Option)
@@ -139,8 +140,8 @@ export function mastersBoard(g: Game, cur: IndoorWinter | undefined, wy: number,
   if (!cur) {
     const ph = indoorPhaseFor(g, wy);
     if (ph === 'none') return { mode: 'none', year: wy, rows: [], cut: 0, hint: mastersHintOff(wy, g), stage: 'before', scoring };
-    const pre = 'Die Hallensaison beginnt mit den Einladungen Anfang November.';
-    return { mode: ph === 'masters' ? 'masters' : 'season', year: wy, rows: [], cut: 0, stage: 'before', scoring, hint: ph === 'masters' ? `${pre} ${scoring === 'place' ? 'Danach bringt jedes Qualifikationsturnier Platzierungspunkte für das Hallenfinale.' : 'Danach zählt jedes Spiel der Qualifikationsturniere für das Hallenfinale.'}` : `${pre} ${mastersHintOff(wy, g)}` };
+    const pre = tr('Die Hallensaison beginnt mit den Einladungen Anfang November.');
+    return { mode: ph === 'masters' ? 'masters' : 'season', year: wy, rows: [], cut: 0, stage: 'before', scoring, hint: ph === 'masters' ? `${pre} ${tr(scoring === 'place' ? 'Danach bringt jedes Qualifikationsturnier Platzierungspunkte für das Hallenfinale.' : 'Danach zählt jedes Spiel der Qualifikationsturniere für das Hallenfinale.')}` : `${pre} ${tr(mastersHintOff(wy, g))}` };
   }
   if (cur.phase === 'none') return { mode: 'none', year: wy, rows: [], cut: 0, hint: mastersHintOff(wy, g), stage: 'before', scoring };
   const wins = winsOf(cur);

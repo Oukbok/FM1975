@@ -6,9 +6,13 @@ import { lastNameRefs, linkParts, nameIndex } from '../game/nameIndex';
 import { PlayerLink } from '../components/playerMenu/PlayerLink';
 import { ClubLink } from '../components/club/ClubLink';
 import { CountryName } from '../components/competition/CountryFlag';
+import { isGerman, lookupLines } from '../i18n';
+
+/** Gespeicherten deutschen Meldungstext in die Spielsprache (Zeile für Zeile, siehe lookupLines). */
+const localText = (s: string) => (isGerman() || !s ? s : lookupLines(s) ?? s);
 
 export function LinkedText({ g, text, people }: { g: Game; text: string | undefined; people?: Pick<Player, 'id' | 'lastName' | 'fullName'>[] }) {
-  const parts = useMemo(() => linkParts(g, text ?? '', people?.length ? lastNameRefs(people) : undefined), [g, text, people, g.calendar.currentDate]);
+  const parts = useMemo(() => linkParts(g, localText(text ?? ''), people?.length ? lastNameRefs(people) : undefined), [g, text, people, g.calendar.currentDate]);
   return (
     <>
       {parts.map((p, i) => typeof p === 'string'
