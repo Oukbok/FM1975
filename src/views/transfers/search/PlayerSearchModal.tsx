@@ -16,13 +16,14 @@ import { InfoTip } from '../../../ui/InfoTip';
 import { ATTR_DE } from '../../../components/player/shared';
 import { fmtPrice, fmtWage, wageHead } from '../../../ui/format';
 import Select from '../../../ui/Select';
+import { attrLabel } from '../../../data/attrNames';
 
 const POSITIONS: Position[] = ['TW', 'LIB', 'IV', 'LV', 'RV', 'DM', 'ZM', 'LM', 'RM', 'OM', 'LA', 'RA', 'HS', 'MS'];
 const GROUP_OPTS = [{ v: 'GK', l: 'Torwart (alle)' }, { v: 'DEF', l: 'Abwehr (alle)' }, { v: 'MID', l: 'Mittelfeld (alle)' }, { v: 'ATT', l: 'Angriff (alle)' }];
 const STARS = [0, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5];
 const VALUES = [0, 10_000, 25_000, 50_000, 100_000, 200_000, 350_000, 500_000, 750_000, 1_000_000, 1_500_000, 2_500_000, 5_000_000];
 const WAGES = [0, 250, 500, 1000, 1500, 2000, 3000, 4000, 6000, 8000, 12000, 20000];
-const ATTR_KEYS = (Object.keys(ATTR_DE) as AttributeKey[]).filter((k) => k !== 'fitness').sort((a, b) => ATTR_DE[a].localeCompare(ATTR_DE[b], 'de'));
+const ATTR_KEYS = (Object.keys(ATTR_DE) as AttributeKey[]).filter((k) => k !== 'fitness').sort((a, b) => attrLabel(a).localeCompare(attrLabel(b), 'de'));
 
 function Num({ v, min, max, onChange, label }: { v: number; min: number; max: number; onChange: (v: number) => void; label: string }) {
   return <input type="number" className="ps-num" aria-label={label} min={min} max={max} value={v}
@@ -166,9 +167,9 @@ export function PlayerSearchModal({ g, initial, onSearch, onClose }: {
                 <div key={i} className="ps-attr">
                   <Select value={a?.k ?? ''} onChange={(v) => setAttr(i, v as AttributeKey | '')}>
                     <option value="">{a ? 'entfernen' : 'Fähigkeit wählen …'}</option>
-                    {ATTR_KEYS.map((k) => <option key={k} value={k}>{ATTR_DE[k]}</option>)}
+                    {ATTR_KEYS.map((k) => <option key={k} value={k}>{attrLabel(k)}</option>)}
                   </Select>
-                  {a ? <Num label={`${ATTR_DE[a.k]} min.`} v={a.min} min={1} max={99} onChange={(v) => setAttr(i, a.k, v)} /> : <span className="ps-hint">Min. Wert</span>}
+                  {a ? <Num label={`${attrLabel(a.k)} min.`} v={a.min} min={1} max={99} onChange={(v) => setAttr(i, a.k, v)} /> : <span className="ps-hint">Min. Wert</span>}
                 </div>
               ))}
               <div className="ps-hint">Bis zu vier Fähigkeiten mit Mindestwert – wie im Spielerprofil angezeigt.</div>

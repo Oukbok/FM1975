@@ -1,4 +1,5 @@
 import { leagueName } from '../data/leagueNames';
+import { worldPoolBusy } from './worldPool';
 import { returnAllYouthCalls } from './youthCall';
 import { retireLibero } from './liberoEra';
 import { rescueLegends } from './legendsGame';
@@ -141,7 +142,9 @@ export function finalOrder(g: Game, divId: string): string[] {
   return d ? d.table.rows.map((r) => r.clubId).filter((id) => !isForeignId(id)) : [];
 }
 
-export function startNextSeason(g: Game): void {
+/** Saisonwechsel (Weltpool-Abgleich bei jeder Abfrage wie bisher, game/worldPool.ts `worldPoolBusy`). */
+export function startNextSeason(g: Game): void { worldPoolBusy(() => startNextSeasonInner(g)); }
+function startNextSeasonInner(g: Game): void {
   bindGameIds(g); // IDs aus diesem Spielstand (engine/idSeq.ts)
   // Abstieg aus der untersten Liga: Spielende (kein Saisonwechsel) bzw. Vereinswechsel vormerken (game/relegationGame.ts).
   if (relegationSeasonEnd(g)) return;

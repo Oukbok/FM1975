@@ -250,7 +250,7 @@ function bookMatches(g: Game, matches: NtMatch[], squads: Record<string, string[
             inj.told = true;
             pushMessage(personOf(g).messages, makeMessage({
               date: today, category: 'injury', from: 'Mannschaftsarzt', subject: `${p.fullName} verletzt von der Nationalmannschaft zurück`,
-              shortText: `${inj.description}, ${inj.totalDays} Tage`, bodyText: `${p.fullName} hat sich beim Länderspiel ${natName(m.a)} – ${natName(m.b)} verletzt: ${inj.description}. Ausfallzeit etwa ${inj.totalDays} Tage.`,
+              shortText: `${inj.description}, ${inj.totalDays === 1 ? '1 Tag' : `${inj.totalDays} Tage`}`, bodyText: `${p.fullName} hat sich beim Länderspiel ${natName(m.a)} – ${natName(m.b)} verletzt: ${inj.description}. Ausfallzeit etwa ${inj.totalDays === 1 ? '1 Tag' : `${inj.totalDays} Tage`}.`,
             }));
           }
         }

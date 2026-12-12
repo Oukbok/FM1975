@@ -259,6 +259,10 @@ export async function saveGame<T>(slot: string, meta: Omit<SaveMeta, 'slot' | 's
 
 /** Lädt einen kompletten Speicherstand (Meta + Spielzustand). */
 export async function loadGame<T>(slot: string): Promise<SaveSlot<T> | null> {
+  // Gerade aus einer Vorlage kopiert: dasselbe Objekt statt erneut lesen und parsen (Leistung, 12/2026).
+  const fresh = justImported;
+  justImported = null;
+  if (fresh && fresh.slot === slot) return fresh.payload as SaveSlot<T>;
   if (backend) {
     try {
       const json = await backend.get(slot);
@@ -397,6 +401,8 @@ export interface AppSettings {
   transferWindowShow?: boolean;
   /** Vorschau „Nächstes Spiel“ vor jedem eigenen Spiel (screens/prematch/; Standard an). */
   prematchScreen?: boolean;
+  /** Gegnerbericht vor jedem eigenen Pflichtspiel, danach zur Aufstellung (screens/prematch/OppReportWindow.tsx; Standard an). */
+  oppReportFirst?: boolean;
   /**
    * Häufigkeit der Pressekonferenzen/Interviews – nur die Vorgabe für neue Spiele (Startbildschirm).
    * Im Spiel gilt der Wert je Manager (`game.humans[id].pressFreq`, game/pressConf/freq.ts).
@@ -483,6 +489,8 @@ export interface BuiltinSave {
   file: string; name: string; clubName: string; season: string; gameDate: string; note?: string;
   /** Dieselbe Datei in Stücken (Pfade unter saves/), vom Build erzeugt: live fehlt die ganze Datei (25-MiB-Grenze). */
   parts?: string[];
+  /** Dieselbe Vorlage als gzip-JSON (vom Build erzeugt, Pfad unter saves/): lädt viel schneller als lz-string. */
+  gz?: string;
   /** Erzeugungstag der Vorlage (YYYY-MM-DD); ältere Kopien im Speicher gelten als veraltet. */
   generated?: string;
 }
@@ -520,8 +528,28 @@ export async function fetchBuiltinSavesStatus(): Promise<{ list: BuiltinSave[]; 
   return list ? { list, missing: null } : { list: [], missing: 'unreachable' };
 }
 
+/**
+ * JSON einer Vorlage aus der gzip-Fassung (Leistung 12/2026: lz-string auszupacken kostete 3–4 s).
+ * null = keine gzip-Fassung oder der Browser kann sie nicht auspacken → Rückfall auf die .txt.
+ * Hat ein Zwischenserver die Datei schon ausgepackt geliefert, ist sie bereits JSON.
+ */
+async function fetchBuiltinGzip(b: BuiltinSave): Promise<string | null> {
+  if (!b.gz) return null;
+  try {
+    const r = await fetch(`saves/${b.gz}`, { cache: 'no-cache' });
+    if (!r.ok) return null;
+    const buf = new Uint8Array(await r.arrayBuffer());
+    if (buf[0] !== 0x1f || buf[1] !== 0x8b) return new TextDecoder().decode(buf);
+    if (typeof DecompressionStream === 'undefined') return null;
+    const stream = new Blob([buf]).stream().pipeThrough(new DecompressionStream('gzip'));
+    return await new Response(stream).text();
+  } catch { return null; }
+}
+
 /** Text einer Vorlage: erst die ganze Datei (lokal), bei 404 die Stücke (live, 25-MiB-Grenze je Datei). */
 async function fetchBuiltinText(b: BuiltinSave): Promise<string> {
+  const gz = await fetchBuiltinGzip(b);
+  if (gz) return gz;
   const r = await fetch(`saves/${b.file}`, { cache: 'no-cache' });
   if (r.ok) return r.text();
   if (!b.parts?.length) throw new Error(`Vorlage ${b.file} nicht gefunden`);
@@ -553,6 +581,9 @@ export async function pruneBuiltinSlots(): Promise<string[]> {
   return gone;
 }
 
+/** Zuletzt kopierte Vorlage (ein Mal von `loadGame` übernommen, sonst verworfen). */
+let justImported: { slot: string; payload: SaveSlot<unknown> } | null = null;
+
 /** Kopiert eine Vorlage in einen Slot („vorlage-…“) und liefert den Slot-Schlüssel. */
 export async function importBuiltinSave(b: BuiltinSave): Promise<string> {
   const raw = await fetchBuiltinText(b);
@@ -568,5 +599,6 @@ export async function importBuiltinSave(b: BuiltinSave): Promise<string> {
     if (!idx.includes(slot)) writeIndex([...idx, slot]);
   }
   cache().set(slot, payload.meta);
+  justImported = { slot, payload };
   return slot;
 }

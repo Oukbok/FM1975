@@ -16,10 +16,11 @@ import type { RatingResult } from '../../engine/development';
 import type { RatingEvent } from '../../engine/ratingEvents';
 import type { AppSettings } from '../../engine/save';
 import type { Game } from '../../game/state';
-import { ATTRIBUTE_LABELS_DE, type Player, type Position } from '../../types';
+import { type Player, type Position } from '../../types';
 import { fmtDateFull } from '../../ui/format';
 import { SpeedButtons } from '../match/board/OptionsBox';
 import type { TextSpeed } from '../match/useTicker';
+import { attrLabel } from '../../data/attrNames';
 
 const sgn = (d: number) => (d > 0 ? `+${d}` : d < 0 ? `−${-d}` : '±0');
 const cls = (d: number) => (d > 0 ? 'up' : d < 0 ? 'down' : 'flat');
@@ -48,7 +49,7 @@ function Stamp({ e, i }: { e: RatingEvent; i: number }) {
       <div className="rs-fx">
         {e.fx.map(([k, o, d]) => (
           <div key={k} className="rs-fx-row">
-            <span className="rs-fx-n">{ATTRIBUTE_LABELS_DE[k]}</span>
+            <span className="rs-fx-n">{attrLabel(k)}</span>
             <span className="rs-fx-v">{o} <i>→</i> <b>{o + d}</b></span>
             <span className={`rs-fx-d ${cls(d)}`}>{sgn(d)}</span>
           </div>
@@ -70,7 +71,7 @@ function Stage({ row, g }: { row: Row; g: Game }) {
   ].filter(Boolean).join(' · ');
   const all = row.events.flatMap((e) => e.fx);
   const ups = all.filter(([, , d]) => d > 0), downs = all.filter(([, , d]) => d < 0);
-  const list = (xs: typeof all) => xs.map(([k, , d]) => `${ATTRIBUTE_LABELS_DE[k]} ${sgn(d)}`).join(' · ');
+  const list = (xs: typeof all) => xs.map(([k, , d]) => `${attrLabel(k)} ${sgn(d)}`).join(' · ');
   const d = row.r.newOverall - row.r.oldOverall;
   return (
     <div className="rs-stage" key={row.r.playerId}>

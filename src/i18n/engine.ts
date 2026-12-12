@@ -28,24 +28,28 @@ export interface Catalog {
 }
 
 const HOLE = /\{(\d+)\}/g;
+/** Lücken im Schlüssel: {0} … oder benannt wie in Datenvorlagen ({club}, {year}). */
+const KEY_HOLE = /\{(\d+|[a-z][A-Za-z]*)\}/g;
+const HAS_KEY_HOLE = /\{(\d+|[a-z][A-Za-z]*)\}/;
 const WORD = /[A-Za-zÄÖÜäöüßÀ-ÿ]{3,}/g;
 export const norm = (s: string) => s.replace(/\s+/g, ' ').trim();
 const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
 function compile(key: string, out: string): Pattern | null {
-  const parts = key.split(HOLE); // [lit, idx, lit, idx, lit …]
+  const parts = key.split(KEY_HOLE); // [lit, name, lit, name, lit …]
   let src = '^';
   let lit = 0;
   let holes = 0;
-  const order: number[] = [];
+  const order: string[] = [];
   for (let i = 0; i < parts.length; i++) {
     if (i % 2 === 0) { src += esc(parts[i]); lit += parts[i].trim().length; }
-    else { src += '(.+?)'; holes++; order.push(Number(parts[i])); }
+    else { src += '(.+?)'; holes++; order.push(parts[i]); }
   }
   if (!holes) return null;
-  // Ausgabe: {n} bezieht sich auf die n-te Lücke im Schlüssel (nicht auf die Reihenfolge).
-  const map = new Map(order.map((n, i) => [n, i]));
-  const o = out.replace(HOLE, (m, n) => (map.has(Number(n)) ? `{${map.get(Number(n))}}` : m));
+  // Ausgabe: {n}/{name} bezieht sich auf die gleichnamige Lücke im Schlüssel (nicht auf die Reihenfolge).
+  const map = new Map<string, number>();
+  order.forEach((n, i) => { if (!map.has(n)) map.set(n, i); });
+  const o = out.replace(KEY_HOLE, (m, n) => (map.has(n) ? `{${map.get(n)}}` : m));
   return { re: new RegExp(src + '$', 's'), out: o, lit, holes };
 }
 
@@ -58,10 +62,11 @@ export function buildCatalog(dicts: Dict[]): Catalog {
       if (!v) continue;
       const k = norm(k0);
       if (!k) continue;
-      if (!/\{\d+\}/.test(k)) { exact.set(k, v); continue; }
+      if (!HAS_KEY_HOLE.test(k)) { exact.set(k, v); continue; }
+      exact.set(k, v); // auch die Vorlage selbst (vor dem Einsetzen) wörtlich
       const p = compile(k, v);
       if (!p) continue;
-      const words = k.replace(HOLE, ' ').match(WORD);
+      const words = k.replace(KEY_HOLE, ' ').match(WORD);
       if (!words) { if (p.holes <= 3) generic.push(p); continue; }
       const w = words.reduce((a, b) => (b.length > a.length ? b : a)).toLowerCase();
       const list = byWord.get(w) ?? [];
@@ -79,8 +84,11 @@ const PARTICLE = new Set(['von', 'van', 'der', 'den', 'des', 'del', 'della', 'do
 const LOWER_WORD = /(^|[^A-Za-zÄÖÜäöüßÀ-ÿ])([a-zäöüß][a-zäöüßà-ÿ]{2,})/g;
 
 /** Unübersetzter eingesetzter Teil, der nach deutschem Fließtext aussieht (klein geschriebene Wörter)? */
+// Englische Füllwörter in schon übersetzten Teilen (z. B. „Finishing and Vision“) sind kein Deutsch.
+const EN_SMALL = new Set(['and', 'the', 'for', 'with', 'from', 'per', 'yrs', 'min', 'max', 'pts', 'not', 'now', 'all', 'one']);
+
 function looksLikeProse(v: string): boolean {
-  for (const m of v.matchAll(LOWER_WORD)) if (!PARTICLE.has(m[2])) return true;
+  for (const m of v.matchAll(LOWER_WORD)) if (!PARTICLE.has(m[2]) && !EN_SMALL.has(m[2])) return true;
   return false;
 }
 

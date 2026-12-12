@@ -163,7 +163,7 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
                 <svg viewBox="0 0 24 24" width="45" height="45"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
               )}
             </span>
-            <span className="hd-continue-txt"><span className="hd-continue-lbl">{hdrBtnLabel}</span></span>
+            <span className="hd-continue-txt"><span className="hd-continue-lbl" data-tx="season">{hdrBtnLabel}</span></span>
           </button>
         )}
       </div>

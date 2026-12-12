@@ -11,6 +11,7 @@ import { structureProblems, structureLine } from './simStructure';
 import { awardsOf } from '../src/game/seasonAwardsGame';
 import { AWARD_CATS } from '../src/engine/seasonAwards';
 import { createNewGame } from '../src/game/newGame';
+import { realismOptions } from '../src/game/realism';
 import { seasonStartYear } from '../src/data/timeline';
 import { headCoachNow, headCoachRows } from '../src/game/headCoaches';
 import { quickHire } from '../src/game/trainerTeam';
@@ -60,6 +61,7 @@ const g: Game = createNewGame({
   difficulty: 'normal' as any, realisticSquads: true, injuriesEnabled: true, speedMs: 300,
   legends: process.env.LEG !== '0', // LEG=0: ohne Ausnahmetalente (Vergleich)
   ...(process.env.START ? { startYear: Number(process.env.START) } : {}), // START=1995: anderes Startjahr
+  ...(process.env.REALISM ? realismOptions(process.env.REALISM as any, 'both') : {}), // REALISM=historic|standard|free: wie im Assistenten
 });
 
 (g as any).simAutoManage = true; // eigener Verein wird wie ein KI-Verein gepflegt
@@ -277,7 +279,23 @@ function worldLoanStat(game: Game): string {
   return `${n} (Ausland ${Math.round(cross / Math.max(1, n) * 100)} %)`;
 }
 
+/** Leihstand am 1.2. (Mitte der Saison): Leihspieler in den Kadern der Spielerliga (rein) und von dort verliehene Spieler (raus). */
+let loanMid = '';
+function loanSnapshot(game: Game) {
+  const lc = leagueClubs(game);
+  const ids = new Set(lc.map((c) => c.id));
+  const inC = lc.map((c) => c.playerIds.filter((id) => game.players[id]?.loan).length);
+  const ins = lc.flatMap((c) => c.playerIds.map((id) => game.players[id]).filter((p) => p?.loan));
+  const outs = Object.values(game.players).filter((p) => p.loan && ids.has(p.loan.fromClubId));
+  const outC = lc.map((c) => outs.filter((p) => p.loan!.fromClubId === c.id).length).sort((a, b) => a - b);
+  const fromAbroad = ins.filter((p) => !ids.has(p.loan!.fromClubId)).length;
+  const n = Math.max(1, lc.length);
+  const age = (xs: { age: number }[]) => (xs.reduce((a, p) => a + p.age, 0) / Math.max(1, xs.length)).toFixed(1);
+  loanMid = `LEIHSTAND 1.2. rein ${ins.length} (Ø ${(ins.length / n).toFixed(1)}/Verein, max ${Math.max(0, ...inC)}, von außerhalb der Liga ${fromAbroad}, Alter Ø ${age(ins)}) | raus ${outs.length} (Ø ${(outs.length / n).toFixed(1)}/Verein, ${outC[0] ?? 0}–${outC[outC.length - 1] ?? 0}, Alter Ø ${age(outs)}, mit Kaufpflicht ${outs.filter((p) => p.loan!.deal?.obligation).length})`;
+}
+
 function aiReport(game: Game) {
+  if (loanMid) { console.log(`   ${loanMid}`); loanMid = ''; }
   const now = aiSnap(game);
   if (aiPrev) {
     const prev = aiPrev;
@@ -479,6 +497,7 @@ for (let s = 0; s < seasons; s++) {
     if (process.env.SPEED) { const t0 = performance.now(); processDay(g, HEADLESS_UI); speedNote(performance.now() - t0); }
     else processDay(g, HEADLESS_UI);
     campAfter(g);
+    if (process.env.AI && g.calendar.currentDate.endsWith('-02-01')) loanSnapshot(g);
     if (process.env.KABINE) kabineTrack(g);
     if (process.env.BAL && /-(11|03)-15$/.test(g.calendar.currentDate)) bal.injSnap.push(leaguePlayers(g).filter((p) => p.injury).length);
     if (++guard > 1000) throw new Error('Saison endet nicht');
@@ -537,17 +556,28 @@ function saveSize(g: Game) { const j = JSON.stringify(g); console.log(`Spielstan
  * Vorlagen/Spielstände tragen einen normalen fiktiven Managernamen statt „Sim“ (Wunsch Pascal: der eigene
  * Trainer heißt in den Vorlagen nicht „Sim“). Die Simulation selbst läuft unverändert mit „Sim“.
  */
-const TEMPLATE_MANAGER = 'Felix Morgenroth';
+// Als Funktion (nicht const): renameManager läuft schon in der Saisonschleife oben, vor dieser Zeile –
+// eine const wäre dort im Bündel noch undefined und löschte den Namen („undefined Lorenz“, 12/2026).
+function templateManager(): string { return process.env.MANAGER_NAME || 'Felix Morgenroth'; }
 function renameManager(game: Game): void {
   const walk = (o: Record<string, unknown>) => {
     for (const k of Object.keys(o)) {
       const v = o[k];
-      if (v === 'Sim') o[k] = TEMPLATE_MANAGER;
-      else if (typeof v === 'string') { if (v.includes(' Sim')) o[k] = v.replace(/(, |\(r\) )Sim([!,])/g, `$1${TEMPLATE_MANAGER}$2`); }
+      if (v === 'Sim') o[k] = templateManager();
+      else if (typeof v === 'string') { if (v.includes(' Sim')) o[k] = v.replace(/(, |\(r\) )Sim([!,])/g, `$1${templateManager()}$2`); }
       else if (v && typeof v === 'object') walk(v as Record<string, unknown>);
     }
   };
   walk(game as unknown as Record<string, unknown>);
+  // Eigene Person im Privatleben: Vor- und Nachname wie der Manager, Familie mit demselben Nachnamen.
+  const st = (game as any).private;
+  const self = st?.persons?.[st.selfId];
+  if (self) {
+    const [first, ...rest] = templateManager().split(' ');
+    const oldLast = self.last, last = rest.join(' ') || oldLast;
+    self.first = first;
+    for (const p of Object.values(st.persons) as { last: string }[]) if (p.last === oldLast) p.last = last;
+  }
 }
 async function writeTemplate(game: Game, file: string): Promise<void> {
   const { compressToUTF16 } = await import('lz-string');
@@ -562,7 +592,7 @@ async function writeTemplate(game: Game, file: string): Promise<void> {
   }
   renameManager(copy);
   const my = copy.clubs[copy.managedClubId];
-  const meta = { slot: 'sim', name: 'Simulation', managerName: TEMPLATE_MANAGER, clubName: my.name, clubId: my.id, season: copy.season, gameDate: copy.calendar.currentDate, savedAt: new Date().toISOString(), version: (await import('../src/engine/save')).SAVE_VERSION };
+  const meta = { slot: 'sim', name: 'Simulation', managerName: templateManager(), clubName: my.name, clubId: my.id, season: copy.season, gameDate: copy.calendar.currentDate, savedAt: new Date().toISOString(), version: (await import('../src/engine/save')).SAVE_VERSION };
   writeFileSync(file, 'LZ1:' + compressToUTF16(JSON.stringify({ meta, game: copy })));
   console.log('Vorlage geschrieben:', file, copy.season, copy.calendar.currentDate);
 }
@@ -592,7 +622,7 @@ if (process.env.DUMP) {
     offerFreeSlots(g);
   }
   renameManager(g); // Spielstand für die Oberfläche: fiktiver Managername statt „Sim“
-  const meta = { slot: 'sim', name: 'Simulation', managerName: TEMPLATE_MANAGER, clubName: my.name, clubId: my.id, season: g.season, gameDate: g.calendar.currentDate, savedAt: new Date().toISOString(), version: (await import('../src/engine/save')).SAVE_VERSION };
+  const meta = { slot: 'sim', name: 'Simulation', managerName: templateManager(), clubName: my.name, clubId: my.id, season: g.season, gameDate: g.calendar.currentDate, savedAt: new Date().toISOString(), version: (await import('../src/engine/save')).SAVE_VERSION };
   writeFileSync(process.env.DUMP, 'LZ1:' + compressToUTF16(JSON.stringify({ meta, game: g })));
   console.log('Spielstand geschrieben:', process.env.DUMP);
 }

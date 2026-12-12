@@ -15,7 +15,6 @@ import { rankedPositions, setTrainingPosition, skillOf, skillTier, TIER_DE, TRAI
 import { Game } from '../../../game/state';
 import { MAX_FOERDER, setFoerder } from '../../../game/staffGame';
 import { trainingTargets } from '../../../components/player/profileData';
-import { ATTR_DE } from '../../../components/player/shared';
 import { DashBox, DashPage } from '../../../ui/DashPage';
 import { InfoTip } from '../../../ui/InfoTip';
 import { ScoutStarBar, ScoutStars, squadOf } from '../../shared';
@@ -24,6 +23,7 @@ import { byPosition } from './model';
 import PosBadge from '../../../components/PosBadge';
 import Select from '../../../ui/Select';
 import { clubMgmt } from '../../../game/clubMgmt';
+import { attrLabel } from '../../../data/attrNames';
 
 const GROUPS: { id: PositionGroup | 'all'; label: string }[] = [
   { id: 'all', label: 'Alle Spieler' }, { id: 'GK', label: 'Torhüter' }, { id: 'DEF', label: 'Abwehr' },
@@ -40,7 +40,7 @@ export function PlayersTab({ g, refresh }: { g: Game; refresh: () => void }) {
   const all = squadOf(g);
   const foerder = clubMgmt(g).foerderSpieler ?? [];
   const training = all.filter((p) => p.positionSkill?.train);
-  const focus = all[0] ? [...trainingTargets(g, all.find((p) => p.naturalPosition !== 'TW') ?? all[0])].slice(0, 6).map((k) => ATTR_DE[k]) : [];
+  const focus = all[0] ? [...trainingTargets(g, all.find((p) => p.naturalPosition !== 'TW') ?? all[0])].slice(0, 6).map((k) => attrLabel(k)) : [];
 
   const setTarget = (p: Player, v: string) => { setTrainingPosition(p, v ? (v as Position) : null, today); refresh(); };
   const toggleFoerder = (id: string) => {

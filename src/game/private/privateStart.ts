@@ -7,6 +7,7 @@ import { makeMessage, pushMessage } from '../../engine/messages';
 import { storyById } from '../../data/privateLife';
 import { ensureCareer } from '../careerState';
 import { ageOn, clamp, ensurePrivate } from './privateState';
+import { t, tr } from '../../i18n';
 import { personOf } from '../person';
 
 export function storyText(g: Game, id: string | undefined): { title: string; text: string } | null {
@@ -16,9 +17,10 @@ export function storyText(g: Game, id: string | undefined): { title: string; tex
   const st = ensurePrivate(g);
   const self = st.persons[st.selfId];
   const age = ageOn(self.birth, g.calendar.currentDate);
-  const text = s.text.replace(/\{club\}/g, club?.name ?? 'dem Verein').replace(/\{city\}/g, club?.city ?? 'der Stadt')
+  // Vorlage zuerst übersetzen (Wörterbuch kennt die Platzhalter), dann einsetzen.
+  const text = tr(s.text).replace(/\{club\}/g, club?.name ?? t('dem Verein')).replace(/\{city\}/g, club?.city ?? t('der Stadt'))
     .replace(/\{name\}/g, self.first).replace(/\{year\}/g, g.calendar.currentDate.slice(0, 4)).replace(/\{age\}/g, String(age));
-  return { title: s.title, text };
+  return { title: tr(s.title), text };
 }
 
 export function startPrivateLife(g: Game): void {

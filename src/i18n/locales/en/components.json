@@ -541,7 +541,7 @@
 "Ärmel getauscht": "Sleeves swapped",
 "Zufällig": "Random",
 "Zurücksetzen": "Reset",
-"Form": "Shape",
+"Form": "Form",
 "Schnitt": "Cut",
 "Muster": "Pattern",
 "Vorlagen": "Templates",
@@ -1944,5 +1944,8 @@
 "Sein Berater am Telefon": "His agent on the phone",
 "{0} am Telefon": "{0} on the phone",
 "Warum nicht": "Why not",
-"Mit mehr Ruf öffnen sich solche Türen.": "With more reputation, doors like these open."
+"Mit mehr Ruf öffnen sich solche Türen.": "With more reputation, doors like these open.",
+"Form@kit": "Shape",
+"Übersicht@attr": "Vision",
+"Abschluss@attr": "Finishing"
 }

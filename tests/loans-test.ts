@@ -12,6 +12,8 @@ import { expectedRole, loanStats, type LoanTerms } from '../src/engine/loanDeal'
 import { resolveLineup } from '../src/engine/match/team';
 import { loanCandidates } from '../src/game/aiLoans';
 import { aiLoansDaily } from '../src/game/aiLoans';
+import { borrowFromWorld, loanInTarget, worldParentSeasonEnd } from '../src/game/aiLoansIn';
+import { WP_FIELD } from '../src/game/worldPool';
 import { lendToWorld, loanDestMix, worldLoanCtx, worldLoanMatchday, worldLoanTaker } from '../src/game/aiLoansWorld';
 import { worldSquadPreview } from '../src/game/worldPool';
 import { contractClausesDaily } from '../src/game/playerWishesGame';
@@ -316,6 +318,54 @@ let gA: Game;
     aiLoansDaily(g, '2011-06-29', rr);
     ok(!p.loan && p.clubId === lender.id && lender.playerIds.includes(p.id), 'Saisonende: zurück beim Stammverein');
     ok(!!p.history?.stations?.some((s) => s.clubId === dest.id), 'Station beim Leihverein in der Historie');
+  }
+}
+
+// 10) Ausleihen aus der Welt, englische Ligaregel, Angebote von Weltvereinen ------
+{
+  ok(loanInTarget(1978, 'Deutschland') < 0.05 && loanInTarget(2018, 'Deutschland') > 1 && loanInTarget(2018, 'Italien') > loanInTarget(2018, 'Deutschland'),
+    'Soll Leihspieler aus der Welt: 70er fast keine, heute über einer je Verein, Italien mehr als Deutschland');
+  const g = fresh(1975);
+  g.calendar.currentDate = '1975-07-27';
+  const before = new Set(Object.keys(g.players));
+  const n = borrowFromWorld(g, '1975-07-27', () => 0);
+  const got = Object.values(g.players).filter((x) => x.loan?.world && !before.has(x.id));
+  const p = got[0];
+  const holder = p ? g.clubs[p.clubId] : undefined;
+  ok(n > 0 && !!p && !!holder?.playerIds.includes(p.id) && !g.worldPool!.p.some((w) => w[WP_FIELD.id] === p.id),
+    `Ausgeliehen aus der Welt: ${n} Spieler (z. B. ${p?.fullName}, ${p?.age} J., bei ${holder?.name}), im Kader und nicht mehr im Weltpool`);
+  if (p && holder) {
+    const name = p.fullName, parent = p.loan!.fromClubId;
+    const [back] = worldParentSeasonEnd(g, '1976-06-30', () => false);
+    ok(back >= 1 && !g.players[p.id] && !holder.playerIds.includes(p.id) && g.worldPool!.p.some((w) => w[WP_FIELD.club] === parent && `${w[WP_FIELD.first]} ${w[WP_FIELD.last]}`.trim() === name),
+      'Saisonende: zurück beim Weltverein (wieder Weltspieler)');
+  }
+  ok(!loanRulesFor(1995, 'eng').sameLeague && loanRulesFor(2005, 'eng').sameLeague && loanRulesFor(1995, 'ger').sameLeague, 'England: Leihen innerhalb der Liga erst ab 2003');
+  const ge = fresh(1990);
+  ge.homeCountry = 'eng';
+  const [a, b] = otherClubs(ge);
+  const young = squad(ge, a.id).sort((x, y) => x.age - y.age)[0];
+  ok(!!loanLimitBlocker(ge, young, a, b), 'England 1990: Leihe zwischen zwei Vereinen derselben Liga gesperrt');
+
+  // Angebote von Weltvereinen für deine Leihliste (2. Liga, Ausland).
+  const gw = fresh(2010);
+  const own = gw.clubs[gw.managedClubId];
+  for (const x of squad(gw, own.id).sort((x, y) => x.overall - y.overall).slice(0, 4)) toggleLoanListed(gw, x.id);
+  let offer: ReturnType<typeof incomingOffers>[number] | undefined;
+  for (let d = Date.UTC(2010, 6, 1); d <= Date.UTC(2010, 7, 24) && !offer; d += 86400000) {
+    const day = new Date(d).toISOString().slice(0, 10);
+    gw.calendar.currentDate = day;
+    loanMarketDaily(gw, day);
+    for (const o of incomingOffers(gw)) {
+      if (o.kind === 'loan' && Number(o.msg.eventRef?.data?.world ?? 0) === 1) offer = o;
+      else if (o.kind === 'loan') answerIncoming(gw, o.msg, 'nein');
+    }
+  }
+  ok(!!offer && offer.clubName !== 'Interessent', `Leihangebot eines Weltvereins für deine Leihliste (${offer?.clubName})`);
+  if (offer?.player) {
+    const pl = offer.player;
+    answerIncoming(gw, offer.msg, 'leihen');
+    ok(!!pl.loan && pl.loan.fromClubId === own.id && !gw.clubs[pl.clubId] && !own.playerIds.includes(pl.id), 'Angenommen: beim Weltverein, Vertrag bleibt bei dir');
   }
 }
 

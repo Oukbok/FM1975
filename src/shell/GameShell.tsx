@@ -35,6 +35,7 @@ import { setViewMode, useViewMode } from './viewMode';
 import { activeJob, nationalJob } from '../game/national/nationalJob';
 import { isNationalOnly } from '../game/national/nationalOnly';
 import { natName } from '../game/national/nationalGame';
+import { reportSeen } from '../game/oppReport';
 import { nationAccent } from '../views/national/natColors';
 import { PopupLayer } from './PopupLayer';
 import { ScreenRouter } from './ScreenRouter';
@@ -56,6 +57,11 @@ import { personOf } from '../game/person';
  */
 function automatedRun(): boolean {
   try { return typeof navigator !== 'undefined' && !!navigator.webdriver && localStorage.getItem('fmTestMail') !== '1'; } catch { return false; }
+}
+
+/** Gegnerbericht vor dem Spiel auch in automatisierten Tests? Nur mit `localStorage.fmTestReport = '1'` (tests/season-walk.mjs). */
+function reportInTests(): boolean {
+  try { return typeof navigator === 'undefined' || !navigator.webdriver || localStorage.getItem('fmTestReport') === '1'; } catch { return true; }
 }
 
 export function GameShell({ game, rerender, currentSlot, setCurrentSlot, settings, onExit, onLoad, onUpdateSettings }: {
@@ -236,16 +242,20 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
   // Vorschau „Nächstes Spiel“ (screens/prematch/): ersetzt die zwei Knöpfe, solange sie eingeschaltet ist.
   const prematchOn = settings.prematchScreen !== false;
   const flags0 = chainFlags(q, due, prematchOn);
+  // Gegnerbericht vor dem Spiel (screens/prematch/OppReportWindow.tsx): kommt vor der Vorschau, einmal je Spiel.
+  // Automatisierte Tests sehen ihn nur mit localStorage.fmTestReport = '1' (sonst warten sie auf die Vorschau).
+  const reportFirst = !!due && settings.oppReportFirst !== false && !reportSeen(g, due.matchId) && reportInTests()
+    && chainFlags(q, due, true).showPrematch && q.prematchClosed !== due.matchId;
   // Pressekonferenz (shell/usePressConf.ts): nach allen anderen Pausen-Fenstern, vor der Vorschau.
   const pcFree = flags0.chainBase && !flags0.drawOn && !flags0.campOn && !q.indoorDue && !q.twKey && !q.promisesDue
     && !(q.galaDue && q.showAwards) && !(q.awardsDue && q.showAwards) && !q.planDue && !running;
   const pc = usePressConf(g, settings, due, pcFree, setRunning);
-  const flags = { ...flags0, showPrematch: flags0.showPrematch && !pc.conf, pcConf: pc.conf, closePc: pc.close };
+  const flags = { ...flags0, showPrematch: flags0.showPrematch && !pc.conf && !reportFirst, showOppReport: reportFirst && !pc.conf, pcConf: pc.conf, closePc: pc.close };
   // Leertaste am Spieltag: geschlossene Vorschau wieder öffnen (die Vorschau selbst startet dann per
   // Leertaste); ohne Vorschau gleich in der zuletzt gewählten Spielart anpfeifen. Offene Vorschau
   // bzw. offene Pausen-Fenster behandeln die Taste selbst.
   spaceDueRef.current = !due ? null
-    : flags.showPrematch || !flags.chainBase || pc.conf ? () => {}
+    : flags.showPrematch || flags.showOppReport || !flags.chainBase || pc.conf ? () => {}
     : prematchOn ? () => q.setPrematchClosed(null)
     : () => { if ((settings.lastMatchMode ?? 'text') === 'sim') quickSim(); else startText(); };
   // Wichtige Nachrichten (offene Entscheidungen): „Weiter“ gesperrt, Knopf verweist auf die Nachrichten.

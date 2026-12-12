@@ -319,7 +319,7 @@ export const INFO_TEXTS = {
   },
   hallenModus: {
     title: 'Hallenturniere',
-    text: 'Historisch: Hallenturniere wie in echt – Einladungsturniere ab 1976, ein Hallenfinale von 1988 bis 2001, danach laufen sie aus; ab 2005 keine mehr. Halb historisch: genauso, doch später kann der Hallenfußball zurückkehren – erst mit einzelnen Hallen-Cups, bei voller Halle wieder mit Hallenfinale, bei Absagen schläft er wieder ein. Durchgängig: Das Hallenfinale bleibt jeden Winter. Ab 2005 passen sich die Turniere den vollen Kalendern an: nur in einer ausreichend langen Winterpause, nie in der Vorbereitung vor dem Rückrundenstart, nie im Wintertrainingslager, bei der Klub-WM oder während eines Turniers der Nationalmannschaften – und die meisten Vereine schicken Nachwuchs und Rotationsspieler. Gilt für die Turniere in Deutschland; Turniere im Ausland folgen ihrer Geschichte.',
+    text: 'Historisch: Hallenturniere wie in echt – Einladungsturniere ab 1976, ein Hallenfinale von 1988 bis 2001, danach laufen sie aus; ab 2005 keine mehr. Halb historisch: genauso, doch später kann der Hallenfußball zurückkehren – erst mit einzelnen Hallen-Cups, bei voller Halle wieder mit Hallenfinale, bei Absagen schläft er wieder ein. Durchgängig: Das Hallenfinale bleibt jeden Winter. Ab 2005 passen sich die Turniere den vollen Kalendern an: nur in einer ausreichend langen Winterpause, nie in der Vorbereitung vor dem Rückrundenstart, nie im Wintertrainingslager, beim Klub-Weltturnier oder während eines Turniers der Nationalmannschaften – und die meisten Vereine schicken Nachwuchs und Rotationsspieler. Gilt für die Turniere in Deutschland; Turniere im Ausland folgen ihrer Geschichte.',
     wiki: 'indoor-football',
   },
   hallenWertung: {
@@ -1262,7 +1262,7 @@ export const INFO_TEXTS = {
   },
   gegnerbericht: {
     title: 'Gegnerbericht',
-    text: 'Was dein Stab über den Gegner weiß. 1975 schreibt ein Beobachter von der Tribüne ein paar Zeilen, um 2000 schneidet der Videoanalyst Szenen zusammen, heute liefern Datenanalysten Zahlen zu Pressing, Ballbesitz und Torgefahr. Mehr Fachwissen Analyse heißt genauere Berichte.',
+    text: 'Was dein Stab über den Gegner weiß. 1975 schreibt ein Beobachter von der Tribüne ein paar Zeilen, um 2000 schneidet der Videoanalyst Szenen zusammen, heute liefern Datenanalysten Zahlen zu Pressing, Ballbesitz und Torgefahr. Mehr Fachwissen Analyse heißt genauere Berichte. Wer die Empfehlungen in der Taktik umsetzt, bekommt einen kleinen Vorteil im Spiel; ein Haken zeigt, was schon passt.',
     wiki: 'opponent-report',
   },
   verkaeuferposition: {

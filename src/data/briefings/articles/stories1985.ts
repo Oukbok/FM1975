@@ -12,8 +12,8 @@ export const STORIES_1985: Record<string, BodyPara[]> = {
     ['Warum die Fans fehlen', 'Dazu kommen Gewalt rund um die Spiele, steigende Arbeitslosigkeit und ein Spiel, das vielen zu vorsichtig geworden ist. Familien bleiben lieber zu Hause. Im Schnitt kommen weniger als 20.000 Menschen zu einem Erstligaspiel, bei manchen Partien verlieren sich ein paar tausend Besucher in riesigen Schüsseln.'],
     ['Kampf um jeden Zuschauer', 'Die Vereine reagieren mit Familienblöcken, Rahmenprogramm und günstigeren Karten für Kinder. Die Einnahmen am Stadiontor bleiben die wichtigste Säule des Etats – jeder fehlende Zuschauer fehlt direkt in der Kasse. Erst mit dem Fernsehgeld und neuen Stadien wird sich das Blatt wenden.'],
   ],
-  '1985|Wimbledonsieger mit 17': [
-    'Am 7. Juli 1985 schlägt ein ungesetzter Rotschopf aus Leimen im Finale von Wimbledon einen favorisierten Gegner in vier Sätzen. Mit 17 Jahren ist er der jüngste Sieger der Geschichte und der erste deutsche Herreneinzel-Champion des Turniers.',
+  '1985|Tennis-Wunder mit 17': [
+    'Am 7. Juli 1985 schlägt ein ungesetzter Rotschopf aus Leimen im Finale des berühmtesten Rasenturniers in London einen favorisierten Gegner in vier Sätzen. Mit 17 Jahren ist er der jüngste Sieger der Geschichte und der erste deutsche Herreneinzel-Champion des Turniers.',
     ['Ein Land spielt Tennis', 'Der Erfolg löst einen Boom aus. Tennisvereine haben Wartelisten, Hallenplätze sind ausgebucht, das Fernsehen überträgt stundenlang. Bald folgt eine junge Spielerin aus Brühl, die das Damentennis jahrelang beherrschen wird.'],
     ['Konkurrenz für den Fußball', 'Für die Vereine ist das eine neue Konkurrenz um Kinder, Sendezeit und Sponsoren. Mancher Jugendtrainer im Fußball verliert Talente an den Tennisplatz. Gleichzeitig zeigt der Boom, wie sehr Erfolge einzelner Stars eine ganze Sportart nach oben ziehen können.'],
   ],

@@ -32,6 +32,7 @@ import { activeJob, queuedJob, scoutSlots, busySlots } from './scoutingGame';
 import { listOf } from './watchlist';
 import { ATTR_DE, strengthsWeaknesses } from '../components/player/shared';
 import { MON_FULL } from '../ui/format';
+import { attrLabel } from '../data/attrNames';
 
 export type Tone = 'good' | 'mid' | 'bad' | 'unknown';
 export interface InfoTile { key: string; label: string; word: string; tone: Tone; info: string;
@@ -95,7 +96,7 @@ const MENTAL = ['leadership', 'workRate', 'aggression'] as const;
 function attrTile(p: Player, key: typeof MENTAL[number], acc: CharacterAccuracy): InfoTile {
   const inf = ATTR_INFO[key];
   const info = `${inf.text} Wirkt auf: ${inf.uses.join('; ')}.`;
-  const label = ATTR_DE[key];
+  const label = attrLabel(key);
   if (acc === 'unbekannt') return { key, label, word: 'unbekannt', tone: 'unknown', info };
   const lv = levelOf(p.attributes[key] ?? 50);
   let lo: number = lv, hi: number = lv;
@@ -139,8 +140,8 @@ function scoutPoints(g: Game, r: PoolRow, full: Player | undefined, seen: Player
     // Nach der Schätzung deines Stabs (game/knowledge.ts), nie nach den wahren Attributen.
     const { strengths, weaknesses } = strengthsWeaknesses(shownPlayer(g, seen));
     const exact = k >= EXACT_FROM;
-    out.push({ kind: '+', text: `Stärken: ${list(strengths.slice(0, exact ? 3 : 2).map((x) => ATTR_DE[x]))}.` });
-    out.push({ kind: '-', text: `Schwächen: ${list(weaknesses.slice(0, exact ? 2 : 1).map((x) => ATTR_DE[x]))}.` });
+    out.push({ kind: '+', text: `Stärken: ${list(strengths.slice(0, exact ? 3 : 2).map((x) => attrLabel(x)))}.` });
+    out.push({ kind: '-', text: `Schwächen: ${list(weaknesses.slice(0, exact ? 2 : 1).map((x) => attrLabel(x)))}.` });
   }
   const p = full;
   if (p?.transferListed) out.push({ kind: '+', text: 'Sein Verein hat ihn auf die Transferliste gesetzt.' });

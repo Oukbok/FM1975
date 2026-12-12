@@ -3,13 +3,14 @@ import { Player, starsToPotential } from '../../types';
 import { starRangeText } from '../../engine/scouting';
 import { attrSpan, isEstimated, ovSpan, potentialSpan, spanText } from '../../game/knowledge';
 import Icon from '../Icon';
-import { ATTR_DE, POS_DE, playerTypeLabel, Section, Line, strengthsWeaknesses } from './shared';
+import { POS_DE, playerTypeLabel, Section, Line, strengthsWeaknesses } from './shared';
 import { useClubProfile } from '../club/ClubLink';
 import type { Game } from '../../game/state';
 import { estimateHidden, hiddenKnowledge } from '../../game/hiddenTraits';
 import { HIDDEN_REPORT, HIDDEN_WORDS } from '../../data/hiddenTraitWords';
 import { characterViewOf } from '../../game/characterView';
 import { CHARACTER_REPORT, type CharacterKey } from '../../data/characterWords';
+import { attrLabel } from '../../data/attrNames';
 
 const level = (v: number) => (v >= 80 ? 'herausragend' : v >= 70 ? 'stark' : v >= 60 ? 'solide' : v >= 50 ? 'ausbaufähig' : 'schwach');
 
@@ -67,8 +68,8 @@ export default function ReportTab({ p, squad }: { p: Player; squad?: Player[] })
       <Section title="Scoutbericht" icon={<Icon name="watchlist" size={15} />}>
         <p className="pp-text">
           <b>{p.fullName}</b> ist vom Typ {playerTypeLabel(p, g ? Number(g.calendar.currentDate.slice(0, 4)) : undefined)} ({POS_DE[p.naturalPosition]}), Gesamtstärke {isEstimated(p) ? `etwa ${spanText(ovSpan(p))}` : p.overall} – {level(p.overall)}.
-          Seine größten Stärken sind <b>{strengths.map((k) => ATTR_DE[k]).join(', ')}</b>.
-          Verbesserungsbedarf sehen wir bei <b>{weaknesses.map((k) => ATTR_DE[k]).join(', ')}</b>.
+          Seine größten Stärken sind <b>{strengths.map((k) => attrLabel(k)).join(', ')}</b>.
+          Verbesserungsbedarf sehen wir bei <b>{weaknesses.map((k) => attrLabel(k)).join(', ')}</b>.
         </p>
         <p className="pp-text">{outlook}</p>
         <div className="pp-section-title mt14">Persönlichkeit</div>

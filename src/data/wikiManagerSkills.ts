@@ -37,7 +37,7 @@ Vergebene Punkte bleiben, umverteilen geht nicht.
 Sobald du einen neuen Punkt bekommst, öffnet sich das Fenster **Neuer Fähigkeitspunkt**. Links steht, wofür du ihn bekommen hast (Meilenstein mit Rang oder Erfahrung aus Spielen) und wo er gilt. Rechts verteilst du ihn gleich. Was du nicht setzt, wartet unter Privat › Fähigkeiten.
 
 ## Alles auf Stufe 10?
-Für alle acht Fähigkeiten auf 10 brauchst du acht Platin-, sechzehn Gold- und acht Silberpunkte. Das schafft nur eine Ausnahmekarriere über Jahrzehnte: mehrere Europapokalsiege, Meisterserien, ein Weltpokal und viele Jahre beim Verein. Einige der dafür nötigen Meilensteine sind verborgen, bis du sie erreichst. Die meisten Laufbahnen enden mit einigen Fähigkeiten auf 7 bis 9.
+Für alle acht Fähigkeiten auf 10 brauchst du acht Platin-, sechzehn Gold- und acht Silberpunkte. Das schafft nur eine Ausnahmekarriere über Jahrzehnte: mehrere Europapokalsiege, Meisterserien, ein interkontinentaler Vereinstitel und viele Jahre beim Verein. Einige der dafür nötigen Meilensteine sind verborgen, bis du sie erreichst. Die meisten Laufbahnen enden mit einigen Fähigkeiten auf 7 bis 9.
 
 ## Wer die Arbeit macht, zählt
 Gibst du Vertragsverlängerungen an deinen Stab ab (**Aufgaben an Mitarbeiter übertragen**), verhandelt er mit seinem eigenen Können, deine Verhandlung wirkt dann nicht.

@@ -3,6 +3,7 @@
 // Jugend, Entwicklung …). Ohne Oberfläche – die Shell reagiert über `ui`.
 // Rückgabe: true = Vorlauf darf weiterlaufen, false = anhalten (Aktion nötig).
 // =============================================================================
+import { worldPoolBusy } from './worldPool';
 import { mgrWeekly } from './managerSkills/apply';
 import { meetingHintDaily } from './teamMeeting';
 import { bindAiJudgement } from './aiJudgement';
@@ -126,7 +127,9 @@ import { personOf } from './person';
 export type { DayUi } from './dayUi';
 export { HEADLESS_UI } from './dayUi';
 
-export function processDay(g: Game, ui: DayUi): boolean {
+/** Ein Spieltag (Weltpool-Abgleich bei jeder Abfrage wie bisher, game/worldPool.ts `worldPoolBusy`). */
+export function processDay(g: Game, ui: DayUi): boolean { return worldPoolBusy(() => processDayInner(g, ui)); }
+function processDayInner(g: Game, ui: DayUi): boolean {
   bindGameIds(g); // IDs aus diesem Spielstand (engine/idSeq.ts)
   bindHonours(g); // Wirkungen der Vereinsauszeichnungen (nur bei neuem Spielstand neu)
   bindMarketing(g); // Werbewirkung des eigenen Vereins (game/marketingGame.ts)

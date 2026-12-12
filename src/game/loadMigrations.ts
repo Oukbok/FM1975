@@ -3,6 +3,8 @@
 // (vorher inline in App.tsx). Reihenfolge ist verbindlich; jede Migration ist
 // idempotent. Genutzt von App.tsx (Laden) und tests/season-test.ts.
 // =============================================================================
+import { worldPoolBusy } from './worldPool';
+import { migrateManagerName } from './private/privateState';
 import { migrateManagerSkills } from './managerSkills/apply';
 import { retireLibero } from './liberoEra';
 import { refreshMarketValues } from '../engine/clubEconomy';
@@ -134,7 +136,9 @@ export function migrateMarketSpread(g: Game): void {
   g.mvSpread = 1;
 }
 
-export function prepareLoadedGame(g: Game): void {
+/** Geladenen Spielstand vorbereiten (Weltpool-Abgleich bei jeder Abfrage wie bisher, `worldPoolBusy`). */
+export function prepareLoadedGame(g: Game): void { worldPoolBusy(() => prepareLoadedGameInner(g)); }
+function prepareLoadedGameInner(g: Game): void {
   // Mehrspieler (12/2026): alte flache Felder in die Bündel je Person/Verein – vor allem anderen,
   // denn ab hier lesen alle über personOf(g)/clubMgmt(g) (game/person.ts, game/clubMgmt.ts).
   bundlePerson(g);
@@ -173,6 +177,7 @@ export function prepareLoadedGame(g: Game): void {
   setTransferDate(g.calendar.currentDate);
   applyLeagueBalance(g); // Talent-Salz, Jugendpotenzial, Weltklasse-Bremse des Spielstands (sonst erst im ersten processDay)
   migrateMarketSpread(g);
+  migrateManagerName(g); // Managername fehlte in alten Test-Vorlagen („undefined Lorenz“, 12/2026)
   migrateYouthFollowNotes(g); // Folgevertrag-Hinweis der A-Jugend ist keine Entscheidung mehr (12/2026)
   // Positionen 2.0: alte Kürzel VS/AV/FL → IV, RV/LV, RA/LA (vor allem, was Positionen bewertet).
   try { migratePositions2(g); } catch (err) { console.error('Positionen-2.0-Umrechnung fehlgeschlagen:', err); }

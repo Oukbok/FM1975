@@ -87,6 +87,8 @@ const BRANDS: RegExp[] = [
   /\bVolkswagen\b/, /\bJägermeister\b/, /\bQatar Airways\b/, /\bEmirates\b/, /\bEtihad\b/, /\bTelekom\b/, /\bAdidas\b/i,
   /\bPuma\b/, /\bNike\b/, /\bHermes\b/, /\bAspire\b/, /\bCommerzbank\b/, /\bAudi\b/, /\bOpel\b/, /\bSAP\b/, /\bGazprom\b/,
   /\bEvonik\b/, /\bTipico\b/, /\bInternational Champions Cup\b/,
+  // Sport-Großereignisse als Marken (Turnier-/Rennnamen): im Text umschreiben („das berühmteste Rasenturnier“).
+  /\bWimbledon\b/, /\bRoland[- ]Garros\b/, /\bTour de France\b/, /\bSuper Bowl\b/, /\bUS Open\b/, /\bGiro d'Italia\b/,
   /\bARD\b/, /\bZDF\b/, /\bRTL\b/, /\bSat\.1\b/i, /\bPremiere\b/, /\bSky\b/, /\bDAZN\b/, /\bKirch(?:-|s?\b|Media)/, /\bISPR\b/, /\bUFA\b/,
   /\bDSF\b/, /\bDF1\b/, /\bSport1\b/, /\bEurosport\b/, /\bNetflix\b/, /\bAmazon\b/, /\bMagentaSport\b/, /\bSportschau\b/,
   /\bSportstudio\b/, /„ran“/, /\bUnity ?Media\b/, /\bBig Brother\b/, /\bBBC\b/, /\bITV\b/, /\bCanal\+/, /\bMediaset\b/,
@@ -125,11 +127,11 @@ const must = ['der FC Bayern', 'Gladbach gegen Bayern', 'Eintracht Braunschweig'
   'Franz Beckenbauer', 'Pelé und Uli Hoeneß', 'Özil', 'Der Kaiser übernimmt', 'beim HSV', '1. FC Köln', 'Karlsruher SC', 'SV Werder', 'Happels Pressing', 'Hansa Rostock', 'Manchester United', 'Ajax Amsterdam', 'ARD und ZDF', 'bei Sky', 'Kirch-Pleite',
   'Bundeskanzler Helmut Schmidt', 'Nach 16 Jahren Kohl', 'Kanzler Schröder', 'Friedrich Merz', 'Honeckers Besuch', 'Sigmund Jähn', 'Gorbatschow',
   'Boris Becker, 17', 'Steffi Graf', 'Michael Schumacher', 'die Kelly Family', 'ABBA und Disco', 'der „Stern“', 'das iPhone', 'bei Facebook',
-  'Windows 95', 'der Walkman', 'Neymar', '„Krieg der Sterne“', 'Lindenstraße', 'Richard Wagner', 'Johannes Gutenberg'];
+  'Windows 95', 'der Walkman', 'Finale von Wimbledon', 'die Tour de France', 'Neymar', '„Krieg der Sterne“', 'Lindenstraße', 'Richard Wagner', 'Johannes Gutenberg'];
 const free = ['München Rot', 'Mönchengladbach', 'Hamburg Blau', 'Gelsenkirchen', 'Dresden', 'Regionalliga Bayern', 'in Bayern',
   'Bergisch Gladbach', 'Madrid Weiß', 'Mailand Rot-Schwarz', 'Liverpool Rot', 'Porto', 'Daumen hoch', 'Kaiserslautern', 'Bosman-Urteil', 'Bezahlsender', 'Kirchheim', 'Premieren-Abend', 'Ufa',
   'der Bundeskanzler', 'ein DDR-Kosmonaut', 'an der Havel', 'Kohl und Rüben', 'Schmidt', 'Bosman-Urteil', 'Hartz IV', 'Lutherstadt Wittenberg',
-  'Karl-Marx-Stadt', 'Die Zwanziger', 'Madonna di Campiglio', 'der Stern auf dem Trikot', 'E-Scooter', 'Riester-Rente', 'Die Ärzte rechnen'];
+  'Karl-Marx-Stadt', 'Die Zwanziger', 'Madonna di Campiglio', 'der Stern auf dem Trikot', 'E-Scooter', 'Riester-Rente', 'Die Ärzte rechnen', 'Rasenturnier in London'];
 const missed = must.filter((s) => !hitOf(s)), wrong = free.filter((s) => hitOf(s));
 ok(!missed.length, `Sperrliste erkennt Beispiele${missed.length ? ' – verfehlt: ' + missed.join(', ') : ''}`);
 ok(!wrong.length, `Spielnamen/Orte bleiben frei${wrong.length ? ' – fälschlich: ' + wrong.join(', ') : ''}`);

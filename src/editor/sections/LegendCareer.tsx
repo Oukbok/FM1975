@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import Icon from '../../components/Icon';
 import type { Dataset } from '../../data/dataset/schema';
-import { CAREER_END, checkCareer, sortedCareer, stationAt, stationDate, type LegendDef, type LegendStation } from '../../data/legends';
+import { CAREER_ELSEWHERE, CAREER_END, checkCareer, sortedCareer, stationAt, stationDate, type LegendDef, type LegendStation } from '../../data/legends';
 import Seg from '../../ui/Seg';
 import { ClubLabel, ClubPicker } from '../ClubPicker';
 import { Cell, type Col } from '../TableEditor';
@@ -102,7 +102,7 @@ function Station({ ds, l, s, i, open, now, startYear, onToggle, onDelete, onChan
   const isEnd = s.club === CAREER_END;
   const kind: Kind = s.kind ?? 'move';
   const r = clubRef(ds, s.club);
-  const name = isEnd ? 'Karriereende' : !s.club ? 'Verein fehlt' : r?.name ?? `Unbekannte Vereins-ID „${s.club}“`;
+  const name = isEnd ? 'Karriereende' : s.club === CAREER_ELSEWHERE ? 'Verein außerhalb der Spielwelt' : !s.club ? 'Verein fehlt' : r?.name ?? `Unbekannte Vereins-ID „${s.club}“`;
   return (
     <div className={`ed-career-st ${s.kind === 'loan' ? 'loan' : ''} ${now ? 'now' : ''} ${isEnd ? 'end' : ''} ${open ? 'open' : ''}`} data-rowid={`st${i}`}>
       <span className="ed-tl-dot" />

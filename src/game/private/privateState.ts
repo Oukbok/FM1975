@@ -121,7 +121,7 @@ export function ageOn(birth: string, date: string): number {
   return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0);
 }
 export const ageOf = (g: Game, p: Person) => ageOn(p.birth, p.died ?? g.calendar.currentDate);
-export const fullName = (p: Person) => `${p.first} ${p.last}`;
+export const fullName = (p: Person) => [p.first, p.last].filter(Boolean).join(' ') || 'Unbekannt';
 
 export function selfOf(g: Game): Person {
   const st = ensurePrivate(g);
@@ -175,6 +175,33 @@ const rand = (s: string) => mulberry32(hashSeed(s));
 
 function iso(y: number, m: number, d: number): string {
   return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
+}
+
+/** Ersatzname, wenn ein Spielstand keinen Managernamen trägt (alte Test-Vorlagen, 12/2026). */
+const FALLBACK_MANAGER = 'Felix Morgenroth';
+
+/**
+ * Managername reparieren (idempotent): Test-Vorlagen bis 12/2026 verloren beim Schreiben den Namen
+ * (`manager.name` und der Vorname der eigenen Person fehlten → „undefined Lorenz“ in Familie/Lebenslauf).
+ * Name aus dem Privatleben bzw. Ersatzname; Vor-/Nachname der eigenen Person folgen dem Managernamen.
+ */
+export function migrateManagerName(g: Game): void {
+  const m = g.manager as (Game['manager'] & { firstName?: string; lastName?: string }) | undefined;
+  if (!m) return;
+  const st = (g as G).private;
+  const self = st?.persons?.[st.selfId];
+  if (!m.name) {
+    const fromSelf = self?.first ? [self.first, self.last].filter(Boolean).join(' ') : '';
+    m.name = [m.firstName, m.lastName].filter(Boolean).join(' ') || fromSelf || FALLBACK_MANAGER;
+  }
+  if (self && !self.first) {
+    const [f, ...rest] = m.name.split(' ');
+    const oldLast = self.last;
+    self.first = m.firstName || f;
+    const last = m.lastName || rest.join(' ') || oldLast;
+    // Familie trägt denselben Nachnamen (beim Anlegen vom Manager übernommen).
+    if (last !== oldLast) for (const p of Object.values(st!.persons)) if (p.last === oldLast) p.last = last;
+  }
 }
 
 /** Privatleben anlegen (neues Spiel, alter Spielstand). */

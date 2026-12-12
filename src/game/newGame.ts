@@ -1,4 +1,5 @@
 import { NEUTRAL_NAMES_V } from './neutralNamesMigration';
+import { worldPoolBusy } from './worldPool';
 import { settleWorldStart } from './worldStartSettle';
 import { bookEuroStartFees } from './seasonFinance';
 import { cateringSeasonStart } from './cateringGame';
@@ -110,7 +111,9 @@ import { setCompetitionDate } from '../data/competitions/overrides';
 import { GRADE_SCALE } from './gradesMigration';
 import { STAFF_SCALE } from './staffScaleMigration';
 
-export function createNewGame(opts: NewGameOptions): Game {
+/** Neues Spiel (Weltpool-Abgleich bei jeder Abfrage wie bisher, game/worldPool.ts `worldPoolBusy`). */
+export function createNewGame(opts: NewGameOptions): Game { return worldPoolBusy(() => createNewGameInner(opts)); }
+function createNewGameInner(opts: NewGameOptions): Game {
   // Modul-Zustand des vorigen Spiels verwerfen: ein zweites neues Spiel startet wie nach dem Neuladen.
   resetModuleState();
   // IDs aus dem Spielstand (engine/idSeq.ts): Zähler gleich binden, er kommt unten in den Spielstand.

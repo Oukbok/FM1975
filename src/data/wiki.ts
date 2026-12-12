@@ -181,13 +181,13 @@ Den Datensatz-Editor öffnest du im Hauptmenü mit **Datensatz-Editor**: Er ersc
 - **Vereine:** erst **Land**, dann **Liga** (Startligen 1975/76 bzw. 1./2. Liga einer Saison der Weltdaten, Vereine ohne Liga, alle Vereine) – so ist jeder Verein der Welt erreichbar. Je Verein eigenes Wappen (PNG/JPG/SVG, auf 256 px verkleinert) und Heim-/Auswärtstrikot (Farben + Muster). Mit **Weiteres Wappen hinzufügen** legst du spätere Wappen an: Jedes ersetzt das vorige ab Saisonbeginn (1. Juli) des eingetragenen Jahres.
 - **Grafikpakete:** Bilder nach dem Vereinsnamen benennen, wie er im Spiel steht (\`eng/liverpool-albion.png\`, Landesordner grenzt das Land ein; spätere Wappen \`eng/liverpool-albion@1999.png\`), oder nach der **Vereins-ID** aus der CSV (\`eng-liverpool-rot.png\`, IDs bleiben deutsch), und das Paket als ZIP, Ordner oder einzelne Bilder importieren. Eine \`zuordnung.csv\` (\`datei;id\`) im Paket hat Vorrang; die \`vereine.csv\` der KI-Wappen gilt ebenso als Zuordnung. Vor dem Übernehmen zeigt eine Tabelle jede Datei mit Vorschau, Ziel und Status (neu/ersetzt). **Vorlage-Paket** liefert Anleitung und Liste, **Wappen dieses Datensatzes als Grafikpaket** exportiert alle Wappen zum Weitergeben.
 - **Länder & Ligen › Europa & Europapokal**: links alle 40 europäischen Länder (Deutschland ist eines davon) mit Niveau, letzter Entwicklung und Zahl der Europapokal-Sperren, rechts die Karteikarte. Je Land: **Niveau 1975** (Grundstärke der Vereine), **Herkunft der Spielernamen**, **Entwicklung** (Änderung gegenüber 1975 ab einem Jahr, mit Vorschau je Jahrzehnt), **Europapokal-Starter** (Deutschland: feste Teilnehmer der ersten Saison bei Start 1975; sonst die Teilnehmer je Saison unter Ligen je Saison), **Sperren** (Jahre ohne Europapokal) und bei zerfallenen Staaten die **Staatenteilung**.
-- **Regeln & Welt**: **Chronik & Regeln**, **Einrichtungen**, **Mitarbeiter** und **Marketing** zeigen links die Liste (Suche, **Neu**, CSV-Export/-Import), rechts die Karteikarte des gewählten Eintrags mit Feldern in Abschnitten (z. B. Ereignis, Wirkung im Spiel, Kennung) und den Knöpfen **Duplizieren** und **Löschen**. **Wirtschaft** und **Zeitabschnitte** zeigen ihre Zeitreihen (Umsatz eines Erstligisten, Erlös-Mix, Rekordablösen, Zuschauer-Beschränkungen, TV-Markt) als Kästen mit kurzer Erklärung, **Eintrag** und CSV.
+- **Regeln & Welt**: **Chronik & Regeln**, **Einrichtungen**, **Mitarbeiter** und **Marketing** zeigen links die Liste (Suche, **Neu**, CSV-Export/-Import), rechts die Karteikarte des gewählten Eintrags mit Feldern in Abschnitten (z. B. Ereignis, Wirkung im Spiel, Kennung) und den Knöpfen **Duplizieren** und **Löschen**. **Wirtschaft** und **Zeitabschnitte** zeigen ihre Zeitreihen (Umsatz eines Klubs der 1. Liga, Erlös-Mix, Rekordablösen, Zuschauer-Beschränkungen, TV-Markt) als Kästen mit kurzer Erklärung, **Eintrag** und CSV.
 - **Länder & Ligen › Ligasystem & Reformen**: links alle Länder (die 40 Länder der Weltdaten, dann die Länder mit nur 1. Liga), rechts die Karteikarte. Bei Ländern mit Weltdaten zeigt sie die Zeiträume der 1. und 2. Ebene (geändert über Ligen je Saison) und die **Ebene 3 und 4** je Zeitraum mit Staffeln und Mannschaften; diese Ebenen spielen im Hintergrund mit, wenn das Land in der Länderwertung unter den ersten sieben ist. Bei Deutschland stehen zusätzlich die **Startstruktur 1975/76** und die **Ligareformen** mit ihrer Struktur. Länder mit nur 1. Liga haben die **Größe der 1. Liga** je Zeitraum. Jede Änderung lässt sich auf die eingebaute Struktur zurücksetzen.
 - **Wettbewerbe**: jeder Wettbewerb – Europapokale, Landespokal, Gipfelpokale je Land, Europäischer Gipfelpokal, Transatlantik-Pokal/Klub-Weltturnier/Kontinentalsieger-Pokal, 1./2. Ebene jeder Liga, Hallenfinale, Jugendwettbewerbe, WM/EM – läuft in **Perioden**, in denen das Reglement gleich bleibt. Links wählst du den Wettbewerb, rechts schaltest du mit Pfeilen, Auswahl oder Zeitleiste durch die Perioden, **teilst** sie, **legst sie zusammen** oder verschiebst ihre Grenzen. Je Periode: Name, Kurzname (Kalender), Trophäe (gezeichnete Form oder eigenes Bild, verkleinert auf 560 px), Startplätze je Rang der Fünfjahreswertung, Pokalsieger-Platz, Wiederholungsspiele im Landespokal, Auswärtstorregel, Punkte je Sieg, Hin-/Rückspiel und Name jeder K.-o.-Runde, beim Gipfelpokal Modus/Heimrecht/Monat/Remis-Regel oder ob er überhaupt stattfindet. Leere Felder = Standard; **wirksam** markiert, was das Spiel wirklich liest, **nur Anzeige** (Teilnehmerzahl, Gruppen, Termine) steht fest.
 - **Amateur-Pool je Land:** Orte, aus denen erfundene Amateurvereine entstehen – in Deutschland als Nachrücker, wenn der Pool unter der untersten Liga zu klein wird, in allen Ländern für die tieferen Ligen und den Nachschub, wenn Ligen wachsen. Jedes Land hat eine eigene Liste mit landestypischen Orten, so groß wie sein Ligasystem es braucht; im Editor zeigt jedes Land, ob die Orte reichen.
 - **Spielerbild (Porträt)** (Spieler › Spielerbilder & Fotos, und in der Karteikarte jedes Starspielers unter Bilder): ein eigenes Bild je Spieler bzw. Legende, das im Spiel **überall das Gesicht ersetzt** – im Spielerprofil, in allen Listen und Tabellen und im Newscenter. Bild wählen oder in das Feld ziehen; die Vorschau zeigt den Ausschnitt im Kopf-Format der Gesichter (512 × 600), automatisch zentriert – Ziehen verschiebt, Mausrad oder Regler zoomt, **Übernehmen** speichert verkleinert als WebP (sonst JPEG). Zuordnung wie bei den Fotos (Name bzw. Legenden-ID). Im selben Eintrag wählst du auf Wunsch die **Ethnie** des Spielers (Mitteleuropa, Westafrika …) – sie bestimmt, welche Gesichtsbilder er im Spiel bekommt; leer = automatisch.
 - **Spielerfotos** (Spieler): eigene Fotos zu Spielern und Starspielern, die das **Newscenter** zeigt, wenn der Spieler erwähnt wird. Beliebig viele Fotos je Spieler (verkleinert auf 720 px, als WebP/JPEG im Datensatz). Je Foto wählst du die **Art**: **Allgemein** passt immer, eine **Pose** (Torjubel, Torschuss, Kopfball, Zweikampf, Torwart-Parade, Abpfiff, Verletzung, Vertrag, Training) nur zum passenden Anlass – z. B. Torjubel nach einem Sieg, Verletzung bei einer Verletzungsmeldung, Vertrag bei Transfer und Verlängerung. Gibt es keine passende Pose, nimmt das Spiel ein allgemeines Foto, sonst das übliche Pressefoto. Spieler entstehen erst im Spiel – deshalb trägst du den **vollen Namen** ein, wie er im Spiel steht (bei Gleichnamigen mit Geburtsjahr oder aktuellem Verein). Starspieler ordnest du über ihre **Legenden-ID** zu oder lädst die Fotos direkt in der Karteikarte des Starspielers (Reiter **Bilder**) hoch – das hält auch, wenn das Talent erst Jahre später erscheint. Bitte nur eigene oder rechtefreie Bilder verwenden.
-- **Prüfen** zeigt Fehler (z. B. doppelte IDs, ungerade Ligagrößen, fehlende Starter) und Hinweise. Ein Klick auf einen Eintrag springt in den Bereich und hebt die betroffene Zeile hervor.
+- **Prüfen** zeigt Fehler (z. B. doppelte IDs, unbekannte Vereine, fehlende Starter) und Hinweise. Ein Klick auf einen Eintrag springt in den Bereich und hebt die betroffene Zeile hervor.
 - **Rückgängig / Wiederholen** (Strg+Z, Strg+Umschalt+Z oder Strg+Y) über die letzten 40 Schritte; schnelles Tippen zählt als ein Schritt.
 - **Suche** im Kopf (Strg+K oder Strg+F) durchsucht alle Namen, IDs und Texte des Datensatzes; Enter oder Klick springt zum Eintrag – auch zu Vereinen im Ausland (Land und Liga werden passend gewählt).
 - **Änderungen** listet alles, was vom Standard abweicht (geändert, neu, entfernt), je Bereich gefiltert, mit **Zeigen** und **Zurücksetzen** einzeln oder für einen ganzen Bereich.
@@ -544,7 +544,7 @@ Zum Saisonende stellt die Redaktion für deine Liga und jede 1. Liga im Ausland 
     body: `## Eine Seite für jeden Wettbewerb
 Unter **Wettbewerbe › Liga, Pokal und International** siehst du jeden Wettbewerb im gleichen Aufbau: links groß die **Tabelle** (umschaltbar Gesamt / Heim / Auswärts / Form) bzw. beim Pokal der **Turnierbaum** oder die **Rundenliste** mit Rundenwahl, rechts die **Statistik** und darunter Saisonbilanz bzw. „Dein Weg“. Oben wählst du **Land**, **Saison** und **Wettbewerb**: alle Ligen aller Ebenen, Landespokal und Europapokale; DDR und Auslandsligen über die Länderwahl.
 
-Rechts oben stehen bei Ligen die **Reliefkarte des Landes** und die Box **Titelträger**: amtierender Meister und Pokalsieger (aus der Vorsaison), der Sieger des Supercups der Saison sowie Rekordmeister und Rekordpokalsieger bis zur Vorsaison. Darunter beginnen **Begegnungen** und **Bestenlisten** auf Höhe von Tabellenplatz 7; ihre Zeilen haben dieselbe Höhe wie die Tabellenzeilen und liegen mit ihnen auf einer Linie. Die **Bestenlisten** stehen in einer Box mit Reitern. Bei Pokalen ist der Turnierbaum breiter; in einer **Ligaphase oder Gruppenphase** siehst du links die Tabellen und rechts die Begegnungen des gewählten Spieltags.
+Rechts oben stehen bei Ligen die **Reliefkarte des Landes** und die Box **Titelträger**: amtierender Meister und Pokalsieger (aus der Vorsaison), der Sieger des Gipfelpokals der Saison sowie Rekordmeister und Rekordpokalsieger bis zur Vorsaison. Darunter beginnen **Begegnungen** und **Bestenlisten** auf Höhe von Tabellenplatz 7; ihre Zeilen haben dieselbe Höhe wie die Tabellenzeilen und liegen mit ihnen auf einer Linie. Die **Bestenlisten** stehen in einer Box mit Reitern. Bei Pokalen ist der Turnierbaum breiter; in einer **Ligaphase oder Gruppenphase** siehst du links die Tabellen und rechts die Begegnungen des gewählten Spieltags.
 
 **Saisonstart:** Solange die laufende Saison noch keine Einträge hat, zeigt die Statistik rechts die **Vorsaison** desselben Wettbewerbs (im Kopf als „Vorsaison“ markiert). Ab dem ersten Spiel mit Toren oder Karten erscheint die laufende Saison.
 
@@ -1052,7 +1052,7 @@ Die ganze Wertung steht unter **Wettbewerbe › International › Fünfjahreswer
 - **Klick auf Punkte einer Saison** öffnet rechts die Punkte **je Verein**: Wettbewerb, in der laufenden Saison der Stand (dabei/ausgeschieden/Sieger), Summe ÷ Starter = Wert des Landes. Für frühere Saisons geht das nur, solange ihre Europapokale im Spielstand-Archiv stehen und die Nachrechnung genau den gespeicherten Wert ergibt; sonst ist die Zelle nicht anklickbar.
 - **Klick auf ein Land** öffnet das Länderprofil.
 **Punkte wie beim historischen Vorbild** (Regeln der jeweiligen Epoche): je Spiel **2 Punkte für einen Sieg, 1 für ein Remis** (nach Verlängerung; Elfmeterschießen zählt als Remis) – in K.-o.-Runden, Gruppen und Ligaphase gleich. Dazu **Bonuspunkte**: bis 2023/24 je 1 für Viertelfinale, Halbfinale und Finale (Europa-Trophäe ohne Viertelfinal-Bonus); Gruppenphase der Meisterliga bis 1994/95 2, bis 2003/04 1, bis 2008/09 3, danach 4; Achtelfinale der Meisterliga 2004/05–2008/09 1, danach 5; 2021/22–2023/24 Gruppensieger/-zweiter der Kontinental-Liga 4/2, der Europa-Trophäe 2/1 und das Achtelfinale der Kontinental-Liga 1. **Ab 2024/25** je Runde ab dem Achtelfinale 1,5 / 1 / 0,5 (Meisterliga / Kontinental-Liga / Europa-Trophäe) plus ein Bonus nach dem Platz in der Ligaphase (Platz 1: 12 / 6 / 4 bis ab Platz 25: 6 / 0 / 0). Die Teilnahme allein bringt nichts. Wert des Landes = Punkte aller Starter ÷ Zahl der Starter, auf drei Stellen abgeschnitten. Qualifikationsrunden gibt es im Spiel nicht – ihre Punkte fehlen.
-- **Start:** Die Wertung beginnt nicht leer. Beim Start in jedem Jahr stehen die **echten Werte der fünf Vorsaisons** jedes Landes in der Tabelle (UEFA-Länderwertung, Quelle: Bert Kassies, kassiesa.net) – 1975 also die Saisons 1970/71 bis 1974/75. Länder, die es damals noch nicht gab (Ukraine, Kroatien, Tschechien, Slowakei, Serbien), haben Werte erst ab ihrer ersten eigenen Saison; Sowjetunion, Jugoslawien, Tschechoslowakei und DDR stehen nur, solange es sie gibt. Beim Start 2027 ist die Saison 2026/27 noch nicht beendet – dort steht der Schnitt der fünf Saisons davor.
+- **Start:** Die Wertung beginnt nicht leer. Beim Start in jedem Jahr stehen die **echten Werte der fünf Vorsaisons** jedes Landes in der Tabelle (Europapokal-Länderwertung, Quelle: Bert Kassies, kassiesa.net) – 1975 also die Saisons 1970/71 bis 1974/75. Länder, die es damals noch nicht gab (Ukraine, Kroatien, Tschechien, Slowakei, Serbien), haben Werte erst ab ihrer ersten eigenen Saison; Sowjetunion, Jugoslawien, Tschechoslowakei und DDR stehen nur, solange es sie gibt. Beim Start 2027 ist die Saison 2026/27 noch nicht beendet – dort steht der Schnitt der fünf Saisons davor.
 Kompakt stehen Rang, Punkte und Startplätze auch neben der Pyramide und im Länderprofil (Box „Fünfjahreswertung“, dieselben Zahlen wie in der Tabelle; Knopf „Ganze Wertung“).
 
 ### Ligen der Welt
@@ -1190,7 +1190,7 @@ Wie gründlich untersucht wird, hängt von der Zeit ab:
 | Zeit | Untersuchung |
 |---|---|
 | 1975–1982 | Der Vereinsarzt schaut kurz drauf: abhören, Blutdruck, Gelenke abtasten. |
-| 1983–1999 | Gründliche Untersuchung mit Röntgen und Ultraschall. |
+| 1983–1999 | Gründliche Untersuchung mit Röntgenaufnahmen und Ultraschall. |
 | 2000–2011 | Kernspintomografie (MRT) der belasteten Gelenke, Laktattest. |
 | ab 2012 | Komplettcheck: MRT, Herzultraschall und EKG, Bewegungsanalyse, Krankenakte. |
 Ab 2000 braucht die volle Technik einen eigenen **Mannschaftsarzt**, sonst untersucht eine Klinik eine Stufe einfacher. Das Fachwissen **Medizin** deines Stabs macht jede Stufe etwas treffsicherer.
@@ -1213,9 +1213,9 @@ Auch die KI-Vereine lassen jeden Neuzugang und jeden Leihspieler untersuchen –
     id: 'opponent-report',
     category: 'tactics',
     title: 'Gegnerbericht',
-    keywords: ['gegnerbericht', 'gegner', 'scout', 'gegnerbeobachter', 'videoanalyse', 'videoanalyst', 'datenanalyst', 'spielanalyst', 'nächstes spiel', 'vorschau'],
+    keywords: ['gegnerbericht', 'gegner', 'scout', 'vorbereitung', 'vorteil', 'empfehlung', 'gegnerbeobachter', 'videoanalyse', 'videoanalyst', 'datenanalyst', 'spielanalyst', 'nächstes spiel', 'vorschau'],
     body: `## Wo
-In der Vorschau **Nächstes Spiel** öffnet der Knopf **Gegnerbericht** ein Blatt über den kommenden Gegner. Esc oder „Zurück zur Vorschau“ schließt es wieder.
+Vor jedem eigenen Pflichtspiel kommt zuerst der **Gegnerbericht** deines Stabs. **Weiter zur Aufstellung** (Leertaste) bringt dich danach direkt zur Aufstellung; von dort geht es über „Nächstes Spiel“ wie gewohnt zum Anpfiff. **Überspringen** (Esc) öffnet gleich die Vorschau. In der Vorschau öffnet der Knopf **Gegnerbericht** das Blatt jederzeit wieder. Abschalten lässt sich das Fenster vor dem Spiel unter Einstellungen › Saison & Spieltag.
 
 ## Was drinsteht – je nach Zeit und Stab
 | Bericht | Wann | Inhalt |
@@ -1223,7 +1223,21 @@ In der Vorschau **Nächstes Spiel** öffnet der Knopf **Gegnerbericht** ein Blat
 | Notiz von der Tribüne | bis 1992 (und später ohne Analysten) | Ein Spiel gesehen (mit Gegnerbeobachter zwei). Formation nur „vermutlich“, zwei gefährliche Spieler in Worten, Spielweise. Mit Gegnerbeobachter auch die Schwachstelle. |
 | Videoanalyse | ab 1993 mit Videoanalyst oder Spielanalyst | Drei bis vier Spiele auf Video: sichere Formation, Stärken der drei gefährlichsten Spieler, Schwachstelle, Standards, Empfehlung. |
 | Datenbericht | ab 2013 mit Datenanalyst oder Spielanalyst | Dazu Zahlen: Pressinghöhe, Abwehrlinie in Metern, Flügelspiel, lange Bälle, Tore und Gegentore je Spiel, Saisonwerte der Spieler. |
-Das Fachwissen **Analyse** deines Stabs entscheidet, wie oft die Formation auf der Tribüne stimmt, wie genau die Zahlen sind und wie viel im Bericht steht. Der Bericht ist eine Hilfe für deine Aufstellung und Taktik, er verändert das Spiel selbst nicht.`,
+Das Fachwissen **Analyse** deines Stabs entscheidet, wie oft die Formation auf der Tribüne stimmt, wie genau die Zahlen sind und wie viel im Bericht steht. 
+
+## Wirkung im Spiel
+Jeder Bericht enthält Empfehlungen (Tribüne eine, mit viel Analyse-Wissen zwei; Video zwei; Daten drei). Stellst du deine **Taktik** danach ein, bekommt deine Mannschaft im Spiel einen kleinen Vorteil, wie eine gute Tagesform:
+
+| Empfehlung | passt, wenn deine Taktik … |
+|---|---|
+| Hohe Abwehrlinie des Gegners | Tempo mindestens 60 |
+| Gegner presst früh | Tempo mindestens 55 und kein kurzer Aufbau |
+| Gegner lauert auf Konter | nicht offensiv, Abwehrlinie höchstens 50 |
+| Gegner kommt über außen | Breite mindestens 60 (über die Flügel) |
+| Gegner schwach in der Luft | hohe Flanken |
+| Kein klares Muster | immer erfüllt |
+
+Den vollen Vorteil gibt es, wenn alle Empfehlungen umgesetzt sind, sonst anteilig: Notiz von der Tribüne 0,3–0,5 %, Videoanalyse 0,45–0,75 %, Datenbericht 0,6–1 % (je nach Fachwissen Analyse). Das ist bewusst klein: über eine Saison ein paar Punkte. Voraussetzung ist, dass du den Bericht **gelesen** hast (Fenster vor dem Spiel mit „Weiter zur Aufstellung“ oder in der Vorschau geöffnet); übersprungen gibt es nichts. Im Bericht zeigt ein Haken, welche Empfehlung deine Taktik schon erfüllt; auf der Aufstellungsseite steht im Kopf der Box „Taktik“ der Stand (z. B. „Gegnerbericht 1/2“).`,
   },
   {
     id: 'training-fitness',
@@ -1366,7 +1380,7 @@ Das Training wirkt jede Woche direkt auf die Werte (siehe „Training Woche für
 | Runde | Termin | Wer |
 |---|---|---|
 | Winter-Bewertung | **2. Januar** | alle Profis |
-| Saison-Bewertung | **nach allen regulären Vereinsspielen** (Liga, Landespokal, Europapokal; Weltpokal und Zusatzspiele kommen danach) | alle Profis |
+| Saison-Bewertung | **nach allen regulären Vereinsspielen** (Liga, Landespokal, Europapokal; Transatlantik-Pokal und Zusatzspiele kommen danach) | alle Profis |
 | WM-Bewertung | **am Tag nach dem WM-Finale** | nur Spieler, die bei der WM dabei waren |
 
 - Jedes Ereignis hat eine **Chance**, die aus der Leistung im Zeitraum entsteht (z. B. 12 Tore in der Hinrunde → hohe Chance auf „Torjäger“). Je Spieler und Runde gibt es **höchstens zwei Ereignisse**.
@@ -2751,7 +2765,7 @@ Große Vereine mit hoher Auslastung profitieren stärker vom **Eigenbetrieb** (v
     title: 'Finanzen im Wandel der Epochen — TV, Vermarktung, Marke',
     keywords: ['tv', 'fernsehgelder', 'vermarktung', 'hospitality', 'marke', 'sponsoring', 'epoche', 'strahlkraft', 'erbe', 'altschulden', 'startjahr', 'fairplay', 'ffp', 'lizenz', 'schulden', 'zinsen', 'marktwert', 'gehaltsquote'],
     body: `## Der Erlös-Mix verschiebt sich
-1975 lebt ein Verein vom Stadion: rund 60 % des Umsatzes sind Eintritt, Catering und Programmhefte. Ab Ende der 1980er wachsen die **TV-Gelder** (Privatfernsehen, Pay-TV), ab den 2000ern **Vermarktung** (Lizenzen, Partner) – Logen und Business-Seats zählen als Eintritt ihrer Platzkategorie. Jede Erlösart wächst deshalb unterschiedlich schnell. Seit 2014 folgen die Anteile den echten Zahlen der deutschen 1. Liga (bpb, DFL-Wirtschaftsreport); der Rest bis 100 % sind Transfererlöse und Sonstiges:
+1975 lebt ein Verein vom Stadion: rund 60 % des Umsatzes sind Eintritt, Catering und Programmhefte. Ab Ende der 1980er wachsen die **TV-Gelder** (Privatfernsehen, Pay-TV), ab den 2000ern **Vermarktung** (Lizenzen, Partner) – Logen und Business-Seats zählen als Eintritt ihrer Platzkategorie. Jede Erlösart wächst deshalb unterschiedlich schnell. Seit 2014 folgen die Anteile den echten Zahlen der deutschen 1. Liga (bpb, Wirtschaftsbericht des Ligaverbands); der Rest bis 100 % sind Transfererlöse und Sonstiges:
 
 | Jahr | Spieltag | TV | Vermarktung |
 |---|---|---|---|
@@ -2771,7 +2785,7 @@ Die **Teuerung** insgesamt folgt dem Umsatz der deutschen 1. Liga (2010 1,8 Mrd.
 ## Marke: regional, national, international
 - Jeder Verein hat eine **Marke** aus drei Werten (0–100). Sie wächst mit Tabellenplätzen, Titeln, Pokalsiegen und Europapokal-Erfolgen und kehrt langsam zu dem Niveau zurück, das der Ruf erwarten lässt.
 - Die **internationale Bekanntheit** zählt anfangs kaum, wird aber über die Jahrzehnte immer wichtiger (Globalisierung).
-- Die Marke bestimmt die **Reichweite** im Sponsoring (siehe **Sponsoring & Werbung**), multipliziert **Fanartikel** und die **Vermarktung** (Lizenzen). International bekannte Vereine verkaufen außerdem **Fanartikel weltweit** (Lizenzen, Versand): eine echte Weltmarke 2024 bis rund 130 Mio. € im Jahr, ein bekannter Erstligist eher 5–15 Mio. €. Alle Erstligisten zusammen setzen 2024/25 rund 300 Mio. € mit Fanartikeln um (echt 285 Mio. €, gut 5 % des Umsatzes).
+- Die Marke bestimmt die **Reichweite** im Sponsoring (siehe **Sponsoring & Werbung**), multipliziert **Fanartikel** und die **Vermarktung** (Lizenzen). International bekannte Vereine verkaufen außerdem **Fanartikel weltweit** (Lizenzen, Versand): eine echte Weltmarke 2024 bis rund 130 Mio. € im Jahr, ein bekannter Klub der 1. Liga eher 5–15 Mio. €. Alle Klubs der 1. Liga zusammen setzen 2024/25 rund 300 Mio. € mit Fanartikeln um (echt 285 Mio. €, gut 5 % des Umsatzes).
 
 ## Strahlkraft: Erfolg über Jahrzehnte
 - Wer einen Verein über viele Jahre erfolgreich führt, baut ein **Erbe** auf: mehr Fans im ganzen Land, mehr Zuschauerpotenzial, einen größeren Markt für Logen und Business-Seats, mehr Trikotverkäufe und Sponsoren. Jede Saison in der 1. Liga zählt (Meister am meisten, Tabellenmitte wenig), dazu Titel und Europapokalsiege; ältere Spielzeiten verblassen (Halbwertszeit gut 13 Jahre).
@@ -3450,9 +3464,9 @@ Unter **Transfermarkt › Leihen** mit drei Reitern: **Ausgeliehen** (deine Leih
 **Abschluss:** im Transferfenster (Juli/August, Januar) sofort, sonst mit dem nächsten Fenster. Sein Vertrag beim Stammverein läuft weiter (mindestens bis zum Leihende).
 
 ## Verleihen
-Setze Spieler mit „Zur Leihe anbieten“ auf die **Leihliste**. Im Transferfenster melden sich montags und donnerstags Vereine mit Bedarf auf seiner Position, **bei denen er spielen würde** – mit Laufzeit, Gehaltsanteil, eventuell Leihgebühr, und je nach Epoche Kaufoption, Kaufpflicht (nach Einsätzen), Einsatzgarantie oder Rückrufklausel. Auch ohne Leihliste fragen Vereine am 25.7. und 17.1. nach jungen Ergänzungsspielern. Antworten: **Annehmen**, **Bessere Bedingungen fordern** (volles Gehalt und eine Leihgebühr – wer den Spieler dringend braucht, geht mit, sonst ist das Angebot vom Tisch) oder **Ablehnen**; Frist fünf Tage.
+Setze Spieler mit „Zur Leihe anbieten“ auf die **Leihliste**. Im Transferfenster melden sich montags und donnerstags Vereine mit Bedarf auf seiner Position, **bei denen er spielen würde** – Vereine deiner Liga, aber (wie bei der KI) meist eine oder zwei Klassen tiefer und je nach Epoche auch aus dem Ausland, bevorzugt aus den Nachbarländern – mit Laufzeit, Gehaltsanteil, eventuell Leihgebühr, und je nach Epoche Kaufoption, Kaufpflicht (nach Einsätzen), Einsatzgarantie oder Rückrufklausel. Auch ohne Leihliste fragen Vereine am 25.7. und 17.1. nach jungen Ergänzungsspielern. Antworten: **Annehmen**, **Bessere Bedingungen fordern** (volles Gehalt und eine Leihgebühr – wer den Spieler dringend braucht, geht mit, sonst ist das Angebot vom Tisch) oder **Ablehnen**; Frist fünf Tage.
 
-Beim Leihverein sammelt er **Spielpraxis**: Einsatzminuten treiben seine Entwicklung wie bei dir. Unter Verliehen siehst du Einsätze, Minuten, Tore und die Stärke seit Leihbeginn; mit Rückrufklausel holst du ihn im Januar per Knopf zurück. Zieht der Leihverein am Saisonende die Kaufoption oder greift die Kaufpflicht, ist er weg – die Ablöse geht an dich.
+Beim Leihverein sammelt er **Spielpraxis**: Einsatzminuten treiben seine Entwicklung wie bei dir. Unter Verliehen siehst du Einsätze, Minuten, Tore und die Stärke seit Leihbeginn; mit Rückrufklausel holst du ihn im Januar per Knopf zurück. Zieht der Leihverein am Saisonende die Kaufoption oder greift die Kaufpflicht, ist er weg – die Ablöse geht an dich. Bei Vereinen ohne vollen Kader (2. Liga abwärts, Ausland) spielt er sonntags simulierte Ligaspiele; Angebote von dort gelten bis Saisonende, mit vollem Gehalt.
 
 ## Ende der Leihe
 - **31.12.** (halbe Saison): Rückkehr zum Winterfenster, Strafzahlung/Kaufpflicht werden vorher abgerechnet.
@@ -3460,13 +3474,15 @@ Beim Leihverein sammelt er **Spielpraxis**: Einsatzminuten treiben seine Entwick
 - Rückkehrer stehen wieder in deinem Kader; eine Nachricht nennt Einsätze und Stärke.
 
 ## Grenzen je Epoche
-- **Bis 2021/22** keine Höchstzahl (KI-Vereine nehmen höchstens zwei Leihspieler).
+- **Bis 2021/22** keine Höchstzahl (KI-Vereine nehmen bis 2004 höchstens zwei Leihspieler, bis 2014 drei, danach vier).
 - **Weltverband ab 2022/23:** höchstens 8 ver- bzw. ausgeliehene Profis je Verein, 2023/24 7, ab 2024/25 6; höchstens drei zwischen denselben zwei Vereinen; Spieler bis 21 und Eigengewächse zählen nicht. Laufzeit höchstens ein Jahr, keine Weiterverleihung.
 - **National (Ligaverband)** im Spiel ab 2025/26 ebenfalls sechs; U21 ausgenommen.
-- Leihen innerhalb derselben Liga sind erlaubt. Die Ausländer- und Melderegeln (Kader › Spielermeldung) gelten auch für Leihspieler.
+- **England:** Leihen zwischen Vereinen derselben Liga sind erst ab 2003 erlaubt (die Football League ließ sie seit 1966 nur zwischen verschiedenen Ligen zu). Sonst sind Leihen innerhalb derselben Liga erlaubt. Die Ausländer- und Melderegeln (Kader › Spielermeldung) gelten auch für Leihspieler.
 
 ## Häufigkeit
 Leihen sind in den 70ern selten, in den 80ern und frühen 90ern gelegentlich, ab Mitte der 90er üblich und ab den 2000ern Alltag (1. Liga 2003/04 rund 75 Leihen, 2023/24 rund 228).
+
+**So verhalten sich die KI-Vereine:** Sie verleihen junge Ergänzungsspieler (18–22, ab 1995 bis 23) ohne Stammplatz mit Luft nach oben, ab 2005 auch geparkte Ergänzungsspieler bis 26 – an kleinere Vereine der Liga, meist aber eine oder zwei Klassen tiefer und ins Ausland. Umgekehrt **leihen sie selbst aus**: junge Ersatzspieler stärkerer Auslandsvereine für eine Position, auf der sie Bedarf haben (kleinere Vereine öfter als die Spitze; in Italien, Portugal und Spanien mehr als in Deutschland). Ab 2000 gibt es gelegentlich eine Kaufoption, ab 2010 auch eine Kaufpflicht (nach 20 Einsätzen oder bei Klassenerhalt), ab 1990 vereinzelt Leihen über zwei Spielzeiten. Am Saisonende kehren die Spieler zurück, sofern der Leihverein nicht kauft – Stammspieler beim Leihverein werden eher übernommen.
 
 ## Quellen
 ${LOAN_SOURCES.map((x) => `- ${x}`).join('\n')}`,
@@ -5128,6 +5144,7 @@ Ab 2027/28 wird die heutige Regel fortgeschrieben (Annahme: WM 2034 wieder im Wi
 - **Pokalwochen und Europapokalwochen** sind getrennt: Landespokal-Runden liegen dienstags/mittwochs in Wochen ohne Europapokal, mit drei Tagen Abstand zum Wochenende. Der Europapokal wird danach angesetzt und weicht Liga und Pokal aus.
 - **Hallenturniere** gibt es nur, wenn die Winterpause eines Vereins begonnen hat: frühestens zwei Tage nach seinem letzten Pflichtspiel vor der Pause (Liga, Pokal inklusive Wiederholungsspiel, Europapokal) und spätestens drei Tage vor dem ersten danach – für dich und für jeden anderen Teilnehmer. Heiligabend, der 1. Weihnachtstag, Silvester und Neujahr bleiben hallenfrei.
 - Der **Landespokal** spielt nie in der Winterpause.
+- **Ungerade Vereinszahl** (z. B. England 1987/88 mit 21, Italiens 2. Liga 2018/19 mit 19): Je Spieltag hat ein Verein **spielfrei**, die Saison hat dann zwei Spieltage mehr. Niemand fällt dafür aus der Liga.
 - Der **erste und die letzten zwei Spieltage** finden zeitgleich statt (Saisonfinale am Samstag); das **Pokalendspiel** ist ein Samstag, frühestens eine Woche nach dem letzten Spieltag.
 
 ## Je Epoche
@@ -5176,7 +5193,7 @@ ${(['ec', 'cwc', 'uefa'] as const).flatMap((c) => EURO_TIMES[c].filter((e) => e.
 
 ## Landespokal, Gipfelpokale, Länderspiele
 - **Landespokal**: Runden unter der Woche (Deutschland mittwochs, ab 1986 dienstags/mittwochs, heute 18.00 und 20.45 Uhr), Endspiel samstags (seit 1997 um 20 Uhr). In England liegen die Pokalrunden am Samstag um 15 Uhr.
-- **Gipfelpokale**, **Weltpokale** (Tokio sonntags 12 Uhr Ortszeit 1980–2004), **Hallenfinale** und **Jugend** haben eigene Zeiten.
+- **Gipfelpokale**, **Transatlantik-Pokale** (Tokio sonntags 12 Uhr Ortszeit 1980–2004), **Hallenfinale** und **Jugend** haben eigene Zeiten.
 - **WM und EM**: typische Anstoßzeiten jedes Turniers in Ortszeit (z. B. WM 1974 16.00/19.30 Uhr, WM 1986 in Mexiko 12.00/16.00 Uhr, EM seit 2016 15/18/21 Uhr). **Länderspiele**: bis in die 90er mittwochs 20 Uhr oder samstags 15.30 Uhr, seit 2018 Donnerstag bis Dienstag 18.00/20.45 Uhr MEZ.
 
 ## Im Editor ändern
@@ -5350,7 +5367,7 @@ Im Assistenten „Neues Spiel“ (Schritt **Letzte Einstellungen**, Box Spielwel
 - nur in einer Winterpause von mindestens **14 Tagen**;
 - nie in den **letzten 8 Tagen vor dem ersten Pflichtspiel** danach – das ist die Vorbereitung auf die Rückrunde;
 - nicht während eines **Wintertrainingslagers** (deines oder eines KI-Vereins; KI-Lager weichen umgekehrt den Hallentagen aus);
-- nicht rund um Spiele der **Klub-WM** oder anderer interkontinentaler Wettbewerbe (drei Tage Reise davor und danach);
+- nicht rund um Spiele des **Klub-Weltturniers** oder anderer interkontinentaler Wettbewerbe (drei Tage Reise davor und danach);
 - nicht während eines **Turniers der Nationalmannschaften im Winter** und der Woche davor (WM 2022, WM 2034);
 - das Hallenfinale nur, wenn es wirklich frei liegt – sonst fällt es in diesem Winter aus.
 Die meisten Vereine schicken **Nachwuchs und Rotationsspieler**, Spitzenvereine fast nie die Stammelf; jeder Verein spielt höchstens ein Hallen-Cup bzw. zwei Qualifikationsturniere. Das Hallentraining (Baustein „Halle“) bleibt verfügbar, solange es Turniere gibt. Die Turniere im Ausland folgen immer ihrer Geschichte.
