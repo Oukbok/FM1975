@@ -75,6 +75,15 @@ export function lookupText(text: string): string | null {
   return catalog ? translateWith(catalog, text) : null;
 }
 
+/** Eine Zeile „Wettbewerb: Runde: Ereignis“: wörtlich, sonst je Abschnitt zwischen den Doppelpunkten. */
+export function trLine(text: string): string {
+  if (lang === 'de' || !catalog || !text.trim()) return text;
+  const whole = exactText(text);
+  if (whole != null) return whole;
+  if (!text.includes(': ')) return lookupText(text) ?? text;
+  return text.split(': ').map((x) => exactText(x) ?? lookupText(x) ?? x).join(': ');
+}
+
 /** Mehrzeiliger Text (Meldungen, Kalender-Tooltips): wörtlich als Ganzes, sonst Zeile für Zeile,
  *  Aufzählungen „• Titel – Text“ je Teil. Muster greifen so nie über Zeilen hinweg. null = nichts übersetzt. */
 export function lookupLines(text: string): string | null {

@@ -33,6 +33,8 @@ export function SettingsScreen({ settings, onBack, onSave, inGame }: {
   const set = (patch: Partial<AppSettings>) => setS((cur) => ({ ...cur, ...patch }));
   const dirty = JSON.stringify(s) !== JSON.stringify(settings);
   const save = () => { onSave(s); onBack(); };
+  // Sprache wirkt und speichert sofort (Wunsch Pascal 12.12.2026), die übrigen Änderungen erst mit „Speichern“.
+  const applyLanguage = (language: AppSettings['language']) => { set({ language }); onSave({ ...settings, language }); };
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => { if (e.key === 'Escape') { e.stopPropagation(); onBack(); } };
@@ -59,7 +61,7 @@ export function SettingsScreen({ settings, onBack, onSave, inGame }: {
       <div className="stw-body">
         {tabs}
         <div className="stw-page sb-out" key={tab}>
-          <SettingsTabBody tab={tab} s={s} set={set} inGame={inGame} />
+          <SettingsTabBody tab={tab} s={s} set={set} inGame={inGame} applyLanguage={applyLanguage} />
         </div>
       </div>
       <footer className="stw-foot">
