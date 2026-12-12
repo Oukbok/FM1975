@@ -14,6 +14,7 @@
 // =============================================================================
 import type { Game } from './state';
 import { personOf } from './person';
+import { tr } from '../i18n';
 
 export interface WatchList { id: string; name: string; ids: string[] }
 
@@ -25,6 +26,8 @@ export const WATCH_LISTS_MAX = 10;
 export const WATCH_NAME_MAX = 24;
 export const DEFAULT_LIST_ID = 'std';
 export const DEFAULT_LIST_NAME = 'Beobachtet';
+/** Anzeigename einer Liste: die unveränderte Standardliste in der Spielsprache, eigene Namen wie eingegeben. */
+export const listLabel = (name: string): string => (name === DEFAULT_LIST_NAME ? tr(name) : name);
 
 /** Listen zum Lesen (ändert den Spielstand nicht; liest auch das alte Feld). */
 export function watchLists(g: Game): readonly WatchList[] {

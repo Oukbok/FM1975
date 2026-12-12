@@ -38,6 +38,7 @@
 import type { Club } from '../types';
 import type { IconName } from '../components/Icon';
 import { honourFx } from './honourEffects';
+import { t, tr } from '../i18n';
 
 export type YouthBlockKey = 'coaches' | 'pitches' | 'boarding' | 'school' | 'science' | 'scouting' | 'reserve';
 
@@ -327,9 +328,9 @@ export function nlzMissing(club: Club, inv: YouthInvest): string[] {
   const out: string[] = [];
   for (const [k, v] of Object.entries(NLZ_MIN) as [YouthBlockKey, number][]) {
     const cur = k === 'pitches' ? pitchLevel(club, inv) : inv.levels[k] ?? 0;
-    if (cur < v) out.push(`${BLOCK_BY_KEY[k].name}: ${BLOCK_BY_KEY[k].levels[v].name}`);
+    if (cur < v) out.push(`${tr(BLOCK_BY_KEY[k].name)}: ${tr(BLOCK_BY_KEY[k].levels[v].name)}`);
   }
-  if (inv.coachCount < NLZ_MIN_COACHES) out.push(`mindestens ${NLZ_MIN_COACHES} Jugendtrainer`);
+  if (inv.coachCount < NLZ_MIN_COACHES) out.push(t('mindestens {0} Jugendtrainer', NLZ_MIN_COACHES));
   return out;
 }
 

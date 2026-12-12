@@ -9,6 +9,8 @@ import { gzipSync } from 'node:zlib';
 import lz from 'lz-string';
 
 const serve = process.argv.includes('--serve');
+// DEBUG_BUILD=1: Produktions-Build ohne Verkleinerung, mit Sourcemaps (lesbare Fehlerstellen, tests/click-all.mjs).
+const debugBuild = process.env.DEBUG_BUILD === '1';
 const out = 'dist';
 
 // Versionsnummer (package.json) + Build-Kennung (Git-Kurzhash · Datum) für das Hauptmenü
@@ -153,8 +155,8 @@ const options = {
   loader: { '.woff2': 'file' },
   assetNames: 'fonts/[name]-[hash]',
   metafile: true,
-  minify: !serve,
-  sourcemap: serve,
+  minify: !serve && !debugBuild,
+  sourcemap: serve || debugBuild,
   define: { 'process.env.NODE_ENV': serve ? '"development"' : '"production"', __APP_VERSION__: JSON.stringify(version), __APP_BUILD__: JSON.stringify(buildId) },
   logLevel: 'info',
 };

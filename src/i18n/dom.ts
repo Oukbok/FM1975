@@ -12,7 +12,7 @@
 //   Eingaben des Spielers), <script>/<style>/<textarea>, editierbare Bereiche.
 // • Eigene Schreibvorgänge erzeugen Mutationen; die verwerfen wir per takeRecords().
 // =============================================================================
-import { lookupText } from './index';
+import { lookupLines, lookupText } from './index';
 import { AMBIGUOUS } from './ambiguous';
 
 const ATTRS = ['title', 'placeholder', 'aria-label', 'alt', 'data-tip'];
@@ -35,7 +35,7 @@ function tr(src: string, ctx?: string | null): string | null {
     if (hit != null) return src.replace(k, hit);
   }
   if (AMBIGUOUS.has(k)) return null;
-  return lookupText(src);
+  return src.includes('\n') ? lookupLines(src) : lookupText(src);
 }
 
 function srcOf(t: Text): string {

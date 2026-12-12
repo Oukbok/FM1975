@@ -26,6 +26,7 @@ import { SponsorJersey } from './SponsorJersey';
 import { SponsorLogo } from './SponsorLogo';
 import { SHIRT_SLOTS, incomeRows, untilSeason, type SpCtx, type SpTab } from './model';
 import type { SponsorUi } from './useSponsorUi';
+import { tr } from '../../../i18n';
 
 type Filter = 'alle' | SponsorSlotId;
 
@@ -165,7 +166,7 @@ function SlotCard({ ctx, ui, slot, d, n, onOffers, big, sel }: {
       </span>
       <span className="sp3-scard-kv"><span>Pro Jahr</span><b>{fmtDM(yearly(d.annualValue, year, d.cut))}</b></span>
       <span className="sp3-scard-kv"><span>Bis</span><b className={d.yearsLeft <= 1 ? 'warn' : ''}>{untilSeason(g.season, d.yearsLeft)}</b></span>
-      {big && <span className="sp3-scard-kv"><span>Prämien</span><b>{[b.title && `Meister ${fmtDM(b.title * s)}`, b.cup && `Pokal ${fmtDM(b.cup * s)}`, b.euro && `Europa ${fmtDM(b.euro * s)}`].filter(Boolean).join(' · ') || '–'}</b></span>}
+      {big && <span className="sp3-scard-kv"><span>Prämien</span><b>{[b.title && `${tr('Meister')} ${fmtDM(b.title * s)}`, b.cup && `${tr('Pokal')} ${fmtDM(b.cup * s)}`, b.euro && `${tr('Europa')} ${fmtDM(b.euro * s)}`].filter(Boolean).join(' · ') || '–'}</b></span>}
       {d.next && <span className="sp3-scard-kv"><span>Ab nächster Saison</span><b>{fmtDM(yearly(d.next.annualValue, year))}</b></span>}
       <span className="sp3-scard-cl"><ClauseList clauses={d.clauses} compact /></span>
       {renew && <button type="button" className="b3 b3-s mt8" onClick={(e) => { e.stopPropagation(); onOffers(slot); }}>{renew.reopen ? 'Neu verhandeln' : 'Verlängerungsangebot'}</button>}

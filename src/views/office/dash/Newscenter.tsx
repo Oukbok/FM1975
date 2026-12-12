@@ -28,6 +28,7 @@ import { hashStr, messagePoses, pressPhotoFor } from '../../../data/pressPhotos'
 import { newsPhotoFor } from '../../../data/newsPhotos';
 import { messagePlayerPhoto } from '../../../game/playerPhotos';
 import { personOf } from '../../../game/person';
+import { t as tt } from '../../../i18n';
 
 
 /** Rahmen des Newscenters je Jahrzehnt (Wunsch Pascal 12/2026, Variante A): bis 1979 die Akte,
@@ -254,7 +255,7 @@ function Reader({ g, m, onGoto, onWatch, onChange, openPlayer }: {
     <article className="dz-read" key={m.id}>
       <div className="dz-rdate"><span>{wd(m.date)}</span> {dmy(m.date)}</div>
       <h3 className="dz-rsubj"><LinkedText g={g} text={m.subject} people={people} /></h3>
-      <div className="dz-rmeta">Von <LinkedText g={g} text={m.from} /> · {CATEGORY_META[m.category]?.label}{m.actionRequired && !m.eventRef?.resolved && !m.resultText ? ' · Entscheidung nötig' : ''}</div>
+      <div className="dz-rmeta">{tt('Von')} <LinkedText g={g} text={m.from} /> · {CATEGORY_META[m.category]?.label}{m.actionRequired && !m.eventRef?.resolved && !m.resultText ? ' · Entscheidung nötig' : ''}</div>
       <div className="dz-rtext">
         {m.shortText && m.shortText !== m.bodyText && <p className="dz-rlead"><LinkedText g={g} text={m.shortText} people={people} /></p>}
         {photo && <img className={`dz-rphoto${own ? ' own' : ''}`} src={photo} alt={own ? (g.players[own.pid] ?? g.youthPlayers[own.pid])?.fullName ?? '' : ''} decoding="async" draggable={false} />}

@@ -198,7 +198,8 @@ function DisplayTab({ s, set }: P) {
       </SetGroup>
       <SetGroup title="Sprache">
         <SetRow title="Sprache" note="Sprache aller Texte im Spiel. Wechselt sofort.">
-          <Seg value={resolveLang(s.language)} options={LANGUAGES.map((l) => [l.id, l.label] as [Lang, string])} onChange={(v) => { set({ language: v }); void setLanguage(v); }} />
+          {/* Sprachnamen immer in der eigenen Sprache („Deutsch“, „English“), nie übersetzen. */}
+          <div translate="no"><Seg value={resolveLang(s.language)} options={LANGUAGES.map((l) => [l.id, l.label] as [Lang, string])} onChange={(v) => { set({ language: v }); void setLanguage(v); }} /></div>
         </SetRow>
       </SetGroup>
       <SetGroup title="Ton">

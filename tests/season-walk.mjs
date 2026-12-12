@@ -112,6 +112,23 @@ for (let step = 0; step < 4000; step++) {
       }
       await page.waitForTimeout(300); continue;
     }
+    if (await has('.vt-root')) {
+      // Entscheidung „Vertrag verlängern“ o. ä. öffnet den Verhandlungstisch: ohne Angebot schließen.
+      await note('Verhandlungstisch'); await shotOnce('Verhandlungstisch');
+      await page.keyboard.press('Escape'); await page.waitForTimeout(300);
+      if (await has('.vt-root')) await page.locator('.vt-root .vt-close').first().click({ timeout: 2000 }).catch(() => {});
+      tap('Verhandlungstisch'); await page.waitForTimeout(300); continue;
+    }
+    if (await has('.rv-overlay')) {
+      // Auf-/Abwertungsrunde (screens/rating/RatingShow.tsx): „Weiter“ je Spieler, zuletzt „Fertig“.
+      await note('Bewertungsrunde', await page.locator('.rv-overlay').getAttribute('aria-label').catch(() => ''));
+      await shotOnce('Bewertungsrunde');
+      for (let k = 0; k < 60 && await has('.rv-overlay'); k++) {
+        await page.locator('.rv-overlay .rv-ok').first().click({ timeout: 3000 }).catch(() => {});
+        tap('Bewertungsrunde'); await page.waitForTimeout(250);
+      }
+      continue;
+    }
     if (await has('.gb-root')) {
       // kürzester Weg: „Überspringen“ (zum Sieger), dann „Weiter“
       const sk = page.locator('.gb-root footer button:has-text("Überspringen")');
