@@ -14,7 +14,7 @@
   background: var(--paper-card);
 }
 .gl-win:not(.era-heft) .gl-scene { background: var(--paper-card); }
-.gl-win:not(.era-heft) .gl-scene::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 228px; background: var(--navy); }
+.gl-win:not(.era-heft) .gl-scene::before { content: ''; position: absolute; left: 0; right: 0; top: 0; height: 192px; background: var(--navy); }
 .gl-win:not(.era-heft) :is(.gl-cone, .gl-fog, .gl-curtain, .gl-valance, .gl-burst) { display: none; }
 .gl-win:not(.era-heft) .gl-scene::after { display: none; }
 
@@ -49,10 +49,14 @@
 /* Fuß: Knöpfe auf Papier */
 .gl-win:not(.era-heft) .gl-foot .b3:not(.b3-primary) { background: var(--paper-sheet); color: var(--navy); border-color: var(--navy); }
 
-/* Texte, die oben im Kopfband liegen, bleiben hell; der Satz vor dem Umschlag rückt unter das Band */
-.gl-win:not(.era-heft) .gl-still { color: var(--pick-on-ink-3); }
+/* Der Satz vor dem Umschlag rückt unter das Band */
+
 .gl-win:not(.era-heft) .gl-say { top: 262px; }
 /* Hauptknopf in Vereinsfarbe, neue Ranglistenzeile blitzt in Tinte statt Bühnenlicht auf */
 .gl-win:not(.era-heft) .gl-foot .b3-primary { background: var(--primary); border-color: var(--primary); color: var(--primary-ink); }
 .gl-win:not(.era-heft) .gl-row.drop { animation-name: glRowInPaper; }
 @keyframes glRowInPaper { 0% { opacity: 0; transform: translateX(-30px); } 60% { background: rgba(var(--bnd-ink-rgb), 0.08); } 100% { opacity: 1; transform: none; } }
+/* Platzziffer erst, wenn die Karte ausgeblendet ist (stand sonst über dem Gesicht) */
+.gl-win:not(.era-heft) .gl-slot-num { animation-delay: 0.9s; }
+/* Name auf der eigenen (Navy-)Karte/Zeile bleibt hell, auch beim Zeigen */
+.gl-win:not(.era-heft) :is(.gl-ncard.mine .gl-ncard-nm, .gl-row.mine .gl-row-n) :is(a, button, span) { color: var(--pick-on-ink); }
