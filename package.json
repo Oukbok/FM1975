@@ -8,6 +8,7 @@
     "build": "node scripts/build.mjs",
     "check": "tsc --noEmit -p .",
     "test:ui": "node scripts/build.mjs && node tests/ui-smoke.mjs test-output 25",
+    "test:clickall": "node scripts/build.mjs && node tests/click-all.mjs",
     "sim": "node scripts/sim.mjs",
     "test:dataset": "node scripts/run-ts.mjs tests/dataset-test.ts && node scripts/run-ts.mjs tests/dataset-upgrade.ts && node scripts/run-ts.mjs tests/dataset-english.ts && node scripts/run-ts.mjs tests/dataset-competitions.ts && node scripts/run-ts.mjs tests/dataset-ingame.ts",
     "test:contracts": "node scripts/run-ts.mjs tests/contracts-test.ts",
