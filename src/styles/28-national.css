@@ -22,3 +22,12 @@
 .nt-champ { margin-top: 12px; display: flex; align-items: center; gap: 8px; font-size: var(--fs-l); }
 .nt-tabs { display: flex; gap: 6px; }
 .nt-tourn.ko-only { grid-template-columns: minmax(0, 1fr); }
+
+/* Turnierseiten: K.-o.-Runde als Baum unter den Gruppen (Wahl Pascal 12.12.2026, Turnierbäume 02) */
+.nt-tourn.nt-tree { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); gap: 14px; }
+.nt-tourn.nt-tree .nt-groups { grid-template-columns: repeat(4, minmax(0, 1fr)); overflow: visible; }
+.nt-ko-tree { position: relative; display: flex; flex-direction: column; gap: 8px; }
+.nt-ko-tree .rb { --rb-slot: 46px; }
+.nt-btm { display: inline-flex; align-items: center; gap: 8px; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.nt-p3 { position: absolute; right: 0; bottom: 0; padding-left: 12px; }
+.nt-p3 .rb { --rb-rows: 1 !important; }
