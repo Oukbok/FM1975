@@ -24,6 +24,7 @@ import { getFormation, FORMATIONS } from '../data/formations';
 import { positionGroup } from '../engine/positions';
 import { yearOf } from '../engine/economy';
 import { eraRules } from '../engine/match/era';
+import { prepCap } from '../engine/match/aiPrep';
 import { resolveLineup } from '../engine/match/team';
 import { hash01 } from '../engine/transferMarket';
 import { effectShare } from '../engine/staffPeople';
@@ -283,8 +284,7 @@ export function tipFits(key: TipKey, t: Tactics | undefined): boolean {
 
 /** Höchster Bonus (Anteil auf die Tagesform aller Spieler) je Stufe und Fachwissen Analyse (0–20). */
 export function prepMax(tier: ReportTier, skill: number): number {
-  const s = clamp(skill, 0, 20);
-  return tier === 3 ? 0.006 + s * 0.0002 : tier === 2 ? 0.0045 + s * 0.00015 : 0.003 + s * 0.0001;
+  return prepCap(tier, skill);
 }
 
 export interface PrepFit { done: number; total: number; tips: (ReportTip & { ok: boolean })[]; max: number; bonus: number }

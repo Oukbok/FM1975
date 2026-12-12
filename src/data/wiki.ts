@@ -1262,7 +1262,7 @@ Jeder Bericht enthält Empfehlungen (Tribüne eine, mit viel Analyse-Wissen zwei
 | Gegner schwach in der Luft | hohe Flanken |
 | Kein klares Muster | immer erfüllt |
 
-Den vollen Vorteil gibt es, wenn alle Empfehlungen umgesetzt sind, sonst anteilig: Notiz von der Tribüne 0,3–0,5 %, Videoanalyse 0,45–0,75 %, Datenbericht 0,6–1 % (je nach Fachwissen Analyse). Das ist bewusst klein: über eine Saison ein paar Punkte. Voraussetzung ist, dass du den Bericht **gelesen** hast (Fenster vor dem Spiel mit „Weiter zur Aufstellung“ oder in der Vorschau geöffnet); übersprungen gibt es nichts. Im Bericht zeigt ein Haken, welche Empfehlung deine Taktik schon erfüllt; auf der Aufstellungsseite steht im Kopf der Box „Taktik“ der Stand (z. B. „Gegnerbericht 1/2“).`,
+Den vollen Vorteil gibt es, wenn alle Empfehlungen umgesetzt sind, sonst anteilig: Notiz von der Tribüne 0,3–0,5 %, Videoanalyse 0,45–0,75 %, Datenbericht 0,6–1 % (je nach Fachwissen Analyse). Das ist bewusst klein: über eine Saison ein paar Punkte. Auch die KI-Trainer bereiten sich auf dich vor, je nach ihrer Taktik-Fähigkeit: ein schwacher Trainer holt ein Drittel des Höchstwerts, ein starker vier Fünftel. Einen Vorsprung hast du also nur, wenn du gründlicher arbeitest als der Trainer gegenüber. Voraussetzung ist, dass du den Bericht **gelesen** hast (Fenster vor dem Spiel mit „Weiter zur Aufstellung“ oder in der Vorschau geöffnet); übersprungen gibt es nichts. Im Bericht zeigt ein Haken, welche Empfehlung deine Taktik schon erfüllt; auf der Aufstellungsseite steht im Kopf der Box „Taktik“ der Stand (z. B. „Gegnerbericht 1/2“).`,
   },
   {
     id: 'training-fitness',
