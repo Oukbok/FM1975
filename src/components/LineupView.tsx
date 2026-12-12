@@ -19,6 +19,7 @@ import { eraRules } from '../engine/match/era';
 import { DashBox, DashPage } from '../ui/DashPage';
 import PlayerModal from './PlayerModal';
 import SquadList, { type ListRow } from './lineup/SquadList';
+import { useSquadView, HeadTabs, TabBar, Pager, FootBar, ViewSelect } from './lineup/SquadViewSwitch';
 import PitchBoard, { type SlotPreview } from './lineup/PitchBoard';
 import { RolesAndHints, TacticHead } from './lineup/LineupSide';
 import {
@@ -274,13 +275,20 @@ export default function LineupView({ g, onChange, onGoto }: { g: G; onChange: ()
   const oldLib = liberoOut(year) ? FORMATIONS.filter((f) => f.libero) : [];
   // Gegnerbericht gelesen (game/oppReport.ts): wie viele Empfehlungen die Taktik schon umsetzt.
   const prep = duePrepFit(g as unknown as Game);
+  const sv = useSquadView();
 
   return (
     <DashPage className={`lu-page ${drag ? 'lu-dragging' : ''} ${drag?.active ? 'lu-drag-live' : ''}`}>
-      <DashBox title="Kader" icon="squad" rows={2} flush right={`${squad.length} Spieler`}>
-        <SquadList xi={xiRows} free={freeSlots} slotOrder={formation.slots.map((sl) => sl.id)} bench={benchRows} reserve={reserveRows} benchSize={benchSize} captainId={t.captainId}
+      <DashBox title="Kader" icon="squad" rows={2} flush right={sv.sw === 'u1' ? <HeadTabs tab={sv.tab} setTab={sv.setTab} /> : `${squad.length} Spieler`}>
+        <div className={`sqv-wrap sqv-${sv.sw}`}>
+        {sv.sw === 'u2' && <TabBar tab={sv.tab} setTab={sv.setTab} count={squad.length} />}
+        {sv.sw === 'u3' && <Pager tab={sv.tab} setTab={sv.setTab} />}
+        {sv.sw === 'u5' && <ViewSelect tab={sv.tab} setTab={sv.setTab} count={squad.length} />}
+        <SquadList view={sv.view} xi={xiRows} free={freeSlots} slotOrder={formation.slots.map((sl) => sl.id)} bench={benchRows} reserve={reserveRows} benchSize={benchSize} captainId={t.captainId}
           hover={hover} dragId={drag?.active ? dragPid : null} full={drag?.full ?? null}
           glowSrcPos={drag?.active ? ghostPos : null} onDown={(e, p) => onPlayerDown(e, p, 'list')} />
+        {sv.sw === 'u4' && <FootBar tab={sv.tab} setTab={sv.setTab} count={squad.length} />}
+        </div>
       </DashBox>
 
       <DashBox title="Aufstellung" icon="lineup" rows={2} className="lu-box" right={getFormation(t.formation).label}>

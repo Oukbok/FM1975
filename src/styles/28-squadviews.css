@@ -1,0 +1,81 @@
+/* =============================================================================
+   Aufstellung › Kaderliste: Ansichten (Übersicht/Leistung/Karriere) und Umschalter
+   (components/lineup/squadViews.tsx, SquadViewSwitch.tsx) – Mockups 12/2026.
+   ============================================================================= */
+.sqv-wrap { display: flex; flex-direction: column; height: 100%; min-height: 0; }
+.sqv-wrap > .lu-pl { flex: 1 1 auto; min-height: 0; height: auto; }
+
+/* Spaltenbreiten */
+.mk .pl-table th.sqv-w-pot { width: calc(116px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-nat { width: calc(64px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-age { width: calc(84px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-state { width: calc(120px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-ststar { width: calc(106px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-n { width: calc(76px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-min { width: calc(88px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-cards { width: calc(96px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-grade { width: calc(80px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-apps2 { width: calc(96px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-share { width: calc(140px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-scorer { width: calc(96px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-gradebar { width: calc(124px * var(--s)) !important; }
+.mk .pl-table th.sqv-w-intl { width: calc(176px * var(--s)) !important; }
+
+/* Zellen */
+.lu-pl .sqv-dim { color: var(--text-4); }
+.lu-pl .sqv-subflag { display: inline-flex; vertical-align: middle; margin-right: calc(8px * var(--s)); }
+.lu-pl .sqv-subflag .cflag-nat, .lu-pl .sqv-nameflag .cflag-nat { display: inline-flex; }
+.lu-pl .sqv-subage { color: var(--text-3); }
+.lu-pl .sqv-substars { display: inline-flex; vertical-align: middle; }
+.lu-pl .sqv-nameflag { display: inline-flex; align-items: center; margin-left: calc(10px * var(--s)); flex: none; }
+.lu-pl .sqv-state { display: inline-flex; align-items: center; gap: calc(10px * var(--s)); }
+.lu-pl .sqv-ststar { display: inline-flex; flex-direction: column; align-items: center; gap: calc(2px * var(--s)); line-height: 1; }
+.lu-pl .sqv-cards { display: inline-flex; align-items: center; gap: calc(4px * var(--s)); font-variant-numeric: tabular-nums; }
+.lu-pl .sqv-cards > span + i, .lu-pl .sqv-cards i.r { margin-left: calc(6px * var(--s)); }
+.lu-pl .sqv-card { display: inline-block; width: calc(11px * var(--s)); height: calc(15px * var(--s)); border-radius: 2px; }
+.lu-pl .sqv-card.y { background: var(--card-yellow); }
+.lu-pl .sqv-card.r { background: var(--card-red); }
+.lu-pl .sqv-grade { font-size: calc(22px * var(--s)); color: var(--text); }
+.lu-pl .sqv-apps { display: inline-flex; align-items: baseline; gap: calc(6px * var(--s)); }
+.lu-pl .sqv-apps small, .lu-pl .sqv-cs small, .lu-pl .sqv-intl small { font-size: calc(15px * var(--s)); color: var(--text-3); font-weight: 500; }
+.lu-pl .sqv-cs { display: inline-flex; align-items: baseline; gap: calc(4px * var(--s)); font-weight: 600; }
+.lu-pl .sqv-scorer span { color: var(--text-4); margin: 0 calc(4px * var(--s)); }
+.lu-pl .sqv-share, .lu-pl .sqv-gbar { display: flex; align-items: center; gap: calc(10px * var(--s)); padding-right: calc(10px * var(--s)); }
+.lu-pl .sqv-share .mk-num { width: calc(46px * var(--s)); text-align: right; color: var(--text-2); font-size: calc(17px * var(--s)); }
+.lu-pl .sqv-gbar b { width: calc(34px * var(--s)); }
+.lu-pl .sqv-bar { flex: 1 1 auto; height: calc(7px * var(--s)); border-radius: 4px; background: rgba(var(--ink-rgb), 0.08); overflow: hidden; }
+.lu-pl .sqv-bar i { display: block; height: 100%; background: var(--navy-mark); border-radius: 4px; }
+.lu-pl .sqv-intl { display: inline-flex; align-items: center; gap: calc(6px * var(--s)); }
+
+/* ---- u1: Reiter im blauen Box-Kopf ---- */
+.sqv-headtabs { display: inline-flex; gap: 2px; padding: 2px; border-radius: 6px; background: var(--navy-line); text-transform: none; letter-spacing: 0; }
+.sqv-headtabs button { border: 0; background: transparent; color: var(--navy-ink-2); font-family: var(--font-ui); font-size: 15px; font-weight: 600; padding: 3px 10px; border-radius: 4px; cursor: pointer; }
+.sqv-headtabs button:hover { color: var(--navy-ink); }
+.sqv-headtabs button.on { background: var(--navy-ink); color: var(--navy); font-weight: 700; }
+
+/* ---- u2/u5: Leiste über der Tabelle, u4: Fußleiste ---- */
+.sqv-tabbar, .sqv-footbar { flex: none; display: flex; align-items: center; gap: 10px; padding: 10px 12px; border-bottom: 1px solid var(--border-soft); }
+.sqv-footbar { border-bottom: 0; border-top: 1px solid var(--border-soft); justify-content: space-between; }
+.sqv-seg { display: inline-flex; gap: 6px; }
+.sqv-tabbar .sqv-seg { flex: 1 1 auto; }
+.sqv-tabbar .sqv-seg .dchip { flex: 1 1 0; justify-content: center; }
+.sqv-seg .dchip.on { background: var(--navy-on); border-color: var(--navy-on); color: var(--navy-ink); }
+.sqv-count { color: var(--text-3); font-size: 14px; font-weight: 600; white-space: nowrap; }
+.sqv-tabbar .sqv-count { margin-left: auto; }
+.sqv-sel-label { font-family: var(--font-ui); font-size: 13px; font-weight: 700; letter-spacing: .6px; text-transform: uppercase; color: var(--text-3); }
+
+/* ---- u3: Blättern ---- */
+.sqv-pager { flex: none; display: flex; align-items: center; justify-content: space-between; padding: 6px 10px; border-bottom: 1px solid var(--border-soft); }
+.sqv-arrow { width: 34px; height: 30px; border: 1px solid var(--border); border-radius: 4px; background: var(--btn-bg); color: var(--navy-fg); display: inline-flex; align-items: center; justify-content: center; cursor: pointer; }
+.sqv-arrow:hover { background: var(--btn-bg-hover); }
+.sqv-pager-mid { display: flex; flex-direction: column; align-items: center; gap: 4px; }
+.sqv-pager-name { font-family: var(--font-display); font-size: 18px; font-weight: 600; text-transform: uppercase; letter-spacing: .6px; color: var(--navy-fg); }
+.sqv-dots { display: inline-flex; gap: 6px; }
+.sqv-dots i { width: 7px; height: 7px; border-radius: 50%; background: rgba(var(--ink-rgb), 0.18); cursor: pointer; }
+.sqv-dots i.on { background: var(--navy-mark); }
+
+/* Sterne kleiner als im Transfermarkt (schmale Box) */
+.mk .pl-table .sqv-pot .mk-stars svg { width: calc(100px * var(--s)); height: calc(18.8px * var(--s)); }
+.mk .pl-table .sqv-pot-s .mk-stars svg { width: calc(84px * var(--s)); height: calc(15.8px * var(--s)); }
+.mk .pl-table .sqv-substars .mk-stars svg { width: calc(90px * var(--s)); height: calc(17px * var(--s)); }
+.lu-pl .sqv-substars { margin-left: calc(2px * var(--s)); position: relative; top: calc(-1px * var(--s)); }
