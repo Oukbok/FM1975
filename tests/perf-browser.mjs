@@ -4,7 +4,7 @@
 //   Laden des Spielstands bis zur Spieloberfläche (ms), JS-Heap nach dem Laden (nach GC),
 //   Speicher des Seitenprozesses (RSS), Seitenwechsel (Summe/teuerste, warm) und Heap danach.
 //   npm run build && node tests/perf-browser.mjs [läufe=1]
-//   SAVES=public/saves/test-25-jahre.txt,public/saves/test-50-jahre.txt (Standard) · DIST=ordner · THROTTLE=4
+//   SAVES=public/saves/test-2000.txt,public/saves/test-2020.txt (Standard) · DIST=ordner · THROTTLE=4
 //   PAGES=0 ohne Seitenwechsel · OUT=datei.json
 import { createServer } from 'node:http';
 import { readFile, writeFile } from 'node:fs/promises';
@@ -17,7 +17,7 @@ import lz from 'lz-string';
 const runs = Number(process.argv[2] ?? 1);
 const throttle = Number(process.env.THROTTLE ?? 1);
 const DIST = process.env.DIST ?? 'dist';
-const SAVES = (process.env.SAVES ?? 'public/saves/test-25-jahre.txt,public/saves/test-50-jahre.txt').split(',').filter(Boolean);
+const SAVES = (process.env.SAVES ?? 'public/saves/test-2000.txt,public/saves/test-2020.txt').split(',').filter(Boolean);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.txt': 'text/plain', '.jpg': 'image/jpeg', '.png': 'image/png', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.woff2': 'font/woff2' };
 let probe = null; // Inhalt der untergeschobenen Vorlage
 let probeGz = null; // dieselbe als gzip-JSON (wie scripts/build.mjs; alte Builds lesen das Feld nicht)

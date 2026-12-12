@@ -13,6 +13,7 @@
 // verleihen, Kabine zusammenhalten, Disziplin wahren, Geld nicht verschenken).
 // Was hier fehlt, entscheidet er wie die Standardwahl.
 // =============================================================================
+import { champRecent } from './simManagerBoard';
 import { chooseEventOption } from '../src/game/eventsGame';
 import type { Game } from '../src/game/state';
 import type { InboxMessage, Player } from '../src/types';
@@ -50,8 +51,9 @@ function decide(g: Game, m: InboxMessage): string | null {
       const r = rankOf(g, p), wish = Number(d.wish ?? 0) === 1, broke = bal < 0;
       const good = fee >= value * 1.15;
       let sell = false;
-      if (r <= 3) sell = fee >= value * 1.8 && (wish || p.age >= 29);
-      else if (r <= 11) sell = (wish && fee >= value * 1.1) || fee >= value * 1.5 || (p.age >= 30 && good) || (broke && fee >= value);
+      // Wie ein Verein dieser Größe: Stars gehen für eine große Ablöse, auch gegen den Willen des Trainers.
+      if (r <= 3) sell = champRecent() >= 2 ? fee >= value * 1.15 && chance(0.7) : fee >= value * 1.5 && (wish || p.age >= 28 || chance(0.45));
+      else if (r <= 11) sell = (wish && fee >= value * 1.05) || fee >= value * 1.3 || (p.age >= 29 && good) || (broke && fee >= value);
       else sell = fee >= value * 0.85 || wish || broke;
       if (!sell) return 'ablehnen';
       // Bei Stammspielern wird erst nachgelegt, wenn der Käufer Luft hat.

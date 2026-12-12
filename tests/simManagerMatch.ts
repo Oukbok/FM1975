@@ -27,6 +27,9 @@ import type { PressConference } from '../src/game/pressConf/types';
 import { holdMeeting, meetingOccasion, meetingTopics, type MeetingTopic } from '../src/game/teamMeeting';
 import type { Game } from '../src/game/state';
 
+const off = new Set((process.env.MATCH_OFF ?? '').split(',').filter(Boolean));
+/** Anteil der Ansprachen aus dem Bauch (zufällig statt passend). */
+const GUT = Number(process.env.TALK_GUT ?? 0.4);
 export const matchStats = { games: 0, confs: 0, bold: 0, talks: 0, meetings: 0 };
 
 /** Tagesablauf mit Vorschau-Pause vor eigenen Spielen (wie die Oberfläche). */
@@ -64,7 +67,9 @@ function conference(g: Game, due: OwnMatchInfo | null): void {
 function halftime(sim: MatchSim, side: Side): void {
   const [h, a] = sim.score();
   const diff = side === 'home' ? h - a : a - h;
-  const talk: TeamTalk = diff >= 2 ? 'loben' : diff === 1 ? (Math.random() < 0.5 ? 'druck' : 'analyse') : diff === 0 ? (Math.random() < 0.5 ? 'analyse' : 'mut') : diff === -1 ? 'mut' : 'predigt';
+  // Wie ein Mensch: nicht immer die passende Ansprache (Bauchgefühl, Ärger, Routine).
+  const ALL: TeamTalk[] = ['loben', 'analyse', 'predigt', 'mut', 'druck'];
+  const talk: TeamTalk = Math.random() < GUT ? ALL[Math.floor(Math.random() * ALL.length)] : diff >= 2 ? 'loben' : diff === 1 ? (Math.random() < 0.5 ? 'druck' : 'analyse') : diff === 0 ? (Math.random() < 0.5 ? 'analyse' : 'mut') : diff === -1 ? 'mut' : 'predigt';
   sim.teamTalk(side, talk);
   matchStats.talks++;
   if (diff < 0) {
@@ -82,7 +87,7 @@ function playOwn(g: Game, info: OwnMatchInfo): void {
   sim.trace = true;
   let guard = 0;
   while (!sim.finished && sim.phase !== 'halftime' && guard++ < 400) sim.step();
-  if (sim.phase === 'halftime') halftime(sim, info.side);
+  if (sim.phase === 'halftime' && !off.has('talk')) halftime(sim, info.side);
   const lines = runNarrated(sim, info.side);
   completeOwnMatch(g, info, sim, false, lines);
   matchStats.games++;
@@ -93,6 +98,7 @@ function meeting(g: Game): void {
   const occ = meetingOccasion(g);
   if (occ.kind === 'ruhe') return;
   if (occ.kind === 'spiel' && occ.game?.date !== g.calendar.currentDate) return; // am Spieltag selbst
+  if (occ.kind === 'spiel' && Math.random() < 0.5) return; // nicht vor jedem großen Spiel
   const topics = meetingTopics(g, occ.kind).filter((t) => !t.cost || t.cost < Math.max(0, g.clubs[g.managedClubId].finances.balance) * 0.02);
   const order: MeetingTopic[] = occ.kind === 'krise' ? ['zusammenhalt', 'ziele', 'schuld', 'klartext'] : ['ruhe', 'einschwoeren', 'geschichte', 'praemie'];
   const want = occ.kind === 'spiel' && Math.random() < 0.4 ? order[1] : order[0];
@@ -107,11 +113,11 @@ function meeting(g: Game): void {
 export function managerMatchDay(g: Game): boolean {
   const due = findOwnMatchDue(g);
   if (!due) return false;
-  meeting(g);
-  conference(g, due); // ggf. noch die Runde nach dem letzten Spiel, sonst die vor diesem
-  conference(g, due);
+  if (!off.has('meeting')) meeting(g);
+  if (!off.has('conf')) conference(g, due); // ggf. noch die Runde nach dem letzten Spiel, sonst die vor diesem
+  if (!off.has('conf')) conference(g, due);
   playOwn(g, due);
-  conference(g, null); // Runde nach dem Spiel
+  if (!off.has('conf')) conference(g, null); // Runde nach dem Spiel
   return true;
 }
 

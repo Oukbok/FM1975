@@ -20,6 +20,7 @@
 //   • Kalender: Testspiele, Sichtungstag, Tournee, Weihnachtsfeier (tests/simManagerPlans.ts);
 //   • Manager-Fähigkeiten: verdiente Punkte verteilen (unten `spendSkills`).
 // =============================================================================
+import { managerBoardDaily, managerBoardReport } from './simManagerBoard';
 import { STAFF_BY_ID, staffAvailable } from '../src/data/staff';
 import { yearOf } from '../src/engine/economy';
 import { roleFit, roleSlots } from '../src/engine/staffSkills';
@@ -157,6 +158,7 @@ export function managerDaily(g: Game): void {
     if (md === '07-03') fill(g, true);
     else if (md.endsWith('-02')) fill(g, false);
   }
+  if (!mgrOff.has('board')) managerBoardDaily(g);
   if (!mgrOff.has('build')) managerBuildDaily(g);
   if (!mgrOff.has('inbox')) managerInboxDaily(g);
   if (!mgrOff.has('plans')) managerPlansDaily(g);
@@ -182,5 +184,5 @@ export function managerReport(g: Game): string {
   const team = ownCoaching(g);
   const r = `   MANAGER Stab ${staff.length} (Ziel ${aiStaffTarget(g.clubs[g.managedClubId], year).toFixed(1)}) | Chef ${head ? `${head.name} ${head.age} J. Eignung ${fitOf(head).toFixed(1)}` : '—'} | Co ${team.assistants.length}/${team.need} Niveau ${team.level.toFixed(0)} | neu ${managerStats.hires} verlängert ${managerStats.extended} ersetzt ${managerStats.replaced} Ruhestand ${managerStats.letGo}`;
   managerStats.hires = managerStats.extended = managerStats.letGo = managerStats.replaced = 0;
-  return [r, managerBuildReport(g), managerInboxReport(), managerMatchReport(), managerPlansReport()].join(String.fromCharCode(10));
+  return [r, managerBoardReport(), managerBuildReport(g), managerInboxReport(), managerMatchReport(), managerPlansReport()].join(String.fromCharCode(10));
 }
