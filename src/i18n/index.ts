@@ -64,6 +64,12 @@ export function tx(de: string, ctx: string): string {
   return translateWith(catalog, `${de}@${ctx}`) ?? translateWith(catalog, de) ?? de;
 }
 
+/** Nur der wörtliche Eintrag (ohne Muster) oder null – für Grammatik-Regeln mit #symbol#/{slot}. */
+export function exactText(text: string): string | null {
+  if (lang === 'de' || !catalog) return null;
+  return catalog.exact.get(text.replace(/\s+/g, " ").trim()) ?? null;
+}
+
 /** Nur für die DOM-Automatik: Übersetzung oder null. */
 export function lookupText(text: string): string | null {
   return catalog ? translateWith(catalog, text) : null;
