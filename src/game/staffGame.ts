@@ -5,6 +5,7 @@
 // gegenüber den Spielern: game/coachingGame.ts (Rechnung engine/coaching.ts).
 // =============================================================================
 import { devProgress } from '../engine/attrTraining';
+import { forEachHuman } from './humanData';
 import { Game } from './state';
 import { Club, Player } from '../types';
 import { STAFF_BY_ID, StaffEffects, computeStaffEffects } from '../data/staff';
@@ -289,7 +290,7 @@ export function bindStaffFactor(g: Game): void {
     // Auslandsvereine mit vollem Kader (Europapokal): Stab wie ein Verein ihrer Größe.
     for (const c of Object.values(g.clubs)) if (!isLeagueClub(c)) t[c.id] = expectedStaffFactor(c.reputation ?? 60, year);
   }
-  if (!sim && g.clubs[g.managedClubId]) t[g.managedClubId] = staffStrengthFor(clubMgmt(g).staff ?? [], year).factor;
+  if (!sim) forEachHuman(g, () => { if (g.clubs[g.managedClubId]) t[g.managedClubId] = staffStrengthFor(clubMgmt(g).staff ?? [], year).factor; });
   setStaffFactor(t);
 }
 
