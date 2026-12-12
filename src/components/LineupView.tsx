@@ -30,6 +30,8 @@ import { seasonYearOf } from '../engine/match/era';
 import { posGroupClass } from '../ui/positionBadges';
 import Select from '../ui/Select';
 import SavedLineupsModal from './lineup/SavedLineups';
+import { duePrepFit } from '../game/oppReportFit';
+import { t as tx, tr } from '../i18n';
 
 // Loses Game-Interface (Vollstruktur liegt in game/state.ts).
 interface G {
@@ -270,6 +272,8 @@ export default function LineupView({ g, onChange, onGoto }: { g: G; onChange: ()
   const typical = typicalFormations(year);
   const others = FORMATIONS.filter((f) => !typical.includes(f) && !(f.libero && liberoOut(year)));
   const oldLib = liberoOut(year) ? FORMATIONS.filter((f) => f.libero) : [];
+  // Gegnerbericht gelesen (game/oppReport.ts): wie viele Empfehlungen die Taktik schon umsetzt.
+  const prep = duePrepFit(g as unknown as Game);
 
   return (
     <DashPage className={`lu-page ${drag ? 'lu-dragging' : ''} ${drag?.active ? 'lu-drag-live' : ''}`}>
@@ -307,7 +311,9 @@ export default function LineupView({ g, onChange, onGoto }: { g: G; onChange: ()
           </div>
         </DashBox>
 
-        <DashBox title="Taktik" icon="tactics" right={getFormation(t.formation).label}>
+        <DashBox title="Taktik" icon="tactics" right={prep
+          ? <span className="lu-prep" title={prep.tips.map((x) => tx(x.ok ? 'Umgesetzt: {0}' : 'Offen: {0}', tr(x.text))).join('\n')}>{tx('Gegnerbericht {0}/{1}', prep.done, prep.total)}</span>
+          : getFormation(t.formation).label}>
           <TacticHead t={t} formation={formation} onEdit={onGoto ? () => onGoto('tactics') : undefined} xiAvg={xiAvg} suitAvg={suitAvg} familiar={familiar} xiCount={xiRows.length}
             year={seasonYearOf(g.calendar.currentDate)} cohesion={validCohesion(club.cohesion) ? cohesionOf(club.cohesion, t, seasonYearOf(g.calendar.currentDate), t.formation, xiPlayers.map((p) => p.id)).total : undefined} />
         </DashBox>

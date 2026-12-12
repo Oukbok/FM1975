@@ -1213,9 +1213,9 @@ Auch die KI-Vereine lassen jeden Neuzugang und jeden Leihspieler untersuchen –
     id: 'opponent-report',
     category: 'tactics',
     title: 'Gegnerbericht',
-    keywords: ['gegnerbericht', 'gegner', 'scout', 'gegnerbeobachter', 'videoanalyse', 'videoanalyst', 'datenanalyst', 'spielanalyst', 'nächstes spiel', 'vorschau'],
+    keywords: ['gegnerbericht', 'gegner', 'scout', 'vorbereitung', 'vorteil', 'empfehlung', 'gegnerbeobachter', 'videoanalyse', 'videoanalyst', 'datenanalyst', 'spielanalyst', 'nächstes spiel', 'vorschau'],
     body: `## Wo
-In der Vorschau **Nächstes Spiel** öffnet der Knopf **Gegnerbericht** ein Blatt über den kommenden Gegner. Esc oder „Zurück zur Vorschau“ schließt es wieder.
+Vor jedem eigenen Pflichtspiel kommt zuerst der **Gegnerbericht** deines Stabs. **Weiter zur Aufstellung** (Leertaste) bringt dich danach direkt zur Aufstellung; von dort geht es über „Nächstes Spiel“ wie gewohnt zum Anpfiff. **Überspringen** (Esc) öffnet gleich die Vorschau. In der Vorschau öffnet der Knopf **Gegnerbericht** das Blatt jederzeit wieder. Abschalten lässt sich das Fenster vor dem Spiel unter Einstellungen › Saison & Spieltag.
 
 ## Was drinsteht – je nach Zeit und Stab
 | Bericht | Wann | Inhalt |
@@ -1223,7 +1223,21 @@ In der Vorschau **Nächstes Spiel** öffnet der Knopf **Gegnerbericht** ein Blat
 | Notiz von der Tribüne | bis 1992 (und später ohne Analysten) | Ein Spiel gesehen (mit Gegnerbeobachter zwei). Formation nur „vermutlich“, zwei gefährliche Spieler in Worten, Spielweise. Mit Gegnerbeobachter auch die Schwachstelle. |
 | Videoanalyse | ab 1993 mit Videoanalyst oder Spielanalyst | Drei bis vier Spiele auf Video: sichere Formation, Stärken der drei gefährlichsten Spieler, Schwachstelle, Standards, Empfehlung. |
 | Datenbericht | ab 2013 mit Datenanalyst oder Spielanalyst | Dazu Zahlen: Pressinghöhe, Abwehrlinie in Metern, Flügelspiel, lange Bälle, Tore und Gegentore je Spiel, Saisonwerte der Spieler. |
-Das Fachwissen **Analyse** deines Stabs entscheidet, wie oft die Formation auf der Tribüne stimmt, wie genau die Zahlen sind und wie viel im Bericht steht. Der Bericht ist eine Hilfe für deine Aufstellung und Taktik, er verändert das Spiel selbst nicht.`,
+Das Fachwissen **Analyse** deines Stabs entscheidet, wie oft die Formation auf der Tribüne stimmt, wie genau die Zahlen sind und wie viel im Bericht steht. 
+
+## Wirkung im Spiel
+Jeder Bericht enthält Empfehlungen (Tribüne eine, mit viel Analyse-Wissen zwei; Video zwei; Daten drei). Stellst du deine **Taktik** danach ein, bekommt deine Mannschaft im Spiel einen kleinen Vorteil, wie eine gute Tagesform:
+
+| Empfehlung | passt, wenn deine Taktik … |
+|---|---|
+| Hohe Abwehrlinie des Gegners | Tempo mindestens 60 |
+| Gegner presst früh | Tempo mindestens 55 und kein kurzer Aufbau |
+| Gegner lauert auf Konter | nicht offensiv, Abwehrlinie höchstens 50 |
+| Gegner kommt über außen | Breite mindestens 60 (über die Flügel) |
+| Gegner schwach in der Luft | hohe Flanken |
+| Kein klares Muster | immer erfüllt |
+
+Den vollen Vorteil gibt es, wenn alle Empfehlungen umgesetzt sind, sonst anteilig: Notiz von der Tribüne 0,3–0,5 %, Videoanalyse 0,45–0,75 %, Datenbericht 0,6–1 % (je nach Fachwissen Analyse). Das ist bewusst klein: über eine Saison ein paar Punkte. Voraussetzung ist, dass du den Bericht **gelesen** hast (Fenster vor dem Spiel mit „Weiter zur Aufstellung“ oder in der Vorschau geöffnet); übersprungen gibt es nichts. Im Bericht zeigt ein Haken, welche Empfehlung deine Taktik schon erfüllt; auf der Aufstellungsseite steht im Kopf der Box „Taktik“ der Stand (z. B. „Gegnerbericht 1/2“).`,
   },
   {
     id: 'training-fitness',
