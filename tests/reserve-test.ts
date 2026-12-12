@@ -20,6 +20,7 @@ import { bindRegistration } from '../src/game/registrationGame';
 import { amateurLeagues, amateurLeaguesDaily, amateurTablesView } from '../src/game/amateurLeagues';
 import { competitionOptions, buildSnapshot } from '../src/game/competitionView';
 import { cupField, enforceWorldReserves } from '../src/engine/worldReserves';
+import { personOf } from '../src/game/person';
 let fails = 0;
 const ok = (c: unknown, l: string) => { console.log(`${c ? 'OK  ' : 'FEHL'} ${l}`); if (!c) fails++; };
 const mgr = { name: 'T', nationality: 'GER', birthYear: 1950, style: 'balanced', background: 'newcomer' } as any;
@@ -112,7 +113,7 @@ ok(v96.tier === 3 && v96.rows.length === 18 && !!v96.blocked, `Anzeige: ${v96.le
     ok(!sameDay || mine.every((x: any) => !pros.has(x.id)), 'Profi-Startelf nicht doppelt am selben Tag');
     const tie = cupTieState(g95);
     ok(mine.every((x: any) => tie.amateurs.includes(x.id)), `Pokalbindung: ${tie.amateurs.length} Spieler an die Amateure gebunden`);
-    const msg = g95.messages.find((x) => x.relatedId === m.id && x.from === 'Trainer der Amateure');
+    const msg = personOf(g95).messages.find((x) => x.relatedId === m.id && x.from === 'Trainer der Amateure');
     ok(!!msg && !!findMatch(g95, m.id), `Nachricht + Spielbericht („${msg?.subject}“)`);
     // Gebundene Spieler fehlen in der Pokal-Aufstellung der Profis.
     bindRegistration(g95);
@@ -196,7 +197,7 @@ ok(!Object.keys(g10.clubs).some((id) => id.startsWith('amr-')) && rulesOk(g10), 
   const fin = (h as any).amateurLeagues?.final;
   const up = h.leagues.otherDivisions.filter((d) => d.tier === 2).flatMap((d) => d.clubIds).filter((id) => tier3.has(id));
   ok(!!fin && up.length >= 4, `Aufsteiger in die 2. Liga aus den Amateurligen: ${up.length}`);
-  ok(h.messages.some((m) => m.subject.startsWith('Amateurligen 1975/76')), 'Chronik: Meister der Amateurligen');
+  ok(personOf(h).messages.some((m) => m.subject.startsWith('Amateurligen 1975/76')), 'Chronik: Meister der Amateurligen');
   ok(rulesOk(h) && !up.some((id) => id.startsWith('res-')), 'keine zweite Mannschaft steigt in die 2. Liga auf');
   const al = amateurLeagues(h)!;
   ok(al.season === '1976/77' && al.leagues.every((l) => l.md === 0), 'neue Saison: neue Tabellen');

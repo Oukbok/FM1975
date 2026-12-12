@@ -3,6 +3,7 @@
 // Textmodus) und das Ergebnis für den regulären Spieltagsablauf hinterlegen.
 // Der Spieltag (Liga/Pokal/Europapokal) verbucht danach alles wie gewohnt.
 // =============================================================================
+import { prepBonusOf } from './oppReport';
 import { mgrAfterOwnMatch } from './managerSkills/apply';
 import { CalendarEngine } from '../engine/calendar';
 import { createMatchSim, hasPreparedMatch, registerPreparedMatch, type MatchSim } from '../engine/match';
@@ -101,7 +102,7 @@ function findOwnMatchDueRaw(g: Game): OwnMatchInfo | null {
     if (ev.type === 'matchday' && ev.matchId) {
       const m0 = g.fixtures.find((m) => m.id === ev.matchId);
       if (!m0 || m0.status !== 'scheduled') continue;
-      const m = g.fixtures.find((x) => x.matchday === m0.matchday && x.involvesPlayerClub && x.status === 'scheduled' && x.date <= today);
+      const m = g.fixtures.find((x) => x.matchday === m0.matchday && (x.homeClubId === mid || x.awayClubId === mid) && x.status === 'scheduled' && x.date <= today);
       if (!m) continue;
       return {
         kind: 'liga', homeId: m.homeClubId, awayId: m.awayClubId, date: m.date, competition: 'Liga', knockout: false,
@@ -245,6 +246,8 @@ export function createOwnMatchSim(g: Game, info: OwnMatchInfo, live = true): Mat
     date: info.date, knockout: info.knockout, humanSides: live ? [info.side] : [],
     humanClubIds: [g.managedClubId], live, competition: info.competition, ko: info.knockout ? info.ko : undefined,
     weather: forecastWeather(info.date, info.homeId),
+    // Gegnerbericht gelesen und Taktik passend (game/oppReport.ts): kleiner Bonus für die eigene Seite.
+    prep: { [info.side]: prepBonusOf(g, info.matchId, info.side === 'home' ? info.awayId : info.homeId) },
   });
 }
 

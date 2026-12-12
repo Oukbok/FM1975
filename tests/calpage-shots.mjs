@@ -1,6 +1,6 @@
 // Screenshots der Kalenderseite (Zentrale › Kalender): Raster und Liste, aktueller Monat
 // und Folgemonate, zehn Planungs-Kacheln samt Popups, 1920×1080 + 1366×768; prüft Klick → Seite und dass der Ringblock nicht wächst.
-//   npm run build && node tests/calpage-shots.mjs [ordner] [präfix]   (SAVE=…, Standard Vorlage „Test 10 Jahre“)
+//   npm run build && node tests/calpage-shots.mjs [ordner] [präfix]   (SAVE=…, Standard Vorlage „Test 1990“)
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { serveDist, loadSave } from './popup-probe.mjs';
@@ -16,7 +16,7 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
   page.on('pageerror', (e) => errors.push(`${w}: JS-Fehler: ${e.message}`));
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
   await page.addInitScript(() => { try { localStorage.removeItem('fm1975.calendarMode'); } catch { /* */ } });
-  await loadSave(page, url(), process.env.SAVE || 'public/saves/test-10-jahre.txt');
+  await loadSave(page, url(), process.env.SAVE || 'public/saves/test-1990.txt');
   for (let i = 0; i < 3 && await page.locator('.bf-continue').count(); i++) { await page.locator('.bf-continue').click(); await page.waitForTimeout(200); }
   await page.locator('.hd-nav-item:has-text("Zentrale")').first().click();
   await page.locator('.tn-sub-item:has-text("Kalender")').first().click();

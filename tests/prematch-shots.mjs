@@ -1,7 +1,7 @@
 // Screenshots der Vorschau „Nächstes Spiel“ (screens/prematch/) bei 1920×1080 und 1366×768.
 //   npm run build && node tests/prematch-shots.mjs [ordner] [präfix]
-//   Standard: Vorlage „Test 10 Jahre“ (Liga heim/auswärts, Pokal, Europapokal 1978/79); SAVE=… für spätere Epochen,
-//   TPL=25|50 lädt die große Test-Vorlage über Spiel laden › Test-Vorlagen. Öffnet je Bild auch den Gegnerbericht.
+//   Standard: Vorlage „Test 1980“ (Liga heim/auswärts, Pokal, Europapokal 1978/79); SAVE=… für spätere Epochen,
+//   TPL=2000|2020 lädt die große Test-Vorlage über Spiel laden › Test-Vorlagen. Öffnet je Bild auch den Gegnerbericht.
 //   MAX=… = höchstens so viele eigene Spiele durchlaufen (Standard 14).
 // Prüft: kein Überlauf/Scrollen im Fenster, Knöpfe sichtbar, Simulieren startet den Spielbericht, JS-Fehler.
 import { createServer } from 'node:http';
@@ -28,13 +28,13 @@ page.on('pageerror', (e) => errors.push('JS-Fehler: ' + e.message));
 await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
 if (process.env.TPL) {
-  // Große Vorlagen passen nicht in localStorage: über Spiel laden › Test-Vorlagen (TPL=25|50).
+  // Große Vorlagen passen nicht in localStorage: über Spiel laden › Test-Vorlagen (TPL=2000|2020).
   await page.click('text=Spiel laden');
-  await page.click(`.svb-row:has-text("Test ${process.env.TPL} Jahre") button:has-text("Laden")`);
+  await page.click(`.svb-row:has-text("Test ${process.env.TPL}") button:has-text("Laden")`);
   await page.waitForSelector('.hd-nav-item', { timeout: 180000 });
   await page.waitForTimeout(1500);
 } else {
-  const raw = await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt', 'utf8');
+  const raw = await readFile(process.env.SAVE || 'public/saves/test-1980.txt', 'utf8');
   await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
   await page.reload();
   await page.click('text=Spiel laden');

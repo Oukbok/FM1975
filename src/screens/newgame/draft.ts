@@ -1,7 +1,8 @@
 // =============================================================================
 // Neues Spiel – gemeinsamer Zustand des Assistenten, Beschriftungen, Angebote
 // =============================================================================
-import { sanitizeStart, startPointsFor } from '../../game/managerSkills/state';
+import type { StarAmount } from '../../game/starAmount';
+import { sanitizeStart, startBonusFor, startPointsFor } from '../../game/managerSkills/state';
 import { Difficulty, ManagerBackground, ManagerProfile, ManagerStyle, NewGameOptions } from '../../types';
 import { realismOptions, type Realism, type RealismScope } from '../../game/realism';
 import type { CSSProperties } from 'react';
@@ -12,10 +13,10 @@ import { managerFaceImage } from '../../components/faces/managerFaces';
 export const STYLE_DE: Record<ManagerStyle, string> = { defensive: 'Defensiv', balanced: 'Ausgeglichen', attacking: 'Offensiv' };
 
 export const BG_DE: Record<ManagerBackground, { label: string; desc: string }> = {
-  legend: { label: 'Trainer-Legende', desc: 'Großer Name, hohes Ansehen beim Vorstand.' },
+  legend: { label: 'Trainer-Legende', desc: 'Lange im Geschäft, kann von allem etwas.' },
   ex_pro: { label: 'Ex-Profi', desc: 'Selbst gespielt – guter Draht zur Mannschaft.' },
   tactician: { label: 'Taktik-Fuchs', desc: 'Analytiker mit Sinn für Details.' },
-  rookie: { label: 'Newcomer', desc: 'Unbeschriebenes Blatt mit Ambitionen.' },
+  rookie: { label: 'Newcomer', desc: 'Unbeschriebenes Blatt, lernt schneller als alle.' },
 };
 
 export const DIFF_DE: [Difficulty, string, string][] = [
@@ -37,8 +38,10 @@ export interface NewGameDraft {
   realismScope: RealismScope;
   briefingAuto: boolean;
   briefingIntro: boolean;
-  /** Starspieler (game/legendsGame.ts), Standard an. */
-  legends: boolean;
+  /** Begleitete erste Saison (game/coachGuide.ts): Co-Trainer-Hinweise, Standard an. */
+  coachGuide: boolean;
+  /** Menge der vorgefertigten Starspieler (game/starAmount.ts), Standard alle. */
+  starAmount: StarAmount;
   /** Hallenturniere (game/indoorMode.ts): historisch (Standard), halb historisch oder durchgängig. */
   indoorMode: IndoorMode;
   /** Ironman (game/ironman.ts): ein Spielstand, kein Neuladen. Wahl gleich im ersten Schritt. */
@@ -172,7 +175,7 @@ export function managerProfile(d: NewGameDraft): ManagerProfile {
     ...(d.favoriteClubId ? { favoriteClubId: d.favoriteClubId } : {}),
     ...(d.avoidClubId ? { avoidClubId: d.avoidClubId } : {}),
     startMode: d.mode,
-    ...(d.skills ? { skills: sanitizeStart(d.skills, startPointsFor(d.difficulty)) } : {}),
+    ...(d.skills ? { skills: sanitizeStart(d.skills, startPointsFor(d.difficulty), startBonusFor(d.background)) } : {}),
     ...(d.mode === 'young' ? { story: d.story } : {}),
   };
 }
@@ -183,11 +186,12 @@ export const NEW_GAME_SPEED_MS = 800;
 export function gameOptions(d: NewGameDraft): NewGameOptions {
   return {
     managedClubId: d.clubId, manager: managerProfile(d), difficulty: d.difficulty, realisticSquads: true,
-    injuriesEnabled: d.injuries, speedMs: NEW_GAME_SPEED_MS, datasetId: d.datasetId, ...realismOptions(d.realism, d.realismScope), legends: d.legends,
+    injuriesEnabled: d.injuries, speedMs: NEW_GAME_SPEED_MS, datasetId: d.datasetId, ...realismOptions(d.realism, d.realismScope), ...(d.starAmount !== 'all' ? { starAmount: d.starAmount } : {}),
     ...(d.privateLife ? {} : { privateLife: false }),
     ...(d.futureRules ? {} : { futureRules: false }),
     ...(d.indoorMode && d.indoorMode !== 'historic' ? { indoorMode: d.indoorMode } : {}),
     ...(d.ironman ? { ironman: true } : {}),
+    ...(d.coachGuide ? {} : { coachGuide: false }),
     ...(d.startYear !== 1975 ? { startYear: d.startYear } : {}),
     ...(d.country !== 'ger' ? { country: d.country } : {}),
     ...((d.nationalOn || d.nationalOnly) && d.nationalTeam ? { nationalTeam: d.nationalTeam, ...(d.nationalSackable ? {} : { nationalSackable: false }) } : {}),

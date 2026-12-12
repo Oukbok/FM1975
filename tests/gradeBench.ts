@@ -1,6 +1,6 @@
 // =============================================================================
 // Verteilung der Spielernoten 0–10 (engine/match/rating.ts):
-//   node scripts/run-ts.mjs tests/gradeBench.ts [spiele]   (SAVE=public/saves/test-50-jahre.txt für einen festen Stand)
+//   node scripts/run-ts.mjs tests/gradeBench.ts [spiele]   (SAVE=public/saves/test-2020.txt für einen festen Stand)
 // Misst Histogramm, Mittel/Streuung je Mannschaftsteil, Ränder (≤ 1 / ≥ 9 / 0 / 10),
 // Mannschaftsschnitt nach Tordifferenz und die Note der Torschützen. Prüft Zielbereiche.
 // =============================================================================

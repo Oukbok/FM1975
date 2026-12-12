@@ -7,6 +7,7 @@ import { COUNTRY_BY_CC } from '../../data/world/countries';
 import { jobNationFor } from '../../game/national/jobNations';
 import { countryInfo } from '../../data/countryFlags';
 import { RestTip, infoRest } from '../../ui/RestTip';
+import { InfoTip } from '../../ui/InfoTip';
 import { clubBandVars, type CareerOffer, type NewGameDraft } from './draft';
 
 // Schritt 5: Verein — oben Art des Einstiegs (Verein wählen / Karriere von unten / nur Nationaltrainer) + „Zusätzlich Nationaltrainer“;
@@ -31,14 +32,14 @@ function ClubDetail({ c, leagueName }: { c: ClubPreview; leagueName: string }) {
       </div>
       <div className="ng-detail-grid">
         <div className="ng-stat"><span>Liga</span><b>{leagueName}</b></div>
-        <div className="ng-stat"><span>Kaderstärke</span><b>{c.rank}. von {c.size}</b></div>
-        <div className="ng-stat"><span>Ansehen</span><StarRating lo={repStars(c.reputation)} hi={repStars(c.reputation)} size={18} label="Ansehen" /></div>
+        <div className="ng-stat"><span>Kaderstärke <InfoTip k="ngKaderstaerke" /></span><b>{c.rank}. von {c.size}</b></div>
+        <div className="ng-stat"><span>Ansehen <InfoTip k="ansehen" /></span><StarRating lo={repStars(c.reputation)} hi={repStars(c.reputation)} size={18} label="Ansehen" /></div>
         <div className="ng-stat"><span>Finanzkraft</span><StarRating lo={c.finance} hi={c.finance} size={18} label="Finanzkraft" /></div>
       </div>
       <div className="ng-meter"><i style={{ width: `${pct}%` }} /></div>
       <div className="ng-kv"><span>Stadion</span><b>{c.stadium}</b></div>
       <div className="ng-kv"><span>Plätze</span><b>{c.capacity.toLocaleString('de-DE')}</b></div>
-      <div className="ng-kv"><span>Ziel des Vorstands</span><b>{c.expectation}</b></div>
+      <div className="ng-kv"><span>Ziel des Vorstands <InfoTip k="saisonziel" /></span><b>{c.expectation}</b></div>
       <div className="ng-kv"><span>Rivalen</span><b>{c.rivals.length ? c.rivals.join(', ') : 'keine in der Region'}</b></div>
       <div className="ng-kits">
         <div><KitImage club={c.club} which="home" size={104} /><small>Heim</small></div>
@@ -49,15 +50,20 @@ function ClubDetail({ c, leagueName }: { c: ClubPreview; leagueName: string }) {
   );
 }
 
-function ManagerPick({ d, set }: { d: NewGameDraft; set: (p: Partial<NewGameDraft>) => void }) {
+/** Multiplayer (Hot Seat): von anderen gewählte Vereine (ausgegraut) und feste Liga für weitere Manager. */
+export interface MultiPick { taken: Map<string, string>; lockLeague?: LeagueKey }
+
+function ManagerPick({ d, set, multi }: { d: NewGameDraft; set: (p: Partial<NewGameDraft>) => void; multi?: MultiPick }) {
   const [sort, setSort] = useState<SortKey>('reputation');
-  const leagues = useMemo(() => leaguesFor(d.country, d.startYear), [d.datasetId, d.country, d.startYear]);
-  const lower = useMemo(() => backgroundLevels(d.country, d.startYear), [d.country, d.startYear]);
-  const previews = useMemo(() => Object.fromEntries(leagues.map((l) => [l.key, leaguePreview(l.key, d.country, d.startYear)])) as Record<LeagueKey, ClubPreview[]>, [leagues]);
+  const allLeagues = useMemo(() => leaguesFor(d.country, d.startYear), [d.datasetId, d.country, d.startYear]);
+  const leagues = multi?.lockLeague ? allLeagues.filter((l) => l.key === multi.lockLeague) : allLeagues;
+  const lower0 = useMemo(() => backgroundLevels(d.country, d.startYear), [d.country, d.startYear]);
+  const lower = multi?.lockLeague ? [] : lower0;
+  const previews = useMemo(() => Object.fromEntries(allLeagues.map((l) => [l.key, leaguePreview(l.key, d.country, d.startYear)])) as Record<LeagueKey, ClubPreview[]>, [leagues]);
   const league = leagues.find((l) => l.key === d.league) ?? leagues[0];
   const list = sortClubs(previews[league.key] ?? [], sort);
-  const sel = (previews[league.key] ?? []).find((c) => c.id === d.clubId) ?? list[0];
-  const chooseLeague = (k: LeagueKey) => { if (k !== d.league) set({ league: k, clubId: sortClubs(previews[k], 'reputation')[0]?.id ?? '' }); };
+  const sel = (previews[league.key] ?? []).find((c) => c.id === d.clubId) ?? list.find((c) => !multi?.taken.has(c.id));
+  const chooseLeague = (k: LeagueKey) => { if (k !== d.league) set({ league: k, clubId: sortClubs(previews[k], 'reputation').find((c) => !multi?.taken.has(c.id))?.id ?? '' }); };
   return (
     <div className="ng-clubcols">
       <section className="ng-panel ng-leaguelist">
@@ -76,7 +82,7 @@ function ManagerPick({ d, set }: { d: NewGameDraft; set: (p: Partial<NewGameDraf
             </div>
           ))}
         </div>
-        <p className="ng-note ng-push">{league.note}</p>
+        <p className="ng-note ng-push">{multi?.lockLeague ? 'Im Multiplayer spielen vorerst alle Manager in derselben Liga – gewählt vom ersten Manager.' : league.note}</p>
       </section>
       <section className="ng-panel ng-clublist">
         <div className="ng-h-row">
@@ -88,13 +94,14 @@ function ManagerPick({ d, set }: { d: NewGameDraft; set: (p: Partial<NewGameDraf
           </div>
         </div>
         <div className="ng-list sb-out">
-          {list.map((c) => (
-            <button key={c.id} type="button" className={`ng-row ng-club ${sel?.id === c.id ? 'on' : ''}`} style={clubVars(c)} onClick={() => set({ clubId: c.id })}>
+          {list.map((c) => { const by = multi?.taken.get(c.id); return (
+            <button key={c.id} type="button" className={`ng-row ng-club ${sel?.id === c.id ? 'on' : ''} ${by ? 'off' : ''}`} style={clubVars(c)} disabled={!!by}
+              title={by ? `Schon gewählt von ${by}` : undefined} onClick={() => set({ clubId: c.id })}>
               <span className="ng-row-crest"><ClubCrest club={c.club} size={34} /></span>
-              <span className="ng-row-main"><b>{c.name}</b><small>{sort === 'region' ? c.region : c.role}</small></span>
+              <span className="ng-row-main"><b>{c.name}</b><small>{by ? `Gewählt von ${by}` : sort === 'region' ? c.region : c.role}</small></span>
               <StarRating lo={repStars(c.reputation)} hi={repStars(c.reputation)} size={15} label="Ansehen" plain />
             </button>
-          ))}
+          ); })}
         </div>
       </section>
       {sel && <ClubDetail c={sel} leagueName={league.name} />}
@@ -152,9 +159,12 @@ function NationalOnlyInfo() {
   );
 }
 
-export function StepClub({ d, set, offers, chooseMode }: {
+export function StepClub({ d, set, offers, chooseMode, multi }: {
   d: NewGameDraft; set: (p: Partial<NewGameDraft>) => void; offers: CareerOffer[]; chooseMode: (m: 'manager' | 'career' | 'national') => void;
+  /** Multiplayer: nur „Verein wählen“, vergebene Vereine ausgegraut. */
+  multi?: MultiPick;
 }) {
+  if (multi) return <div className="ng-clubstep"><ManagerPick d={d} set={set} multi={multi} /></div>;
   const own = countryInfo(d.nationality).code;
   const active = d.nationalOnly ? 'national' : d.mode;
   return (

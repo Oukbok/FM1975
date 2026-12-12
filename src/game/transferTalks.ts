@@ -57,6 +57,8 @@ import { applyTalentHold, minorBlocker, sellerTalent } from './talentTransfer';
 import { announceRefusal, refusalFor } from './transferRefusal';
 import { agentTerms, bindAgent, relOf } from './agents';
 import { agentRelationWord } from '../data/agents';
+import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 /** Verkäufer: Verein mit vollem Kader oder (Weltspieler) ein schlanker Ersatz aus der Hintergrund-Welt. */
 const sellerCache = new Map<string, Club>();
@@ -135,7 +137,7 @@ export function inTransferWindow(date: string): boolean {
   return m === 7 || m === 8 || m === 1;
 }
 
-export function talksOf(g: Game): TransferTalk[] { return (g.transferTalks ??= []); }
+export function talksOf(g: Game): TransferTalk[] { return (personOf(g).transferTalks ??= []); }
 export function activeTalks(g: Game): TransferTalk[] {
   return talksOf(g).filter((t) => t.phase === 'club' || t.phase === 'player' || t.phase === 'agreed');
 }
@@ -545,7 +547,7 @@ function completeTalk(g: Game, t: TransferTalk): string {
   const clauses = [pkg?.friendly && `Ablösespiel bei ${seller.shortName ?? seller.name} (Einnahmen für den Verkäufer)`, pkg?.euroBonus && `${fmtPrice(pkg.euroBonus)} Nachschlag bei Europapokal-Teilnahme`,
     terms.releaseClause && `Ausstiegsklausel ${fmtPrice(p.contract.releaseClause ?? 0)}`, terms.loyaltyBonus && `Treueprämie ${fmtPrice(terms.loyaltyBonus)} bei Vertragsende`,
     terms.successRaise && `+${Math.round(terms.successRaise * 100)} % Gehalt bei Europapokal-Platz`, pkg?.buyBack && `Rückkaufoption für ${seller.shortName}: ${fmtPrice(pkg.buyBack)} (2 Jahre)`].filter(Boolean);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'transfer', from: 'Sportdirektor', subject: `Transfer perfekt: ${p.fullName}`,
     shortText: text,
     bodyText: `${text}\n\nVertrag bis 30.06.${p.contract.expiryDate.slice(0, 4)}, Gehalt ${fmtWage(p.contract.weeklyWage)}.${clauses.length ? `\nKlauseln: ${clauses.join(', ')}.` : ''}${terms.promises.length ? `\nVersprechen: ${terms.promises.map((x) => PROMISES[x].label).join(', ')} – sie werden am Saisonende geprüft.` : ''}`,
@@ -555,7 +557,7 @@ function completeTalk(g: Game, t: TransferTalk): string {
 
 /** Täglich: Einigungen im Fenster vollziehen, Raten/Prämien fällig, alte Gespräche schließen. */
 export function transferTalkDaily(g: Game, today: string): void {
-  const talks = g.transferTalks;
+  const talks = personOf(g).transferTalks;
   if (talks?.length) {
     for (const t of talks) {
       if (t.phase === 'agreed' && inTransferWindow(today)) {
@@ -568,7 +570,7 @@ export function transferTalkDaily(g: Game, today: string): void {
       }
     }
     // Abgeschlossene Gespräche nach 60 Tagen entfernen.
-    g.transferTalks = talks.filter((t) => !(t.phase === 'done' || t.phase === 'failed') || CalendarEngine.addDays(t.lastAction, 60) >= today);
+    personOf(g).transferTalks = talks.filter((t) => !(t.phase === 'done' || t.phase === 'failed') || CalendarEngine.addDays(t.lastAction, 60) >= today);
     // Weltspieler ohne laufendes Gespräch wieder in den Weltpool zurück (nur sein Eintrag bleibt).
     for (const t of talks) if (t.phase === 'failed' && !activeTalks(g).some((x) => x.playerId === t.playerId)) dropWorldPlayer(g, t.playerId);
   }
@@ -590,8 +592,8 @@ export function transferTalkDaily(g: Game, today: string): void {
       const nominal = Math.round(d.amount * scale);
       if (d.kind === 'friendly') { playFriendly(g, d, nominal, today); return false; }
       const label = d.kind === 'bonus' ? 'Nachschlag nach Einsätzen' : d.kind === 'euro' ? 'Nachschlag Europapokal' : 'Rate';
-      if (from) book(from.finances, today, -nominal, 'transfer_expense', `${label}: ${d.name}`, from.id === g.managedClubId);
-      if (to) book(to.finances, today, nominal, 'transfer_income', `${label}: ${d.name}`, to.id === g.managedClubId);
+      if (from) book(from.finances, today, -nominal, 'transfer_expense', `${label}: ${d.name}`, isHumanClub(g, from.id));
+      if (to) book(to.finances, today, nominal, 'transfer_income', `${label}: ${d.name}`, isHumanClub(g, to.id));
       return false;
     });
   }
@@ -618,7 +620,7 @@ function playFriendly(g: Game, d: NonNullable<Game['transferInstallments']>[numb
   for (const x of squad.sort((a, b) => b.overall - a.overall).slice(0, 14)) x.frische = clamp((x.frische ?? 100) - 12, 30, 100);
   const h = hash01(`${d.due}|${d.to}|${d.name}`);
   const gf = 1 + Math.floor(h * 4), ga = Math.floor(hash01(`${d.due}|${d.to}|a`) * 3);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'match', from: 'Sportdirektor', subject: `Ablösespiel bei ${seller.name}: ${ga}:${gf}`,
     shortText: `Vereinbart beim Transfer von ${d.name}. Die Einnahmen bleiben beim Gastgeber.`,
     bodyText: `Das beim Wechsel von ${d.name} vereinbarte Ablösespiel ist gespielt: ${seller.name} – ${own.name} ${ga}:${gf}.\n\nDie Einnahmen des Abends (rund ${fmtPrice(d.amount)}) gehören vereinbarungsgemäß ${seller.name}. Deine Mannschaft hat den Abend in den Beinen – die Frische der eingesetzten Spieler ist etwas gesunken.`,

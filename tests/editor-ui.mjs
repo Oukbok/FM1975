@@ -204,18 +204,50 @@ await page.screenshot({ path: `${outDir}/world.png` });
 // Laufbahn als Zeitleiste mit Vereinsauswahl; Prüfung meldet Fehler bei falschem Datum.
 await goSec(page, 'legends');
 await page.waitForTimeout(150);
-const lrows = await page.locator('.ed-table tbody tr').count();
-// Lange Liste (Wunsch Pascal 11/2026: ~600 Starspieler): erst 150 Zeilen, dann alle; Spalte Sterne sortiert.
-if (lrows !== 150) fail(`Legenden: ${lrows} statt 150 sichtbarer Einträge`);
-await page.locator('[data-act="table-more"]').click();
+const countOf = async () => Number((await page.locator('.ed-fcount b').innerText()).replace(/\D/g, ''));
+// Starspieler = recherchierte Legenden (~600); Kaderspieler der echten Kader eigener Bereich (Wunsch Pascal 12/2026).
+const lall = await countOf();
+if (lall < 600 || lall > 2000) fail(`Starspieler: ${lall} Einträge (erwartet ~600, ohne Kaderspieler)`);
+if (await page.locator('.ed-legend-list tbody tr[data-squad="1"]').count()) fail('Starspieler: Kaderspieler in der Starspieler-Liste');
+// Lange Liste: nur der sichtbare Ausschnitt wird gezeichnet, Bildlauf zeichnet weiter unten nach.
+{
+  const vis = await page.locator('.ed-table tbody tr').count();
+  if (vis < 10 || vis > 120) fail(`Starspieler: ${vis} gezeichnete Zeilen (Ausschnitt erwartet)`);
+  const firstId = await page.locator('.ed-table tbody tr').first().getAttribute('data-rowid');
+  await page.locator('[data-act="legend-scroll"]').evaluate((el) => { el.scrollTop = el.scrollHeight; });
+  await page.waitForTimeout(200);
+  const lastId = await page.locator('.ed-table tbody tr').last().getAttribute('data-rowid');
+  if (!lastId || lastId === firstId || await page.locator(`.ed-table tbody tr[data-rowid="${firstId}"]`).count()) fail('Starspieler: Bildlauf zeichnet die Liste nicht nach');
+  await page.locator('[data-act="legend-scroll"]').evaluate((el) => { el.scrollTop = 0; });
+  await page.waitForTimeout(150);
+}
+// Kaderspieler: eigener Bereich mit über 10.000 Einträgen; Sortieren nach Sternen muss sofort gehen.
+await goSec(page, 'squadPlayers');
 await page.waitForTimeout(300);
-const lall = await page.locator('.ed-table tbody tr').count();
-if (lall < 600) fail(`Legenden: nur ${lall} Einträge nach „Alle zeigen“`);
+{
+  const nSq = await countOf();
+  if (nSq < 10000) fail(`Kaderspieler: nur ${nSq} Einträge`);
+  const t0 = Date.now();
+  await page.locator('.ed-table thead th', { hasText: 'Sterne' }).click();
+  await page.locator('.ed-table thead th.on', { hasText: 'Sterne' }).waitFor();
+  await page.waitForTimeout(50);
+  const ms = Date.now() - t0;
+  if (ms > 2500) fail(`Kaderspieler: Sortieren nach Sternen dauert ${ms} ms`);
+  const sq = await page.locator('.ed-table tbody tr').count();
+  if (sq > 120) fail(`Kaderspieler: ${sq} gezeichnete Zeilen nach dem Sortieren`);
+  console.log(`  Kaderspieler: ${nSq}, Sortieren ${ms} ms, ${sq} Zeilen gezeichnet`);
+  await page.screenshot({ path: `${outDir}/squad-players.png` });
+}
+await goSec(page, 'legends');
+await page.waitForTimeout(200);
 await page.locator('.ed-table thead th', { hasText: 'Sterne' }).click();
 await page.waitForTimeout(200);
-const firstStar = await page.locator('.ed-table tbody tr').first().getAttribute('data-stars');
-// Aufsteigend: kleinste Sterne zuerst (seit den echten Kadern 2022–2026 auch 0,5 Sterne).
-if (!(Number(firstStar) > 0 && Number(firstStar) <= 2.5)) fail(`Legenden: Sortierung nach Sternen beginnt mit ${firstStar}`);
+{
+  // Aufsteigend: kleinste Sterne zuerst.
+  const st = [];
+  for (let i = 0; i < 6; i++) st.push(Number(await page.locator('.ed-table tbody tr').nth(i).getAttribute('data-stars')));
+  if (!(st[0] > 0) || st.some((v, i) => i && v < st[i - 1])) fail(`Legenden: Sortierung nach Sternen ${st.join()}`);
+}
 await page.locator('.ed-table thead th', { hasText: 'Sterne' }).click();
 await page.locator('.ed-table thead th', { hasText: 'Sterne' }).click();
 await page.waitForTimeout(200);
@@ -229,7 +261,8 @@ await pickOption(page, page.locator('[data-act="legend-country"]'), 'BRA');
 await page.waitForTimeout(150);
 const braRows = await page.locator('.ed-table tbody tr').count();
 // Filter wirkt: deutlich weniger als alle (echte Kader 2022–2026 bringen viele Brasilianer).
-if (!braRows || braRows > lall / 3) fail(`Legenden: Filter Land zeigt ${braRows} Zeilen`);
+const braN = Number(((await page.locator('.ed-fcount span').first().innerText()).match(/([\d.]+) im Filter/)?.[1] ?? '0').replace(/\D/g, ''));
+if (!braRows || braN > lall / 3) fail(`Legenden: Filter Land zeigt ${braN} Zeilen`);
 await page.screenshot({ path: `${outDir}/legends-filter.png` });
 await page.locator('.ed-fcount .ed-link').click();
 await page.waitForTimeout(150);
@@ -258,6 +291,25 @@ if (await legSide.locator('[data-act="legend-club"]').getAttribute('data-value')
 await legSide.locator('.ed-field:has-text("Erscheinungsjahr") input').first().fill('1990');
 await legSide.locator('.ed-field:has-text("Ansehen ≥") input').first().fill('80');
 await page.screenshot({ path: `${outDir}/legends-edited.png` });
+// Auswahl statt Freitext (Wunsch Pascal 12/2026): Nebenpositionen als Kästchen, Paradewerte/Stärken/Schwächen als Marken.
+{
+  const pos2 = legSide.locator('.ed-multi[data-key="pos2"]');
+  if (!await pos2.locator('button.chk').count()) fail('Legenden: Weitere Positionen ohne Kästchen');
+  const pb = pos2.locator('button.chk:not(.on)').first();
+  const pv = await pb.getAttribute('data-value');
+  await pb.click();
+  if (!await pos2.locator(`button.chk.on[data-value="${pv}"]`).count()) fail('Legenden: Nebenposition nicht gewählt');
+  const par = legSide.locator('.ed-multi[data-key="parade"]');
+  for (const n of [0, 1]) {
+    const before = await par.locator('.ed-chip').count();
+    await pickOption(page, par.locator('.ed-multi-add'), { index: 1 });
+    if (await par.locator('.ed-chip').count() !== before + 1) fail(`Legenden: Paradewert ${n + 1} nicht hinzugefügt`);
+  }
+  if (await par.locator('.ed-multi-add').count()) fail('Legenden: mehr als zwei Paradewerte wählbar');
+  await page.screenshot({ path: `${outDir}/legends-multi.png` });
+  await par.locator('.ed-chip button').first().click();
+  if (await par.locator('.ed-chip').count() !== 1) fail('Legenden: Paradewert nicht entfernt');
+}
 // Laufbahn vor dem Spielstart (Wunsch Pascal 12/2026): Station hinzufügen, Verein/Ablöse/Leihe setzen.
 {
   await legSide.locator('.ed-ctab[data-tab="career"]').click();

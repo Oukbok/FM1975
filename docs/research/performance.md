@@ -10,6 +10,38 @@ Wunsch Pascal (Nachtauftrag, Ziel Steam-Release mit 50+ Jahren): Rechenzeit je T
 
 **Messbedingungen:** Rechner mit 2 Kernen, auf dem parallel andere Aufgaben liefen (Last 2–9). Wanduhr-Zeiten schwanken deshalb stark; verglichen wird vor allem die **CPU-Zeit** je Saison, gemessen mit altem und neuem Stand **gleichzeitig** (gleiche Last für beide). Vorher = Commit `bd1f36d` (main), nachher = Branch `night/perf`.
 
+## Nachtauftrag 12/2026: Laden, Speicher, Seitenwechsel (Test-Vorlagen 25/50 Jahre)
+
+Messung `npm run build && node tests/perf-browser.mjs [läufe]` (Chromium, 1920 × 1080, frischer Kontext je Stand; die Vorlage wird wie „Spiel laden › Test-Vorlagen“ untergeschoben, als .txt und als gzip). Je Stand: Hauptmenü sichtbar, JS-Heap im Menü (nach GC), Laden bis zur Spieloberfläche, Heap nach dem Laden, RSS des Seitenprozesses, Summe aller 55 Unterseiten kalt/warm. `PAGES=0` ohne Seiten, `RUN=ms` lässt die Zeit laufen (Weiter/Simulieren/Fenster schließen), `PROFILE=…`/`RUNPROF=…` CPU-Profil, `HEAPPROF=…` Heap-Stichproben nach dem Laden, `GZ=0` ohne gzip-Fassung. Tage/Saisonwechsel ohne UI ab einer Vorlage mit Fingerabdruck und Hash des ganzen Spielstands: Messtreiber wie `perf-bench`, gleicher Startwert.
+
+| Kennzahl (vorher → nachher) | 25 Jahre | 50 Jahre |
+|---|---|---|
+| Hauptmenü sichtbar | 0,91 → 0,60 s | 0,87 → 0,55 s |
+| JS-Heap im Hauptmenü | 62 → 40 MB | 62 → 40 MB |
+| Vorlage laden bis Spieloberfläche | 9,0 → 2,9 s | 10,1 → 3,3 s |
+| JS-Heap nach dem Laden | 249 → ≈ 230 MB | 277 → ≈ 255 MB |
+| 55 Unterseiten, warm (Summe) | 3,2 → 2,1 s | 3,3 → 2,5 s |
+| 55 Unterseiten, kalt (Summe) | 5,1 → 3,3 s | 5,4 → 4,1 s |
+
+Was die Zeit kostete und was geändert wurde (Ergebnisse unverändert):
+
+- **Vorlagen als gzip** (`scripts/build.mjs` `splitTestSaves`, `engine/save.ts` `fetchBuiltinGzip`): lz-string auszupacken kostete 3–4 s je Vorlage. Der Build legt zusätzlich `dist/saves/<name>.json.gz` an (`index.json` nennt sie unter `gz`), das Spiel packt sie mit dem eingebauten `DecompressionStream` aus (Rückfall: .txt bzw. Stücke). Die .txt-Dateien in `public/saves/` bleiben unverändert (Werkzeuge, Tests). Die gerade kopierte Vorlage übernimmt `loadGame` direkt, statt sie aus IndexedDB erneut zu lesen und zu parsen.
+- **Einzelne Zeile des Spielerpools** (`game/playerPool.ts` `poolRowOf`): Vorschau, Newscenter und Profile fragen einzelne fremde Spieler ab; dafür entstand bisher jeden Tag die Liste aller ≈ 147 000 Spieler der Welt. Jetzt wird nur die eine Zeile gebaut (Weltjugend über `worldYouthPoolRow`), gleiche Werte, gleiche Reihenfolge bei doppelten IDs – geprüft an allen 147 260 IDs des 50-Jahre-Stands.
+- **Weltpool-Abgleich je Aufgabe** (`game/worldPool.ts` `ensureWorldPool`, `worldPoolBusy`, `worldClubsNow`): Jede Abfrage glich den ganzen Weltpool ab (≈ 10–16 ms). In derselben synchronen Aufgabe genügt ein Abgleich, solange der Pool sichtbar gleich ist (Array, Länge, Zähler, Weltjugend-Stand). Tagesablauf, Saisonwechsel, Laden und Spielstart laufen in `worldPoolBusy` und gleichen wie bisher bei jeder Abfrage ab.
+- **Newscenter** (`game/messagePlayers.ts`): je Nachricht und Kaderspieler wurde ein regulärer Ausdruck neu übersetzt – jetzt nur, wenn der Nachname überhaupt im Text steht, und zwischengespeichert (≈ 0,2 s je Zeichnen der Liste).
+- **Starspieler-Liste** (`data/legends/index.ts`, `data/dataset/builtin.ts`, `apply.ts`): die ≈ 27 000 Einträge lagen dreifach im Speicher (eingebaute Liste, Kopie als aktive Liste, Schnappschuss des eingebauten Datensatzes) und wurden beim Anwenden noch einmal kopiert. Die aktive Liste teilt bis zum ersten `applyDataset` die Einträge mit der eingebauten, der Schnappschuss hält sie nicht selbst, beim eingebauten Datensatz entfällt die zweite Kopie.
+- **Kennungen der Starspieler** (`game/legendsGame.ts` `cache`): jede Abfrage zählte alle ≈ 27 000 Schlüssel von `legends2.done` (im Saisonwechsel zehntausende Male, Weltjugend fragt je Spieler). Gültigkeit jetzt über `done`-Objekt + Änderungszähler; jede Stelle, die einen Eintrag hinzufügt oder löscht, zählt `bumpStars` hoch (auch `youthCamps.ts`).
+- **Speicher des vorgerechneten Spielerpools** (`game/marketView.ts`, `game/worldYouth.ts`): Empfehlungen, Sternspannen und leere Etiketten sind geteilte Objekte; Weltjugend-Zeilen tragen Name/Gesicht als Getter auf dem Prototyp (`YouthPoolRow`) statt zwei eigener Funktionen je Zeile.
+
+Prüfung „gleiche Ergebnisse“: 420 Tage + Saisonwechsel ab der 25-Jahre-Vorlage und 260 Tage ab der 50-Jahre-Vorlage – Fingerabdruck und SHA-1 des ganzen Spielstands vorher/nachher gleich; `test:season`, `test:newgame-repro` Ausgabe identisch mit main; `test:savecompat` grün.
+
+Verbleibende große Posten (nicht umgesetzt):
+- **8,4 MB JavaScript beim Start**, davon 4,7 MB echte Kader (`data/legends/squads/`), 0,9 MB Weltsaisons, 0,3 MB Pressekonferenzen. Nachladen erst vor dem ersten Spiel ginge, braucht aber eine sichere Reihenfolge vor dem ersten `builtinDataset()` (Schnappschuss) und eine Eager-Fassung für die Node-Tests.
+- **Spielerpool im Leerlauf vorgerechnet** (`game/poolMarket.ts` `warmPoolMarket`): hält Zeilen + Marktdaten aller Spieler der Welt (≈ 60–80 MB Heap), jeden Tag neu. Für schwache Geräte (iPhone) könnte man das Vorrechnen abschalten.
+- **Spielstand 50 Jahre = 57 MB JSON** (IndexedDB unkomprimiert): größte Felder `world.history` 9,5 MB (davon Bestenlisten `pstats` je Saison), `worldTransfers.s` 8,4 MB, `former.p` 6,9 MB (614 eingefrorene Profile à ≈ 11 KB), `worldPool` 7,3 MB.
+- Saisonwechsel 50 Jahre ≈ 4–5 s (Sommerfenster der Welt 1,5 s, Weltjugend 0,7 s, Auslandsstatistik 0,8 s); Tag Ø ≈ 60–70 ms, p95 ≈ 200 ms.
+- `nameIndex` (verlinkte Namen in Texten) baut täglich einen Index über ≈ 80 000 Namen (≈ 0,3 s).
+
 ## Ergebnis Rechenzeit
 
 Gleichzeitiger Lauf vorher/nachher, 25 Saisons ohne Profil (`PROF=0`):

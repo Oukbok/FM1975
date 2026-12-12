@@ -1,6 +1,6 @@
 // Screenshots Wettbewerbe › Weltmeisterschaft / Europameisterschaft (Wunsch Pascal 12/2026):
 // laufende/letzte Ausgabe, Ausgabe vor dem Spielstart (nur Endspiel), Titel je Land, EM.
-//   npm run build && SAVE=public/saves/test-50-jahre.txt node tests/nationscup-shots.mjs [ordner] [präfix]
+//   npm run build && SAVE=public/saves/test-2020.txt node tests/nationscup-shots.mjs [ordner] [präfix]
 //   VIEW=1366x768 für kleine Bildschirme. Prüft Bereichskopf-Überlauf, feste Boxgröße, Seite scrollt nicht, JS-Fehler.
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';

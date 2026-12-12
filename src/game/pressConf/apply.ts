@@ -30,6 +30,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 
 export { riskOf } from './risk';
 import { riskOf } from './risk';
+import { personOf } from '../person';
 export const RISK_MULT = [1, 1.4, 2.2] as const;
 /** Grundmaß der Abrechnung (Extremfall Derby-Kampfansage, groß, perfekt ≈ +10 Fan-Stimmung). */
 export const PAYOUT = 0.5;
@@ -109,7 +110,7 @@ export function finishConference(g: Game, c: PressConference, picks: (number | n
     bodyText: `${c.title} · ${c.sub}\n\n${quotes.join('\n\n')}`,
   });
   msg.read = true; // gerade selbst erlebt – nicht noch einmal als „ungelesen“
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
 }
 
 // -----------------------------------------------------------------------------
@@ -142,7 +143,7 @@ function koResult(g: Game, info: OwnMatchInfo, o: MatchOutcome): 'weiter' | 'rau
 
 /** Beim Abschluss des eigenen Spiels (game/ownMatch.ts): Ansagen einlösen, Runde danach vormerken. */
 export function afterOwnMatch(g: Game, info: OwnMatchInfo, o: MatchOutcome): void {
-  if (g.nationalOnly) return;
+  if (personOf(g).nationalOnly) return;
   const st = pcState(g);
   // Eine vorgemerkte Runde gehört nur zu ihrem Spiel: mit dem nächsten Spiel verfällt sie.
   st.pendingPost = undefined;
@@ -240,5 +241,5 @@ function settleBets(g: Game, info: OwnMatchInfo, gf: number, ga: number, o: Matc
   const lead = good
     ? `Nach dem ${gf}:${ga} gegen ${opp} feiern Fans und Mannschaft deine mutigen Worte aus der Pressekonferenz.`
     : `Nach dem ${gf}:${ga} gegen ${opp} holt die Zeitung deine Worte aus der Pressekonferenz wieder hervor. Fans und Vorstand sind verstimmt, der Mediendruck steigt.`;
-  pushMessage(g.messages, makeMessage({ date: info.date, category: 'media', from: 'Presse', subject, shortText: lead.split('. ')[0] + '.', bodyText: `${lead}\n\n${lines.join('\n')}` }));
+  pushMessage(personOf(g).messages, makeMessage({ date: info.date, category: 'media', from: 'Presse', subject, shortText: lead.split('. ')[0] + '.', bodyText: `${lead}\n\n${lines.join('\n')}` }));
 }

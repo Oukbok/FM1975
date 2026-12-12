@@ -18,13 +18,16 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { honourFx } from '../engine/honourEffects';
 import { planFor } from './budgetPlan';
 import { externalShare, maxExternalFor, ownershipOf } from './corporateGame';
+import { isHumanClub } from './humanData';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const mine = (g: Game) => g.clubs[g.managedClubId];
 const year = (g: Game) => yearOf(g.calendar.currentDate);
 const msg = (g: Game, from: string, subject: string, shortText: string, bodyText: string) =>
-  pushMessage(g.messages, makeMessage({ date: g.calendar.currentDate, category: 'board', from, subject, shortText, bodyText }));
-const shiftFans = (g: Game, d: number) => { if (g.environment) g.environment.fanMood = clamp(g.environment.fanMood + d, 0, 100); };
+  pushMessage(personOf(g).messages, makeMessage({ date: g.calendar.currentDate, category: 'board', from, subject, shortText, bodyText }));
+const shiftFans = (g: Game, d: number) => { if (clubMgmt(g).environment) clubMgmt(g).environment.fanMood = clamp(clubMgmt(g).environment.fanMood + d, 0, 100); };
 const shiftRep = (c: Club, d: number) => { c.reputation = Math.round(clamp(c.reputation + d, 1, 99) * 100) / 100; };
 
 /** Sperre für Kredite/Kapital: DDR vor der Wende (Trägerbetrieb statt Bank). */
@@ -95,11 +98,11 @@ export function payoffLoan(g: Game, loanId: string): string {
 // -----------------------------------------------------------------------------
 // Fans um Geld bitten
 // -----------------------------------------------------------------------------
-const membersOf = (g: Game, c: Club) => g.environment?.members ?? c.members ?? 5000;
+const membersOf = (g: Game, c: Club) => clubMgmt(g).environment?.members ?? c.members ?? 5000;
 
 export function appealView(g: Game) {
   const club = mine(g);
-  const env = g.environment;
+  const env = clubMgmt(g).environment;
   const o = appealOutlook(club, year(g), env?.fanMood ?? 55, env?.tradition ?? 50, membersOf(g, club));
   const done = (club.fanAppeals ?? []).find((a) => a.season === g.season && a.kind === 'spende');
   return { ...o, done, block: creditBlocked(g) ?? (done ? 'In dieser Saison hast du die Fans schon um Geld gebeten.' : null) };
@@ -136,7 +139,7 @@ export function askFans(g: Game): string {
 
 export function fanBondView(g: Game) {
   const club = mine(g);
-  const o = fanBondOutlook(club, year(g), g.environment?.fanMood ?? 55, membersOf(g, club));
+  const o = fanBondOutlook(club, year(g), clubMgmt(g).environment?.fanMood ?? 55, membersOf(g, club));
   const block = creditBlocked(g);
   return block ? { ...o, ok: false, reason: block } : o;
 }
@@ -228,7 +231,7 @@ export function listedSeason(g: Game, date: string, lastResult: number): void {
     club.corporate!.dividendsPaid = (club.corporate!.dividendsPaid ?? 0) + div;
   } else club.boardConfidence = clamp((club.boardConfidence ?? 60) - 2, 0, 100);
   const k = shareIndex(g) ?? 1;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date, category: 'board', from: 'Finanzabteilung', subject: div > 0 ? `Dividende: ${formatMoney(div, y)}` : 'Keine Dividende für die Aktionäre',
     shortText: `Aktie bei ${Math.round(k * 100)} % des Ausgabepreises.`,
     bodyText: `${div > 0 ? `Die Hauptversammlung beschließt eine Dividende von ${formatMoney(div, y)}.` : 'Ohne Gewinn gibt es keine Dividende – die Aktionäre murren (Vorstandsvertrauen −2).'} `
@@ -255,7 +258,7 @@ export function aiCreditMonthly(g: Game, today: string): number {
   if (g.ddrHome && y < 1991) return 0;
   let n = 0;
   for (const c of Object.values(g.clubs)) {
-    if (c.id === g.managedClubId && !(g as { simAutoManage?: boolean }).simAutoManage) continue;
+    if (isHumanClub(g, c.id) && !(g as { simAutoManage?: boolean }).simAutoManage) continue;
     if (!isLeagueClub(c) || c.finances.balance >= 0) continue;
     const rev = Math.max(1, lastRevenue(c, y));
     if (c.finances.balance > -0.05 * rev) continue;
@@ -282,7 +285,7 @@ export function aiCreditSeason(g: Game, date: string, season: string): number {
   if (g.ddrHome && y < 1991) return 0;
   let n = 0;
   for (const c of Object.values(g.clubs)) {
-    if (c.id === g.managedClubId || !isLeagueClub(c) || !c.coach) continue;
+    if (isHumanClub(g, c.id) || !isLeagueClub(c) || !c.coach) continue;
     if (c.finances.balance <= 0 || unsecuredDebt(c) > 0) continue;
     const r = creditRating(c, y);
     if (r.grade !== 'A' && r.grade !== 'B') continue;

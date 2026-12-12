@@ -9,7 +9,7 @@
   color: var(--text-3); font: 600 16px var(--font-display); letter-spacing: .08em; text-transform: uppercase; }
 .ht-steps button { cursor: pointer; }
 .ht-steps button:disabled { cursor: default; }
-.ht-steps .on { color: var(--navy-ink); background: var(--navy); border-color: var(--navy); }
+.ht-steps .on { color: var(--navy-ink); background: var(--navy-on); border-color: var(--navy-fg); }
 .ht-steps .done { color: var(--text-2); }
 .ht-lead { font-size: 16px; color: var(--text-2); }
 .ht-bar .tm-stop { margin-left: auto; }
@@ -27,10 +27,10 @@
 .ht-pitchbox > .dbox-body { display: flex; flex-direction: column; gap: 10px; overflow: hidden; }
 .ht-teambtn { display: flex; align-items: center; gap: 10px; padding: 10px 14px; border: 1px solid var(--border); border-radius: 6px; background: var(--panel);
   font: 700 15px var(--font-ui); color: var(--text); cursor: pointer; text-align: left; }
-.ht-teambtn:hover { border-color: var(--navy); }
+.ht-teambtn:hover { border-color: var(--navy-fg); }
 .ht-teambtn.on { border-color: var(--accent); box-shadow: inset 0 0 0 1px var(--accent); }
 .ht-teambtn em, .ht-band-l em { font-style: normal; font-weight: 600; }
-.ht-teambtn em { margin-left: auto; color: var(--accent); }
+.ht-teambtn em { margin-left: auto; color: var(--accent-fg); }
 .ht-board { flex: 1; min-height: 0; }
 .ht-board .lu-pitch-area { height: 100%; }
 .ht-band { position: absolute; left: 1.5%; right: 1.5%; border: 2px dashed rgba(var(--navy-ink-rgb), .35); border-radius: 8px; cursor: pointer; }

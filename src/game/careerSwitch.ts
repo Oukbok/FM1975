@@ -31,10 +31,12 @@ import { ensureYouthTeams } from './youthTeams';
 import { spRecord } from './seasonPromisesGame';
 import { careerLog, clubNameOf, currentStint, ensureCareer, JobOffer, managerWageFor, startStint, stintRecord } from './careerState';
 import { Game } from './state';
+import { clubMgmt, setManagedClub } from './clubMgmt';
+import { personOf } from './person';
 
 /** Offene Entscheidungen, die mit dem Wechsel hinfällig werden (Karriere-Angebote bleiben). */
 function dropOpenDecisions(g: Game): void {
-  for (const m of g.messages) {
+  for (const m of personOf(g).messages) {
     const ref = m.eventRef;
     if (!ref || ref.resolved || ref.type.startsWith('career_')) continue;
     ref.resolved = 'verfallen';
@@ -56,7 +58,7 @@ export function detachFromClub(g: Game, date: string, reason: 'wechsel' | 'entla
   st.end = reason;
   if (old) {
     (old.coachHistory ??= []).push({
-      name: g.manager.name, from: st.from, to: date, reason: reason === 'entlassen' ? 'entlassen' : 'abgeworben', rec: { ...st.rec }, human: true,
+      name: personOf(g).manager.name, from: st.from, to: date, reason: reason === 'entlassen' ? 'entlassen' : 'abgeworben', rec: { ...st.rec }, human: true,
     });
     if (old.coachHistory.length > 30) old.coachHistory.splice(0, old.coachHistory.length - 30);
     old.isPlayerControlled = false;
@@ -65,12 +67,12 @@ export function detachFromClub(g: Game, date: string, reason: 'wechsel' | 'entla
     const succ = pickSuccessor(g, old, date, Math.random);
     install(g, old, succ, date, false);
     // Dein Trainerteam bleibt beim Verein (Arbeitsmarkt game/staffWorld.ts).
-    if (g.staffWorld) for (const m of g.staff ?? []) g.staffWorld.people.push({ ...m, clubId: old.id });
+    if (g.staffWorld) for (const m of clubMgmt(g).staff ?? []) g.staffWorld.people.push({ ...m, clubId: old.id });
   }
-  g.staff = [];
-  g.hiredStaff = [];
+  clubMgmt(g).staff = [];
+  clubMgmt(g).hiredStaff = [];
   // Laufende Verhandlungen und Entscheidungen des alten Vereins enden.
-  for (const t of g.transferTalks ?? []) if (t.phase !== 'done' && t.phase !== 'failed') t.phase = 'failed';
+  for (const t of personOf(g).transferTalks ?? []) if (t.phase !== 'done' && t.phase !== 'failed') t.phase = 'failed';
   dropOpenDecisions(g);
   // Versprechen zum ersten Training gelten dem alten Kader.
   const rec = spRecord(g);
@@ -92,16 +94,16 @@ export function adoptClub(g: Game, date: string, offer: Pick<JobOffer, 'wage' | 
   if (g.staffWorld) {
     const mine = g.staffWorld.people.filter((m) => m.clubId === club.id);
     g.staffWorld.people = g.staffWorld.people.filter((m) => m.clubId !== club.id);
-    g.staff = mine.map((m) => ({ ...m, clubId: undefined, freeSince: undefined }));
-    g.hiredStaff = [...new Set(g.staff.map((m) => m.roleId))];
+    clubMgmt(g).staff = mine.map((m) => ({ ...m, clubId: undefined, freeSince: undefined }));
+    clubMgmt(g).hiredStaff = [...new Set(clubMgmt(g).staff.map((m) => m.roleId))];
   }
   // Eigener-Verein-Zustand neu aufsetzen.
-  g.foerderSpieler = [];
-  g.devReportSnapshot = undefined;
-  g.youthApproaches = {};
-  g.marketing = {};
-  g.activities = [];
-  g.environment = undefined;
+  clubMgmt(g).foerderSpieler = [];
+  clubMgmt(g).devReportSnapshot = undefined;
+  clubMgmt(g).youthApproaches = {};
+  clubMgmt(g).marketing = {};
+  clubMgmt(g).activities = [];
+  clubMgmt(g).environment = undefined;
   ensureEnvironment(g);
   g.youthTeamsReady = false;
   ensureYouthTeams(g, date);
@@ -133,14 +135,14 @@ export function adoptClub(g: Game, date: string, offer: Pick<JobOffer, 'wage' | 
   c.stints.push(stint);
   if (c.stints.length > 40) c.stints.splice(0, c.stints.length - 40);
   careerLog(g, `Neuer Verein: ${club.name}${opts.fromName ? ` (zuvor ${opts.fromName})` : ''}`);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date, category: 'board', from: `Vorstand ${club.shortName}`,
     subject: `Willkommen bei ${club.name}!`,
     shortText: `Dein erster Arbeitstag – Saisonziel: ${offer?.goal ?? club.boardExpectation}.`,
-    bodyText: `Herzlich willkommen, ${g.manager.name}!\n\nDer Vorstand von ${club.name} freut sich auf die Zusammenarbeit. `
+    bodyText: `Herzlich willkommen, ${personOf(g).manager.name}!\n\nDer Vorstand von ${club.name} freut sich auf die Zusammenarbeit. `
       + `${opts.midSeason ? 'Du übernimmst mitten in der Saison – die Mannschaft wartet auf neue Impulse.' : 'Die Vorbereitung auf die neue Saison beginnt jetzt.'}\n\n`
       + `Vereinbart: Saisonziel „${offer?.goal ?? club.boardExpectation}“${offer ? `, Jahresgehalt ${fmtPrice(offer.wage)}, Transferbudget ${fmtPrice(Math.max(offer.budget, club.finances.transferBudget))}` : ''}.\n\n`
-      + `Das Trainerteam des Vereins steht bereit (${g.staff?.length ?? 0} Personen). Kader, Taktik und Training findest du wie gewohnt in den Menüs.`,
+      + `Das Trainerteam des Vereins steht bereit (${clubMgmt(g).staff?.length ?? 0} Personen). Kader, Taktik und Training findest du wie gewohnt in den Menüs.`,
   }));
   return club;
 }
@@ -151,7 +153,7 @@ export function switchClubNow(g: Game, newId: string, offer: JobOffer | null, re
   const date = g.calendar.currentDate;
   const fromName = clubNameOf(g, g.managedClubId);
   detachFromClub(g, date, reason);
-  g.managedClubId = newId;
+  setManagedClub(g, newId); // Vereinsdaten ziehen mit um (game/clubMgmt.ts)
   adoptClub(g, date, offer, { midSeason: true, reason, fromName });
   return true;
 }
@@ -161,7 +163,7 @@ export function switchClubNow(g: Game, newId: string, offer: JobOffer | null, re
  * Angebot wirksam machen (ID umhängen). Gibt den alten Vereinsnamen zurück.
  */
 export function careerSeasonSwitchStart(g: Game): { fromName: string; offer: JobOffer & { reason: 'wechsel' | 'entlassen' } } | null {
-  const c = g.career;
+  const c = personOf(g).career;
   const mv = c?.pendingMove;
   if (!c || !mv) return null;
   c.pendingMove = undefined;
@@ -172,7 +174,7 @@ export function careerSeasonSwitchStart(g: Game): { fromName: string; offer: Job
   const st = currentStint(g);
   st.rec = addRecord(st.rec, { ...leagueRecordSince(g, st.clubId, st.from, st.rec?.upTo), upTo: g.calendar.currentDate });
   detachFromClub(g, g.calendar.currentDate, mv.reason);
-  g.managedClubId = mv.clubId;
+  setManagedClub(g, mv.clubId); // Vereinsdaten ziehen mit um (game/clubMgmt.ts)
   return { fromName, offer: mv };
 }
 

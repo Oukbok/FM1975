@@ -1,7 +1,7 @@
 // =============================================================================
 // MANAGER-AUTOPILOT für die Test-Vorlagen (scripts/make-test-saves.mjs, MANAGER=1 in tests/sim.ts)
 // -----------------------------------------------------------------------------
-// Wunsch Pascal: Die Vorlagen nach 10, 25 und 50 Jahren sollen aussehen, als hätte ein
+// Wunsch Pascal: Die Test-Vorlagen (1980–2030) sollen aussehen, als hätte ein
 // Mensch den Verein seit 1975 geführt. Kader, Verträge, Transfers, Jugend, Stadion,
 // Gelände, Kredite und Eintrittspreise führt wie in jeder Simulation die KI
 // (`simAutoManage`). Neu ist das Trainerteam: Mit `simOwnStaff` bleibt es wie im Spiel
@@ -14,7 +14,13 @@
 //   • im Frühjahr gute Leute verlängern, schwache und Ältere auslaufen lassen;
 //   • im Sommer klar schwache Leute ersetzen, Lücken jeden Monat schließen.
 // Mit `simCareer` laufen außerdem Cheftrainer-Historie und Vorstand wie im Spiel.
+// Seit 12/2026 (Wunsch Pascal: „alle Entscheidungen wie ein echter Manager“) außerdem:
+//   • Postfach: Angebote, Anfragen, Kabine, Ereignisse (tests/simManagerInbox.ts, `simHuman`);
+//   • Spieltag: Pressekonferenzen, Halbzeit-Ansprache, Versammlungen (tests/simManagerMatch.ts);
+//   • Kalender: Testspiele, Sichtungstag, Tournee, Weihnachtsfeier (tests/simManagerPlans.ts);
+//   • Manager-Fähigkeiten: verdiente Punkte verteilen (unten `spendSkills`).
 // =============================================================================
+import { managerBoardDaily, managerBoardReport } from './simManagerBoard';
 import { STAFF_BY_ID, staffAvailable } from '../src/data/staff';
 import { yearOf } from '../src/engine/economy';
 import { roleFit, roleSlots } from '../src/engine/staffSkills';
@@ -26,8 +32,13 @@ import { staffMarket } from '../src/game/staffWorld';
 import { canExtend, demandOf, dismiss, extendContract, offerContract, willMove } from '../src/game/trainerTeam';
 import type { Game } from '../src/game/state';
 import { managerBuildDaily, managerBuildReport } from './simManagerBuild';
+import { managerInboxDaily, managerInboxReport } from './simManagerInbox';
+import { managerMatchReport } from './simManagerMatch';
+import { managerPlansDaily, managerPlansReport } from './simManagerPlans';
+import { ensureMgrSkills, fittingPoints, spendPoint } from '../src/game/managerSkills/state';
+import { MGR_MAX, type MgrSkill } from '../src/game/managerSkills/skills';
 
-type G = Game & { simAutoManage?: boolean; simOwnStaff?: boolean; simCareer?: boolean; simManualBuild?: boolean };
+type G = Game & { simAutoManage?: boolean; simOwnStaff?: boolean; simCareer?: boolean; simManualBuild?: boolean; simHuman?: boolean };
 
 /** Stellen, die ein Mensch zusätzlich zur KI-Liste besetzt (Jugend, Scouting, Vermarktung). */
 const EXTRA_ROLES = ['cheftrainer', 'jugendtrainer', 'scout_1975', 'chefscout', 'intl_scout', 'nachwuchskoord', 'pressesprecher', 'marketingmanager'];
@@ -37,12 +48,16 @@ const ALWAYS = new Set(['cheftrainer', 'cotrainer', 'mannschaftsarzt', 'masseur'
 
 export const managerStats = { hires: 0, extended: 0, letGo: 0, replaced: 0 };
 
+/** Für Vergleichsläufe: MGR_OFF=staff,build,inbox,plans,match schaltet Teile des Autopiloten ab. */
+export const mgrOff = new Set((process.env.MGR_OFF ?? '').split(',').filter(Boolean));
+
 export function managerInit(g: Game): void {
   const x = g as G;
   x.simAutoManage = true;
-  x.simOwnStaff = true;
+  x.simOwnStaff = !mgrOff.has('staff');
   x.simCareer = true;
-  x.simManualBuild = true; // Akademie, Camps, Stadion und Gelände baut der Manager selbst (tests/simManagerBuild.ts)
+  x.simManualBuild = !mgrOff.has('build'); // Akademie, Camps, Stadion und Gelände baut der Manager selbst (tests/simManagerBuild.ts)
+  x.simHuman = !mgrOff.has('inbox'); // Postfach eines Menschen (game/simHuman.ts), beantwortet in tests/simManagerInbox.ts
   ensureStaff(g);
 }
 
@@ -138,10 +153,27 @@ function renew(g: Game): void {
 /** Täglich aus tests/sim.ts: Termine wie ein Mensch (Frühjahr verlängern, Sommer umbauen, Monatsanfang Lücken). */
 export function managerDaily(g: Game): void {
   const md = g.calendar.currentDate.slice(5);
-  if (md === '04-15') renew(g);
-  if (md === '07-03') fill(g, true);
-  else if (md.endsWith('-02')) fill(g, false);
-  managerBuildDaily(g);
+  if (!mgrOff.has('staff')) {
+    if (md === '04-15') renew(g);
+    if (md === '07-03') fill(g, true);
+    else if (md.endsWith('-02')) fill(g, false);
+  }
+  if (!mgrOff.has('board')) managerBoardDaily(g);
+  if (!mgrOff.has('build')) managerBuildDaily(g);
+  if (!mgrOff.has('inbox')) managerInboxDaily(g);
+  if (!mgrOff.has('plans')) managerPlansDaily(g);
+  if (new Date(`${g.calendar.currentDate}T00:00:00Z`).getUTCDay() === 0) spendSkills(g);
+}
+
+/** Fähigkeiten-Punkte wie ein Trainer mit Schwerpunkt Taktik/Jugend/Führung, aber ohne Lücken. */
+const SKILL_PREF: MgrSkill[] = ['taktik', 'jugend', 'fuehrung', 'athletik', 'abwehr', 'angriff', 'verhandlung', 'marketing'];
+function spendSkills(g: Game): void {
+  const st = ensureMgrSkills(g);
+  for (let guard = 0; guard < 20 && st.bank.length; guard++) {
+    const order = [...SKILL_PREF].sort((a, b) => (st.lv[a] - SKILL_PREF.indexOf(a) * 0.35) - (st.lv[b] - SKILL_PREF.indexOf(b) * 0.35));
+    const k = order.find((x) => st.lv[x] < MGR_MAX && fittingPoints(st, x) > 0);
+    if (!k || !spendPoint(g, k)) break;
+  }
 }
 
 /** Bericht je Saison (eine Zeile). */
@@ -152,5 +184,5 @@ export function managerReport(g: Game): string {
   const team = ownCoaching(g);
   const r = `   MANAGER Stab ${staff.length} (Ziel ${aiStaffTarget(g.clubs[g.managedClubId], year).toFixed(1)}) | Chef ${head ? `${head.name} ${head.age} J. Eignung ${fitOf(head).toFixed(1)}` : '—'} | Co ${team.assistants.length}/${team.need} Niveau ${team.level.toFixed(0)} | neu ${managerStats.hires} verlängert ${managerStats.extended} ersetzt ${managerStats.replaced} Ruhestand ${managerStats.letGo}`;
   managerStats.hires = managerStats.extended = managerStats.letGo = managerStats.replaced = 0;
-  return [r, managerBuildReport(g)].join(String.fromCharCode(10));
+  return [r, managerBoardReport(), managerBuildReport(g), managerInboxReport(), managerMatchReport(), managerPlansReport()].join(String.fromCharCode(10));
 }

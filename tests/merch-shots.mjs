@@ -1,7 +1,7 @@
 // Screenshots Fanartikel (Finanzen › Fanartikel): Reiter Allgemein + Statistiken, Artikel- und
 // Spielerauswahl, Diagramm „Saisons“, je in 1920×1080 und 1366×768.
 //   npm run build && node tests/merch-shots.mjs [ordner] [präfix]
-//   Standard: Vorlage „Test 10 Jahre“ (public/saves/test-10-jahre.txt); später mit SAVE=… aus
+//   Standard: Vorlage „Test 1980“ (public/saves/test-1980.txt); später mit SAVE=… aus
 //   TESTSAVE=1 UNTIL=1995-11-20 DUMP=… node scripts/sim.mjs 20   (bzw. 40 / 2015-11-20)
 // Meldet JS-Fehler und Seiten, die scrollen.
 import { createServer } from 'node:http';
@@ -21,7 +21,7 @@ const server = createServer(async (req, res) => {
   res.writeHead(200, { 'Content-Type': TYPES[extname(path)] || 'application/octet-stream' }).end(body);
 }).listen(0);
 
-const raw = await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-1980.txt', 'utf8');
 const browser = await chromium.launch();
 const errors = [];
 

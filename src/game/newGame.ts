@@ -1,4 +1,5 @@
 import { NEUTRAL_NAMES_V } from './neutralNamesMigration';
+import { worldPoolBusy } from './worldPool';
 import { settleWorldStart } from './worldStartSettle';
 import { bookEuroStartFees } from './seasonFinance';
 import { cateringSeasonStart } from './cateringGame';
@@ -67,7 +68,10 @@ import { needsOverlay, worldOverlay } from '../engine/worldData';
 import { leagueLabel } from '../data/leagueNames';
 import { setHomeLabel, type LeagueDivision, type LeagueGroup } from '../engine/leagues';
 import { applyTimelineEffect, fireTimelineForSeason } from './season';
-import { Game, hashSeed, migrateCommerce } from './state';
+import { FlatGame, Game, hashSeed, migrateCommerce } from './state';
+import { bundleClubMgmt, clubMgmt } from './clubMgmt';
+import { bundlePerson, personOf } from './person';
+import { registerHumans, startHumans } from './hotseat';
 import { nationalWelcome, startNationalOnly } from './national/nationalOnly';
 import { initSponsorship } from './sponsorGame';
 import { InboxMessage, NewGameOptions, YOUTH_ENTRY_AGE } from '../types';
@@ -101,13 +105,16 @@ import { startShirtNumbers } from './shirtMigration';
 import { FACE_NAME_VERSION } from './faceNameMigration';
 import { migrateCohesion } from './cohesionGame';
 import { migrateHarmony } from './harmonyGame';
-import { refreshOwnEstimates } from './potentialKnowledge';
+import { markKnown, refreshOwnEstimates } from './potentialKnowledge';
+import { bindTransferLog } from './transferLog';
 import { ensureCountryPools } from '../engine/world';
 import { setCompetitionDate } from '../data/competitions/overrides';
 import { GRADE_SCALE } from './gradesMigration';
 import { STAFF_SCALE } from './staffScaleMigration';
 
-export function createNewGame(opts: NewGameOptions): Game {
+/** Neues Spiel (Weltpool-Abgleich bei jeder Abfrage wie bisher, game/worldPool.ts `worldPoolBusy`). */
+export function createNewGame(opts: NewGameOptions): Game { return worldPoolBusy(() => createNewGameInner(opts)); }
+function createNewGameInner(opts: NewGameOptions): Game {
   // Modul-Zustand des vorigen Spiels verwerfen: ein zweites neues Spiel startet wie nach dem Neuladen.
   resetModuleState();
   // IDs aus dem Spielstand (engine/idSeq.ts): Zähler gleich binden, er kommt unten in den Spielstand.
@@ -283,7 +290,7 @@ export function createNewGame(opts: NewGameOptions): Game {
     const ober = ddrOwn !== DDR_OBERLIGA_ID;
     leagues.otherDivisions.push(buildDivision({ id: ober ? DDR_OBERLIGA_ID : DDR_LIGA_ID, name: ober ? 'DDR-Oberliga' : 'DDR-Liga', tier: ober ? 101 : 102, group: 'nordost' }, other.map((s) => s.id), pointSystem, season, ligaStart));
   } else if (isGer && year <= 1990) leagues.otherDivisions.push(...buildDdrDivisions(simClubs, pointSystem, season, ligaStart, legacy ? undefined : ddrSeedsFor(year) ?? undefined));
-  const g0: Game = {
+  const flat: FlatGame = {
     clubs: world.clubs, players: world.players, youthPlayers: world.youthPlayers,
     fixtures, table, calendar,
     pointSystem, managedClubId: opts.managedClubId, season,
@@ -317,6 +324,11 @@ export function createNewGame(opts: NewGameOptions): Game {
     ...(ddrStart ? { ddrHome: true as const } : {}),
     clubNamesLocal: true, // Vereinsnamen schon in Landessprache (game/clubNameMigration.ts)
   };
+  // Felder des Vereins und der Person in ihre Bündel (Mehrspieler, game/clubMgmt.ts, game/person.ts).
+  bundleClubMgmt(flat);
+  bundlePerson(flat);
+  const g0: Game = flat;
+  registerHumans(g0, opts.extraHumans); // Hot Seat: weitere Menschen gleich eintragen (KI lässt ihre Vereine aus)
   // Nur Nationaltrainer: Platzhalter-Verein läuft über die KI (game/national/nationalOnly.ts) – vor Budget/Briefing.
   if (opts.nationalOnly && opts.nationalTeam) startNationalOnly(g0);
   applyHomeModules(g0); // jetzt mit der Stadt des eigenen Vereins (Währung des Nachfolgestaats, data/currencySuccessors.ts)
@@ -350,8 +362,8 @@ export function createNewGame(opts: NewGameOptions): Game {
   refreshMarketValues(g0.players, year);
   g0.mvSpread = 1; // Marktwerte schon nach dem modernen Markt (loadMigrations.ts `migrateMarketSpread`)
   // Grundausstattung des Stabs: Cheftrainer, Co-Trainer nach Vereinsgröße, Masseur, Mannschaftsarzt (game/trainerTeam.ts).
-  g0.staff = startingStaff(g0);
-  g0.hiredStaff = g0.staff.map((m) => m.roleId);
+  clubMgmt(g0).staff = startingStaff(g0);
+  clubMgmt(g0).hiredStaff = (clubMgmt(g0).staff ?? []).map((m) => m.roleId);
   refreshOwnEstimates(g0); // eigener Kader: Trainerteam + Jahre im Verein (game/potentialKnowledge.ts)
   const startTier = levelOfTier(g0.leagues.playerDivision.tier);
   for (const c of leagueClubs) { c.finances.commercialAnnual = commercialAnnualFor(c, startTier, year); c.finances.leagueTier = startTier; }
@@ -390,7 +402,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   settleWorldStart(g0, year); // später Start: Welt im Gleichgewicht, bevor die Weltkader entstehen (game/worldStartSettle.ts)
   ensureOverseas(g0, year); // Stärke-Zuschlag der Investoren
   ensureWorldPool(g0); // Weltspieler aller Vereine ohne vollen Kader (Spielerpool)
-  initLegends(g0, opts.legends !== false); // Starspieler weltweit (still, game/legendsGame.ts) – braucht Weltpool/Weltjugend
+  initLegends(g0, opts.legends !== false, opts.starAmount); // Starspieler weltweit (still, game/legendsGame.ts) – braucht Weltpool/Weltjugend
   trimStartSquads(g0); // Kadergröße der Epoche je Verein, echte Spieler bleiben (game/squadSizeGame.ts)
   ensureRoles(g0); // Rollen im Kader des eigenen Vereins (game/squadRolesGame.ts)
   initIndoorMode(g0, opts.indoorMode); // Hallenturniere: historisch / halb historisch / durchgängig (game/indoorMode.ts)
@@ -412,12 +424,17 @@ export function createNewGame(opts: NewGameOptions): Game {
   bindMarketing(g0);
   bindHonours(g0, true); // Vereinsauszeichnungen: leere Wirkungstabelle für das neue Spiel
   // Privatleben: Familie, Freizeit, Vermögen; Hintergrundgeschichte nur noch in alten Spielständen (game/private/).
-  if (opts.privateLife === false) g0.privateOff = true;
+  if (opts.privateLife === false) personOf(g0).privateOff = true;
   else startPrivateLife(g0);
   // Zusätzlich Nationaltrainer (Option im Assistenten, game/national/nationalJob.ts).
-  if (opts.nationalSackable === false) g0.nationalSackable = false;
+  if (opts.nationalSackable === false) personOf(g0).nationalSackable = false;
   if (opts.nationalTeam) startNationalJob(g0, opts.nationalTeam);
-  if (g0.nationalOnly && opts.nationalTeam) nationalWelcome(g0, opts.nationalTeam);
+  if (personOf(g0).nationalOnly && opts.nationalTeam) nationalWelcome(g0, opts.nationalTeam);
+  // Kader beim Spielstart voll bekannt, als kenne man den Verein schon länger (Wunsch Pascal 12/2026).
+  const own = g0.clubs[g0.managedClubId];
+  if (own) { markKnown(g0, own.playerIds); refreshOwnEstimates(g0); }
+  startHumans(g0, opts.extraHumans); // Hot Seat: Stab, Budget, Kader-Kenntnis, Begrüßung der weiteren Menschen
+  bindTransferLog(g0); // Wechsel vor dem ersten Tag (Neuzugänge voll bekannt, Transferprotokoll)
   return g0;
 }
 

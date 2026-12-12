@@ -28,13 +28,13 @@
   color: var(--text-2); cursor: pointer;
 }
 .tro-cat:hover { color: var(--text); background: transparent; }
-.tro-cat.active { color: var(--accent); border-bottom-color: var(--accent); }
+.tro-cat.active { color: var(--accent-fg); border-bottom-color: var(--accent); }
 .tro-cat.none { color: var(--text-4); }
 .tro-cat-n {
   min-width: 22px; padding: 1px 6px; border: 1px solid var(--border); border-radius: var(--r-m);
   font-family: var(--font-ui); font-size: var(--fs-s); font-weight: 700; letter-spacing: 0; color: var(--text-3); text-align: center;
 }
-.tro-cat.active .tro-cat-n { color: var(--accent); border-color: var(--accent); }
+.tro-cat.active .tro-cat-n { color: var(--accent-fg); border-color: var(--accent); }
 .tro-cats-sum { margin-left: auto; align-self: center; padding-right: 8px; font-size: var(--fs-s); color: var(--text-3); }
 
 /* Liste */
@@ -48,7 +48,7 @@
 .tro-row:focus-visible { outline: 1px solid var(--accent); outline-offset: -1px; }
 .tro-row.sel td { background: rgba(var(--ink-rgb), 0.06); }
 .tro-row.sel td:first-child { color: var(--text); }
-.tro-row.sel .tro-t { color: var(--accent); }
+.tro-row.sel .tro-t { color: var(--accent-fg); }
 .tro-t { color: var(--text); }
 .tro-sub { color: var(--text-3); font-size: 0.85em; }
 .tro-hist {

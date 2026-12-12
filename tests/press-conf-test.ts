@@ -16,6 +16,7 @@ import { BUILTIN_PRESS } from '../src/data/pressConf/pool';
 import { checkQuestion } from '../src/game/pressConf/conditions';
 import { Game } from '../src/game/state';
 import { checkSituations, moodClash } from './press-conf-situations';
+import { personOf } from '../src/game/person';
 
 const store = new Map<string, string>();
 (globalThis as any).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); }, key: () => null, length: 0, clear: () => store.clear() };
@@ -100,9 +101,9 @@ function run(mode: PcMode, startYear: number) {
       return ai;
     });
     for (const q of c.questions) for (const t of [q.text, ...q.answers.flatMap((a) => [a.text, a.react, a.head])]) if (/\{\w+\}/.test(t)) open++;
-    const before = g.messages[0];
+    const before = personOf(g).messages[0];
     finishConference(g, c, picks, false);
-    msgs += g.messages[0] !== before && g.messages[0].category === 'media' ? 1 : 0;
+    msgs += personOf(g).messages[0] !== before && personOf(g).messages[0].category === 'media' ? 1 : 0;
     held.push({ date: g.calendar.currentDate, title: c.title, qs: c.questions.map((q) => q.id), phase: c.phase });
   };
   let n = 0, games = 0, skip = false;
@@ -115,7 +116,7 @@ function run(mode: PcMode, startYear: number) {
       if (due) { if (!skip) handle(due); quickSimOwnMatch(g, due); lastId = due.matchId; skip = ++games % 4 === 0; if (!skip) handle(null); processDay(g, ui); }
     }
   }
-  const bets = g.messages.filter((m) => /Wort gehalten|gelohnt|Große Worte|erinnert an deine Worte/.test(m.subject)).length;
+  const bets = personOf(g).messages.filter((m) => /Wort gehalten|gelohnt|Große Worte|erinnert an deine Worte/.test(m.subject)).length;
   return { g, held, open, msgs, bets, stale, clash };
 }
 

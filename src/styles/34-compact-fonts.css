@@ -585,6 +585,7 @@
 [data-fs] .ng-toggle-txt small,
 [data-fs] .ng-natswitch small { font-size: 17.6px; }
 [data-fs] .ng-wait b { font-size: 26px; }
+[data-fs] .ng-wait small { font-size: 17.6px; }
 
 /* 24-newgame-steps.css */
 [data-fs] .ng-face-name { font-size: 34px; }
@@ -638,12 +639,17 @@
 [data-fs] .ng-kv { font-size: var(--fs-l); }
 [data-fs] .ng-kits > div { font-size: var(--fs-m); }
 [data-fs] .ng-natrow { font-size: var(--fs-l); }
+[data-fs] .ng-diff.ng-diff-s b { font-size: 20px; }
+[data-fs] .ng-diff.ng-diff-s small { font-size: var(--fs-m); }
 [data-fs] .ng-skill-left b { font-size: 54px; }
 [data-fs] .ng-skill-left span { font-size: var(--fs-m); }
-[data-fs] .ng-skill-name b { font-size: 19px; }
-[data-fs] .ng-skill-name small,
-[data-fs] .ng-skill-fx { font-size: var(--fs-m); }
-[data-fs] .ng-skill-lv { font-size: 22px; }
+[data-fs] .ng-skill-area-lbl { font-size: 17.6px; }
+[data-fs] .ng-skill-name b { font-size: 23px; }
+[data-fs] .ng-skill-name small { font-size: var(--fs-l); }
+[data-fs] .ng-skill-big b { font-size: 64px; }
+[data-fs] .ng-skill-big span { font-size: var(--fs-m); }
+[data-fs] .ng-skill-fx { font-size: var(--fs-l); }
+[data-fs] .ng-skill-fx span { font-size: 17.6px; }
 [data-fs] .ng-root .rad.ng-indoor-opt { font-size: 19px; }
 [data-fs] .ng-indoor-txt b { font-size: 19px; }
 [data-fs] .ng-indoor-txt small { font-size: 17.6px; }
@@ -1078,6 +1084,13 @@
 [data-fs] .lu-pl .lu-suit { font-size: calc(22px * var(--s)); }
 [data-fs] .mk.own .pl-table td.ln-cond { font-size: calc(20px * var(--s)); }
 [data-fs] .kb-pl .kb-council { font-size: .75em; }
+
+/* 28-squadviews.css */
+[data-fs] .lu-pl .sqv-apps small,
+[data-fs] .lu-pl .sqv-cs small,
+[data-fs] .lu-pl .sqv-intl small { font-size: calc(15px * var(--s)); }
+[data-fs] .lu-pl .sqv-share .mk-num { font-size: calc(17px * var(--s)); }
+[data-fs] .sqv-count { font-size: 17.6px; }
 
 /* 28-marketinfo.css */
 [data-fs] .mib-status { font-size: var(--fs-m); }
@@ -1676,6 +1689,14 @@
 [data-fs] .cp-sum-list { font-size: var(--fs-m); }
 [data-fs] .pp-step button { font-size: 19px; }
 [data-fs] .cp-pl .pb-more-n { font-size: 14.5px; }
+[data-fs] .cpd-text b { font-size: 26px; }
+[data-fs] .cpd-text span { font-size: 17.6px; }
+[data-fs] .cpd-price { font-size: 17.6px; }
+[data-fs] .cpw-head { font-size: 24px; }
+[data-fs] .cpw-sub { font-size: 17.6px; }
+[data-fs] .cpb-item b { font-size: 18px; }
+[data-fs] .cpb-item span { font-size: 17.6px; }
+[data-fs] .cpb-empty-head { font-size: 26px; }
 
 /* 28-youthcomp.css */
 [data-fs] .yc-card-name { font-size: 24px; }
@@ -1871,8 +1892,6 @@
 [data-fs] .twz-shape .sh { font-size: 17.6px; }
 [data-fs] .twz-shape .twz-ul li { font-size: 17.6px; }
 [data-fs] .twz-pair .twz-sec { font-size: 17.6px; }
-[data-fs] .shp-pos { font-size: 5.6px; }
-[data-fs] .shp-name { font-size: 6.1px; }
 
 /* 28-tactics-r4.css */
 [data-fs] .tsp-hint { font-size: 17.6px; }
@@ -2351,6 +2370,8 @@
 [data-fs] .pmr-chip { font-size: 17.6px; }
 [data-fs] .pmr-xi-l { font-size: 17.6px; }
 [data-fs] .pmr-xi-line li { font-size: 17.6px; }
+[data-fs] .pmr-prep { font-size: 17.6px; }
+[data-fs] .opr-hint { font-size: 17.6px; }
 
 /* 28-pressconf.css */
 [data-fs] .pcf-chip { font-size: 17.6px; }
@@ -3064,6 +3085,12 @@
 [data-fs] .msk-ms-txt b { font-size: 17.6px; }
 [data-fs] .msk-ms-txt small { font-size: 17.6px; }
 [data-fs] .msk-ms-date { font-size: 17.6px; }
+[data-fs] .skp-rank { font-size: 17.6px; }
+[data-fs] .skp-reason b { font-size: 24px; }
+[data-fs] .skp-reason p { font-size: 17.6px; }
+[data-fs] .skp-reason small { font-size: 17.6px; }
+[data-fs] .skp-area h5 { font-size: 17.6px; }
+[data-fs] .skp-left-n { font-size: 18px; }
 
 /* 28-leadermark.css */
 [data-fs] .pp2-name .ldm,
@@ -3350,6 +3377,12 @@
 [data-fs] .ach-toast-l { font-size: var(--fs-m); }
 [data-fs] .ach-toast-t { font-size: var(--fs-xl); }
 
+/* 31-coachguide.css */
+[data-fs] .cgd-role { font-size: var(--fs-m); }
+[data-fs] .cgd-name { font-size: var(--fs-l); }
+[data-fs] .cgd-text { font-size: var(--fs-l); }
+[data-fs] .cgd-off { font-size: var(--fs-m); }
+
 /* 31-rating.css */
 [data-fs] .rv-title { font-size: var(--fs-3xl); }
 [data-fs] .rv-subtitle { font-size: var(--fs-l); }
@@ -3406,6 +3439,9 @@
 [data-fs] .prof-talkbar-s { font-size: 18px; }
 [data-fs] .prof-talkbar .prof-talkbar-btn { font-size: 18px; }
 
+/* 33-unified-screens.css */
+[data-fs] .dg-head .dr-comp { font-size: 38px; }
+
 /* 33-compact.css */
 [data-fs][data-ui] .hd-nav-item { font-size: var(--fs-l); }
 [data-fs][data-ui="narrow"] .hd-nav-item { font-size: 17.6px; }
@@ -3416,3 +3452,15 @@
 [data-fs][data-ui] .sf-kpi span,
 [data-fs][data-ui] .sf-kpi i { font-size: var(--fs-m); }
 [data-fs][data-ui="narrow"] .dz-news > .inbox-filter .seg3 > * { font-size: var(--fs-s); }
+
+/* 33-hotseat.css */
+[data-fs] .hs-kicker { font-size: 22px; }
+[data-fs] .hs-name { font-size: 64px; }
+[data-fs] .hs-club { font-size: 28px; }
+[data-fs] .hs-reason { font-size: 18px; }
+[data-fs] .hs-go { font-size: 24px; }
+[data-fs] .hd-turn-btn { font-size: 17.6px; }
+[data-fs] .hd-turn-lbl { font-size: 17.6px; }
+[data-fs] .ng-persons button { font-size: 18px; }
+[data-fs] .ng-persons small { font-size: 17.6px; }
+[data-fs] .ng-players-rules { font-size: 17.6px; }

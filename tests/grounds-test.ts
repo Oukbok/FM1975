@@ -12,6 +12,8 @@ import { GROUNDS_MODULES, LOCATIONS } from '../src/data/groundsCatalog';
 import { PLOTS, buildableOn, clubPlots, landCap, plotOfModule, plotPrice, plotsOf } from '../src/engine/groundsPlots';
 import { formatMoney } from '../src/engine/economy';
 import { Club } from '../src/types';
+import { personOf } from '../src/game/person';
+import { clubMgmt } from '../src/game/clubMgmt';
 
 let fails = 0;
 const ok = (cond: unknown, label: string) => { console.log(`${cond ? 'OK  ' : 'FEHL'} ${label}`); if (!cond) fails++; };
@@ -26,7 +28,7 @@ const g = createNewGame({
 });
 const me = g.clubs[g.managedClubId];
 // Saisonbudget (game/budgetPlan.ts) hier ausblenden – geprüft wird die Bau-Logik, die Budgetgrenze prüft test:budget.
-delete (g as any).budget;
+delete clubMgmt(g).budget;
 
 // --- Nachrüstung ---
 ok(!me.grounds, 'Neues Spiel: Umfeld noch nicht angelegt (wird nachgerüstet)');
@@ -86,7 +88,7 @@ for (const year of [1975, 2025]) {
   for (let i = 0; i < 200; i++) { d = addDays(d, 1); t.calendar.currentDate = d; groundsDaily(t, d); }
   ok(levelOf(tg, 'vereinsheim') === 1 && tg.projects.length === 0, 'Abgelehnter Bauantrag: keine neue Stufe');
   ok(c.finances.balance < b2 && b2 - c.finances.balance < 30000, `Abgelehnt: nur 10 % Planungskosten verloren (${b2 - c.finances.balance})`);
-  ok(t.messages.some((m) => m.subject.startsWith('Bauantrag abgelehnt')), 'Nachricht über Ablehnung');
+  ok(personOf(t).messages.some((m) => m.subject.startsWith('Bauantrag abgelehnt')), 'Nachricht über Ablehnung');
   // Fläche
   tg.area = areaUsed(c, tg);
   tg.modules.hospitality = undefined;
@@ -145,7 +147,7 @@ for (const year of [1975, 2025]) {
   t.calendar.currentDate = '2000-07-01';
   groundsDaily(t, '2000-07-01');
   ok(c.finances.balance < b && (x.licenseStrikes ?? 0) === 1, `2000: Flutlicht unter Auflage → Geldstrafe ${formatMoney(b - c.finances.balance, 2000)}`);
-  ok(t.messages.some((m) => m.subject === 'Lizenzauflage'), 'Nachricht zur Lizenzauflage');
+  ok(personOf(t).messages.some((m) => m.subject === 'Lizenzauflage'), 'Nachricht zur Lizenzauflage');
   const ai = Object.values(t.clubs).find((k) => k.id !== c.id && k.grounds)!;
   ai.finances.balance = 80_000_000; ai.reputation = 80;
   const lv = Object.values(ai.grounds!.modules).reduce((a, m) => a + (m?.level ?? 0), 0);

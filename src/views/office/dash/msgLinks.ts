@@ -9,6 +9,7 @@ import type { Game } from '../../../game/state';
 import { isOpenIncoming } from '../../../game/incomingOffers';
 import type { Screen } from '../../../shell/navigation';
 import type { InboxMessage, Player } from '../../../types';
+import { personOf } from '../../../game/person';
 
 export interface MsgLink {
   label: string;
@@ -38,8 +39,8 @@ function transferLinks(g: Game, m: InboxMessage, faces: Player[]): MsgLink[] {
   if (m.from === 'Leiter Jugendakademie') return [{ label: 'Akademie', screen: 'akademie' }];
   const ids = new Set([m.relatedId, m.eventRef?.playerId, ...faces.map((p) => p.id)].filter(Boolean) as string[]);
   // Eigene Verhandlung über einen der Spieler (laufend, Einigung, abgeschlossen) → dort steht sie.
-  if ((g.transferTalks ?? []).some((t) => ids.has(t.playerId))) return [{ label: 'Verhandlungen', screen: 'verhandlungen', tab: NEG_TAB }];
-  if ((g.loanTalks ?? []).some((t) => ids.has(t.playerId))) return [{ label: 'Leihen', screen: 'leihen', tab: ['transfers.leihen', 'aus'] }];
+  if ((personOf(g).transferTalks ?? []).some((t) => ids.has(t.playerId))) return [{ label: 'Verhandlungen', screen: 'verhandlungen', tab: NEG_TAB }];
+  if ((personOf(g).loanTalks ?? []).some((t) => ids.has(t.playerId))) return [{ label: 'Leihen', screen: 'leihen', tab: ['transfers.leihen', 'aus'] }];
   const own = faces.filter((p) => p.clubId === mine || p.loan?.fromClubId === mine);
   if (own.some((p) => p.loan)) {
     const out = own.some((p) => p.loan && p.loan.fromClubId === mine);

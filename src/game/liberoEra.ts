@@ -14,6 +14,7 @@ import { refreshOverall } from '../engine/development';
 import { autoFillLineup } from '../engine/lineupAI';
 import type { Club, Player } from '../types';
 import type { Game } from './state';
+import { isHumanClub } from './humanData';
 
 export function retireLibero(g: Game, year: number): void {
   if (!liberoOut(year)) return;
@@ -26,7 +27,7 @@ export function retireLibero(g: Game, year: number): void {
     pending.push(c);
   }
   const fix = (p: Player) => {
-    if (p.positionSkill?.train === 'LIB' && p.clubId !== g.managedClubId) delete p.positionSkill.train;
+    if (p.positionSkill?.train === 'LIB' && !isHumanClub(g, p.clubId)) delete p.positionSkill.train;
     if (p.naturalPosition !== 'LIB') return;
     p.naturalPosition = 'IV';
     ((p.history ??= {}).posChanges ??= []).push({ d: g.calendar.currentDate, from: 'LIB', to: 'IV' });

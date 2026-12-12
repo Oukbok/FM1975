@@ -16,6 +16,7 @@ import { jobLevel, managerWageFor } from '../careerState';
 import {
   cpi, firstNamesFor, HOMES, housing, LAST_NAMES, storyById, type PlanKey, type Sex, type SkillKey,
 } from '../../data/privateLife';
+import { personOf } from '../person';
 
 export type Role = 'self' | 'partner' | 'kind' | 'ex' | 'eltern' | 'alt';
 export type KidPath = 'offen' | 'spieler' | 'manager' | 'eigen';
@@ -108,8 +109,8 @@ export interface PrivateState {
 
 type G = Game & { private?: PrivateState; privateOff?: boolean };
 
-export const privOn = (g: Game) => !(g as G).privateOff;
-export const privOf = (g: Game): PrivateState | undefined => (g as G).private;
+export const privOn = (g: Game) => !personOf(g).privateOff;
+export const privOf = (g: Game): PrivateState | undefined => personOf(g).private;
 
 const clamp = (v: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v));
 export { clamp };
@@ -120,7 +121,7 @@ export function ageOn(birth: string, date: string): number {
   return y - by - (m < bm || (m === bm && d < bd) ? 1 : 0);
 }
 export const ageOf = (g: Game, p: Person) => ageOn(p.birth, p.died ?? g.calendar.currentDate);
-export const fullName = (p: Person) => `${p.first} ${p.last}`;
+export const fullName = (p: Person) => [p.first, p.last].filter(Boolean).join(' ') || 'Unbekannt';
 
 export function selfOf(g: Game): Person {
   const st = ensurePrivate(g);
@@ -132,7 +133,7 @@ export const kidsOf = (st: PrivateState, of = st.selfId) => Object.values(st.per
 
 /** Jahresgehalt des Managers (1975-Basis). */
 export function salaryOf(g: Game): number {
-  const rep = g.career?.rep ?? 50;
+  const rep = personOf(g).career?.rep ?? 50;
   return managerWageFor(jobLevel(g, g.managedClubId), rep);
 }
 
@@ -176,9 +177,36 @@ function iso(y: number, m: number, d: number): string {
   return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`;
 }
 
+/** Ersatzname, wenn ein Spielstand keinen Managernamen trägt (alte Test-Vorlagen, 12/2026). */
+const FALLBACK_MANAGER = 'Felix Morgenroth';
+
+/**
+ * Managername reparieren (idempotent): Test-Vorlagen bis 12/2026 verloren beim Schreiben den Namen
+ * (`manager.name` und der Vorname der eigenen Person fehlten → „undefined Lorenz“ in Familie/Lebenslauf).
+ * Name aus dem Privatleben bzw. Ersatzname; Vor-/Nachname der eigenen Person folgen dem Managernamen.
+ */
+export function migrateManagerName(g: Game): void {
+  const m = personOf(g).manager as (import('../state').PersonFields['manager'] & { firstName?: string; lastName?: string }) | undefined;
+  if (!m) return;
+  const st = personOf(g).private;
+  const self = st?.persons?.[st.selfId];
+  if (!m.name) {
+    const fromSelf = self?.first ? [self.first, self.last].filter(Boolean).join(' ') : '';
+    m.name = [m.firstName, m.lastName].filter(Boolean).join(' ') || fromSelf || FALLBACK_MANAGER;
+  }
+  if (self && !self.first) {
+    const [f, ...rest] = m.name.split(' ');
+    const oldLast = self.last;
+    self.first = m.firstName || f;
+    const last = m.lastName || rest.join(' ') || oldLast;
+    // Familie trägt denselben Nachnamen (beim Anlegen vom Manager übernommen).
+    if (last !== oldLast) for (const p of Object.values(st!.persons)) if (p.last === oldLast) p.last = last;
+  }
+}
+
 /** Privatleben anlegen (neues Spiel, alter Spielstand). */
 export function ensurePrivate(g: Game): PrivateState {
-  const gg = g as G;
+  const gg = personOf(g);
   if (gg.private?.v === 1) {
     const st = gg.private;
     st.told ??= {}; st.log ??= [];
@@ -186,7 +214,7 @@ export function ensurePrivate(g: Game): PrivateState {
   }
   const today = g.calendar.currentDate;
   const year = +today.slice(0, 4);
-  const m = g.manager;
+  const m = personOf(g).manager;
   const r = rand(`priv|${g.managedClubId}|${m?.name ?? ''}|${m?.birthYear ?? 0}`);
   const [first0, ...rest] = (m?.name ?? 'Der Manager').split(' ');
   const first = m?.firstName || first0;

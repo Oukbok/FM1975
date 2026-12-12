@@ -14,10 +14,11 @@ import { marketInfoFor } from '../src/game/marketInfoBox';
 import { poolRows } from '../src/game/playerPool';
 import { setDisplayYear } from '../src/ui/format';
 import type { Game } from '../src/game/state';
+import { personOf } from '../src/game/person';
 
 let fails = 0;
 const ok = (c: unknown, msg: string) => { if (!c) { fails++; console.error('FEHLER:', msg); } };
-const raw = readFileSync('public/saves/test-50-jahre.txt', 'utf8');
+const raw = readFileSync('public/saves/test-2020.txt', 'utf8');
 const parse = (): Game => JSON.parse(raw.startsWith('LZ1:') ? decompressFromUTF16(raw.slice(4))! : raw).game as Game;
 
 const g0 = parse();
@@ -31,22 +32,22 @@ ok(others.length > 80 && world.length > 10, 'zu wenige Spieler im Testspielstand
 {
   const g = parse();
   const old = [others[0], world[0], others[1]];
-  delete g.watchLists; g.watchlist = [...old];
+  delete personOf(g).watchLists; personOf(g).watchlist = [...old];
   ok(watchIds(g).join() === [...old].reverse().join(), 'altes Feld wird ohne Migration nicht gelesen');
-  ok(!g.watchLists, 'Lesen hat den Spielstand verändert');
+  ok(!personOf(g).watchLists, 'Lesen hat den Spielstand verändert');
   prepareLoadedGame(g);
-  ok(!g.watchlist, 'altes Feld nicht entfernt');
-  ok(g.watchLists?.length === 1 && g.watchLists[0].id === DEFAULT_LIST_ID && g.watchLists[0].ids.join() === old.join(), 'Migration nicht verlustfrei');
-  const before = JSON.stringify(g.watchLists);
+  ok(!personOf(g).watchlist, 'altes Feld nicht entfernt');
+  ok(personOf(g).watchLists?.length === 1 && personOf(g).watchLists[0].id === DEFAULT_LIST_ID && personOf(g).watchLists[0].ids.join() === old.join(), 'Migration nicht verlustfrei');
+  const before = JSON.stringify(personOf(g).watchLists);
   migrateWatchLists(g); prepareLoadedGame(g);
-  ok(JSON.stringify(g.watchLists) === before, 'Migration nicht idempotent');
+  ok(JSON.stringify(personOf(g).watchLists) === before, 'Migration nicht idempotent');
   ok(isWatched(g, world[0]) && watchIds(g).includes(world[0]), 'Weltspieler geht verloren');
 }
 
 // 2) Ohne Feld: nur die leere Standardliste, nichts angelegt.
 const g = g0;
-delete g.watchLists; delete g.watchlist;
-ok(watchLists(g).length === 1 && watchLists(g)[0].ids.length === 0 && !g.watchLists, 'leere Standardliste fehlt');
+delete personOf(g).watchLists; delete personOf(g).watchlist;
+ok(watchLists(g).length === 1 && watchLists(g)[0].ids.length === 0 && !personOf(g).watchLists, 'leere Standardliste fehlt');
 
 // 3) Anlegen, Namen, Grenzen.
 const a = createList(g, '  Rechte   Seite ') as WatchList;
@@ -95,8 +96,8 @@ moveToList(g, [mine], c.id);
 ok(!watchIds(g, c.id).includes(mine), 'eigener Spieler wird gezeigt');
 const copy = JSON.parse(JSON.stringify(g)) as Game;
 prepareLoadedGame(copy);
-ok(JSON.stringify(copy.watchLists) === JSON.stringify(g.watchLists), 'Speichern → Laden verändert die Listen');
-const size = JSON.stringify(g.watchLists).length;
+ok(JSON.stringify(personOf(copy).watchLists) === JSON.stringify(personOf(g).watchLists), 'Speichern → Laden verändert die Listen');
+const size = JSON.stringify(personOf(g).watchLists).length;
 console.log(`   Listen: ${watchLists(g).length}, gespeichert ${size} Zeichen`);
 
 if (fails) { console.error(`${fails} Fehler`); process.exit(1); }

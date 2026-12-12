@@ -24,6 +24,7 @@ import { processDay, HEADLESS_UI } from '../src/game/day';
 import { startNextSeason } from '../src/game/season';
 import { CalendarEngine } from '../src/engine/calendar';
 import type { Game } from '../src/game/state';
+import { personOf } from '../src/game/person';
 
 const seasons = Number(process.argv[2] ?? 60);
 const PROF = process.env.PROF !== '0';
@@ -103,7 +104,7 @@ function sizeReport(game: Game, label: string) {
     else continue;
     sub[f.k] = top(acc, 8).map(([k, raw]) => ({ k, raw }));
   }
-  console.log(`SIZE ${label}: JSON ${(bytes / 1048576).toFixed(2)} MB | gzip ${(gz / 1048576).toFixed(2)} MB | lz-string ${(lz / 1048576).toFixed(2)} MB | stringify ${tStr.toFixed(0)} ms parse ${tParse.toFixed(0)} ms gzip ${tGz.toFixed(0)} ms lz ${tLz.toFixed(0)} ms | Spieler ${Object.keys(game.players).length} Jugend ${Object.keys(game.youthPlayers ?? {}).length} Nachrichten ${game.messages.length}`);
+  console.log(`SIZE ${label}: JSON ${(bytes / 1048576).toFixed(2)} MB | gzip ${(gz / 1048576).toFixed(2)} MB | lz-string ${(lz / 1048576).toFixed(2)} MB | stringify ${tStr.toFixed(0)} ms parse ${tParse.toFixed(0)} ms gzip ${tGz.toFixed(0)} ms lz ${tLz.toFixed(0)} ms | Spieler ${Object.keys(game.players).length} Jugend ${Object.keys(game.youthPlayers ?? {}).length} Nachrichten ${personOf(game).messages.length}`);
   console.log('   Felder: ' + fields.slice(0, 22).map((f) => `${f.k} ${kb(f.raw)}/${kb(f.gz)}`).join(' · ') + ' (KB JSON/gzip)');
   for (const [k, list] of Object.entries(sub)) console.log(`   ${k}: ` + list.map((x) => `${x.k} ${kb(x.raw)}`).join(' · '));
   return { label, bytes, gz, lz, tStr, tParse, tGz, tLz, fields, sub };

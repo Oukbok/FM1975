@@ -10,6 +10,7 @@ import type { StripEvent } from '../../../shell/CalendarStrip';
 import { fmtDay } from '../../../ui/format';
 import { WD_LABELS } from './calendarShared';
 import { TrophyMini } from './TrophyMini';
+import { tr, trLine } from '../../../i18n';
 
 export interface DayState { blockedReason?: string; free: boolean; preview?: 'ok' | 'bad'; selectable: boolean }
 
@@ -94,9 +95,10 @@ export function MonthGrid({ g, cells, today, dayEvents, planMode, stateOf, onDay
           if (st.preview) cls.push(st.preview === 'ok' ? 'calx-prev' : 'calx-prev-bad');
           if (jumpable) cls.push('calx-jump');
           if (planMode && st.selectable) cls.push('calx-sel');
-          const title = [fmtDay(iso), ...list.map((e) => (e.comp ? `${e.comp}: ` : '') + e.line + (e.result ? ` ${e.result}` : '')),
-            !list.length && st.blockedReason ? st.blockedReason : '']
-            .filter(Boolean).join('\n') + (planMode ? (st.selectable ? '\nAls Starttag wählen' : '') : jumpable ? '\nKlicken zum Öffnen' : '');
+          const title = [fmtDay(iso), ...list.map((e) => (e.comp ? `${tr(e.comp)}: ` : '') + trLine(e.line) + (e.result ? ` ${e.result}` : '')),
+            !list.length && st.blockedReason ? tr(st.blockedReason) : '',
+            planMode ? (st.selectable ? tr('Als Starttag wählen') : '') : jumpable ? tr('Klicken zum Öffnen') : '']
+            .filter(Boolean).join('\n');
           const top = (
             <span className="calx-top">
               <span className="calx-dn">{Number(iso.slice(8, 10))}</span>

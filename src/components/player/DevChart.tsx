@@ -24,6 +24,7 @@ import RangeSeg, { effectiveRange, inRange, spanYears, useChartRange } from '../
 import { InfoTip } from '../../ui/InfoTip';
 import { MAX_MARKERS, ageAt, awaySpans, devEvents, unknownAway } from './devEvents';
 import DevMarkers from './DevMarkers';
+import { attrLabel } from '../../data/attrNames';
 
 type Key = 'ov' | 'f' | 'fr' | 'fi' | 'm';
 const SERIES: { k: Key; label: string; color: string }[] = [
@@ -45,8 +46,8 @@ const OPTIONS: SelectOption[] = [
   { value: 'zustand', label: 'Stärke & Zustand' },
   { value: 'ov', label: 'Nur Stärke' },
   ...GROUPS.map((gr, i) => ({ value: `grp:${i}`, label: `${gr.title} (Schnitt)`, group: i === 0 ? 'Kategorien' : undefined })),
-  ...GROUPS.flatMap((gr) => [...gr.keys].sort((a, b) => ATTR_DE[a].localeCompare(ATTR_DE[b], 'de'))
-    .map((k, j) => ({ value: `attr:${k}`, label: ATTR_DE[k], group: j === 0 ? gr.title : undefined }))),
+  ...GROUPS.flatMap((gr) => [...gr.keys].sort((a, b) => attrLabel(a).localeCompare(attrLabel(b), 'de'))
+    .map((k, j) => ({ value: `attr:${k}`, label: attrLabel(k), group: j === 0 ? gr.title : undefined }))),
   { value: 'attr:fitness', label: ATTR_DE.fitness, group: 'Zustand' },
 ];
 
@@ -122,7 +123,7 @@ export default function DevChart({ p, g, view, onView }: { p: Player; g?: Game; 
   const range = effectiveRange(rangePick, span);
   const cond = view === 'zustand' && weekly && range === '1';
   const attrView = view.startsWith('attr:') || view.startsWith('grp:');
-  const label = view.startsWith('attr:') ? ATTR_DE[view.slice(5) as AttrKey]
+  const label = view.startsWith('attr:') ? attrLabel(view.slice(5) as AttrKey)
     : view.startsWith('grp:') ? `${GROUPS[+view.slice(4)].title} (Schnitt)` : 'Stärke';
 
   let pts: Pnt[];

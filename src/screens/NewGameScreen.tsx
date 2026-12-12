@@ -6,7 +6,8 @@ import { createNewGame } from '../game/newGame';
 import type { Game } from '../game/state';
 import { NewGameOptions } from '../types';
 import { useEffect, useMemo, useState } from 'react';
-import { NewGameDraft, NEW_GAME_SPEED_MS, allPreviewClubs, careerOffers, fullName, gameOptions, nameOk } from './newgame/draft';
+import { NewGameDraft, NEW_GAME_SPEED_MS, allPreviewClubs, careerOffers, fullName, gameOptions, managerProfile, nameOk } from './newgame/draft';
+import { PersonTabs, StepPlayers, personDefaults, splitPersonal } from './newgame/multiplayer';
 import { StepCharacter } from './newgame/StepCharacter';
 import { StepRealism } from './newgame/StepRealism';
 import { StepEpoch } from './newgame/StepEpoch';
@@ -23,8 +24,13 @@ import { jobNationFor } from '../game/national/jobNations';
 
 // -----------------------------------------------------------------------------
 // NEUES SPIEL — Spielstart (Wunsch Pascal 11/2026: „Lust auf das Spiel machen“), Schritte:
-//   1. Epoche (Startjahr, Wunsch Pascal 8.12.2026: zuerst – Geburtsjahre, Vereine, Länder richten sich danach)
-//   2. Charakter  3. Realismus  4. Land  5. Verein  (Nationalteam)  6. Feinschliff  7. Anpfiff
+//   1. Epoche  2. Charakter  3. Fähigkeiten  4. Realismus  5. Land  6. Verein  (Nationalteam)  7. Feinschliff  8. Anpfiff
+//   (Wunsch Pascal 11.12.2026: Startjahr wieder zuerst – Geburtsjahre, Vereine, Länder richten sich danach;
+//   Fähigkeiten direkt nach dem Charakter.) Geht man zurück zur Epoche, verschiebt `chooseYear` das Geburtsjahr
+//   (Alter bleibt) und verwirft Herzens-/„Niemals“-Verein, die es im gewählten Jahr nicht gibt.
+//   Schwierigkeit wählt man schon bei den Fähigkeiten (Startpunkte hängen daran), im Feinschliff erneut änderbar.
+//   Fähigkeiten nur mit Verein: wählt man im Schritt Verein „Nur Nationaltrainer“, fällt der (schon erledigte) Schritt weg –
+//   deshalb merkt sich der Assistent den Schritt über seine Kennung, nicht über die Nummer.
 // „Nationalteam“ nur mit „Zusätzlich Nationaltrainer“ (Schalter im Schritt Verein) bzw. im Modus „Nur Nationaltrainer“. Simulationstiefe gibt es nicht:
 // Die volle Welt kostet je Spieltag nur Millisekunden (Messung docs/research/newgame-start.md).
 // Spieltempo ist nicht wählbar (800 ms, im Spiel unter Einstellungen änderbar).
@@ -32,20 +38,25 @@ import { jobNationFor } from '../game/national/jobNations';
 // -----------------------------------------------------------------------------
 export type { NewGameDraft } from './newgame/draft';
 
-type StepId = 'character' | 'realism' | 'epoch' | 'country' | 'club' | 'nation' | 'options' | 'skills' | 'welcome';
+type StepId = 'players' | 'character' | 'realism' | 'epoch' | 'country' | 'club' | 'nation' | 'options' | 'skills' | 'welcome';
 type StepDef = { id: StepId; label: string; title: string; lead: string };
-function stepsFor(year: number, national: boolean, career: boolean, natOnly = false): StepDef[] {
+function stepsFor(year: number, national: boolean, career: boolean, natOnly = false, multi = false): StepDef[] {
   const se = seasonLabelOf(year);
   const all: StepDef[] = [
     { id: 'epoch', label: 'Epoche', title: 'Wann beginnst du?', lead: 'Jede Zeit hat ihre Regeln. Wähle dein Startjahr.' },
     { id: 'character', label: 'Charakter', title: 'Wer bist du?', lead: 'Name, Herkunft, Gesicht und Werdegang – so kennt dich die Fußballwelt.' },
+    { id: 'skills', label: 'Fähigkeiten', title: 'Was kannst du?', lead: 'Verteile deine Fähigkeitspunkte. Wie viele du hast, hängt von Schwierigkeit und Werdegang ab.' },
     { id: 'realism', label: 'Realismus', title: 'Wie viel Geschichte?', lead: 'Soll die Welt der echten Geschichte folgen – oder schreibst du sie neu?' },
     { id: 'country', label: 'Land', title: 'Wo beginnst du?', lead: `Dein Heimatland bekommt volle Kader. Alle anderen Länder spielen ${se} im Hintergrund mit.` },
     natOnly ? { id: 'club', label: 'Einstieg', title: 'Dein Einstieg', lead: 'Ein Verein, die Karriere von unten – oder nur die Nationalmannschaft.' } : { id: 'club', label: career ? 'Angebote' : 'Verein', title: career ? 'Deine Angebote' : 'Dein Verein', lead: career ? 'Noch kennt dich keiner. Drei Vereine trauen dir den Job zu.' : 'Bei welchem Verein schreibst du Geschichte?' },
     { id: 'nation', label: 'Nationalteam', title: 'Deine Nationalmannschaft', lead: natOnly ? `Welches Land betreust du? Rang und Stärke Stand Sommer ${year}.` : `Welches Land betreust du neben deinem Verein? Rang und Stärke Stand Sommer ${year}.` },
     { id: 'options', label: 'Feinschliff', title: 'Letzte Einstellungen', lead: 'Schwierigkeit und Spielsysteme – alles Weitere später im Spiel.' },
-    { id: 'skills', label: 'Fähigkeiten', title: 'Was kannst du?', lead: 'Verteile deine Startpunkte. Wie viele du hast, hängt vom Schwierigkeitsgrad ab.' },
     { id: 'welcome', label: 'Anpfiff', title: 'Dein erster Arbeitstag', lead: natOnly ? `Verband, Kandidaten und Öffentlichkeit warten. Alles bereit für die Saison ${se}.` : `Mannschaft, Vorstand und Fans warten. Alles bereit für die Saison ${se}.` },
+  ];
+  // Multiplayer (Hot Seat): erst die Mitspieler, Charakter/Fähigkeiten/Verein je Manager, kein Nationalteam.
+  if (multi) return [
+    { id: 'players', label: 'Mitspieler', title: 'Wer spielt mit?', lead: 'Zwei bis vier Manager an einem Rechner – jeder mit eigenem Verein. Die Zeit hält für alle an, sobald einer handeln muss.' },
+    ...all.filter((s) => s.id !== 'nation').map((s) => s.id === 'club' ? { ...s, label: 'Vereine', title: 'Eure Vereine', lead: 'Jeder Manager wählt einen eigenen Verein. Schon gewählte Vereine sind für die anderen ausgegraut.' } : s),
   ];
   const list = natOnly ? all.filter((s) => s.id !== 'skills') : all;
   return national || natOnly ? list : list.filter((s) => s.id !== 'nation');
@@ -57,18 +68,20 @@ const topClub = (cc = 'ger', year = 1975) => sortClubs(leaguePreview(firstLeague
 /** Spieltempo für Oberflächentests (`window.__FM_NEWGAME_SPEED__`), sonst fest 800 ms. */
 const startSpeed = () => Number((window as unknown as { __FM_NEWGAME_SPEED__?: number }).__FM_NEWGAME_SPEED__) || NEW_GAME_SPEED_MS;
 
-export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
+export function NewGameScreen({ defaults, onBack, onStart, onSettings, multi = false }: {
   defaults: AppSettings; onBack: () => void;
+  /** Multiplayer (Hot Seat, game/hotseat.ts): 2–4 Manager mit eigenem Verein. */
+  multi?: boolean;
   onStart: (o: NewGameOptions, prebuilt?: Game) => void;
   onSettings?: (s: AppSettings) => void;
 }) {
-  const [step, setStep] = useState(0);
+  const [stepId, setStepId] = useState<StepId>(multi ? 'players' : 'epoch');
   const [d, setD] = useState<NewGameDraft>(() => {
     const ds0 = activeDatasetIdCached();
     applyDataset(cachedDataset(ds0));
     return {
       datasetId: ds0, difficulty: 'normal', injuries: true, realism: 'standard', realismScope: 'both',
-      briefingAuto: defaults.briefingAuto !== false, briefingIntro: defaults.briefingIntro !== false, legends: true, indoorMode: 'historic', ironman: false,
+      briefingAuto: defaults.briefingAuto !== false, briefingIntro: defaults.briefingIntro !== false, coachGuide: defaults.coachGuide !== false, starAmount: 'all', indoorMode: 'historic', ironman: false,
       mode: 'manager', offerSeed: Math.floor(Math.random() * 2 ** 31),
       league: 'tier1', clubId: topClub(), startYear: 1975, country: 'ger',
       firstName: '', lastName: '', birthDay: 1, birthMonth: 1, birthYear: 1940,
@@ -78,6 +91,19 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
     };
   });
   const set = (p: Partial<NewGameDraft>) => setD((x) => ({ ...x, ...p }));
+  // --- Multiplayer: weitere Manager (nur ihre persönlichen Felder, Rest teilen alle) ---
+  const [count, setCount] = useState(2);
+  const [pi, setPi] = useState(0);
+  const [others, setOthers] = useState<Partial<NewGameDraft>[]>(() => [1, 2, 3].map(() => personDefaults(d)));
+  const persons = multi ? [d, ...others.slice(0, count - 1).map((o) => ({ ...d, ...o }))] : [d];
+  const cur0 = Math.min(pi, persons.length - 1);
+  const dv = persons[cur0];
+  const setV = (p: Partial<NewGameDraft>) => {
+    if (cur0 === 0) { set(p); return; }
+    const [own, shared] = splitPersonal(p);
+    if (Object.keys(shared).length) set(shared);
+    setOthers((xs) => xs.map((x, i) => (i === cur0 - 1 ? { ...x, ...own } : x)));
+  };
   setCrestDate(`${d.startYear}-07-01`);
 
   const clubFor = (mode: NewGameDraft['mode'], cc: string, y: number, avoid: string): Pick<NewGameDraft, 'league' | 'clubId'> => {
@@ -92,7 +118,7 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
   };
   const chooseYear = (y: number) => {
     const cc = playableCountries(y).includes(d.country) ? d.country : 'ger';
-    // Herzens-/„Niemals“-Verein nur behalten, wenn es den Verein im neuen Startjahr gibt (Rückweg aus Schritt 2).
+    // Herzens-/„Niemals“-Verein nur behalten, wenn es den Verein im neuen Startjahr gibt (Rückweg aus dem Charakter).
     const ids = d.favoriteClubId || d.avoidClubId ? new Set(allPreviewClubs(y).map((c) => c.id)) : null;
     const keep = (id: string) => (id && ids?.has(id) ? id : '');
     set({ startYear: y, birthYear: d.birthYear + (y - d.startYear), favoriteClubId: keep(d.favoriteClubId), avoidClubId: keep(d.avoidClubId), country: cc, ...clubFor(d.mode, cc, y, keep(d.avoidClubId)), nationalTeam: jobNationFor(d.nationalTeam, y, 'GER') });
@@ -106,8 +132,10 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
     if (d.mode !== 'career' || offers.some((o) => o.club.id === d.clubId)) return;
     set(offers[0] ? { clubId: offers[0].club.id, league: offers[0].league } : { clubId: '' });
   }, [d.mode, d.clubId, offers]); // eslint-disable-line react-hooks/exhaustive-deps
-  const STEPS = stepsFor(d.startYear, d.nationalOn, d.mode === 'career', d.nationalOnly);
-  const sid = STEPS[step]?.id ?? 'epoch';
+  const STEPS = stepsFor(d.startYear, d.nationalOn, d.mode === 'career', d.nationalOnly, multi);
+  const step = Math.max(0, STEPS.findIndex((s) => s.id === stepId));
+  const sid = STEPS[step].id;
+  const setStep = (i: number) => setStepId(STEPS[Math.max(0, Math.min(STEPS.length - 1, i))].id);
   const chooseMode = (m: NewGameDraft['mode'] | 'national') => {
     // Nur Nationaltrainer: Platzhalter-Verein = stärkster Verein der 1. Liga (steigt nicht ab, läuft über die KI).
     if (m === 'national') {
@@ -120,43 +148,63 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
     else set({ mode: m, ...clubFor('manager', d.country, d.startYear, d.avoidClubId) });
   };
 
+  // Multiplayer: Vereine der weiteren Manager in der Liga des ersten, alle verschieden (frei = der stärkste noch freie).
+  const takenBy = (except: number) => new Map(persons.flatMap((p, i) => (i !== except && p.clubId ? [[p.clubId, fullName(p) || `Manager ${i + 1}`] as [string, string]] : [])));
+  useEffect(() => {
+    if (!multi) return;
+    const pool = sortClubs(leaguePreview(d.league, d.country, d.startYear), 'reputation').map((c) => c.id);
+    const used = new Set([d.clubId]);
+    let changed = false;
+    const next = others.map((o, i) => {
+      if (i >= count - 1) return o;
+      if (o.clubId && pool.includes(o.clubId) && !used.has(o.clubId)) { used.add(o.clubId); return o; }
+      const free = pool.find((id) => !used.has(id)) ?? '';
+      used.add(free); changed = true;
+      return { ...o, clubId: free };
+    });
+    if (changed) setOthers(next);
+  }, [multi, d.league, d.country, d.startYear, d.datasetId, d.clubId, count]); // eslint-disable-line react-hooks/exhaustive-deps
+  const extraHumans = multi ? persons.slice(1).map((p) => ({ clubId: p.clubId, manager: managerProfile(p), ...(p.privateLife ? {} : { privateLife: false }) })) : undefined;
+  const fullOptions = () => ({ ...gameOptions(d), ...(extraHumans ? { extraHumans } : {}) });
+
   // --- Spielwelt für „Anpfiff“ erzeugen (≈ 1–3 s, blockiert die Seite) ---
   // Erst im letzten Schritt, wo „Die Spielwelt wird aufgebaut …“ steht: Früher lief das schon ab
   // „Feinschliff“ und bei jedem Klick dort erneut – die Seite wirkte dann aufgehängt (Meldung Pascal 12/2026).
-  const optsKey = JSON.stringify(gameOptions(d));
+  const optsKey = JSON.stringify(fullOptions());
   const [built, setBuilt] = useState<{ key: string; game: Game } | null>(null);
   useEffect(() => {
     if (step < STEPS.length - 1 || built?.key === optsKey) return;
     const t = setTimeout(() => {
       applyDataset(cachedDataset(d.datasetId));
-      setBuilt({ key: optsKey, game: createNewGame(gameOptions(d)) });
+      setBuilt({ key: optsKey, game: createNewGame(fullOptions()) });
     }, 60);
     return () => clearTimeout(t);
   }, [step, optsKey]); // eslint-disable-line react-hooks/exhaustive-deps
   const ready = built?.key === optsKey ? built.game : null;
 
-  const canNext = sid === 'character' ? nameOk(d) : sid === 'club' ? !!d.clubId && (d.mode !== 'career' || offers.some((o) => o.club.id === d.clubId)) : true;
+  const clubsOk = new Set(persons.map((p) => p.clubId)).size === persons.length && persons.every((p) => !!p.clubId);
+  const canNext = sid === 'character' ? persons.every(nameOk) : sid === 'club' ? clubsOk && (d.mode !== 'career' || offers.some((o) => o.club.id === d.clubId)) : true;
   const last = step === STEPS.length - 1;
   const start = () => {
     if (!ready) return;
     const speed = startSpeed();
     // Nur Nationaltrainer: das Saison-Briefing ist vereinsbezogen und bleibt aus (shell/usePopupQueue.ts) – App-Einstellung unverändert.
-    onSettings?.({ ...defaults, speedMs: speed, ...(d.nationalOnly ? {} : { briefingAuto: d.briefingAuto, briefingIntro: d.briefingIntro }) });
+    onSettings?.({ ...defaults, speedMs: speed, ...(d.nationalOnly ? {} : { briefingAuto: d.briefingAuto, briefingIntro: d.briefingIntro, coachGuide: d.coachGuide }) });
     ready.calendar.speedMs = speed;
-    onStart({ ...gameOptions(d), speedMs: speed }, ready);
+    onStart({ ...fullOptions(), speedMs: speed }, ready);
   };
-  const hint = sid === 'character' && !canNext ? 'Gib Vor- und Nachnamen ein (Nachname mindestens 2 Zeichen).'
+  const hint = sid === 'character' && !canNext ? (multi ? 'Gib für jeden Manager Vor- und Nachnamen ein (Nachname mindestens 2 Zeichen).' : 'Gib Vor- und Nachnamen ein (Nachname mindestens 2 Zeichen).')
+    : sid === 'club' && !canNext && multi ? 'Jeder Manager braucht einen eigenen Verein.'
     : sid === 'club' && !canNext ? (d.mode === 'career' && !offers.length ? 'Für dieses Land und Startjahr gibt es keine Angebote – wähle ein anderes Startjahr oder Land.' : 'Wähle einen Verein.')
     : last && !ready ? 'Die Spielwelt wird aufgebaut …' : null;
   const cur = STEPS[step];
 
   return (
     <div className="ng-root">
-      <div className="ng-bg" aria-hidden><img src="assets/start-grandstand.webp" alt="" draggable={false} /></div>
       <header className="ng-head">
         <div className="ng-brand">
           <span className="ng-brand-y">Pitchside Legacy</span>
-          <span className="ng-brand-t">Neue Karriere</span>
+          <span className="ng-brand-t">{multi ? 'Multiplayer' : 'Neue Karriere'}</span>
           {step > 0 && fullName(d) ? <span className="ng-brand-n">{fullName(d)}</span> : null}
         </div>
         <nav className="ng-steps" aria-label="Schritte" style={{ gridTemplateColumns: `repeat(${STEPS.length}, minmax(0, 1fr))` }}>
@@ -179,14 +227,17 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
             <p>{cur.lead}</p>
           </div>
           <div className="ng-content">
-            {sid === 'character' && <StepCharacter d={d} set={set} />}
+            {multi && (sid === 'character' || sid === 'skills' || sid === 'club') && <PersonTabs persons={persons} active={cur0} onPick={setPi} />}
+            {sid === 'players' && <StepPlayers count={count} setCount={(n) => { setCount(n); setPi(0); }} />}
+            {sid === 'character' && <StepCharacter key={cur0} d={dv} set={setV} />}
             {sid === 'realism' && <StepRealism d={d} set={set} />}
             {sid === 'epoch' && <StepEpoch d={d} chooseYear={chooseYear} set={set} />}
             {sid === 'country' && <StepCountry d={d} chooseCountry={chooseCountry} chooseDataset={chooseDataset} />}
-            {sid === 'club' && <StepClub d={d} set={set} offers={offers} chooseMode={chooseMode} />}
+            {sid === 'club' && <StepClub key={cur0} d={dv} set={setV} offers={offers} chooseMode={chooseMode}
+              multi={multi ? { taken: takenBy(cur0), ...(cur0 > 0 ? { lockLeague: d.league } : {}) } : undefined} />}
             {sid === 'nation' && <StepNation d={d} set={set} />}
             {sid === 'options' && <StepOptions d={d} set={set} />}
-            {sid === 'skills' && <StepSkills d={d} set={set} />}
+            {sid === 'skills' && <StepSkills key={cur0} d={dv} set={setV} />}
             {sid === 'welcome' && <StepWelcome d={d} game={ready} />}
           </div>
         </div>

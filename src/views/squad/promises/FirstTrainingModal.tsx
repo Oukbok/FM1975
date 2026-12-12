@@ -17,6 +17,7 @@ import type { Game } from '../../../game/state';
 import { InfoTip } from '../../../ui/InfoTip';
 import { condColor } from '../../../ui/format';
 import { ListenerCard, PromiseCard, TrainingScene, eraIntro } from './PromiseParts';
+import { personOf } from '../../../game/person';
 
 export function FirstTrainingModal({ g, onClose }: { g: Game; onClose: () => void }) {
   const club = g.clubs[g.managedClubId];
@@ -53,7 +54,7 @@ export function FirstTrainingModal({ g, onClose }: { g: Game; onClose: () => voi
         <div className="mx-head ft-head">
           <div className="ft-head-crest"><ClubCrest club={club} size={44} /></div>
           <div>
-            <div className="mx-sub">Saison {g.season} · {g.manager?.name ?? 'Trainer'}</div>
+            <div className="mx-sub">Saison {g.season} · {personOf(g).manager?.name ?? 'Trainer'}</div>
             <h2>Erstes Training<InfoTip k="promises_first" /></h2>
           </div>
           <button className="modal-close" onClick={() => finish([])} aria-label="Ohne Versprechen schließen">×</button>

@@ -32,6 +32,7 @@ import { worldYouthClub } from '../src/game/worldYouth';
 import { sellAbroad } from '../src/game/aiOffers';
 import { homeCountryKey } from '../src/game/state';
 import type { Game } from '../src/game/state';
+import { personOf } from '../src/game/person';
 
 let fails = 0;
 const fail = (m: string) => { console.error('FEHLER:', m); fails++; };
@@ -128,7 +129,7 @@ if (errs.length) fail('Editor-Prüfung: ' + errs.map((e) => e.text).join(' | '))
 
 // --- 3) Spielstart 1975 ---------------------------------------------------------
 const g = createNewGame(opts());
-const msgs0 = g.messages.length;
+const msgs0 = personOf(g).messages.length;
 if (!g.legends2?.on || g.legends2.v !== 2) fail('Starspieler nicht standardmäßig an / falscher Stand');
 const done = g.legends2!.done;
 const wmap = (gg: Game) => new Map((gg.worldPool?.p ?? []).map((w) => [w[W.id], w]));
@@ -222,7 +223,7 @@ if (homeCnt > 30) fail(`zu viele Starspieler in der Spielerliga beim Start (${ho
   const missing = LEGENDS.filter((l) => !l.squad && !d5[l.id] && ageOn(l.birth, '2035-07-01') >= 15);
   if (missing.length) fail(`nie erschienen: ${missing.map((l) => l.id).join(', ')}`);
   if (!bad && !eastW) ok(`bis 2035: alle mit 15 in der Jugend des Heimatlandes, ${overseas} aus Übersee mit 18+ nach Europa, Ostblock nie vor der Öffnung im Westen (${late} Nachzügler)`);
-  if (g5.messages.length !== createNewGame(opts()).messages.length) fail(`Nachrichten durch Starspieler: ${g5.messages.length - msgs0}`); else ok('keine Nachrichten');
+  if (personOf(g5).messages.length !== personOf(createNewGame(opts())).messages.length) fail(`Nachrichten durch Starspieler: ${personOf(g5).messages.length - msgs0}`); else ok('keine Nachrichten');
   // Gewichtung: Jugend in der 1. Liga, Vereine mit besserer Jugend häufiger.
   const cands = starCands(g5, 2035);
   let t1 = 0, all = 0;

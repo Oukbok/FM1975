@@ -41,6 +41,7 @@ import './28-registration.css'; // Kader › Kader: Registrierung (Box + Popup)
 import './28-estimate.css'; // geschätzte Werte fremder Spieler (Spannen)
 import './28-market.css'; // Transfermarkt › Transfermarkt (Spielertabelle)
 import './28-playerlist.css'; // Spielerlisten nach dem Design-Vorbild (components/playerList/)
+import './28-squadviews.css'; // Aufstellung › Kaderliste: Ansichten + Umschalter (Mockups 12/2026)
 import './28-marketinfo.css'; // Transfermarkt › Spielerinfo-Box rechts neben der Tabelle
 import './28-watchlists.css'; // Transfermarkt › Beobachtung (eigene Listen)
 import './28-national.css'; // Wettbewerbe › Nationalteams
@@ -92,6 +93,7 @@ import './28-textmode2.css';
 import './28-report.css'; // Spielbericht im Textmodus-Look (views/matchday/report/)
 import './28-awards.css';
 import './28-gala.css';
+import './28-gala-programme.css'; // Gala ab 1990 als Programmheft (Wahl Pascal 12.12.2026)
 import './28-promises.css';
 import './28-talk.css';
 import './28-trophies.css';
@@ -131,11 +133,16 @@ import './31-desk.css'; // Tischplatte: Holz als Seitenhintergrund, Boxen als Pa
 import './31-saves.css'; // Spielstände: gemeinsames Fenster Laden/Speichern (components/SaveBrowser.tsx)
 import './31-settings.css'; // Einstellungen: Papierfenster mit Reitern (screens/SettingsScreen.tsx)
 import './31-achievements.css'; // Erfolge (screens/AchievementsScreen.tsx) + Hinweis im Spiel
+import './31-coachguide.css'; // Begleitete erste Saison: Co-Trainer-Karte unten rechts (shell/CoachGuideCard.tsx)
 import './31-rating.css'; // Auf- und Abwertungsrunde: Papierfenster „Analyse“ (screens/rating/)
 import './31-profiles.css'; // Vereins-/Länderprofil im Aufbau des Spielerprofils (.cmx-modal)
 import './31-profile-page.css'; // Profile als eigene Seite statt Fenster (ui/profilePage.ts)
 import './32-scroll.css'; // Bildlaufleisten außerhalb des Inhalts (scrollbar-gutter + Rand)
 import './33-picked.css'; // gewählte Auswahl-Boxen: Navy gefüllt, Schrift hell (Tokens --pick-on-*)
+import './33-row-highlight.css'; // markierte Zeilen + eigener Verein: Navy gefüllt (Wahl Pascal 11.12.2026)
+import './33-unified-screens.css'; // Neues Spiel, Saisonauftakt, Auslosung im Spiel-Look (Wahl Pascal 12.12.2026)
 import './33-compact.css'; // kleine Flächen (Steam Deck, 1366×768) über [data-ui] am Spielrahmen
+import './33-hotseat.css'; // Hot Seat: Übergabe-Bildschirm + „Am Zug“ (shell/HotSeatHandoff.tsx)
 import './33-tables.css'; // Tabellen einpassen: enge Zellen, Kurzköpfe, Spalten nach data-pri (ui/stableTables.ts)
+import './35-dark.css'; // Dark Mode „Nachtholz“, nur mit data-theme="dark" an <html> (ui/theme.ts)
 import './34-compact-fonts.css'; // zuletzt, erzeugt: node scripts/compact-fonts.mjs (läuft im Build)

@@ -57,6 +57,8 @@ export function targetFor(ds: Dataset, path: Path, text?: string): { sec: Sec; t
     const from = at(ds, ['competitions', a, b, 'from']);
     if (typeof b === 'number' && typeof from === 'number') t.year = from;
   }
+  // Kaderspieler der echten Kader haben einen eigenen Bereich.
+  if (top === 'legendsV2' && typeof a === 'number' && ds.legendsV2?.[a]?.squad) sec = 'squadPlayers';
   if (top === 'names') t.tab = a === 'mix' ? 'mix' : a === 'blocked' ? 'blocked' : 'origins';
   return { sec, target: t };
 }

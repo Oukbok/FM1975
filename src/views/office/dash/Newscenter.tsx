@@ -27,6 +27,8 @@ import { InboxFilterBar, matchesFilter, needsDecision, type InboxFilter } from '
 import { hashStr, messagePoses, pressPhotoFor } from '../../../data/pressPhotos';
 import { newsPhotoFor } from '../../../data/newsPhotos';
 import { messagePlayerPhoto } from '../../../game/playerPhotos';
+import { personOf } from '../../../game/person';
+import { t as tt } from '../../../i18n';
 
 
 /** Rahmen des Newscenters je Jahrzehnt (Wunsch Pascal 12/2026, Variante A): bis 1979 die Akte,
@@ -44,7 +46,7 @@ const wd = (iso: string) => WD_FULL[new Date(iso.slice(0, 10) + 'T00:00:00Z').ge
 export function Newscenter({ g, onGoto, onWatch, onChange, openPlayer }: {
   g: Game; onGoto: (s: Screen) => void; onWatch: (id: string) => void; onChange: () => void; openPlayer: (id: string) => void;
 }) {
-  const msgs = g.messages ?? [];
+  const msgs = personOf(g).messages ?? [];
   const [filter, setFilter] = useState<InboxFilter>('all');
   const today = g.calendar.currentDate;
   const [selId, setSelId] = useState<string | null>(() => startSelection(g, msgs));
@@ -71,7 +73,7 @@ export function Newscenter({ g, onGoto, onWatch, onChange, openPlayer }: {
   // Roter Brief „Nachrichten“ (GameShell): zur ältesten Nachricht springen, die eine Entscheidung verlangt.
   useEffect(() => {
     const jump = () => {
-      const m = oldestPendingDecision(g.messages ?? []);
+      const m = oldestPendingDecision(personOf(g).messages ?? []);
       if (!m) return;
       setFilter('all'); setSelId(m.id);
       if (!m.read) { m.read = true; onChange(); }
@@ -253,7 +255,7 @@ function Reader({ g, m, onGoto, onWatch, onChange, openPlayer }: {
     <article className="dz-read" key={m.id}>
       <div className="dz-rdate"><span>{wd(m.date)}</span> {dmy(m.date)}</div>
       <h3 className="dz-rsubj"><LinkedText g={g} text={m.subject} people={people} /></h3>
-      <div className="dz-rmeta">Von <LinkedText g={g} text={m.from} /> · {CATEGORY_META[m.category]?.label}{m.actionRequired && !m.eventRef?.resolved && !m.resultText ? ' · Entscheidung nötig' : ''}</div>
+      <div className="dz-rmeta">{tt('Von')} <LinkedText g={g} text={m.from} /> · {CATEGORY_META[m.category]?.label}{m.actionRequired && !m.eventRef?.resolved && !m.resultText ? ' · Entscheidung nötig' : ''}</div>
       <div className="dz-rtext">
         {m.shortText && m.shortText !== m.bodyText && <p className="dz-rlead"><LinkedText g={g} text={m.shortText} people={people} /></p>}
         {photo && <img className={`dz-rphoto${own ? ' own' : ''}`} src={photo} alt={own ? (g.players[own.pid] ?? g.youthPlayers[own.pid])?.fullName ?? '' : ''} decoding="async" draggable={false} />}

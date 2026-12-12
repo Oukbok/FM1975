@@ -9,7 +9,7 @@ import { legendStandMood } from './standNames';
 import { Game, homeCountryOf } from './state';
 import { Club, Match } from '../types';
 import {
-  ClubEnvironment, attendanceNudge, expectedPosition, fanEra, identityScore, initEnvironment, monthlyEnvironment,
+  ClubEnvironment, attendanceStep, attendanceTarget, expectedPosition, fanEra, identityScore, initEnvironment, monthlyEnvironment,
   seasonExpectation,
 } from '../engine/environment';
 import { lastRevenue, isLeagueClub } from '../engine/clubEconomy';
@@ -19,12 +19,14 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { expectationShift } from './clubBusiness';
 import { groundsMoodBonus } from '../engine/grounds';
 import { fansMonthly, fansMoodBonus, fansSeasonChange, rivalWeight } from './rivalryGame';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 export function ensureEnvironment(g: Game): ClubEnvironment {
   const club = g.clubs[g.managedClubId];
-  if (!g.environment) g.environment = initEnvironment(club, Object.values(g.clubs).filter(isLeagueClub));
-  if (club) club.members = g.environment.members;
-  return g.environment;
+  if (!clubMgmt(g).environment) clubMgmt(g).environment = initEnvironment(club, Object.values(g.clubs).filter(isLeagueClub));
+  if (club) club.members = clubMgmt(g).environment.members;
+  return clubMgmt(g).environment;
 }
 
 function ownMatches(g: Game, clubId: string): Match[] {
@@ -75,7 +77,10 @@ export function monthlyEnvironmentUpdate(g: Game, today: string): void {
   fansMonthly(g, { today, ppg, games: last5.length, rivalry: derbies.reduce((a, b) => a + b, 0), priceRatio: club.stadium.ticketPrice / fair });
   boardSeatSwing(club, res.boardDelta); // Aufsichtsrat mit Sponsoren/Investor: stärkere Ausschläge
   club.members = env.members;
-  club.stadium.averageAttendanceRate = Math.max(0.3, Math.min(0.98, club.stadium.averageAttendanceRate + attendanceNudge(env.fanMood, year)));
+  // Zuspruch: Ziel aus Ruf, Platz und Liga wie bei der KI, Fanstimmung ±12 Punkte, Umfeld-Bonus bleibt (engine/environment.ts).
+  const perf = size > 1 ? 1 - (pos - 1) / (size - 1) : 0.5;
+  const target = attendanceTarget(club.reputation ?? 60, perf, playerLevel(g));
+  club.stadium.averageAttendanceRate = Math.max(0.3, Math.min(0.98, attendanceStep(club.stadium.averageAttendanceRate, target, env.fanMood, year, club.grounds?.attApplied ?? 0)));
 
   // Sicherheitskosten der Epoche (ab den Krawall-Jahren).
   const era = fanEra(year);
@@ -85,7 +90,7 @@ export function monthlyEnvironmentUpdate(g: Game, today: string): void {
 
   const conf = club.boardConfidence ?? 60;
   if (boardBefore >= 30 && conf < 30) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'board', from: 'Vorstand',
       subject: 'Der Vorstand ist besorgt',
       shortText: `Vertrauen gesunken auf ${conf}.`,
@@ -93,7 +98,7 @@ export function monthlyEnvironmentUpdate(g: Game, today: string): void {
         + 'Bei weiter sinkendem Vertrauen wird der Vorstand die Mittel für Transfers kürzen.',
     }));
   } else if (boardBefore >= 15 && conf < 15) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'board', from: 'Vorstand',
       subject: 'Krisensitzung des Vorstands',
       shortText: 'Das Vertrauen ist fast aufgebraucht.',
@@ -102,7 +107,7 @@ export function monthlyEnvironmentUpdate(g: Game, today: string): void {
   }
   if (Math.abs(res.moodDelta) >= 8 || res.notes.length) {
     const up = res.moodDelta >= 0;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'media', from: 'Fanbeauftragter',
       subject: up ? 'Die Fans sind im Aufwind' : 'Unruhe in der Kurve',
       shortText: `Fan-Stimmung ${Math.round(env.fanMood)} (${up ? '+' : ''}${Math.round(res.moodDelta)}).`,
@@ -140,7 +145,7 @@ export function setSeasonGoal(g: Game, date: string): void {
   const tier = playerLevel(g);
   club.boardExpectation = seasonExpectation(Math.max(1, rank - expectationShift(club)), ranked.length, tier);
   const warn = relegationWarning(g); // unterste Liga: Abstieg = Ende der Amtszeit (game/relegationGame.ts)
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date, category: 'board', from: 'Vorstand',
     subject: `Saisonziel: ${club.boardExpectation}`,
     shortText: `Unser Kader ist der ${rank}.-stärkste der Liga.`,

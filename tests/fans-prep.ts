@@ -1,7 +1,7 @@
 // Bereitet einen Spielstand für Screenshots von Verein › Fans (Rivalitäten, Fanszene) vor:
 // lädt eine Vorlage, legt Fanszene/Lieblinge an und trägt Beispiel-Anlässe ein
 // (verlorenes Finale, Idol zum Rivalen, Titelkampf, hohe Niederlage) – nur für Bilder.
-//   node scripts/run-ts.mjs tests/fans-prep.ts public/saves/test-25-jahre.txt test-output/fans/fans.txt
+//   node scripts/run-ts.mjs tests/fans-prep.ts public/saves/test-2000.txt test-output/fans/fans.txt
 import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
 import { dirname } from 'node:path';
 import { compressToUTF16, decompressFromUTF16 } from 'lz-string';

@@ -2,7 +2,7 @@
 // (getBoundingClientRect), bedient Reiter/Auswahl/Häkchen/Regler/Hover und meldet jede
 // Größen- oder Lageänderung > 1 px. Dazu Seiten-Boxen (DashBox) beim Bedienen.
 //   npm run build && node tests/popup-size.mjs [ordner]      (npm run test:popups)
-//   Spielstand: Vorlage „Test 10 Jahre“, anderer mit SAVE=…; nur eine Größe mit VIEW=1366x768
+//   Spielstand: Vorlage „Test 1990“, anderer mit SAVE=…; nur eine Größe mit VIEW=1366x768
 //   Nur einzelne Fenster: ONLY=profil,verein,…
 import { mkdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
@@ -12,7 +12,7 @@ import { serveDist, loadSave, probeWindow, closeAll, rectOf } from './popup-prob
 const outDir = process.argv[2] || 'test-output/popups';
 await mkdir(outDir, { recursive: true });
 const { server, url } = serveDist();
-const SAVE = process.env.SAVE || 'public/saves/test-10-jahre.txt';
+const SAVE = process.env.SAVE || 'public/saves/test-1990.txt';
 const VIEWS = process.env.VIEW ? [process.env.VIEW] : ['1920x1080', '1366x768'];
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const browser = await chromium.launch();
@@ -25,6 +25,13 @@ const report = (r) => {
 };
 const errors = [];
 // Spielstand mit offenem Sponsorangebot (einmal je Lauf, nur bei Bedarf erzeugt).
+let skillFile = null;
+function skillSave() {
+  if (skillFile) return skillFile;
+  const out = `${outDir}/faehigkeitspunkt.txt`;
+  execFileSync(process.execPath, ['scripts/run-ts.mjs', 'tests/skill-popup-prep.ts', SAVE, out], { stdio: 'inherit' });
+  return (skillFile = out);
+}
 let sponsorFile = null;
 async function sponsorSave() {
   if (sponsorFile) return sponsorFile;
@@ -118,6 +125,17 @@ for (const view of VIEWS) {
     ['gala', '.gb-root', async () => { await nav('Wettbewerbe', 'Auszeichnungen'); await page.locator('.app-main button.rl-row[title*="Gala"] .rl-rank').first().click(); }, { max: 0 }],
     ['auslosung', '.dr-root', async () => { await nav('Wettbewerbe', 'Pokal'); await click('.app-main .cmp-chips button:has-text("Runden")').catch(() => {}); await page.waitForTimeout(300); await click('.app-main .dchip:has-text("Auslosung")'); await page.waitForTimeout(600); }],
     ['trainingslager', '.cp-modal', async () => { await nav('Training', 'Trainingslager'); await click('.cp-plan-btn'); }],
+    // Neuer Fähigkeitspunkt (views/private/SkillPointModal.tsx): Stand mit Vormerkung, Fenster nur mit window.__FM_SKILLPOP__.
+    ['faehigkeitspunkt', '.skp-modal', async () => {
+      await loadSave(page, url(), skillSave()); switched = true;
+      await page.evaluate(() => { window.__FM_SKILLPOP__ = true; });
+      await closeAll(page);
+      await page.locator('.hd-nav-item:has-text("Privat")').first().click({ force: true });
+      await page.waitForSelector('.skp-modal', { timeout: 5000 });
+    }, { steps: [
+      ['Punkt setzen', () => soft('.skp-modal .msk-plus:not([disabled])')],
+      ['Punkt setzen 2', () => soft('.skp-modal .msk-plus:not([disabled]) >> nth=3')],
+    ] }],
     ['sponsor-karte', '.sp3-card', async () => { await nav('Finanzen', 'Sponsoring'); await page.locator('.app-main [data-sp^="deal:"], .app-main [data-sp^="offer:"], .app-main [data-sp^="st:"]').first().click(); }],
     // Sponsor am Verhandlungstisch (screens/negotiation/SponsorTalk.tsx): Knopf „Verhandeln“ an einem Angebot.
     // Liegt keins vor (Vorlage 1978: alle Flächen vergeben), wird ein lokaler Vertrag aufgelöst – dann melden sich Interessenten.

@@ -1,5 +1,5 @@
 // Screenshots Saisonbudget: Fenster nach dem Briefing (Spielbeginn), Regler, Seite Finanzen › Budget,
-// Vorlage „Test 10 Jahre“ (Plan aus altem Spielstand). Je 1920×1080 und 1366×768.
+// Vorlage „Test 1980“ (Plan aus altem Spielstand). Je 1920×1080 und 1366×768.
 //   npm run build && node tests/budget-shots.mjs [ordner]
 //   SAVE=… (anderer Spielstand für Seite + Fenster, z. B. aus DUMP=… node scripts/sim.mjs 25), PREFIX=…
 import { createServer } from 'node:http';
@@ -57,7 +57,7 @@ async function run(w, h) {
   }
 
   // 3) Spielstand (Vorlage oder SAVE): Plan aus altem Spielstand, Seite + Fenster.
-  const raw = await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt', 'utf8');
+  const raw = await readFile(process.env.SAVE || 'public/saves/test-1980.txt', 'utf8');
   await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
   await page.goto(url);
   await page.click('text=Spiel laden');

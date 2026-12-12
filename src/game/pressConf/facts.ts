@@ -11,6 +11,8 @@ import type { Game } from '../state';
 import { clubCountry } from '../youthScouting';
 import { forecastWeather } from '../matchWeather';
 import type { PcFacts, PressConfState } from './types';
+import { clubMgmt } from '../clubMgmt';
+import { personOf } from '../person';
 
 const FORWARD = new Set(['MS', 'HS', 'RA', 'LA']);
 
@@ -68,7 +70,7 @@ export function isDerby(g: Game, a: Club | undefined, b: Club | undefined): bool
 export function derbyLevel(g: Game, a: Club | undefined, b: Club | undefined): number {
   if (!a || !b) return 0;
   if (a.city && a.city === b.city) return 2;
-  const env = g.environment;
+  const env = clubMgmt(g).environment;
   if (!env || a.id !== g.managedClubId) return 0;
   const i = env.rivals.indexOf(b.id);
   return i === 0 ? 2 : i > 0 ? 1 : 0;
@@ -88,7 +90,7 @@ export function baseFacts(g: Game, date: string): PcFacts {
   const f: PcFacts = {
     year, media: mediaOf(year),
     club: club?.name ?? '', clubShort: club?.shortName ?? '', city: club?.city ?? '',
-    coach: (g.manager?.name ?? '').trim().split(/\s+/).pop() || 'Trainer',
+    coach: (personOf(g).manager?.name ?? '').trim().split(/\s+/).pop() || 'Trainer',
     streak: st.streak, winless: st.winless,
     board: club?.boardConfidence ?? 60, fanMood: env.fanMood, mediaPressure: env.mediaPressure,
     // Tabellenplatz erst ab drei gespielten Spielen (vorher ist „Tabellenführer“ nur das Alphabet)
@@ -195,6 +197,6 @@ export const managerKey = (_g: Game): string => 'm1';
 
 /** Zustand des Managers anlegen/lesen. */
 export function pcState(g: Game): PressConfState {
-  const all = (g.pressConf ??= {});
+  const all = (personOf(g).pressConf ??= {});
   return (all[managerKey(g)] ??= { v: 1, recentQ: [], recentT: [], seen: [] });
 }

@@ -19,6 +19,8 @@ import { EuroCompId } from '../data/europe';
 import { formatMoney } from '../engine/economy';
 import { boardBudgetShare } from '../engine/environment';
 import { seasonClubBusiness } from './clubBusiness';
+import { seasonTaxes } from './clubTaxGame';
+import { attendanceTarget } from '../engine/environment';
 import { seatingNewSeason } from './seatingGame';
 import { sponsorSeasonClose } from './sponsorGame';
 import { closeBudgetPlan } from './budgetPlan';
@@ -26,6 +28,9 @@ import { aiStaffAnnual } from './staffAi';
 import { aiRunsOwnStaff } from './staffWorld';
 import { freezeRetired } from './formerPlayers';
 import { memberMonthlySalary } from '../engine/staffPeople';
+import { isHumanClub, humanClubIds } from './humanData';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 /** Leistungswert 0..1 der Vorsaison je Verein (für die TV-Verteilung). */
 export type PerfMap = Record<string, number>;
@@ -53,7 +58,7 @@ export function closeFinancialSeason(g: Game, oldSeason: string, date: string): 
       euroPoints: euroPts[c.id] ?? 0,
       euroTitle: euroWinners.has(c.id),
     }, year, c.id === g.managedClubId);
-    if (c.id !== g.managedClubId) driftAttendance(c, p, tier);
+    if (!isHumanClub(g, c.id)) driftAttendance(c, p, tier);
     // Erfolgsprämien, Mindestplatzierung, Jugend-Klausel der Sponsoren (game/sponsorGame.ts).
     sponsorSeasonClose(g, c, {
       position: pos || n, size: n, tier, cupWinner: g.cup?.winnerClubId === c.id,
@@ -70,8 +75,7 @@ export function closeFinancialSeason(g: Game, oldSeason: string, date: string): 
  * Fanstimmung, game/environmentGame.ts). Die Nachfrage der Epoche kommt beim Spiel dazu.
  */
 function driftAttendance(c: Club, perf: number, tier: number): void {
-  const tierAdj = tier <= 1 ? 0 : tier === 2 ? -0.08 : -0.15;
-  const target = Math.max(0.15, Math.min(0.95, 0.17 + (c.reputation ?? 60) * 0.0036 + (perf - 0.5) * 0.12 + tierAdj));
+  const target = attendanceTarget(c.reputation ?? 60, perf, tier);
   const r = c.stadium.averageAttendanceRate ?? target;
   c.stadium.averageAttendanceRate = Math.round((r + (target - r) * 0.35) * 1000) / 1000;
 }
@@ -96,7 +100,7 @@ export function openFinancialSeason(g: Game, newSeason: string, date: string, pr
   for (const c of league) {
     const v = checkLicense(c, newSeason, year, { inEurope: inEurope.has(c.id) });
     if (c.id === g.managedClubId && v.level !== 'ok') {
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date, category: 'board', from: 'Lizenzierungsausschuss',
         subject: v.level === 'ban' ? 'Lizenz nur unter Auflagen' : v.text.startsWith('Die Kaderkostenquote') ? 'Verwarnung: Kaderkostenquote' : 'Verwarnung: Finanzielles Fairplay',
         shortText: v.text.slice(0, 90), bodyText: v.text, actionRequired: false,
@@ -105,17 +109,18 @@ export function openFinancialSeason(g: Game, newSeason: string, date: string, pr
   }
 
   bookEuroStartFees(g, date);
+  seasonTaxes(g, date); // Ertragsteuern auf den Gewinn der Vorsaison (alle Ligavereine, game/clubTaxGame.ts)
 
   // KI-Haushalte (Überschüsse investieren, Schulden abbauen).
   const news = runAiEconomy({
-    clubs: g.clubs, players: g.players, managedClubId: g.managedClubId, season: newSeason, date, year,
+    clubs: g.clubs, players: g.players, managedClubId: g.managedClubId, humanClubIds: humanClubIds(g), season: newSeason, date, year,
     rng: Math.random, autoManageMine: !!(g as any).simAutoManage, manualStadiumMine: !!(g as any).simManualBuild, skipInvest: true, tier,
     staffAnnual: withOwnStaff(g, aiStaffAnnual(g, year), year), // Stab als fester Posten im Personalrahmen (game/staffAi.ts)
     room: (c, p) => aiForeignRoom(g, c, p), // Ausländerregel der KI (game/aiForeign.ts)
     onLeave: (p) => freezeRetired(g, p, date, 'abroad'), // Geehrte behalten ihr Profil (game/formerPlayers.ts)
   });
   if (news.length) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date, category: 'transfer', from: 'Sportpresse',
       subject: 'Transfersommer: Die wichtigsten Wechsel der Liga',
       shortText: news[0], bodyText: news.slice(0, 12).map((x) => `• ${x}`).join('\n'), actionRequired: false,
@@ -133,7 +138,7 @@ export function openFinancialSeason(g: Game, newSeason: string, date: string, pr
     // Gehaltsrahmen (Wochen-Grundgehalt, 1975-Werte): etwa 60 % des Umsatzes für Spieler
     // samt Betreuerstab und Prämien (WAGE_OVERHEAD).
     mine.finances.wageBudget = Math.round((0.6 * rev) / economyScale(year) / 52 / WAGE_OVERHEAD / 100) * 100;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date, category: 'board', from: 'Vorstand',
       subject: `Transferbudget ${newSeason}: ${fmt(mine.finances.transferBudget * economyScale(year))}`,
       shortText: banned ? 'Wegen der Lizenzauflagen gibt es kein Transferbudget.' : 'Der Vorstand gibt Mittel für Neuzugänge frei.',
@@ -145,7 +150,7 @@ export function openFinancialSeason(g: Game, newSeason: string, date: string, pr
     }));
   }
   if (mine?.finances.tvAnnual) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date, category: 'board', from: 'Finanzabteilung',
       subject: `TV-Gelder ${newSeason}: ${fmt(mine.finances.tvAnnual)}`,
       shortText: 'Verteilung der zentralen Vermarktung steht fest.',
@@ -176,7 +181,7 @@ export function bookEuroStartFees(g: Game, date: string): void {
       // Vereine bis knapp das Doppelte (FC Bayern 2024/25: 106 Mio. € bis zum Viertelfinale).
       const pillar = comp === 'ec' && year >= 2000 ? 1 + 0.8 * (c.brand?.international ?? 0) / 100 : 1;
       const fee = Math.round(START_FEE[comp] * economyScale(year) * euroMoneyFactor(comp, year) * euroStartFactor(comp, year) * pillar);
-      book(c.finances, date, fee, 'prize_money', `${euroCompLabel(comp)} - Startgeld`, c.id === g.managedClubId);
+      book(c.finances, date, fee, 'prize_money', `${euroCompLabel(comp)} - Startgeld`, isHumanClub(g, c.id));
     }
   }
 }
@@ -185,6 +190,6 @@ export function bookEuroStartFees(g: Game, date: string): void {
 function withOwnStaff(g: Game, annual: Record<string, number>, year: number): Record<string, number> {
   if (!(g as Game & { simAutoManage?: boolean }).simAutoManage || aiRunsOwnStaff(g)) return annual;
   const scale = economyScale(year);
-  annual[g.managedClubId] = 12 * (g.staff ?? []).reduce((a, m) => a + memberMonthlySalary(m, scale), 0);
+  annual[g.managedClubId] = 12 * (clubMgmt(g).staff ?? []).reduce((a, m) => a + memberMonthlySalary(m, scale), 0);
   return annual;
 }

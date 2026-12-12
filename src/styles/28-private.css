@@ -60,7 +60,7 @@
 .pv-shop td { vertical-align: middle; }
 .pv-shop tr.pv-cur td { background: var(--accent-soft); }
 .pv-wrap { flex-wrap: wrap; }
-.pv-feedback { margin-top: 8px; font-size: var(--fs-s); color: var(--accent); }
+.pv-feedback { margin-top: 8px; font-size: var(--fs-s); color: var(--accent-fg); }
 
 /* Lebenslauf */
 .pv-log { display: flex; flex-direction: column; overflow-y: auto; min-height: 0; }

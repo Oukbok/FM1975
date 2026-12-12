@@ -1,0 +1,30 @@
+/* =============================================================================
+   DATENSATZ-EDITOR › Markierte Zeilen Navy voll (wie im Spiel, PR #370, 33-row-highlight.css)
+   Angeklickte Zeile in Listen/Tabellen und gewählter Eintrag in Auswahllisten:
+   ganz dunkelblau, Schrift weiß. Statt jede Unterregel umzufärben, setzen wir die
+   Text-Tokens in der Zeile neu (Kästchen, Etiketten, Nebeninfo werden mit hell).
+   ============================================================================= */
+.ed-table tbody tr.sel, .ed-table tbody tr.marked.sel,
+.ed-comp-item.sel, .ed-cpk-it.sel {
+  background: var(--pick-on-bg) !important;
+  color: var(--pick-on-ink);
+  --text: var(--pick-on-ink); --text-hi: var(--pick-on-ink);
+  --text-2: var(--pick-on-ink-2); --text-3: var(--pick-on-ink-3); --text-4: var(--pick-on-ink-3);
+  --accent: var(--pick-on-ink); --accent-fg: var(--pick-on-ink); --navy-fg: var(--pick-on-ink);
+  --icon-base: var(--pick-on-ink);
+  --pos: var(--pick-on-pos); --neg: var(--pick-on-neg);
+  --q-1: var(--pick-on-ink); --q-2: var(--pick-on-ink-2); --q-3: var(--pick-on-ink-3); --q-4: var(--pick-on-ink-3);
+  --bar-track: var(--navy-line); --bar-fill: var(--pick-on-ink-2); --bar-fill-hi: var(--pick-on-ink);
+  --border-soft: transparent; --ed-line: transparent;
+  --opt-text: var(--navy-ink-2); --opt-text-on: var(--navy-ink);
+  --opt-ring: var(--pick-on-ink-3); --opt-on: var(--pick-on-ink); --opt-fill: transparent; --opt-tick: var(--navy);
+}
+.ed-table tbody tr.sel td, .ed-table tbody tr.marked.sel td,
+.ed-table tbody tr.sel:hover td, .ed-table tbody tr.marked.sel:hover td {
+  background: var(--pick-on-bg) !important;
+  color: var(--text);
+  box-shadow: none;
+}
+.ed-comp-item.sel:hover, .ed-cpk-it.sel:hover { background: var(--pick-on-hover) !important; }
+/* ausgeblendete Einträge (off) bleiben gedimmt lesbar */
+.ed-table tbody tr.sel.off td { color: var(--pick-on-ink-3); }

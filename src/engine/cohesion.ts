@@ -24,7 +24,8 @@ const DSTYLES = ['defensive', 'balanced', 'attacking'] as const;
 
 export interface Practiced {
   /** Anteil je Mentalität: defensiv, ausgewogen, offensiv, Konter (Summe 1). */
-  st: [number, number, number, number];
+  /** Reihenfolge wie `STYLES`; alte Spielstände haben vier Einträge (ohne Sehr offensiv), `practice` ergänzt den fünften. */
+  st: number[];
   pr: number; te: number; li: number; wi: number; ha: number;
   /** Anteil langer Aufbau (kurz 0, gemischt 0,5, lang 1), Flanken (0 flach … 1 hoch), Abseitsfalle, Raumdeckung, Gegenpressing. */
   bu: number; cr: number; tr: number; mk: number; cp: number;
@@ -42,14 +43,14 @@ export interface Cohesion {
   xi?: string[];
 }
 
-const STYLES = ['defensive', 'balanced', 'attacking', 'counter'] as const;
+const STYLES = ['defensive', 'balanced', 'attacking', 'counter', 'veryAttacking'] as const;
 const styleIdx = (t: Tactics) => Math.max(0, STYLES.indexOf(t.style as (typeof STYLES)[number]));
 const clamp = (v: number, a: number, b: number) => (v < a ? a : v > b ? b : v);
 
 /** Zielwerte der Anweisungen aus einer Taktik (wie die Engine sie rechnet). */
 function targetOf(t0: Tactics, year: number): Practiced {
   const t = effectiveTactics(t0, year)!;
-  const st: Practiced['st'] = [0, 0, 0, 0];
+  const st: Practiced['st'] = STYLES.map(() => 0);
   st[styleIdx(t)] = 1;
   const ds: [number, number, number] = [0, 0, 0];
   ds[DSTYLES.indexOf(defStyleOf(t))] = 1;
@@ -80,7 +81,7 @@ const NUM = new Set<keyof Practiced>(['pr', 'te', 'li', 'wi', 'ha']);
 const GAP_FULL = 2.0;
 
 function partGap(p: Practiced, tg: Practiced, key: keyof Practiced): number {
-  if (key === 'st') return 1 - p.st[tg.st.indexOf(1)];
+  if (key === 'st') return 1 - (p.st[tg.st.indexOf(1)] ?? 0);
   if (key === 'ds') return p.ds ? 1 - p.ds[tg.ds!.indexOf(1)] : 0;
   const a = p[key] as number, b = tg[key] as number;
   return NUM.has(key) ? Math.min(1, Math.abs(a - b) / 80) : Math.abs(a - b);
@@ -188,7 +189,8 @@ export function initCohesion(t: Tactics, year: number, fam = 88, stable = 0.85):
 export function practice(co: Cohesion, t: Tactics, year: number, rate: number, fRate: number): void {
   const tg = targetOf(t, year), p = co.p;
   const r = clamp(rate, 0, 1);
-  for (let i = 0; i < 4; i++) p.st[i] += (tg.st[i] - p.st[i]) * r;
+  while (p.st.length < STYLES.length) p.st.push(0); // alter Spielstand ohne „Sehr offensiv“
+  for (let i = 0; i < STYLES.length; i++) p.st[i] += (tg.st[i] - p.st[i]) * r;
   if (!p.ds) p.ds = [...tg.ds!] as [number, number, number]; // alter Spielstand: gilt als eingeübt
   else for (let i = 0; i < 3; i++) p.ds[i] += (tg.ds![i] - p.ds[i]) * r;
   for (const k of ['pr', 'te', 'li', 'wi', 'ha', 'bu', 'cr', 'tr', 'mk', 'cp'] as const) p[k] += (tg[k] - p[k]) * r;
@@ -228,6 +230,6 @@ export function practicedTactics(co: Cohesion): Pick<Tactics, 'style' | 'defStyl
 
 /** Kennt die Mannschaft überhaupt ein System? (Schutz für leere/kaputte Daten.) */
 export const validCohesion = (co: Cohesion | undefined): co is Cohesion =>
-  !!co && !!co.p && Array.isArray(co.p.st) && co.p.st.length === 4 && !!co.f && typeof co.s === 'number';
+  !!co && !!co.p && Array.isArray(co.p.st) && co.p.st.length >= 4 && !!co.f && typeof co.s === 'number';
 
 export const knownFormations = (co: Cohesion): string[] => FORMATIONS.map((f) => f.id).filter((id) => (co.f[id] ?? 0) >= 5);

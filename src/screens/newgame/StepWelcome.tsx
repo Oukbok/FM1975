@@ -10,19 +10,21 @@ import PosBadge from '../../components/PosBadge';
 import { NatFlag } from '../../components/competition/CountryFlag';
 import KitImage from '../../components/kit/KitImage';
 import { WelcomeNation } from './WelcomeNation';
+import { InfoTip } from '../../ui/InfoTip';
+import type { InfoKey } from '../../data/infoTexts';
 
 // Schritt 6: Willkommen bei deinem Verein — echte Werte aus der eben erzeugten Spielwelt
 const elf = (g: Game, ids: string[]) => ids.map((id) => g.players[id]).filter(Boolean).sort((a, b) => b.overall - a.overall);
 const xiSum = (ps: Player[]) => ps.slice(0, 11).reduce((a, p) => a + p.overall, 0);
 
-function Status({ title, value, text, invert }: { title: string; value: number; text: string; invert?: boolean }) {
+function Status({ title, value, text, invert, tip }: { title: string; value: number; text: string; invert?: boolean; tip: InfoKey }) {
   const v = Math.round(value);
   // Farbe nach Bedeutung: gut grün, mittel bernstein, kritisch rot (Mediendruck umgekehrt).
   const good = invert ? 100 - v : v;
   const tone = good >= 60 ? 'on' : good >= 35 ? 'warm' : 'hot';
   return (
     <div className="ng-status" data-tone={tone}>
-      <div className="ng-status-head"><span>{title}</span><b>{v}<small> / 100</small></b></div>
+      <div className="ng-status-head"><span>{title} <InfoTip k={tip} /></span><b>{v}<small> / 100</small></b></div>
       <div className="ng-meter"><i style={{ width: `${v}%` }} /></div>
       <p>{text}</p>
     </div>
@@ -31,7 +33,7 @@ function Status({ title, value, text, invert }: { title: string; value: number; 
 
 export function StepWelcome({ d, game }: { d: NewGameDraft; game: Game | null }) {
   if (!game) {
-    return <div className="ng-wait"><span className="ng-spinner" /><b>Die Spielwelt wird aufgebaut</b><small>Kader, Spielpläne und Ligen für {seasonLabelOf(d.startYear)} …</small></div>;
+    return <div className="ng-wait"><div className="ng-wait-card"><span className="ng-spinner" /><b>Die Spielwelt wird aufgebaut</b><small>Kader, Spielpläne und Ligen für {seasonLabelOf(d.startYear)} …</small></div></div>;
   }
   if (d.nationalOnly) return <WelcomeNation d={d} game={game} />;
   const club = game.clubs[game.managedClubId];
@@ -82,8 +84,8 @@ export function StepWelcome({ d, game }: { d: NewGameDraft; game: Game | null })
         <h3 className="ng-h">Spielerkader</h3>
         <div className="ng-kpis">
           <div className="ng-kpi k1"><b>{squad.length}</b><span>Spieler</span></div>
-          <div className="ng-kpi k2"><b>{xiSum(squad)}</b><span>Stärke 1. Elf</span></div>
-          <div className="ng-kpi k3"><b>{Math.round(squad.reduce((a, p) => a + p.overall, 0) / Math.max(1, squad.length))}</b><span>Durchschnitt</span></div>
+          <div className="ng-kpi k2"><b>{Math.round(xiSum(squad) / Math.max(1, Math.min(11, squad.length)))}</b><span>Stärke 1. Elf</span></div>
+          <div className="ng-kpi k3"><b>{Math.round(squad.reduce((a, p) => a + p.overall, 0) / Math.max(1, squad.length))}</b><span>Stärke Kader</span></div>
         </div>
         {best && <>
           <h3 className="ng-h">Bester Spieler</h3>
@@ -111,9 +113,9 @@ export function StepWelcome({ d, game }: { d: NewGameDraft; game: Game | null })
 
       <section className="ng-panel ng-wl-mood">
         <h3 className="ng-h">Erste Eindrücke</h3>
-        <Status title="Mediendruck" value={env.mediaPressure} text={press} invert />
-        <Status title="Vertrauen des Vorstands" value={club.boardConfidence ?? 60} text={board} />
-        <Status title="Stimmung der Fans" value={env.fanMood} text={fans} />
+        <Status title="Mediendruck" tip="medienDruck" value={env.mediaPressure} text={press} invert />
+        <Status title="Vertrauen des Vorstands" tip="vorstandVertrauen" value={club.boardConfidence ?? 60} text={board} />
+        <Status title="Stimmung der Fans" tip="fanStimmung" value={env.fanMood} text={fans} />
         <p className="ng-note ng-hint ng-push">Danach folgt das Saison-Briefing mit deinen ersten Aufgaben.</p>
       </section>
     </div>

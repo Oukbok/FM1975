@@ -22,7 +22,7 @@ const server = createServer(async (req, res) => {
   catch { res.writeHead(404).end(); }
 }).listen(0);
 const base = `http://127.0.0.1:${server.address().port}/`;
-const raw = await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-1980.txt', 'utf8');
 await mkdir(OUTDIR, { recursive: true });
 const browser = await chromium.launch();
 const ctx = await browser.newContext({ viewport: { width: 1920, height: 1080 }, deviceScaleFactor: SCALE });

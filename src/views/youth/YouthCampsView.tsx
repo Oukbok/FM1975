@@ -19,6 +19,7 @@ import { DashBox, DashPage, Empty, KV } from '../../ui/DashPage';
 import { fmtPrice } from '../../ui/format';
 import { CampWorldMap, type MapSite } from './camps/CampWorldMap';
 import { CampTalentTable, type CampRow } from './camps/CampTalentTable';
+import { clubMgmt } from '../../game/clubMgmt';
 
 const talentWord = (t: number) => (t >= 0.25 ? 'sehr hoch' : t >= 0.15 ? 'hoch' : t >= 0.05 ? 'mittel' : 'normal');
 
@@ -27,7 +28,7 @@ export function YouthCampsView({ g, onChange = () => {} }: { g: Game; onChange?:
   const [msg, setMsg] = useState<string | null>(null);
   const [confirmClose, setConfirmClose] = useState(false);
   const today = g.calendar.currentDate, year = yearOf(today);
-  const camps = g.youthCamps?.camps ?? [];
+  const camps = clubMgmt(g).youthCamps?.camps ?? [];
   const homeNat = homeNationality();
   const sites = CAMP_SITES.filter((s) => ORIGINS[s.id]?.nationality !== homeNat);
   const [sel, setSel] = useState<string>(camps[0]?.site ?? sites.find((s) => year >= siteFrom(s))?.id ?? sites[0].id);

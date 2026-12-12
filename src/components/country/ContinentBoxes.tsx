@@ -52,11 +52,12 @@ export function CtChampBox({ g, c, onTab }: CountryTabProps) {
 /** Ersetzt „Beste Vereine“: alle Vereine der Daten mit Stärke. */
 export function CtClubsBox({ g, c, onTab }: CountryTabProps) {
   const p = useProfile(g, c.key);
+  const act = p?.clubs.filter((x) => x.active) ?? [];
   return (
-    <DashBox title="Vereine" right={p?.clubs.length ? 'Stärke' : undefined} {...(p?.clubs.length ? toLeagues(onTab, 'Titel aller Vereine') : {})}>
-      {p?.clubs.length ? (
+    <DashBox title="Vereine" right={act.length ? 'Stärke' : undefined} {...(p?.clubs.length ? toLeagues(onTab, 'Titel aller Vereine') : {})}>
+      {act.length ? (
         <div className="cnx-list">
-          {p.clubs.map((x, i) => (
+          {act.map((x, i) => (
             <div key={x.id} className="cnx-crow">
               <span className="rl-rank">{i + 1}</span>
               <span className="cnx-cname"><TeamName g={g} id={x.id} season={g.season} size={20} /></span>
@@ -93,7 +94,8 @@ export function ContinentLeagues({ g, c }: CountryTabProps) {
         ) : <Empty icon="trophy">Noch kein Meister ausgespielt.</Empty>}
       </DashBox>
       <DashBox title="Titel der Vereine">
-        {p.clubs.map((x) => <KV key={x.id} k={<TeamName g={g} id={x.id} season={g.season} size={16} />} v={`${x.titles}× Meister${x.cups ? ` · ${x.cups}× Kontinent` : ''}${x.cups2 ? ` · ${x.cups2}× Pokal` : ''}${x.world ? ` · ${x.world}× Welt` : ''}`} />)}
+        {p.clubs.length ? p.clubs.map((x) => <KV key={x.id} k={<TeamName g={g} id={x.id} season={g.season} size={16} />} v={`${x.titles}× Meister${x.cups ? ` · ${x.cups}× Kontinent` : ''}${x.cups2 ? ` · ${x.cups2}× Pokal` : ''}${x.world ? ` · ${x.world}× Welt` : ''}`} />)
+          : <Empty icon="trophy">Keine Vereine mit Titeln.</Empty>}
       </DashBox>
       <DashBox title="Kontinentalpokal" right={p.cupWins.length ? `${p.cupWins.length}× · ${p.confName}` : p.confName}>
         {p.cupName && <KV k="Wettbewerb" v={p.cupName} strong />}

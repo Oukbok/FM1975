@@ -21,6 +21,7 @@ import { marketInfoFor } from '../src/game/marketInfoBox';
 import { characterKnowledge } from '../src/game/characterView';
 import { scoutKnowledge } from '../src/game/transferTalks';
 import { poolRows } from '../src/game/playerPool';
+import { readWorldPool } from '../src/game/worldPool';
 import { seasonsAtClub } from '../src/game/potentialKnowledge';
 import { KNOWN_AFTER_SEASONS } from '../src/engine/scouting';
 import { attrSpan, knownSpans, ovSpan, shownPlayer, spansOf, suitSpan } from '../src/game/knowledge';
@@ -29,6 +30,7 @@ import { hiddenKnowledge, estimateHidden } from '../src/game/hiddenTraits';
 import { positionSuitability } from '../src/engine/positions';
 import { HIDDEN_WORDS } from '../src/data/hiddenTraitWords';
 import { checkSpans } from './knowledge-spans-checks';
+import { personOf } from '../src/game/person';
 
 let fails = 0, checks = 0;
 const ok = (c: unknown, msg: string) => { checks++; if (!c) { fails++; console.error('FEHLER:', msg); } };
@@ -43,9 +45,15 @@ function load(f: string): Game {
   return g;
 }
 
-const saves = process.env.SAVE ? [process.env.SAVE] : ['public/saves/test-10-jahre.txt', 'public/saves/test-50-jahre.txt', 'tests/fixtures/saves/liga1-2025_2026-12-01_3747c57.txt'];
+const saves = process.env.SAVE ? [process.env.SAVE] : ['public/saves/test-1990.txt', 'public/saves/test-2020.txt', 'tests/fixtures/saves/liga1-2025_2026-12-01_3747c57.txt'];
 for (const f of saves) {
   const g = load(f);
+  // Alles darin liest nur (Scouting-Berichte zählen nicht zum Weltpool): ein Abgleich des Weltpools statt einer je
+  // Aufruf – sonst lief der 50-Jahre-Stand über 20 Minuten (≈ 15 ms Abgleich × zehntausende Aufrufe).
+  readWorldPool(() => checkSave(g, f));
+}
+
+function checkSave(g: Game, f: string): void {
   console.log(`\n== ${f} (${g.calendar.currentDate})`);
   const snap = JSON.stringify(Object.values(g.players).map((p) => [p.id, p.scoutedPotentialMin, p.scoutedPotentialMax, p.potentialStars]));
 
@@ -94,26 +102,26 @@ for (const f of saves) {
   console.log(`  ${long.length} eigene Spieler ≥ ${KNOWN_AFTER_SEASONS} Saisons im Verein: Potenzial genau`);
 
   // 4) Fremder Spieler ohne Scouting breit, nach Bericht schmaler.
-  const hadScouting = !!g.scouting;
-  const ctxRows = poolRows(g).rows.filter((r) => r.clubId !== g.managedClubId && !r.youth && !g.scouting?.reports[r.id]);
+  const hadScouting = !!personOf(g).scouting;
+  const ctxRows = poolRows(g).rows.filter((r) => r.clubId !== g.managedClubId && !r.youth && !personOf(g).scouting?.reports[r.id]);
   const low = ctxRows.filter((r) => knowledgeOf(g, r.id) < 0.3).slice(0, 30);
   // Großer Verein mit voller Scouting-/Datenabteilung (Vorlage 50 Jahre) kennt jeden: dann prüft der eingefrorene Stand diesen Teil.
-  if (!f.includes('test-50-jahre')) ok(low.length > 0, 'kein wenig bekannter fremder Spieler gefunden');
+  if (!f.includes('test-2020')) ok(low.length > 0, 'kein wenig bekannter fremder Spieler gefunden');
   let narrower = 0;
   for (const r of low) {
     const before = knowledgeView(g, r.id)!;
     const wOv0 = before.ovHi - before.ovLo, [a0, b0] = starSpan(before);
     ok(wOv0 >= 10, `${r.name}: ohne Scouting schon schmal (${before.ovLo}–${before.ovHi}, k ${before.k.toFixed(2)})`);
-    (g.scouting ??= { v: 1, jobs: [], reports: {} }).reports[r.id] = { k: 0.85, date: g.calendar.currentDate };
+    (personOf(g).scouting ??= { v: 1, jobs: [], reports: {} }).reports[r.id] = { k: 0.85, date: g.calendar.currentDate };
     const after = knowledgeView(g, r.id)!;
     const [a1, b1] = starSpan(after);
     ok(after.k > before.k && after.ovHi - after.ovLo < wOv0 && b1 - a1 <= b0 - a0, `${r.name}: Bericht macht nicht schmaler`);
     if (b1 - a1 < b0 - a0) narrower++;
     // Nach dem Bericht sieht die Infokarte dasselbe wie der Markt.
     if (r.player) ok(same(potentialSpan(g, r.player), starSpan(after)), `${r.name}: Infokarte nach Bericht ≠ Markt`);
-    delete g.scouting!.reports[r.id];
+    delete personOf(g).scouting!.reports[r.id];
   }
-  if (!hadScouting) delete g.scouting;
+  if (!hadScouting) delete personOf(g).scouting;
   console.log(`  ${low.length} kaum bekannte fremde Spieler: breit, nach Bericht schmaler (Potenzial schmaler bei ${narrower})`);
 
 

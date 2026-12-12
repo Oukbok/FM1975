@@ -32,6 +32,21 @@ export const INFO_TEXTS = {
     text: 'Die Welt entsteht so, wie sie in dieser Saison war: Ligen, Europapokal-Teilnehmer, Regeln und Preise der Epoche. Ansehen und Kaderstärke richten sich nach der Vorsaison – wie die Startsaison ausgeht, ist offen.',
     wiki: 'world-start',
   },
+  ngLigensystem: {
+    title: 'Ligensystem',
+    text: 'Helle Kästen sind Ligen, in denen du im nächsten Schritt einen Verein wählen kannst. Graue Kästen sind der Unterbau: Sie laufen im Hintergrund mit und liefern Auf- und Absteiger, dort beginnen kannst du nicht.',
+    wiki: 'league-system',
+  },
+  ngStarspieler: {
+    title: 'Starspieler',
+    text: 'Spieler nach dem Vorbild großer Namen der Fußballgeschichte: je nach Startjahr schon Profis bei starken Vereinen oder später Talente in ihren Heimatländern. Sie sind nirgends markiert – du musst sie selbst entdecken, etwa über Scouting. Du wählst, wie viele der vorgefertigten Starspieler dabei sind (alle, die meisten, manche oder keine); wer fehlt, wird durch einen erfundenen Star gleicher Stärke ersetzt.',
+    wiki: 'world-start',
+  },
+  ngKaderstaerke: {
+    title: 'Kaderstärke',
+    text: 'Platz des Vereins in der Liga, wenn man nur die Stärke der Spieler vergleicht. Eine Schätzung – die genauen Kader entstehen erst beim Start.',
+    wiki: 'world-start',
+  },
   simtiefe: {
     title: 'Ligen der Welt',
     text: 'Deine Liga läuft mit vollen Kadern, Minute für Minute. Alle anderen Länder spielen ihre 1. und 2. Liga Spieltag für Spieltag: Hin- und Rückrunde, Ergebnis je Spiel aus Vereinsstärke und Heimvorteil, Tabelle nach der Punkteregel des Landes, Auf- und Abstieg, Europapokal-Plätze nach der Fünfjahreswertung. Tabellen, Spieltage und Begegnungen findest du unter Wettbewerbe › Liga. Eine Wahl der Simulationstiefe je Land gibt es nicht mehr – jede Liga wird gleich gründlich gespielt.',
@@ -162,7 +177,7 @@ export const INFO_TEXTS = {
   },
   potenzial: {
     title: 'Potenzial (Scout-Sterne)',
-    text: 'Einschätzung, wie gut der Spieler einmal werden kann – als Spanne in Sternen (bis 5). Fremde Spieler schätzen deine Scouts (Scouting-Stab, Datenzentrum), ältere sind leichter einzuschätzen; danebenliegen können sie trotzdem. Wie eng die Spanne ist, hängt von der Kenntnis ab – überall dieselbe Spanne wie im Transfermarkt. Deinen eigenen Kader kennt auch dein Trainerteam: Jede volle Saison im Verein (Jahre in deiner Jugend zählen mit) macht die Spanne schmaler, nach drei Saisons ist sein Potenzial genau bekannt.',
+    text: 'Einschätzung, wie gut der Spieler einmal werden kann – als Spanne in Sternen (bis 5). Fremde Spieler schätzen deine Scouts (Scouting-Stab, Datenzentrum), ältere sind leichter einzuschätzen; danebenliegen können sie trotzdem. Wie eng die Spanne ist, hängt von der Kenntnis ab – überall dieselbe Spanne wie im Transfermarkt. Deinen Kader beim Spielstart und jeden Neuzugang kennst du genau. Eigengewächse lernt dein Trainerteam mit den Jahren kennen: Jede volle Saison im Verein (Jahre in deiner Jugend zählen mit) macht die Spanne schmaler, nach drei Saisons ist das Potenzial genau bekannt.',
     wiki: 'youth-potential',
   },
   eignung: {
@@ -304,7 +319,7 @@ export const INFO_TEXTS = {
   },
   hallenModus: {
     title: 'Hallenturniere',
-    text: 'Historisch: Hallenturniere wie in echt – Einladungsturniere ab 1976, ein Hallenfinale von 1988 bis 2001, danach laufen sie aus; ab 2005 keine mehr. Halb historisch: genauso, doch später kann der Hallenfußball zurückkehren – erst mit einzelnen Hallen-Cups, bei voller Halle wieder mit Hallenfinale, bei Absagen schläft er wieder ein. Durchgängig: Das Hallenfinale bleibt jeden Winter. Ab 2005 passen sich die Turniere den vollen Kalendern an: nur in einer ausreichend langen Winterpause, nie in der Vorbereitung vor dem Rückrundenstart, nie im Wintertrainingslager, bei der Klub-WM oder während eines Turniers der Nationalmannschaften – und die meisten Vereine schicken Nachwuchs und Rotationsspieler. Gilt für die Turniere in Deutschland; Turniere im Ausland folgen ihrer Geschichte.',
+    text: 'Historisch: Hallenturniere wie in echt – Einladungsturniere ab 1976, ein Hallenfinale von 1988 bis 2001, danach laufen sie aus; ab 2005 keine mehr. Halb historisch: genauso, doch später kann der Hallenfußball zurückkehren – erst mit einzelnen Hallen-Cups, bei voller Halle wieder mit Hallenfinale, bei Absagen schläft er wieder ein. Durchgängig: Das Hallenfinale bleibt jeden Winter. Ab 2005 passen sich die Turniere den vollen Kalendern an: nur in einer ausreichend langen Winterpause, nie in der Vorbereitung vor dem Rückrundenstart, nie im Wintertrainingslager, beim Klub-Weltturnier oder während eines Turniers der Nationalmannschaften – und die meisten Vereine schicken Nachwuchs und Rotationsspieler. Gilt für die Turniere in Deutschland; Turniere im Ausland folgen ihrer Geschichte.',
     wiki: 'indoor-football',
   },
   hallenWertung: {
@@ -371,7 +386,7 @@ export const INFO_TEXTS = {
   },
   mentalitaet: {
     title: 'Mentalität',
-    text: 'Grundhaltung deiner Elf. Offensiv bringt mehr Angriffe, öffnet aber Räume; defensiv steht sicherer, schafft weniger Chancen; Konter lauert auf Ballgewinne und schnelle Wege nach vorn.',
+    text: 'Grundhaltung deiner Elf. Offensiv bringt mehr Angriffe, öffnet aber Räume; defensiv steht sicherer, schafft weniger Chancen; Konter lauert auf Ballgewinne und schnelle Wege nach vorn; sehr offensiv wirft fast alle nach vorn, hinten wird es offen.',
     wiki: 'tactics',
   },
   abseitsfalle: {
@@ -609,7 +624,7 @@ export const INFO_TEXTS = {
   },
   mgrMilestones: {
     title: 'Meilensteine',
-    text: 'Jeder Meilenstein gibt einmal einen Punkt. Manche gelten nur für einen Bereich (Training, Mannschaft, Geschäft), Titel sind frei einsetzbar. Platin gibt es nur für große internationale Titel.',
+    text: 'Jeder Meilenstein gibt einmal einen Fähigkeitspunkt, den du frei auf eine Fähigkeit deiner Wahl setzt. Sein Rang bestimmt, bis zu welcher Stufe er reicht. Platin gibt es nur für große internationale Titel.',
     wiki: 'manager-skills',
   },
   privatfamilie: {
@@ -839,7 +854,7 @@ export const INFO_TEXTS = {
   },
   trainerAnsehen: {
     title: 'Dein Ansehen als Manager',
-    text: 'Wie angesehen du in der Branche bist (0–100). Es steigt, wenn du Saisonziele übertriffst, Titel holst oder aufsteigst, und sinkt bei Misserfolg. Je höher es schon ist, desto langsamer wächst es.',
+    text: 'Wie angesehen du in der Branche bist (0–100), im Hintergrund berechnet. Es steigt, wenn du Saisonziele übertriffst, Titel holst oder aufsteigst, und sinkt bei Misserfolg. Je höher es schon ist, desto langsamer wächst es. Ein hohes Ansehen hilft in Verhandlungen mit Spielern und Mitarbeitern, auf deine Fähigkeiten wirkt es nicht.',
     wiki: 'manager-career',
   },
   vereinsgroesse: {
@@ -1247,7 +1262,7 @@ export const INFO_TEXTS = {
   },
   gegnerbericht: {
     title: 'Gegnerbericht',
-    text: 'Was dein Stab über den Gegner weiß. 1975 schreibt ein Beobachter von der Tribüne ein paar Zeilen, um 2000 schneidet der Videoanalyst Szenen zusammen, heute liefern Datenanalysten Zahlen zu Pressing, Ballbesitz und Torgefahr. Mehr Fachwissen Analyse heißt genauere Berichte.',
+    text: 'Was dein Stab über den Gegner weiß. 1975 schreibt ein Beobachter von der Tribüne ein paar Zeilen, um 2000 schneidet der Videoanalyst Szenen zusammen, heute liefern Datenanalysten Zahlen zu Pressing, Ballbesitz und Torgefahr. Mehr Fachwissen Analyse heißt genauere Berichte. Wer die Empfehlungen in der Taktik umsetzt, bekommt einen kleinen Vorteil im Spiel; ein Haken zeigt, was schon passt.',
     wiki: 'opponent-report',
   },
   verkaeuferposition: {

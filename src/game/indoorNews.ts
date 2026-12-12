@@ -12,6 +12,8 @@ import { fmtDM, fmtDay } from '../ui/format';
 import { Game, homeCountryKey } from './state';
 import { countryName } from './worldPool';
 import { IndoorTournament, IndoorWinter, indoorState } from './winterShared';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -48,7 +50,7 @@ export function sendInvite(g: Game, t: IndoorTournament, today: string): void {
     { id: 'decline', label: 'Absagen', hint: 'Keine Belastung – aber Ärger bei Veranstalter und Fans' },
   ];
   msg.eventRef = { type: 'indoor_invite', deadline, defaultChoice: 'mix', data: { tid: t.id } };
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
 }
 
 /** Zusatz der Einladung zu einem Auslandsturnier (Reise bzw. Heimturnier im Heimatland). */
@@ -62,9 +64,9 @@ export function declinePenalty(g: Game, t: IndoorTournament, today: string): voi
   const st = indoorState(g);
   const home = g.clubs[g.managedClubId]?.city === t.city;
   const loss = t.kind === 'masters' ? 1.5 : home ? 2.5 : 1;
-  if (g.environment) g.environment.fanMood = clamp(g.environment.fanMood - loss, 0, 100);
+  if (clubMgmt(g).environment) clubMgmt(g).environment.fanMood = clamp(clubMgmt(g).environment.fanMood - loss, 0, 100);
   st.snub += t.kind === 'masters' ? 1.5 : 1;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'media', from: 'Pressestelle',
     subject: t.kind === 'masters' ? 'Fußballbund verärgert über Absage für die Endrunde' : `Absage verärgert ${t.city}`,
     shortText: home ? 'Die eigenen Fans hatten sich auf das Heimturnier gefreut.' : 'Der Veranstalter ist enttäuscht.',
@@ -84,7 +86,7 @@ export function ownResultMessage(g: Game, t: IndoorTournament, place: number, mo
     const stage = m.stage === 'F' ? 'Finale' : m.stage === 'SF' ? 'Halbfinale' : m.stage === 'P3' ? 'Spiel um Platz 3' : 'Gruppe';
     return `• ${stage}: ${opp} ${gf}:${ga}${pens}`;
   });
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'cup', from: 'Trainerstab',
     subject: place === 0 ? `${t.name}: Turniersieg!` : `${t.name}: Platz ${place + 1}`,
     shortText: `${t.squads[mid] ? INDOOR_SQUAD_LABEL[t.squads[mid]] : ''} · Einnahmen ${fmtDM(money)}${injured.length ? ` · ${injured.length} verletzt` : ''}`,
@@ -99,7 +101,7 @@ export function mastersNews(g: Game, cur: IndoorWinter, t: IndoorTournament, tod
   const fin = t.result!.matches.find((m) => m.stage === 'F')!;
   const w = winnerOf(fin)!;
   if (w === g.managedClubId) return;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'cup', from: 'Sportpresse',
     subject: `${indoorName(g, w)} gewinnt das Hallenfinale ${cur.winterYear}`,
     shortText: `Finale in ${t.city}: ${indoorShort(g, fin.a)} – ${indoorShort(g, fin.b)} ${fin.ga}:${fin.gb}${fin.pa != null ? ` (${fin.pa}:${fin.pb} n. N.)` : ''}.`,

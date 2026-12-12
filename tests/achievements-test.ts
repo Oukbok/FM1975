@@ -52,7 +52,7 @@ ok(s2.progress.ACH_SEASONS_10 === 1, `Fortschritt Saisons: ${s2.progress.ACH_SEA
 ok(!s2.earned.has('ACH_MILLENNIUM') && !s2.earned.has('ACH_SEASONS_10'), 'keine Langzeit-Erfolge nach einer Saison');
 
 // --- 3) Vorlage nach 25 Jahren ---------------------------------------------------
-const txt = readFileSync('public/saves/test-25-jahre.txt', 'utf8');
+const txt = readFileSync('public/saves/test-2000.txt', 'utf8');
 const t = (JSON.parse(txt.startsWith('LZ1:') ? decompressFromUTF16(txt.slice(4))! : txt) as { game: Game }).game;
 prepareLoadedGame(t);
 const s3 = scanAchievements(t);

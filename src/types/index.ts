@@ -719,6 +719,7 @@ export interface Player {
   loan?: {
     fromClubId: string; until: string; optionFee: number; wage: number;
     /** Leihe ohne Kaufoption (KI-Leihen, game/aiLoans.ts). */ noOption?: boolean;
+    /** Stammverein ist ein Weltverein (Leihe aus dem Ausland bzw. höherklassig, game/aiLoansIn.ts). */ world?: boolean;
     /** Bedingungen und Bilanz der Leihe (engine/loanDeal.ts); fehlt = alte Leihe ohne Zusatzbedingungen. */
     deal?: import('../engine/loanDeal').LoanDeal;
   };
@@ -752,6 +753,8 @@ export interface Player {
   injuryRecur?: { c: string; d: string };
   /** Karriereende wegen einer Verletzung (ISO der Rückkehr): hört im Sommer auf (game/squads.ts). */
   injuryCareerEnd?: string;
+  /** Medizincheck eines KI-Käufers hat ein verdecktes Problem übersehen (game/aiMedical.ts): Verein c, Tag d; die Presse meldet den Fehlkauf, wenn es aufbricht. */
+  medMiss?: { c: string; d: string };
   /**
    * Scouting-Einschätzung des Potenzials als Sterne-RANGE (Minimum).
    * Solange der Spieler jung/unerfahren ist, liefert das Scouting nur einen
@@ -1121,6 +1124,8 @@ export type FinanceCategory =
   | 'operations'
   /** Zinsen (Kredite, Überziehung, Fan-Anleihe). */
   | 'interest'
+  /** Ertragsteuern auf den Gewinn der Vorsaison (engine/clubTax.ts). */
+  | 'taxes'
   /** Finanzierung ohne Ergebniswirkung: Kreditauszahlung, Tilgung (engine/credit.ts, Seite Bilanz). */
   | 'financing'
   | 'other';
@@ -1176,8 +1181,13 @@ export interface ClubFinances {
     operations?: number;
     /** Zinsen für Kredite, Fan-Anleihen und Überziehung (fehlt in alten Ständen = 0). */
     interest?: number;
+    /** Ertragsteuern auf den Gewinn der Vorsaison (engine/clubTax.ts; fehlt in alten Ständen = 0). */
+    taxes?: number;
     other: number;
   };
+
+  /** Steuerlicher Verlustvortrag (nominal, engine/clubTax.ts); fehlt = 0. */
+  taxLoss?: number;
 
   /** Finanzierung der laufenden Saison ohne Ergebniswirkung (Kreditauszahlung `in`, Tilgung `out`; optional). */
   financing?: { in: number; out: number };
@@ -1277,7 +1287,8 @@ export interface ClubInfrastructure {
 export type TakerKind = 'captain' | 'penalty' | 'fkDirect' | 'fkCross' | 'cornerL' | 'cornerR';
 
 /** Grundausrichtung / Taktik eines Vereins. */
-export type TacticStyle = 'defensive' | 'balanced' | 'attacking' | 'counter';
+/** Mentalität mit Ball; im Spiel von links nach rechts: Konter, Defensiv, Ausgewogen, Offensiv, Sehr offensiv (`veryAttacking`, Wunsch Pascal 12.12.2026). */
+export type TacticStyle = 'defensive' | 'balanced' | 'attacking' | 'counter' | 'veryAttacking';
 
 /** Taktische Aufstellung (Formation im Libero-System). */
 export interface Tactics {
@@ -2279,6 +2290,8 @@ export type Difficulty = 'easy' | 'normal' | 'hard';
 /** Gesammelte Optionen für ein neues Spiel (aus dem Erstellungs-Screen). */
 export interface NewGameOptions {
   managedClubId: string;
+  /** Begleitete erste Saison (game/coachGuide.ts); fehlt = an. App.tsx legt den Zustand an. */
+  coachGuide?: boolean;
   manager: ManagerProfile;
   difficulty: Difficulty;
   /** Realistische Kader (an) oder zufälligere Streuung (aus). */
@@ -2297,6 +2310,8 @@ export interface NewGameOptions {
   realism?: 'historic' | 'standard' | 'free';
   /** Starspieler (game/legendsGame.ts), Standard an. */
   legends?: boolean;
+  /** Menge der vorgefertigten Starspieler (game/starAmount.ts); fehlt = alle. Weggelassene ersetzt ein erzeugter Star gleicher Stärke. */
+  starAmount?: 'all' | 'most' | 'some' | 'none';
   /** Zukünftige Regeländerungen (fiktive Chronik ab 2027/28, data/timeline.ts), Standard an. */
   futureRules?: boolean;
   /** Hallenturniere in Deutschland (game/indoorMode.ts): fehlt = historisch. */
@@ -2320,6 +2335,8 @@ export interface NewGameOptions {
   /** Nur Nationaltrainer, ohne Verein (game/national/nationalOnly.ts); `managedClubId` ist dann ein
    *  unsichtbarer Platzhalter-Verein, den die KI führt. Verlangt `nationalTeam`. */
   nationalOnly?: boolean;
+  /** Hot Seat (game/hotseat.ts): weitere Menschen mit eigenem Verein (gleiche Liga). */
+  extraHumans?: { clubId: string; manager: ManagerProfile; privateLife?: boolean }[];
 }
 
 // -----------------------------------------------------------------------------

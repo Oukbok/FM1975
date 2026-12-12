@@ -7,11 +7,12 @@ import { prepareLoadedGame } from '../src/game/loadMigrations';
 import { addLegendShirt, collectionPoints, memorabiliaOf, migrateMemorabilia, museumPullOf } from '../src/game/legacy/museum';
 import { monthlyItems } from '../src/engine/grounds';
 import type { Game } from '../src/game/state';
+import { personOf } from '../src/game/person';
 
 let fails = 0;
 const ok = (cond: unknown, label: string) => { console.log(`${cond ? 'OK  ' : 'FEHL'} ${label}`); if (!cond) fails++; };
 
-const txt = readFileSync('public/saves/test-25-jahre.txt', 'utf8');
+const txt = readFileSync('public/saves/test-2000.txt', 'utf8');
 const g = (JSON.parse(txt.startsWith('LZ1:') ? decompressFromUTF16(txt.slice(4))! : txt) as { game: Game }).game;
 delete (g as { simAutoManage?: boolean }).simAutoManage;
 prepareLoadedGame(g);
@@ -28,7 +29,7 @@ const n = items.length;
 addLegendShirt(g, club.id, { id: 'x_test', fullName: 'Test Legende', shirtNumber: 7 }, 320, 86, g.calendar.currentDate, g.season);
 addLegendShirt(g, club.id, { id: 'x_test', fullName: 'Test Legende', shirtNumber: 7 }, 320, 86, g.calendar.currentDate, g.season);
 ok(memorabiliaOf(club).length === n + 1 && memorabiliaOf(club).at(-1)!.v === 4, 'Legenden-Trikot einmal, Wert 4 bei Weltklasse');
-ok(g.messages.some((m) => m.subject.startsWith('Fürs Museum')), 'Nachricht „Fürs Museum“');
+ok(personOf(g).messages.some((m) => m.subject.startsWith('Fürs Museum')), 'Nachricht „Fürs Museum“');
 
 // Zuschlag: Museum mit Sammlung bringt mehr als ohne.
 const year = Number(g.calendar.currentDate.slice(0, 4));

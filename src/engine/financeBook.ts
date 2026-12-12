@@ -36,6 +36,7 @@ const EXPENSE_BUCKET: Partial<Record<FinanceCategory, keyof ClubFinances['expens
   facilities: 'facilities',
   operations: 'operations',
   interest: 'interest',
+  taxes: 'taxes',
   other: 'other',
 };
 
@@ -88,5 +89,5 @@ export function totalIncome(fin: ClubFinances): number {
 export function totalExpense(fin: ClubFinances): number {
   const e = fin.expenses;
   return e.wages + e.transferExpense + e.stadiumMaintenance + e.trainingFacilities
-    + (e.facilities ?? 0) + (e.operations ?? 0) + (e.interest ?? 0) + e.staffWages + e.other;
+    + (e.facilities ?? 0) + (e.operations ?? 0) + (e.interest ?? 0) + (e.taxes ?? 0) + e.staffWages + e.other;
 }

@@ -158,6 +158,8 @@ export function coachTactics(club: Club, players: Record<string, Player>, coach:
     buildup: hash01(coach.id + 'b') < b.long ? 'long' : 'short',
     offsideTrap: hash01(coach.id + 'o') < (coach.style === 'offensiv' ? 0.5 : 0.3),
   };
+  // Ein Teil der offensiven Trainer geht noch weiter: Sehr offensiv (Wunsch Pascal 12.12.2026).
+  if (coach.style === 'offensiv' && hash01(coach.id + 'va') < 0.25) base.style = 'veryAttacking';
   // Match-Engine 2: Die KI spielt nach ihrem Kader – kopfballstarke Stürmer → hohe Flanken und mehr Breite,
   // kleine wendige Stürmer → flache Hereingaben, gute Flankengeber außen → mehr über die Flügel.
   const fit = squadProfile(pool);

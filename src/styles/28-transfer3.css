@@ -28,7 +28,7 @@
   padding: 12px 20px 10px; cursor: pointer; border-radius: 0;
 }
 .tw-tab:hover { color: var(--text); }
-.tw-tab.on { color: var(--accent); border-bottom-color: var(--accent); }
+.tw-tab.on { color: var(--accent-fg); border-bottom-color: var(--accent); }
 
 /* Hauptbereich */
 .tw-main { display: grid; grid-template-columns: 300px minmax(0, 1fr); min-height: 0; }
@@ -52,7 +52,7 @@
 .tw-club { display: inline-flex; align-items: center; gap: 9px; max-width: 230px; }
 .tw-crest { display: inline-flex; align-items: center; justify-content: center; flex-shrink: 0; }
 .tw-club-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tw-club.me .tw-club-name { color: var(--accent); font-weight: 700; }
+.tw-club.me .tw-club-name { color: var(--accent-fg); font-weight: 700; }
 .tw-dot { display: inline-block; border-radius: 50%; background: var(--panel-hover); border: 2px solid var(--border); }
 .tw-pname { cursor: pointer; }
 .tw-pname:hover { text-decoration: underline; text-underline-offset: 3px; }
@@ -133,7 +133,7 @@
 .tt-pod-face.clickable { cursor: pointer; }
 .tt-pod-crest { position: absolute; right: 0; bottom: 8px; }
 .tt-pod-name { font-family: var(--np-serif); font-stretch: 70%; font-size: 24px; font-weight: 800; margin-top: 8px; line-height: 1.1; color: var(--text-hi); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.tt-pod.me .tt-pod-name .tw-pname { color: var(--accent); }
+.tt-pod.me .tt-pod-name .tw-pname { color: var(--accent-fg); }
 .tt-pod-club { color: var(--text); font-size: 15px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tt-pod-from { color: var(--text-3); font-size: var(--fs-m); margin-bottom: 6px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tt-pod-kv { display: flex; justify-content: space-between; align-items: center; gap: 8px; font-size: 15px; color: var(--text-2); border-bottom: 1px solid var(--border-soft); padding: 3px 0; min-height: 30px; }

@@ -21,6 +21,7 @@ import { fmtPrice, fmtWage, setDisplayYear, setWagePeriod, wageFromDisplay, wage
 import { demandFor, offerContract } from '../src/game/contracts';
 import { refusalFor, setRefusalListener, type TransferRefusal } from '../src/game/transferRefusal';
 import { isLeagueClub } from '../src/engine/clubEconomy';
+import { personOf } from '../src/game/person';
 
 let seed = 11;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -75,12 +76,12 @@ if (target.clubId !== own.id) fail('Spieler nicht im eigenen Kader');
 console.log(`Versprechen: ${(target.promises ?? []).map((x) => x.type).join(', ')}`);
 
 // 3) Versprechen am Saisonende
-const trust0 = g.promiseTrust ?? 70;
+const trust0 = personOf(g).promiseTrust ?? 70;
 if (target.promises?.some((x) => x.type === 'stammplatz')) target.seasonStats.starts = 0;
 g.fixtures.forEach((m, i) => { if (i < 20 && (m.homeClubId === own.id || m.awayClubId === own.id)) m.result = { homeGoals: 1, awayGoals: 0 } as any; });
 checkPromises(g, '1976-06-29');
 const res = (target.promises ?? []).map((x) => `${x.type}:${x.result}`).join(', ');
-console.log(`Prüfung: ${res}; Glaubwürdigkeit ${trust0} → ${g.promiseTrust ?? 70}`);
+console.log(`Prüfung: ${res}; Glaubwürdigkeit ${trust0} → ${personOf(g).promiseTrust ?? 70}`);
 if ((target.promises ?? []).some((x) => !x.result)) fail('Offene Versprechen nach der Prüfung');
 
 // 4) Vorvertrag nach Bosman
@@ -183,7 +184,7 @@ if (!lp.contract.releaseClause || !lp.contract.loyaltyBonus || !lp.contract.succ
 // Saisonende: Kaufoption ziehen
 g7.calendar.currentDate = '2007-06-29';
 contractClausesDaily(g7, '2007-06-29');
-const optMsg = g7.messages.find((m) => m.eventRef?.type === 'loan_option' && m.eventRef.playerId === lp.id);
+const optMsg = personOf(g7).messages.find((m) => m.eventRef?.type === 'loan_option' && m.eventRef.playerId === lp.id);
 if (!optMsg) fail('Keine Nachricht zur Kaufoption');
 const res7 = chooseEventOption(g7, optMsg!, 'kaufen');
 console.log('Kaufoption:', JSON.stringify(res7));
@@ -295,7 +296,7 @@ if (lp.loan || lp.clubId !== o7.id) fail('Kaufoption nicht gezogen');
   if (typeof r !== 'string' || !shown) fail(`${star.fullName} (${star.overall}) sagt ${small.name} (Ruf ${small.reputation}) nicht ab`);
   const s = shown as TransferRefusal;
   if (!s.quote || !s.reasons.length) fail('Absage ohne Satz oder Gründe');
-  if ((gR.transferTalks ?? []).some((t) => t.playerId === star.id)) fail('Absage hat trotzdem eine Verhandlung angelegt');
+  if ((personOf(gR).transferTalks ?? []).some((t) => t.playerId === star.id)) fail('Absage hat trotzdem eine Verhandlung angelegt');
   // Gleich starker oder schwächerer Spieler: keine Absage.
   const peer = Object.values(gR.players).find((p) => p.clubId !== small.id && gR.clubs[p.clubId] && !p.isYouth && p.overall <= small.reputation);
   if (peer && refusalFor(gR, peer, gR.clubs[peer.clubId])) fail('Absage trotz passendem Niveau');

@@ -15,6 +15,7 @@ import { isForeignId } from '../engine/world';
 import { recordNow } from './coachRecord';
 import { recordBook } from './clubRecords';
 import { Game } from './state';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -138,10 +139,8 @@ export interface BoardPressureState {
   noCoach?: string;
 }
 
-const BG_BONUS: Record<string, number> = { legend: 8, ex_pro: 3, tactician: 0, rookie: -5 };
-
 export function isCareerMode(g: Game): boolean {
-  return g.manager?.startMode === 'career';
+  return personOf(g).manager?.startMode === 'career';
 }
 
 /** Spielt der eigene Verein in der Spielerliga (volle Kader)? */
@@ -202,19 +201,20 @@ export function goalFor(g: Game, id: string): string {
 
 /** Karriere-Zustand anlegen bzw. ergänzen (alte Spielstände, idempotent). */
 export function ensureCareer(g: Game): CareerState {
-  if (g.career?.v === 1) {
-    const c = g.career;
+  if (personOf(g).career?.v === 1) {
+    const c = personOf(g).career;
     c.offers ??= []; c.declined ??= {}; c.log ??= []; c.stints ??= []; c.offerCount ??= 0; c.sacked ??= 0;
     if (!c.stints.length) c.stints.push(startStint(g, true));
     fixStartStint(g, c);
     return c;
   }
   const own = g.managedClubId;
-  const rep = clamp(jobLevel(g, own) + (BG_BONUS[g.manager?.background] ?? 0) - (isCareerMode(g) ? 3 : 0), 20, 92);
+  // Ruf ist passiv (Wunsch Pascal 12.12.2026): Start nach der Größe des Vereins, der Werdegang gibt Fähigkeitspunkte statt Ruf.
+  const rep = clamp(jobLevel(g, own) - (isCareerMode(g) ? 3 : 0), 20, 92);
   const first = startStint(g, true);
   backfillStint(g, first);
-  g.career = { v: 1, rep, stints: [first], offers: [], declined: {}, offerCount: 0, sacked: 0, log: [], mode: 2 };
-  return g.career;
+  personOf(g).career = { v: 1, rep, stints: [first], offers: [], declined: {}, offerCount: 0, sacked: 0, log: [], mode: 2 };
+  return personOf(g).career;
 }
 
 /** Station beim aktuellen Verein beginnen. */
@@ -226,7 +226,7 @@ export function startStint(g: Game, initial = false): CareerStint {
   const recFrom = initial && startYear > 1975 ? g.season : undefined;
   return {
     clubId: id, clubName: clubNameOf(g, id), from, tier: playerTier(g), seasons: [],
-    wage: managerWageFor(jobLevel(g, id), g.career?.rep ?? jobLevel(g, id)), recFrom,
+    wage: managerWageFor(jobLevel(g, id), personOf(g).career?.rep ?? jobLevel(g, id)), recFrom,
     // Bilanz alter Spielstände erst ab der laufenden Saison (frühere Spielpläne sind nicht gespeichert).
     rec: recFrom ? { w: 0, d: 0, l: 0, upTo: `${startYear}-06-30` } : undefined,
   };

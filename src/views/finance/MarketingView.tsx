@@ -11,6 +11,8 @@ import { Game } from '../../game/state';
 import { DashBox, DashPage, KV, Kpi } from '../../ui/DashPage';
 import { fmtDM, fmtDMfull } from '../../ui/format';
 import { SignBoxes } from '../../ui/StepBoxes';
+import { clubMgmt } from '../../game/clubMgmt';
+import { t as tt } from '../../i18n';
 
 // =============================================================================
 // MARKETING — Werbe-Regler je Kanal, epochenabhängig (Block p11)
@@ -20,7 +22,7 @@ export function MarketingView({ g, onChange }: { g: Game; onChange: () => void }
   const curYear = yearOf(g.calendar.currentDate);
   const scale = economyScale(curYear);
   const mdScale = clubPriceScale(club, curYear); // Preis je Besucher (Stadionumsatz ÷ Zuschauer-Nachfrage, Liga-Ebene)
-  const budgets = g.marketing ?? (g.marketing = {});
+  const budgets = clubMgmt(g).marketing ?? (clubMgmt(g).marketing = {});
 
   const setUnits = (id: string, units: number) => {
     const area = MARKETING_BY_ID[id];
@@ -59,7 +61,7 @@ export function MarketingView({ g, onChange }: { g: Game; onChange: () => void }
 
   return (
     <DashPage>
-      <DashBox title="Werbekanäle" info="werbekanaele" icon="marketing" span={2} right={`${areas.length} verfügbar${future.length ? ` · nächster ab ${future[0].unlockYear}` : ''}`}>
+      <DashBox title="Werbekanäle" info="werbekanaele" icon="marketing" span={2} right={future.length ? tt('{0} verfügbar · nächster ab {1}', areas.length, future[0].unlockYear) : tt('{0} verfügbar', areas.length)}>
         {areas.map((a) => {
           const avail = marketingAvailable(a, curYear);
           const units = budgets[a.id] ?? 0;

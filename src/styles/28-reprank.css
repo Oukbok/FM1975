@@ -10,7 +10,7 @@
 .rkx-rep { display: inline-flex; align-items: center; gap: 10px; }
 .rkx-rep b { width: 26px; text-align: right; font-weight: 700; color: var(--text); flex: none; }
 .rkx-bar { flex: 1; height: 8px; border-radius: var(--r-s); background: var(--border-soft); overflow: hidden; }
-.rkx-bar i { display: block; height: 100%; border-radius: var(--r-s); background: var(--navy); }
+.rkx-bar i { display: block; height: 100%; border-radius: var(--r-s); background: var(--navy-mark); }
 .rkx-d { font-weight: 600; color: var(--text-3); }
 .rkx-d.up { color: var(--pos); }
 .rkx-d.down { color: var(--neg); }

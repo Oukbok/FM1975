@@ -1,7 +1,7 @@
 // =============================================================================
 // Gehalts-Bericht (Messung „Gehaltsstruktur über die Epochen“):
 //   WAGES=1 node scripts/sim.mjs 50       (je Saison + Zusammenfassung je Jahrzehnt)
-//   node scripts/run-ts.mjs tests/wage-probe.ts public/saves/test-50-jahre.txt
+//   node scripts/run-ts.mjs tests/wage-probe.ts public/saves/test-2020.txt
 // Gemessen (Jahresgehälter in der Anzeige-Währung des Jahres: DM bis 2001, € ab 2002):
 //   Liga = Spieler der voll simulierten Liga, Welt = alle Spieler mit Verein
 //   (volle Spieler mit Vertrag + Weltspieler mit Marktgehalt wie im Transfermarkt).

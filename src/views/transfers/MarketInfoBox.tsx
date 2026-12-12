@@ -8,6 +8,7 @@
 import { useMemo, useState } from 'react';
 import type { Game } from '../../game/state';
 import type { Player } from '../../types';
+import { tr } from '../../i18n';
 import { marketInfoFor, tileLabel, type DealButton, type InfoTile, type MarketInfoBox as Box, type ScoutPoint } from '../../game/marketInfoBox';
 import type { MarketInfo } from '../../game/marketView';
 import type { PoolRow } from '../../game/playerPool';
@@ -32,6 +33,7 @@ import { InfoTip } from '../../ui/InfoTip';
 import { clubObj } from './pool/poolParts';
 import { CharacterScale } from '../../components/player/CharacterScale';
 import type { CharacterLevel } from '../../game/characterView';
+import { personOf } from '../../game/person';
 
 /** Positionen als eckige Marken: volle Spieler wie PosBadge (bis zwei), sonst die Hauptposition. */
 function PosMarks({ p, pos }: { p?: Player; pos: string }) {
@@ -116,7 +118,7 @@ export function MarketInfoBox({ g, id, row, info, onChange }: { g: Game; id: str
   const [msg, setMsg] = useState<{ id: string; text: string } | null>(null);
   const [tick, setTick] = useState(0);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const b = useMemo(() => marketInfoFor(g, id, row, info), [g, id, row, info, tick, g.calendar.currentDate, g.scouting?.jobs.length, g.scouting?.queue?.length, (g.transferTalks ?? []).length]);
+  const b = useMemo(() => marketInfoFor(g, id, row, info), [g, id, row, info, tick, g.calendar.currentDate, personOf(g).scouting?.jobs.length, personOf(g).scouting?.queue?.length, (personOf(g).transferTalks ?? []).length]);
   if (!b) return <div className="mib mib-empty">Wähle links einen Spieler.</div>;
   const note = msg?.id === b.id ? msg.text : b.note;
   const refresh = () => { setTick((n) => n + 1); onChange(); };
@@ -176,7 +178,7 @@ export function MarketInfoBox({ g, id, row, info, onChange }: { g: Game; id: str
       </div>
       <div className="mib-row">
         <button type="button" className={`mib-small ${b.watched ? 'on' : ''}`} aria-pressed={b.watched} onClick={watch}
-          title={b.watched ? `Steht in deiner Beobachtungsliste „${b.watchList}“ (Transfermarkt › Beobachtung). Klick beendet die Beobachtung.` : 'In die Beobachtungsliste „Beobachtet“ setzen (Transfermarkt › Beobachtung).'}>
+          title={b.watched ? `Steht in deiner Beobachtungsliste „${b.watchList === 'Beobachtet' ? tr(b.watchList) : b.watchList}“ (Transfermarkt › Beobachtung). Klick beendet die Beobachtung.` : 'In die Beobachtungsliste „Beobachtet“ setzen (Transfermarkt › Beobachtung).'}>
           <Icon name="eyeMono" size={20} />{b.watched ? 'Wird beobachtet' : 'Beobachten'}
         </button>
         <button type="button" className={`mib-small ${scoutBusy ? 'on' : ''}`} aria-pressed={scoutBusy} disabled={scoutBusy} title={sc.tip} onClick={scout}>

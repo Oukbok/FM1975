@@ -1,12 +1,12 @@
 // Prüfungen der historischen Ligastruktur im Ausland (data/world/structure.ts):
-//  1. Struktur-Funktion: gerade Größen, Auf-/Abstieg ≥ 0, Aufsteiger − Absteiger = Größenänderung,
+//  1. Struktur-Funktion: Größen wie in echt (ungerade = Spielfrei), Auf-/Abstieg ≥ 0, Aufsteiger − Absteiger = Größenänderung,
 //     Stichproben gegen die Geschichte (England 1995/96 20, Italien 1988/89 18, Spanien 1995/96 22 …).
 //  2. Hintergrund-Welt 1975 + n Saisons mit Spieltag-Simulation: je Land und Saison Größe = Struktur,
-//     keine Doppelten (1./2. Liga/Unterbau), keine leeren Ligen, gerade Größen, Spieltage = 2 × (n − 1).
+//     keine Doppelten (1./2. Liga/Unterbau), keine leeren Ligen, Spieltage = 2 × (n − 1) bzw. 2 × n bei ungerader Größe (Spielfrei).
 //     Mehrere Staffeln der 2. Ebene (Frankreich, Portugal): jede Staffel eine eigene Liga in historischer Größe.
 //  2b. Deutschland im Hintergrund (Heimat Frankreich): Nord/Süd 1975–1980, eingleisig 1981, zwei Staffeln 1991/92.
 //  2c. Heimatland Aufteilen einer eingleisigen 2. Liga in drei Staffeln nach Zone (älterer Spielstand Portugal).
-//  4. Älterer Spielstand (Vorlage Test 10 Jahre): eingleisige 2. Ligen teilen sich zum nächsten Saisonwechsel auf.
+//  4. Älterer Spielstand (Vorlage Test 1990): eingleisige 2. Ligen teilen sich zum nächsten Saisonwechsel auf.
 //  3. Heimatland England 1994/95 → 1995/96 (22 → 20), Frankreich 1992/93 → 1993/94 (zwei Staffeln → eine),
 //     Frankreich 1985/86 → 1986/87 (zwei bleiben zwei), Portugal 1987/88 → 1988/89 (drei Staffeln), 1989/90 → 1990/91 (drei → eine).
 //   node scripts/run-ts.mjs tests/world-structure-checks.ts [saisons] [ohne-heimat]
@@ -29,15 +29,14 @@ for (const cc of CCS) {
   for (let y = 1975; y <= 2030; y++) {
     const s = worldStructureFor(cc, y), p = worldStructureFor(cc, y - 1);
     if (!s) continue;
-    check(s.t1 % 2 === 0 && s.t1 >= 4, `${cc} ${y}: 1. Liga ${s.t1}`);
-    check(s.t2 == null || s.t2 % 2 === 0, `${cc} ${y}: 2. Ebene ${s.t2}`);
+    check(s.t1 >= 4, `${cc} ${y}: 1. Liga ${s.t1}`);
     check(s.up >= 0 && s.down >= 0, `${cc} ${y}: Auf ${s.up} Ab ${s.down}`);
     if (p && s.src === 'data') check(s.up - s.down === s.t1 - p.t1, `${cc} ${y}: Auf−Ab ${s.up - s.down} ≠ ${s.t1 - p.t1}`);
   }
 }
 const SAMPLES: [string, number, number, number | null][] = [
   // Land, Saison, 1. Liga, 2. Ebene (gesamt) – Quellen: docs/research/foreign-league-structure.md
-  ['eng', 1986, 22, 22], ['eng', 1987, 20, 22], ['eng', 1988, 20, 24], ['eng', 1991, 22, 24], ['eng', 1995, 20, 24],
+  ['eng', 1986, 22, 22], ['eng', 1987, 21, 23], ['eng', 1988, 20, 24], ['eng', 1991, 22, 24], ['eng', 1995, 20, 24],
   ['ita', 1987, 16, 20], ['ita', 1988, 18, 20], ['ita', 2004, 20, 22],
   ['esp', 1986, 18, 18], ['esp', 1987, 20, 20], ['esp', 1995, 22, 20], ['esp', 1997, 20, 22],
   ['fra', 1992, 20, 36], ['fra', 1993, 20, 22], ['fra', 1997, 18, 22], ['fra', 2002, 20, 20], ['fra', 2023, 18, 20],
@@ -73,7 +72,6 @@ const verify = (y: number, when: string) => {
     const all = [...a, ...b, ...(c.pool ?? [])];
     check(new Set(all).size === all.length, `${c.name} ${y} ${when}: doppelte Vereine`);
     check(a.length >= 4, `${c.name} ${y} ${when}: 1. Liga leer/zu klein (${a.length})`);
-    check(a.length % 2 === 0 && b.length % 2 === 0, `${c.name} ${y} ${when}: ungerade ${a.length}/${b.length}`);
     check(all.every((id) => euro[id] && w.meta[id]), `${c.name} ${y} ${when}: unbekannter Verein`);
     const cc = COUNTRY_BY_KEY[c.name]?.cc;
     const s = cc ? worldStructureFor(cc, y) : null;
@@ -83,7 +81,7 @@ const verify = (y: number, when: string) => {
       // Mehrere Staffeln (engine/worldSecond.ts): jede Staffel eine Liga in historischer Größe.
       const gs = secondGroups(c);
       if (s.groups && b.length >= 8) check(gs.map((x) => x.length).join('/') === s.groups.join('/'), `${c.name} ${y} ${when}: Staffeln ${gs.map((x) => x.length).join('/')} statt ${s.groups.join('/')}`);
-      check(gs.every((x) => x.length >= 4 && x.length % 2 === 0), `${c.name} ${y} ${when}: Staffel leer/ungerade ${gs.map((x) => x.length).join('/')}`);
+      check(gs.every((x) => x.length >= 4), `${c.name} ${y} ${when}: Staffel leer ${gs.map((x) => x.length).join('/')}`);
       if (gs.length > 1) (multi[`${c.name}`] ??= []).push(`${y}:${gs.map((x) => x.length).join('+')}`);
     }
     if (y % 10 === 5 || y === 1975) (decade[c.name] ??= {})[y] = `${a.length}/${b.length}`;
@@ -94,7 +92,7 @@ for (let y = 1975; y < 1975 + seasons; y++) {
   const season = `${y}/${String((y + 1) % 100).padStart(2, '0')}`;
   const g: any = { world: w, euroClubs: euro, season, homeCountry: 'ger', calendar: { currentDate: `${y}-07-01` } };
   const live = ensureWorldLive(g)!;
-  for (const [k, d] of Object.entries(live.divs)) check(d.n === leanMatchdays(d.ids.length) && d.ids.length % 2 === 0, `${k} ${season}: ${d.ids.length} Vereine, ${d.n} Spieltage`);
+  for (const [k, d] of Object.entries(live.divs)) check(d.n === leanMatchdays(d.ids.length), `${k} ${season}: ${d.ids.length} Vereine, ${d.n} Spieltage`);
   const lr = worldLiveResults(g);
   advanceWorldSeason(w, euro, season, y + 1, y >= 1995 ? 3 : 2, undefined, () => false, lr.fixed);
   w.live = undefined;
@@ -190,7 +188,7 @@ if (!skipHome) {
     check(new Set(all).size === all.length, `${cc} ${y + 1}: doppelte Vereine`);
     check(all.every((id: string) => g.clubs[id] || g.simClubs[id]), `${cc} ${y + 1}: unbekannte Vereine`);
     check(!all.some((id: string) => id.startsWith('pool-')), `${cc} ${y + 1}: deutscher Amateurverein im Ausland`);
-    check(sz.every((d) => d.n >= 4 && d.n % 2 === 0), `${cc} ${y + 1}: leere/ungerade Staffel ${sz.map((d) => d.n)}`);
+    check(sz.every((d) => d.n >= 4), `${cc} ${y + 1}: leere Staffel ${sz.map((d) => d.n)}`);
     for (const d of [g.leagues.playerDivision, ...g.leagues.otherDivisions].filter((x: any) => x.tier < 100)) {
       const ids = d.id === g.leagues.playerDivision.id ? g.table.rows.map((r: any) => r.clubId) : d.clubIds;
       for (const id of ids) { const sc = g.simClubs[id]; if (sc) check(sc.tier === d.tier && sc.group === d.group, `${cc} ${y + 1}: ${id} Ebene/Staffel ${sc.tier}/${sc.group} statt ${d.tier}/${d.group}`); }
@@ -200,7 +198,7 @@ if (!skipHome) {
   }
   console.log(`3) Heimatland: ${fails - f1 ? fails - f1 + ' Fehler' : 'ok'}`);
 }
-// --- 4) Älterer Spielstand (Vorlage „Test 10 Jahre“, 1985/86, 2. Ligen im Hintergrund noch eingleisig):
+// --- 4) Älterer Spielstand (Vorlage „Test 1990“, 1985/86, 2. Ligen im Hintergrund noch eingleisig):
 //        läuft weiter, die Staffeln entstehen zum nächsten Saisonwechsel (Frankreich 2 × 18, Portugal 3 × 16).
 if (!skipHome) {
   const f4 = fails;
@@ -211,7 +209,7 @@ if (!skipHome) {
   const { HEADLESS_UI } = await import('../src/game/dayUi');
   const { findOwnMatchDue, quickSimOwnMatch } = await import('../src/game/ownMatch');
   const { startNextSeason } = await import('../src/game/season');
-  const raw = readFileSync('public/saves/test-10-jahre.txt', 'utf8');
+  const raw = readFileSync('public/saves/test-1990.txt', 'utf8');
   const g: any = JSON.parse(raw.startsWith('LZ1:') ? lz.decompressFromUTF16(raw.slice(4)) : raw).game;
   prepareLoadedGame(g); g.simAutoManage = true;
   const sizes = (k: string) => secondGroups(g.world.countries[k]).map((x: string[]) => x.length).join('+');

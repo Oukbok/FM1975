@@ -24,6 +24,7 @@
 // KI-Vereine werben nicht (ihre Erlöse sind pauschal kalibriert).
 // =============================================================================
 import { GOAL_CAP, MARKETING_AREAS, MARKETING_GOALS, marketingAvailable, marketingMonthlyBase, marketingPriceFactor, marketingTargets, type MarketingGoal } from '../data/marketing';
+import { forEachHuman } from './humanData';
 import { brandFromReputation, brandIndex, ensureBrand } from '../engine/clubEconomy';
 import type { ClubBrand } from '../types';
 import { economyScale, yearOf } from '../engine/economy';
@@ -32,6 +33,7 @@ import { setMarketingFx } from '../engine/honourEffects';
 import { titlesOf } from './clubRecords';
 import { goalOf } from './dressingRoomGame';
 import type { Game } from './state';
+import { clubMgmt } from './clubMgmt';
 
 export type MarketingFx = Record<MarketingGoal, number>;
 const ZERO = (): MarketingFx => ({ att: 0, members: 0, merch: 0, reg: 0, nat: 0, intl: 0 });
@@ -68,13 +70,14 @@ export function marketingPull(g: Game): MarketingPull {
 }
 
 export function marketingFxOf(g: Game): MarketingFx {
-  return { ...ZERO(), ...(g.marketingFx ?? {}) };
+  return { ...ZERO(), ...(clubMgmt(g).marketingFx ?? {}) };
 }
 
 /** Wirkungen an die Engine melden (täglich, beim Laden, beim Spielstart). */
 export function bindMarketing(g: Game): void {
-  const fx = marketingFxOf(g);
-  setMarketingFx(g.managedClubId, { demand: fx.att, members: fx.members, merch: fx.merch });
+  const byClub: Record<string, { demand: number; members: number; merch: number }> = {};
+  forEachHuman(g, () => { const fx = marketingFxOf(g); byClub[g.managedClubId] = { demand: fx.att, members: fx.members, merch: fx.merch }; });
+  setMarketingFx(byClub);
 }
 
 /** Erlöse, auf die Werbung wirkt (Spieltag, Mitglieder, Fanartikel) in der letzten abgeschlossenen Saison. */
@@ -107,7 +110,7 @@ export function marketingPrice(g: Game): number {
 }
 
 /** Monatskosten der Regler (nominal): Stammdaten × Preisfaktor (Epoche, Vereinsgröße) × Preisniveau des Jahres. */
-export function marketingCostMonth(g: Game, budgets: Record<string, number> = g.marketing ?? {}): number {
+export function marketingCostMonth(g: Game, budgets: Record<string, number> = clubMgmt(g).marketing ?? {}): number {
   const year = yearOf(g.calendar.currentDate);
   return Math.round(marketingMonthlyBase(budgets) * marketingPrice(g) * economyScale(year));
 }
@@ -117,13 +120,13 @@ export function marketingMonthly(g: Game, today: string): void {
   const club = g.clubs[g.managedClubId];
   if (!club) return;
   const year = yearOf(today);
-  const mkt = g.marketing ?? {};
+  const mkt = clubMgmt(g).marketing ?? {};
   const cost = marketingCostMonth(g, mkt);
   if (cost > 0) book(club.finances, today, -cost, 'other', 'Marketing & Werbung (Monat)', true);
   const target = marketingTargets(mkt, year, marketingPull(g).factor);
   const fx = marketingFxOf(g);
   const b = ensureBrand(club);
-  const applied = { ...(g.marketingBrand ?? {}) } as Partial<Record<MarketingGoal, number>>;
+  const applied = { ...(clubMgmt(g).marketingBrand ?? {}) } as Partial<Record<MarketingGoal, number>>;
   for (const k of MARKETING_GOALS) {
     const bk = BRAND_KEY[k];
     const d = target[k] - fx[k];
@@ -137,8 +140,8 @@ export function marketingMonthly(g: Game, today: string): void {
       b[bk] = next;
     }
   }
-  g.marketingFx = fx;
-  g.marketingBrand = applied;
+  clubMgmt(g).marketingFx = fx;
+  clubMgmt(g).marketingBrand = applied;
   bindMarketing(g);
 }
 
@@ -176,7 +179,7 @@ function annual(g: Game, pick: (i: Game['clubs'][string]['finances']['income']) 
   return last ? Math.max(pick(last.income), frac > 0.5 ? run : 0) : run;
 }
 
-export function marketingView(g: Game, budgets: Record<string, number> = g.marketing ?? {}): MarketingView {
+export function marketingView(g: Game, budgets: Record<string, number> = clubMgmt(g).marketing ?? {}): MarketingView {
   const v = viewOf(g, budgets);
   // Wo liegt der einträglichste Einsatz? Vergleich mit „überall eine Stufe weniger/mehr“.
   const year = yearOf(g.calendar.currentDate);
@@ -206,7 +209,7 @@ function viewOf(g: Game, budgets: Record<string, number>): Omit<MarketingView, '
   // Marke: Sponsoring/Vermarktung/Fanartikel folgen dem Markenindex im Verhältnis zum Ruf-Niveau (^0,8).
   const anchor = brandFromReputation(club.reputation ?? 50), b = ensureBrand(club);
   const baseIdx = Math.max(10, brandIndex(anchor, year));
-  const ap = g.marketingBrand ?? {};
+  const ap = clubMgmt(g).marketingBrand ?? {};
   const without: ClubBrand = { regional: b.regional - (ap.reg ?? 0), national: b.national - (ap.nat ?? 0), international: b.international - (ap.intl ?? 0) };
   const withT: ClubBrand = { regional: Math.min(100, without.regional + target.reg), national: Math.min(100, without.national + target.nat), international: Math.min(100, without.international + target.intl) };
   const mult = (x: ClubBrand) => Math.pow(Math.max(0.6, Math.min(1.9, brandIndex(x, year) / baseIdx)), 0.8);

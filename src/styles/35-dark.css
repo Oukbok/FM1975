@@ -1,0 +1,143 @@
+/* =============================================================================
+   DARK MODE „NACHTHOLZ“ (Wahl Pascal 12.12.2026, Mockup A in dark-mode-mockups/)
+   -----------------------------------------------------------------------------
+   Wählbar unter Einstellungen › Anzeige › Darstellung (ui/theme.ts setzt
+   `data-theme="dark"` an <html>); Standard bleibt Hell. Dieselbe Tischplatte wie
+   im hellen Look, nur „Licht aus“: das gewählte Holz stark abgedunkelt, Boxen
+   Graphit, Köpfe Navy, gewählte Zeilen/eigener Verein aufgehelltes Navy.
+   Nur Tokens + wenige Bild-Anpassungen; Navy bzw. Vereinsfarbe als Schrift/Linie
+   laufen über --navy-fg / --accent-fg (hell = --navy / --accent).
+   Papier-Gegenstände mit eigenem Bild (Kalender-Ringblock, Karriere-Mappe,
+   Aktenmappe bis 1979, Zeitungen) bleiben Papier, nur gedimmt.
+   Der Datensatz-Editor lädt diese Datei ebenfalls (editor/main.tsx).
+   ============================================================================= */
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  /* ---- Navy: Kopfleiste, Boxköpfe, Auswahl ---------------------------------- */
+  --navy: #1d2c47; --navy-2: #0f1a2c; --navy-hover: #26395a;
+  --navy-line: rgba(255, 255, 255, 0.12); --navy-ink: #f2f5f9; --navy-ink-2: rgba(242, 245, 249, 0.72);
+  --navy-fg: #a9bde0;                                   /* Navy als Schrift/Linie/Symbol auf Graphit */
+  --navy-mark: #8fa6cf;                                 /* Balken, Punkte, Marken */
+  --navy-on: #355286;                                   /* gewählte kleine Knöpfe/Reiter */
+  --tsym-from: oklch(0.80 0.11 232); --tsym-to: oklch(0.72 0.15 308); --tsym-frame: #55595f;   /* Taktik-Symbole je Stufe */
+  --accent-fg: var(--club-accent-dark, #e0646f);        /* Vereinsfarbe als Schrift: aufgehellt */
+  --dm-bar: #152238;                                    /* Kopfleiste/Bereichskopf */
+  --pick-on-bg: #355286; --pick-on-hover: #3e5e96;
+  --pick-on-ink: #ffffff; --pick-on-ink-2: rgba(255, 255, 255, 0.84); --pick-on-ink-3: rgba(255, 255, 255, 0.68);
+  --pick-on-pos: #8fe0b0; --pick-on-neg: #ffaab2;
+
+  /* ---- Tischplatte: gewähltes Holz, stark abgedunkelt ----------------------- */
+  --dm-wood-veil: linear-gradient(rgba(6, 5, 4, 0.62), rgba(6, 5, 4, 0.62));
+  --desk-base: #15100c;
+  --desk-paper: #25272b; --desk-paper-tint: #25272b; --desk-paper-wash: transparent;
+  --desk-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 10px 26px rgba(0, 0, 0, 0.55);
+  --desk-shadow-dark: var(--desk-shadow);
+  --akte-paper: none;
+
+  /* ---- Flächen & Text (Graphit) --------------------------------------------- */
+  --paper-page: #15100c; --paper-sheet: #2a2c30; --paper-card: #25272b;
+  --bg: #15100c; --bg-2: #2d3034;
+  --panel: #25272b; --panel-2: #2d3034; --panel-hover: #34373c; --elevated: #2f3236;
+  --text: #e9edf2; --text-2: #bcc4ce; --text-3: #949daa; --text-4: #6a737f; --text-hi: #ffffff;
+  --border: #43474e; --border-soft: #363a40; --border-strong: #5c626b;
+  --flag-edge: rgba(255, 255, 255, 0.28);
+  --ink-rgb: 225, 232, 242; --shade-rgb: 0, 0, 0; --bg-rgb: 21, 16, 12; --panel-rgb: 37, 39, 43;
+  --q-1: #f3f5f8; --q-2: #c3cad4; --q-3: #8d97a4; --q-4: #626b77;
+  --bar-track: rgba(255, 255, 255, 0.09); --bar-fill: #8a94a1; --bar-fill-hi: #c9d4e6;
+  --star-empty-line: #6a717c;
+  --icon-base: #dfe4ea; --icon-knock: #25272b;
+  --shadow: 0 2px 10px rgba(0, 0, 0, 0.45); --shadow-lg: 0 14px 40px rgba(0, 0, 0, 0.6);
+
+  /* ---- Signale, Positionen, Werte: heller, gedämpft ------------------------- */
+  --green: #5bbf8b; --yellow: #d7b45e; --orange: #e0955f; --red: #ea6f79; --gold: #d9b26a;
+  --red-rgb: 234, 111, 121; --green-rgb: 91, 191, 139; --yellow-rgb: 215, 180, 94;
+  --ev-info: #79a4e8;
+  --pos-gk: #a98be0; --pos-def: #63b874; --pos-mid: #6f9de6; --pos-att: #e27b76;
+  --pos-key: #6f9de6; --pos-key-2: #42679f;
+  --attr-core: #5fd394; --attr-use: #9fc7ad;          /* Schlüsselattribut kräftig, wichtig blasser */
+  --fam-1: #3fae73; --fam-2: #2e8058; --fam-3: #2c4d3c;
+  --cal-liga: #9aa3ae; --cal-cup: #d9b26a; --cal-euro: #79a4e8; --cal-winter: #5fb3a6; --cal-info: #6a737f;
+  --rl-me-bg: rgba(var(--accent-rgb), 0.18); --rl-hover: rgba(255, 255, 255, 0.05); --row-zebra: rgba(255, 255, 255, 0.03);
+  --today-bg: #355286; --today-text: #ffffff;
+  --cal-tile: #355286; --cal-tile-past: #4a515b; --cal-crest-bg: #e9edf2;
+  --primary-run: #3a3f47; --primary-run-ink: #e9edf2;
+
+  /* ---- Knöpfe & Wahl-Elemente ------------------------------------------------ */
+  --btn-bg: #2d3034; --btn-bg-hover: #34373c; --btn-bg-press: #25272b;
+  --btn-border: #5c626b; --btn-border-hover: #aebfdc;
+  --btn-text: #e3e7ec; --btn-text-hover: #ffffff;
+  --btn-on-bg: #355286; --btn-on-border: #9fb5dc; --btn-on-text: #ffffff; --btn-on-shadow: none;
+  --opt-ring: rgba(190, 205, 230, 0.55); --opt-on: #9fb5dc; --opt-fill: #2f3236; --opt-tick: #10141a;
+  --btn-off-text: var(--text-3);
+  --seg-bg: rgba(255, 255, 255, 0.05);
+  --sel-bg: rgba(var(--accent-rgb), 0.22); --sel-text: #ffffff;
+  --focus-ring: rgba(190, 205, 230, 0.8);
+  --pop-bg: #2f3236; --pop-border: #5c626b; --pop-hover: rgba(255, 255, 255, 0.07);
+
+  /* ---- Newscenter-Geräte: dunkler Bildschirm (1980 grünliche Röhre) ---------- */
+  --nc-screen: #17191c; --nc-screen-line: rgba(255, 255, 255, 0.12);
+  --nc-screen-1980: #0f1913; --nc-ink-1980: #d3ecd9; --nc-ink2-1980: #a3c8ae; --nc-ink3-1980: #73977e;
+  --nc-screen-1990: #17191c; --nc-ink-1990: #e6e9ec; --nc-ink2-1990: #b7bdc4; --nc-ink3-1990: #868d96;
+  --nc-screen-2000: #121823; --nc-ink-2000: #e3e9f2; --nc-ink2-2000: #b2bccb; --nc-ink3-2000: #7f8a9b;
+  --nc-screen-2010: #15171a; --nc-screen-2020: #131416;
+  --map-sea: #1c2a36; --map-land: #2b2e33; --map-coast: #56636e; --map-border: #59606a;
+  --board-free-text-wood: #e9edf2;
+
+  /* ---- Datensatz-Editor (editor/styles/theme.css) ---------------------------- */
+  --ed-desk: #15100c; --ed-topline: #0f1a2c; --ed-paper: #25272b; --ed-paper-2: #2d3034; --ed-line: #363a40;
+  --ed-focus-soft: rgba(159, 181, 220, 0.25); --ed-tag-bg: rgba(255, 255, 255, 0.07); --ed-warn-soft: rgba(215, 180, 94, 0.14);
+  --ed-box-shadow: 0 1px 2px rgba(0, 0, 0, 0.6), 0 8px 22px rgba(0, 0, 0, 0.5); --ed-pop-shadow: 0 10px 30px rgba(0, 0, 0, 0.6);
+}
+
+/* ---- Seitengrund, Kopfleiste, Footer --------------------------------------------- */
+:root[data-theme="dark"] body { background: var(--desk-base); }
+:root[data-theme="dark"] :is(.app-shell, .shell-zentrale)::before {
+  background: var(--dm-wood-veil), var(--desk-wood) center / cover no-repeat, var(--desk-base) !important;
+  filter: none !important; opacity: 1 !important;
+}
+:root[data-theme="dark"] :is(.hd-bar, .hd-bar--zentrale) { background: linear-gradient(180deg, var(--dm-bar) 0%, var(--navy-2) 100%); }
+:root[data-theme="dark"] .top-nav { background: var(--dm-bar); border-bottom-color: rgba(255, 255, 255, 0.06); }
+:root[data-theme="dark"] .dashx-foot { background: var(--navy-2); }
+:root[data-theme="dark"] :is(.tn-sub-item.active, .tn-sub-item.active:hover) { color: #ffffff; background: var(--pick-on-bg); }
+
+/* ---- Newscenter: feste Linien des Papiers hell, Gerät gedimmt ---------------------- */
+:root[data-theme="dark"] .dz-ntable td { border-bottom-color: rgba(255, 255, 255, 0.07); }
+:root[data-theme="dark"] .dz-ntable tr.grp-start td { border-top-color: rgba(255, 255, 255, 0.2); }
+:root[data-theme="dark"] :is(.dz-rmeta, .dz-rfoot, .dz-rdecide, .dz-rfaces) { border-color: rgba(255, 255, 255, 0.14); }
+:root[data-theme="dark"] .dz-news[data-frame]::after { filter: brightness(0.5) saturate(0.8); }
+:root[data-theme="dark"] .dz-rphoto { filter: grayscale(1) contrast(1.05) brightness(0.8); }
+
+/* ---- Karte „Anreise“ (Nächstes Spiel): Ortsnamen hell mit dunklem Rand ---------------- */
+:root[data-theme="dark"] .pm-pin-label { fill: #f2f5f9; stroke: rgba(10, 14, 22, 0.85); }
+
+/* ---- Papier-Gegenstände mit eigenem Bild: bleiben Papier (helle Tokens), nur gedimmt --- */
+:root[data-theme="dark"] :is(.calx-ring, .bnd, .dz-news:not([data-frame]), .np-sheet) {
+  color-scheme: light;
+  filter: brightness(0.82);
+  --paper-page: #e8e6e1; --paper-sheet: #fbfaf7; --paper-card: #f6f5f1;
+  --bg: #ebe9e4; --bg-2: #e2dfd9;
+  --panel: #fcf8ee; --panel-2: #f3eee2; --panel-hover: #ede7d8; --elevated: #fffdf8;
+  --text: #151b26; --text-2: #374151; --text-3: #5d6570; --text-4: #8b9199; --text-hi: #0b1018;
+  --border: #cdc3ad; --border-soft: #e5ded0; --border-strong: #ada28a;
+  --ink-rgb: 20, 28, 40; --flag-edge: rgba(22, 30, 44, 0.42);
+  --q-1: #111827; --q-2: #374151; --q-3: #6b7280; --q-4: #a0a6ae;
+  --bar-track: rgba(20, 28, 40, 0.10); --bar-fill: #7b8490; --bar-fill-hi: #1b2a44;
+  --navy: #1b2a44; --navy-fg: #1b2a44; --navy-mark: #1b2a44; --navy-on: #1b2a44; --accent-fg: var(--accent);
+  --icon-base: #1f2733; --icon-knock: #f6f5f1;
+  --green: #23824f; --yellow: #a7790f; --orange: #b85f24; --red: #c0392b;
+  --rl-hover: rgba(20, 28, 40, 0.045); --row-zebra: rgba(20, 28, 40, 0.03);
+  --btn-bg: #fbfaf7; --btn-bg-hover: #ffffff; --btn-bg-press: #ebe8e2;
+  --btn-border: #bfb9ad; --btn-border-hover: #1b2a44; --btn-text: #1f2733; --btn-text-hover: #0b1018;
+  --btn-on-bg: #ffffff; --btn-on-border: #1b2a44; --btn-on-text: #1b2a44; --btn-on-shadow: inset 0 0 0 1px #1b2a44;
+  --opt-ring: rgba(27, 42, 68, 0.45); --opt-on: #1b2a44; --opt-fill: #ffffff; --opt-tick: #ffffff;
+  --opt-text: #374151; --opt-text-on: #151b26;
+  --seg-bg: rgba(20, 28, 40, 0.06);
+  --today-bg: #1b2a44; --cal-tile: #1b2a44; --cal-tile-past: #6b7380; --cal-crest-bg: #ffffff;
+  --sheet-bg: #f5ecdd;
+}
+/* Ringblock behält seinen Schatten auf dem Holz */
+:root[data-theme="dark"] .calx-ring { filter: brightness(0.82) var(--desk-drop); }
+
+/* ---- Fotos nicht grell ------------------------------------------------------------- */
+:root[data-theme="dark"] :is(.pm-about img, .dz-rphoto, .bf2-photo img) { filter: brightness(0.88); }

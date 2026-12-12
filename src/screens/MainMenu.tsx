@@ -1,4 +1,5 @@
 import { AppSettings, SaveMeta, listSaves, storageAvailable } from '../engine/save';
+import { tr } from '../i18n';
 import { desktopApi } from '../engine/saveStore';
 import { versionLabel } from '../engine/appVersion';
 import { NewGameOptions } from '../types';
@@ -33,7 +34,7 @@ const LAMPS: [number, number, number][] = [
   [89.3, 16.2, 1.3], [90.8, 16.2, 1.3], [92.6, 16.2, 1.3], [94, 16.2, 1.3],
   [0.6, 35, 0.8], [7.6, 35, 0.8], [17.2, 35, 0.8],
 ];
-export type MenuView = 'main' | 'new' | 'load' | 'settings' | 'editor' | 'achievements';
+export type MenuView = 'main' | 'new' | 'multi' | 'load' | 'settings' | 'editor' | 'achievements';
 
 export function MainMenu({ settings, onNewGame, onLoad, onUpdateSettings }: {
   settings: AppSettings;
@@ -49,11 +50,12 @@ export function MainMenu({ settings, onNewGame, onLoad, onUpdateSettings }: {
   const [busy, run] = useBusy();
 
   // Neues Spiel: eigener Vollbild-Assistent statt schmaler Menüspalte.
-  if (view === 'new') {
+  // Multiplayer (Hot Seat, game/hotseat.ts): derselbe Assistent mit Mitspielern.
+  if (view === 'new' || view === 'multi') {
     return (
       <div className="menu-bg ng-host">
         <Suspense fallback={loading}>
-          <NewGameScreen defaults={settings} onBack={() => setView('main')} onStart={onNewGame} onSettings={onUpdateSettings} />
+          <NewGameScreen key={view} multi={view === 'multi'} defaults={settings} onBack={() => setView('main')} onStart={onNewGame} onSettings={onUpdateSettings} />
         </Suspense>
       </div>
     );
@@ -66,7 +68,7 @@ export function MainMenu({ settings, onNewGame, onLoad, onUpdateSettings }: {
     // "Spiel verlassen": Tab/Fenster schließen; sonst Hinweis.
     window.open('', '_self');
     window.close();
-    setTimeout(() => alert('Du kannst den Tab jetzt schließen. Dein Fortschritt ist gespeichert, sofern du gespeichert hast.'), 50);
+    setTimeout(() => alert(tr('Du kannst den Tab jetzt schließen. Dein Fortschritt ist gespeichert, sofern du gespeichert hast.')), 50);
   };
 
   return (
@@ -90,6 +92,7 @@ export function MainMenu({ settings, onNewGame, onLoad, onUpdateSettings }: {
         <img className="st-brand" src="assets/start/pitchside-logo.webp" alt="Pitchside Legacy" draggable={false} />
         <nav className="st-menu" aria-label="Hauptmenü">
           <button className="st-btn" data-tone="new" onClick={() => setView('new')}>Neues Spiel</button>
+          <button className="st-btn" data-tone="multi" onClick={() => setView('multi')}>Multiplayer</button>
           <button className="st-btn" data-tone="load" onClick={() => { refreshSaves(); setView('load'); }}>
 Spiel laden</button>
           <button className="st-btn" data-tone="settings" onClick={() => setView('settings')}>Einstellungen</button>

@@ -1,5 +1,5 @@
 // Oberflächen-Stichprobe der Starspieler (Teil von npm run test:legends):
-//  - Assistent: Schalter „Starspieler“ vorhanden und an (Screenshot).
+//  - Assistent: Starspieler-Menge (alle/die meisten/manche/keine), Standard „Alle“ (Screenshot).
 //  - Spielstand mit einer Profi- und einer Jugend-Legende im eigenen Verein (tests/legends-prep.ts):
 //    Profil (alle Reiter), Kader-Übersicht, Jugend – verdeckte Werte nie als Zahl, kein Hinweis „Legende“.
 //   node tests/legends-ui.mjs [ordner]   (VIEW=1366x768; baut dist/ nicht selbst – vorher npm run build)
@@ -53,10 +53,23 @@ for (const view of (process.env.VIEW ? [process.env.VIEW] : ['1920x1080', '1366x
     await page.click('.ng-foot button:has-text("Weiter")');
     await page.fill('.ng-field input[placeholder*="Max"]', 'Test');
     await page.fill('.ng-field input[placeholder*="Mustermann"]', 'Tester');
-    for (const sel of ['.ng-rcards', '.ng-clist', '.ng-clubstep', '.ng-options']) { await page.click('.ng-foot button:has-text("Weiter")'); await page.waitForSelector(sel); }
-    const t = page.locator('.ng-toggle:has-text("Starspieler")');
-    if (!await t.count()) errors.push(`${tag}: Schalter fehlt im Assistenten`);
-    else if (await t.getAttribute('aria-checked') !== 'true') errors.push(`${tag}: Schalter nicht standardmäßig an`);
+    for (const sel of ['.ng-skillstep', '.ng-rcards', '.ng-clist', '.ng-clubstep', '.ng-options']) { await page.click('.ng-foot button:has-text("Weiter")'); await page.waitForSelector(sel); }
+    // Starspieler-Menge (game/starAmount.ts): vier Kacheln, Standard „Alle“, Wahl wechselt Navy-Zustand und Text.
+    const t = page.locator('.ng-stars [data-stars]');
+    if (await t.count() !== 4) errors.push(`${tag}: Starspieler-Auswahl fehlt im Assistenten (${await t.count()} Kacheln)`);
+    else if (await page.locator('.ng-stars [data-stars="all"]').getAttribute('aria-checked') !== 'true') errors.push(`${tag}: „Alle“ nicht Standard`);
+    else {
+      const before = await page.locator('.ng-starnote').innerText();
+      const box = await page.locator('.ng-options').boundingBox();
+      await page.click('.ng-stars [data-stars="some"]');
+      if (await page.locator('.ng-stars [data-stars="some"]').getAttribute('aria-checked') !== 'true') errors.push(`${tag}: Wahl „Manche“ greift nicht`);
+      if (await page.locator('.ng-starnote').innerText() === before) errors.push(`${tag}: Erklärung wechselt nicht`);
+      const box2 = await page.locator('.ng-options').boundingBox();
+      if (box && box2 && Math.abs(box.height - box2.height) > 1) errors.push(`${tag}: Feinschliff wächst beim Umschalten`);
+      await page.waitForTimeout(400);
+      await page.screenshot({ path: `${outDir}/${tag}_assistent_manche.png` });
+      await page.click('.ng-stars [data-stars="all"]');
+    }
     await page.screenshot({ path: `${outDir}/${tag}_assistent.png` });
   } catch (e) { errors.push(`${tag} Assistent: ${e.message.split('\n')[0]}`); }
 

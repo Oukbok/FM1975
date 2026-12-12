@@ -26,11 +26,13 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { recordTransfer } from '../engine/history';
 import { seededRng } from './legendFactory';
 import { sellAbroad } from './aiOffers';
-import { defectStar, legendIds } from './legendsGame';
+import { defectStar, defOfKey, legendIds } from './legendsGame';
 import { legendById } from '../data/legends';
 import { ORIGINS } from '../data/origins';
 import { nameAndFace } from '../data/ethnicity';
 import { ageOn, legendStrengthAt } from './legendFactory';
+import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 const MONTHS = ['10', '11', '03', '04', '09'];
 
@@ -82,7 +84,7 @@ function ddrCands(g: Game, year: number): Cand[] {
   const out: Cand[] = [];
   if (g.ddrHome) {
     for (const c of Object.values(g.clubs)) {
-      if (c.id === g.managedClubId || c.guest || !isDdrClub(g, c.id)) continue;
+      if (isHumanClub(g, c.id) || c.guest || !isDdrClub(g, c.id)) continue;
       for (const id of c.playerIds) { const p = g.players[id]; if (p && p.overall >= 72 && p.age >= 19 && p.age <= 30 && !p.loan) out.push({ id, ov: p.overall, name: p.fullName, land: 'DDR', club: c.name, kind: 'full', w: 1 }); }
     }
     return out;
@@ -98,7 +100,7 @@ function ddrCands(g: Game, year: number): Cand[] {
   // überwacht und privilegiert) oder ein guter Spieler eines Oberligisten, der im Westen neu auftaucht.
   const date = `${year}-12-31`;
   for (const [key, v] of Object.entries(g.legends2?.on ? g.legends2.done : {})) {
-    const def = v === '~' ? legendById(key) : undefined;
+    const def = v === '~' ? (legendById(key) ?? (key.startsWith('r_') ? defOfKey(g, key) : undefined)) : undefined;
     if (!def || def.country !== 'DDR') continue;
     const age = ageOn(def.birth, date);
     if (age < 19 || age > 30 || legendStrengthAt(def, age, 0.5) < 74) continue;
@@ -125,7 +127,7 @@ function destsFor(g: Game, year: number, from: string): Dest[] {
     .map((c) => ({ id: c.id, name: c.name, land: c.country, s: c.strength, full: false }));
   if (EAST_OPEN[home] == null && (!ddr || home === 'Deutschland')) {
     for (const c of Object.values(g.clubs)) {
-      if (!isLeagueClub(c) || c.guest || c.id === g.managedClubId || c.playerIds.length < 11) continue;
+      if (!isLeagueClub(c) || c.guest || isHumanClub(g, c.id) || c.playerIds.length < 11) continue;
       const ovs = c.playerIds.map((id) => g.players[id]?.overall ?? 0).sort((a, b) => b - a).slice(0, 14);
       dests.push({ id: c.id, name: c.name, land: home, s: ovs.reduce((a, b) => a + b, 0) / ovs.length + 2, full: true });
     }
@@ -170,7 +172,7 @@ function flee(g: Game, f: Cand, year: number, today: string, r: () => number): v
     }
   }
   const landName = f.land === 'DDR' ? 'der DDR' : countryName(f.land);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'general', from: 'Sportpresse', relatedId,
     subject: `Flucht in den Westen: ${name} setzt sich ab`,
     shortText: `Der Spieler von ${club} kehrt von einer Auslandsreise nicht zurück und schließt sich ${toName} an.`,

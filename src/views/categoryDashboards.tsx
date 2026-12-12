@@ -21,6 +21,7 @@ import { bestEleven } from '../game/knownMoney';
 import { EstAvg, EstValue } from '../components/EstValue';
 import { ovSpan, shownPlayer } from '../game/knowledge';
 import { LevelBoxes } from '../ui/StepBoxes';
+import { clubMgmt } from '../game/clubMgmt';
 
 // =============================================================================
 // KATEGORIE-ÜBERSICHTEN (Verein; Spieltag nur noch als Altbestand)
@@ -29,7 +30,7 @@ import { LevelBoxes } from '../ui/StepBoxes';
 // eigene Übersicht mehr (Wunsch Pascal), ihr Hauptpunkt öffnet die erste Unterseite.
 // =============================================================================
 export const TAC_STYLE_DE: Record<string, string> = {
-  defensive: 'Defensiv', balanced: 'Ausgewogen', attacking: 'Offensiv', counter: 'Konter',
+  defensive: 'Defensiv', balanced: 'Ausgewogen', attacking: 'Offensiv', counter: 'Konter', veryAttacking: 'Sehr offensiv',
 };
 
 // --- SPIELTAG ---------------------------------------------------------------
@@ -134,8 +135,8 @@ export function VereinDashboard({ g, onGoto, onChange, onOpenKits }: { g: Game; 
   const myClub = g.clubs[g.managedClubId];
   const infra = myClub.infrastructure as unknown as Record<string, number>;
   const year = yearOf(g.calendar.currentDate);
-  const staff = (g.hiredStaff ?? []).map((id) => STAFF_BY_ID[id]).filter(Boolean);
-  const staffCost = staffMonthlyTotal(g.hiredStaff ?? [], economyScale(year));
+  const staff = (clubMgmt(g).hiredStaff ?? []).map((id) => STAFF_BY_ID[id]).filter(Boolean);
+  const staffCost = staffMonthlyTotal(clubMgmt(g).hiredStaff ?? [], economyScale(year));
   const facs = FACILITIES.filter((f) => facilityAvailable(f, year));
   const homeGames = g.fixtures.filter((m) => m.homeClubId === myClub.id && m.result).slice(-6);
   const avgAtt = homeGames.length ? Math.round(avg(homeGames.map((m) => m.result!.attendance))) : 0;

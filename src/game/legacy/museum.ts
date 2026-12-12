@@ -21,6 +21,7 @@ import { awardsState } from '../seasonAwardsGame';
 import { compClubName } from '../competitionView';
 import { makeMessage, pushMessage } from '../../engine/messages';
 import { seasonLabel } from '../../engine/calendar';
+import { personOf } from '../person';
 
 export type ExhibitKind = 'ball' | 'trikot' | 'pokal' | 'schal' | 'karte' | 'plakette' | 'wimpel';
 
@@ -49,7 +50,7 @@ function add(g: Game, club: Club, x: Exhibit, notify = true): boolean {
   if (m.items.some((e) => e.id === x.id)) return false;
   m.items.push(x);
   if (notify && club.id === g.managedClubId) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: x.y, category: 'milestone', from: 'Vereinschronist',
       subject: `Fürs Museum: ${x.t}`,
       shortText: 'Ein neues Erinnerungsstück für die Vitrine.',
@@ -68,12 +69,12 @@ const TITLE_PIECE: Partial<Record<TitleKind, [ExhibitKind, number, (s: string) =
   ec: ['trikot', 5, (s) => `Finaltrikot Meisterpokal ${s}`, 'Das verschwitzte Trikot des Kapitäns aus der Nacht des größten Triumphs.'],
   cwc: ['trikot', 4, (s) => `Finaltrikot Pokalsiegerpokal ${s}`, 'Das Trikot des Kapitäns aus dem gewonnenen Europapokal-Finale.'],
   uefa: ['trikot', 4, (s) => `Finaltrikot Europapokal ${s}`, 'Das Trikot des Kapitäns aus dem gewonnenen Europapokal-Finale.'],
-  weltpokal: ['pokal', 5, (s) => `Nachbildung Weltpokal ${s}`, 'Eine Nachbildung des Pokals, den der Verein als bestes Team der Welt gewann.'],
-  klubwm: ['pokal', 5, (s) => `Nachbildung Klub-Weltpokal ${s}`, 'Eine Nachbildung des Pokals, den der Verein als bestes Team der Welt gewann.'],
+  weltpokal: ['pokal', 5, (s) => `Nachbildung Transatlantik-Pokal ${s}`, 'Eine Nachbildung des Pokals, den der Verein als bestes Team der Welt gewann.'],
+  klubwm: ['pokal', 5, (s) => `Nachbildung Klub-Weltturnier-Pokal ${s}`, 'Eine Nachbildung des Pokals, den der Verein als bestes Team der Welt gewann.'],
   intercup: ['pokal', 4, (s) => `Nachbildung Kontinentalsieger-Pokal ${s}`, 'Eine Nachbildung des Pokals aus dem Duell der Kontinentalsieger.'],
-  super: ['wimpel', 2, (s) => `Wimpel Supercup ${s}`, 'Der Wimpel, den die Kapitäne vor dem Supercup tauschten.'],
-  ligapokal: ['wimpel', 2, (s) => `Wimpel Ligapokal ${s}`, 'Der Wimpel aus dem gewonnenen Ligapokal.'],
-  uefasuper: ['wimpel', 3, (s) => `Wimpel Europäischer Supercup ${s}`, 'Der Wimpel aus dem Europäischen Supercup.'],
+  super: ['wimpel', 2, (s) => `Wimpel Gipfelpokal ${s}`, 'Der Wimpel, den die Kapitäne vor dem Gipfelpokal tauschten.'],
+  ligapokal: ['wimpel', 2, (s) => `Wimpel Auftaktpokal ${s}`, 'Der Wimpel aus dem gewonnenen Auftaktpokal.'],
+  uefasuper: ['wimpel', 3, (s) => `Wimpel Europäischer Gipfelpokal ${s}`, 'Der Wimpel aus dem Europäischen Gipfelpokal.'],
   halle: ['wimpel', 1, (s) => `Hallenwimpel ${s}`, 'Ein Wimpel vom gewonnenen Hallenturnier.'],
   jugendA: ['wimpel', 1, (s) => `Wimpel A-Jugend-Meister ${s}`, 'Der Meisterwimpel der A-Jugend.'],
   jugendB: ['wimpel', 1, (s) => `Wimpel B-Jugend-Meister ${s}`, 'Der Meisterwimpel der B-Jugend.'],

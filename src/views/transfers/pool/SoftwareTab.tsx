@@ -14,6 +14,7 @@ import type { Game } from '../../../game/state';
 import { DashBox, DashPage, Empty, KV } from '../../../ui/DashPage';
 import Select from '../../../ui/Select';
 import { fmtPrice } from '../../../ui/format';
+import { personOf } from '../../../game/person';
 
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 const levelText = (n: number) => (n <= 1 ? '1. Liga' : `1.–${n}. Liga`);
@@ -32,7 +33,7 @@ export function SoftwareTab({ g, onChange }: { g: Game; onChange: () => void }) 
   const [msg, setMsg] = useState<string | null>(null);
   const [regionOf, setRegionOf] = useState<Record<string, ScoutRegion>>({});
   const today = g.calendar.currentDate, year = yearOf(today);
-  const s = g.scouting;
+  const s = personOf(g).scouting;
   const items = softProfile(g);
   const done = (err: string | null, ok: string) => { setMsg(err ?? ok); setTick((t) => t + 1); onChange(); };
   const buys = s?.buys ?? [];

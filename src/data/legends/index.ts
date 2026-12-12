@@ -26,8 +26,19 @@ export const BUILTIN_LEGENDS: LegendDef[] = [...LEGENDS_A, ...LEGENDS_B, ...LEGE
   .map((d) => (SQUAD_PATCH[d.id] ? patchDef(d, SQUAD_PATCH[d.id]) : d))
   .concat(SQUAD_LEGENDS);
 
-/** Die im laufenden Spiel gültige Liste (wird beim Anwenden eines Datensatzes ersetzt). */
-export const LEGENDS: LegendDef[] = JSON.parse(JSON.stringify(BUILTIN_LEGENDS));
+/**
+ * Die im laufenden Spiel gültige Liste (wird beim Anwenden eines Datensatzes ersetzt). Bis dahin teilt sie
+ * die Einträge mit der eingebauten Liste (Leistung 12/2026: ≈ 27 000 Einträge nicht doppelt im Speicher);
+ * `applyDataset` legt eigene Kopien an, bevor etwas daran geändert wird.
+ */
+export const LEGENDS: LegendDef[] = BUILTIN_LEGENDS.slice();
+
+/** Ist die aktive Liste noch genau die eingebaute (gleiche Einträge, nichts angewendet)? */
+export function legendsArePristine(): boolean {
+  if (LEGENDS.length !== BUILTIN_LEGENDS.length) return false;
+  for (let i = 0; i < LEGENDS.length; i++) if (LEGENDS[i] !== BUILTIN_LEGENDS[i]) return false;
+  return true;
+}
 
 let byId: { n: number; first: LegendDef | undefined; last: LegendDef | undefined; m: Map<string, LegendDef> } | null = null;
 /**

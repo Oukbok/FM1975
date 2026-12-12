@@ -13,6 +13,7 @@ import { isChampionResult } from '../../data/continentalCups';
 import { seasonsOf, titlesOf, type TitleKind } from '../clubRecords';
 import type { Game } from '../state';
 import { ACHIEVEMENTS } from './list';
+import { personOf } from '../person';
 
 interface Tenure { clubId: string; from: string; to: string; tier: number }
 
@@ -22,7 +23,7 @@ const YOUTH: TitleKind[] = ['jugendA', 'jugendB', 'jugendPokal', 'jugendDdr', 'u
 /** Amtszeiten bei Vereinen (alte Stände ohne Karriere: eine Amtszeit ab Spielstart). */
 function tenures(g: Game): Tenure[] {
   const today = g.calendar.currentDate;
-  const st = g.career?.stints;
+  const st = personOf(g).career?.stints;
   if (st?.length) return st.map((s) => ({ clubId: s.clubId, from: s.from, to: s.to ?? today, tier: s.tier }));
   return g.managedClubId ? [{ clubId: g.managedClubId, from: `${g.startYear ?? 1975}-07-01`, to: today, tier: 1 }] : [];
 }
@@ -82,25 +83,25 @@ export function scanAchievements(g: Game): AchievementScan {
   const res = ownLeagueResults(g);
   let run = 0, best = 0;
   for (const r of res) { run = r.my >= r.ot ? run + 1 : 0; best = Math.max(best, run); }
-  const pastWins = (g.career?.stints ?? []).some((s) => (s.rec?.w ?? 0) > 0);
+  const pastWins = (personOf(g).career?.stints ?? []).some((s) => (s.rec?.w ?? 0) > 0);
   hit('ACH_FIRST_WIN', pastWins || res.some((r) => r.my > r.ot));
   hit('ACH_BIG_WIN', res.some((r) => r.my - r.ot >= 5));
   hit('ACH_UNBEATEN_15', best >= 15);
 
   // --- Saisons ---------------------------------------------------------------
-  const careerSeasons = (g.career?.stints ?? []).reduce((n, s) => n + s.seasons.length, 0);
+  const careerSeasons = (personOf(g).career?.stints ?? []).reduce((n, s) => n + s.seasons.length, 0);
   const played = Math.max(0, seasonStartYear(g.season) - (g.startYear ?? 1975));
   const seasons = Math.max(careerSeasons, played);
   hit('ACH_FIRST_SEASON', seasons >= 1);
   progress.ACH_SEASONS_10 = seasons; hit('ACH_SEASONS_10', seasons >= 10);
   progress.ACH_SEASONS_25 = seasons; hit('ACH_SEASONS_25', seasons >= 25);
   progress.ACH_SEASONS_50 = played; hit('ACH_SEASONS_50', played >= 50);
-  const cur = g.career?.stints?.length ? g.career.stints[g.career.stints.length - 1] : null;
-  const atClub = cur && cur.clubId === g.managedClubId ? cur.seasons.length : g.career?.stints?.length ? 0 : played;
+  const cur = personOf(g).career?.stints?.length ? personOf(g).career.stints[personOf(g).career.stints.length - 1] : null;
+  const atClub = cur && cur.clubId === g.managedClubId ? cur.seasons.length : personOf(g).career?.stints?.length ? 0 : played;
   progress.ACH_ONE_CLUB = atClub; hit('ACH_ONE_CLUB', atClub >= 15);
 
   // --- Aufstieg ----------------------------------------------------------------
-  let promoted = (g.career?.stints ?? []).some((s) => s.seasons.some((x) => x.titles?.includes('Aufstieg')));
+  let promoted = (personOf(g).career?.stints ?? []).some((s) => s.seasons.some((x) => x.titles?.includes('Aufstieg')));
   for (const t of ts) {
     const list = seasonsOf(g, t.clubId);
     for (let i = 1; i < list.length && !promoted; i++) {
@@ -129,7 +130,7 @@ export function scanAchievements(g: Game): AchievementScan {
   progress.ACH_TITLES_10 = major; hit('ACH_TITLES_10', major >= 10);
 
   // --- Nationalmannschaft, Generationen ----------------------------------------
-  const nj = g.nationalJob;
+  const nj = personOf(g).nationalJob;
   hit('ACH_NATIONAL_COACH', !!nj);
   const won = (nj?.history ?? []).filter((h) => h.what === 'tourn' && isChampionResult(h.result));
   hit('ACH_NATIONAL_TITLE', won.length > 0);
@@ -149,7 +150,7 @@ export function scanAchievements(g: Game): AchievementScan {
 
 /** Erste Amtszeit bei einem Verein des Ostens (Ebene ≥ 100 im Vereinsbuch in der ersten Saison). */
 function startedInEast(g: Game): boolean {
-  const first = g.career?.stints?.[0];
+  const first = personOf(g).career?.stints?.[0];
   if (!first) return false;
   const y = Number(first.from.slice(0, 4)) - (Number(first.from.slice(5, 7)) >= 7 ? 0 : 1);
   const s = seasonsOf(g, first.clubId).find((x) => seasonStartYear(x.season) === y);

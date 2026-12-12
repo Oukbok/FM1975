@@ -1,6 +1,6 @@
 /* Hallenfußball (views/stats/IndoorView.tsx) + Trainingslager (views/squad/TrainingCampView.tsx) */
 .dlist-row.win-sel { background: rgba(var(--accent-rgb), 0.08); }
-.dlist-row.win-me .grow, .dlist-row.win-me b { color: var(--accent); }
+.dlist-row.win-me .grow, .dlist-row.win-me b { color: var(--accent-fg); }
 .dlist-row.win-locked { opacity: 0.45; }
 
 /* Trainingslager: Ziel-Steckbrief, Unterkunfts-Vergleich, Abwägung (views/squad/TrainingCampView.tsx + campParts.tsx) */
@@ -18,7 +18,7 @@
 .camp-trade span { font-size: var(--fs-s); font-weight: 700; padding: 2px 8px; border-radius: var(--r-l); border: 1px solid var(--border); }
 .camp-trade .good { color: var(--green); }
 .camp-trade .bad { color: var(--orange); }
-.camp-oblig { font-size: var(--fs-m); color: var(--accent); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 10px; margin: 4px 0 6px; }
+.camp-oblig { font-size: var(--fs-m); color: var(--accent-fg); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 10px; margin: 4px 0 6px; }
 .dlist-row .grow.camp-wrap { white-space: normal; font-size: var(--fs-m); }
 .camp-table th.camp-cmp, .camp-table td.camp-cmp { border-left: 1px solid var(--border-soft); }
 .camp-table .camp-lsub.warn { color: var(--orange); }
@@ -37,7 +37,7 @@
 .camp-month b { font-size: var(--fs-xs); font-weight: 700; color: var(--text-3); }
 .camp-month.off { opacity: 0.45; }
 .camp-month.on i { background: var(--accent); }
-.camp-month.on b { color: var(--accent); }
+.camp-month.on b { color: var(--accent-fg); }
 
 /* Halle – Masters-Wertung (views/stats/indoor/MastersBox.tsx) */
 .mst-box .dbox-body { display: flex; flex-direction: column; overflow: hidden; }

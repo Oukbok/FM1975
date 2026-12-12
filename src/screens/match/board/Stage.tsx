@@ -19,6 +19,7 @@ import { rating } from '../../../engine/match/team';
 import { DangerMeter } from './DangerMeter';
 import { SHOUT_MINUTES, shoutLabel } from '../../../engine/match/shouts';
 import { stageColors } from './teamColors';
+import { personOf } from '../../../game/person';
 
 export function Stage({ g, sim, info, score, pens, clock, revealing, shownSeq, history, current }: {
   g: Game; sim: MatchSim; info: OwnMatchInfo; score: [number, number]; pens: [number, number] | null;
@@ -32,7 +33,7 @@ export function Stage({ g, sim, info, score, pens, clock, revealing, shownSeq, h
   };
   const rh = rank(H.id), ra = rank(A.id);
   const scorers = (s: Side) => history.filter((l) => l.scorer && l.side === s).reverse().map((l) => ({ key: l.id, label: `${l.scorer} ${l.minute}` }));
-  const coach = (s: Side) => (s === side ? g.manager?.name : sim.team(s).club.coach?.name) ?? '–';
+  const coach = (s: Side) => (s === side ? personOf(g).manager?.name : sim.team(s).club.coach?.name) ?? '–';
   const strength = (s: Side) => Math.round(onPitch(sim.team(s)).reduce((x, m) => x + rating(m), 0) / 11);
   const ht = sim.period >= 2 || sim.phase === 'halftime' ? sim.halftimeScore : null;
   const [label, sub] = splitLabel(info.label);

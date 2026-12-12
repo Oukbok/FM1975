@@ -1,14 +1,14 @@
 // Screenshots und Messwerte der wichtigsten Tabellen (Regel docs/research/table-rules.md).
 //   node tests/table-shots.mjs [ordner]            Screenshots nach <ordner>/<auflösung>/<nn-name>.png
 //   DIST=alter-build node tests/table-shots.mjs vorher   (für vorher/nachher, Montage: tests/table-montage.py)
-//   VIEWS=1280x800,1920x1080 SAVE=test-50-jahre ONLY=kader MEASURE=1 (Breiten je Tabelle auf die Konsole)
+//   VIEWS=1280x800,1920x1080 SAVE=test-2020 ONLY=kader MEASURE=1 (Breiten je Tabelle auf die Konsole)
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { serveDist, loadSave, closeAll } from './popup-probe.mjs';
 import { startNewGame } from './newgame-flow.mjs';
 
 const OUT = process.argv[2] || 'test-output/table-shots';
-const SAVE = process.env.SAVE || 'test-50-jahre';
+const SAVE = process.env.SAVE || 'test-2020';
 const VIEWS = (process.env.VIEWS || '1280x800').split(',').map((v) => { const [w, h] = v.split('x').map(Number); return { w, h, tag: v }; });
 const ONLY = process.env.ONLY ? new RegExp(process.env.ONLY, 'i') : null;
 const MEASURE = process.env.MEASURE === '1';

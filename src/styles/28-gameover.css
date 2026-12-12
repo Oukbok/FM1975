@@ -19,7 +19,7 @@
   border-radius: var(--radius); box-shadow: 0 40px 110px rgba(var(--shade-rgb), 0.45);
 }
 .go-head { display: grid; align-content: start; row-gap: 8px; border-bottom: 1px solid var(--border-soft); }
-.go-eyebrow { font-size: 20px; line-height: 26px; letter-spacing: 4px; text-transform: uppercase; color: var(--accent); font-weight: 700; }
+.go-eyebrow { font-size: 20px; line-height: 26px; letter-spacing: 4px; text-transform: uppercase; color: var(--accent-fg); font-weight: 700; }
 .go-title { margin: 0; font-family: var(--font-display); font-weight: 600; font-size: 84px; line-height: 100px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-hi); white-space: nowrap; }
 
 .go-story { display: grid; grid-template-columns: 210px minmax(0, 1fr); column-gap: 44px; align-items: center; min-height: 0; }

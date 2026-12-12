@@ -21,6 +21,7 @@ import { advisorFor, advisorOf, seasonGoals } from '../src/game/budgetView';
 import { offerContract } from '../src/game/contracts';
 import { startUpgrade, quoteUpgrade } from '../src/game/youthInvest';
 import { YOUTH_BLOCKS } from '../src/engine/youthAcademy';
+import { clubMgmt } from '../src/game/clubMgmt';
 
 let seed = 1975;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -39,7 +40,7 @@ const scale = economyScale(1975);
 
 // --- 1) Plan zu Spielbeginn -------------------------------------------------------------
 const p = planFor(g)!;
-ok(!!p && g.budget?.pending === g.season, `Plan ${p?.season} angelegt und zum Anzeigen vorgemerkt`);
+ok(!!p && clubMgmt(g).budget?.pending === g.season, `Plan ${p?.season} angelegt und zum Anzeigen vorgemerkt`);
 const rev = sumIncome(p.income);
 ok(rev > 2_500_000 && rev < 9_000_000, `Erwartete Einnahmen 1975/76 ${M(rev)} (Recherche Erstligist 2,5–9 Mio.)`);
 ok(p.income.tickets / rev > 0.45, `Spieltag ${Math.round(p.income.tickets / rev * 100)} % der Einnahmen (1975 Hauptsäule)`);
@@ -86,16 +87,16 @@ confirmBudget(g, { ...p.advice });
 
 // --- 3) Migration ---------------------------------------------------------------------------
 const old = JSON.parse(JSON.stringify(g)) as Game;
-delete old.budget;
+delete clubMgmt(old).budget;
 const wb = old.clubs[old.managedClubId].finances.wageBudget, tbo = old.clubs[old.managedClubId].finances.transferBudget;
 migrateBudget(old);
 const op = planFor(old);
-ok(!!op && !old.budget?.pending, 'Alter Spielstand: Plan angelegt, kein Popup');
+ok(!!op && !clubMgmt(old).budget?.pending, 'Alter Spielstand: Plan angelegt, kein Popup');
 ok(old.clubs[old.managedClubId].finances.wageBudget === wb && old.clubs[old.managedClubId].finances.transferBudget === tbo, 'Migration ändert keine Budgets');
 ok(wageLimitFactor(old) === 1.15, 'Alter Spielstand behält die Gehaltsgrenze 115 %, bis du bestätigst');
-const snap = JSON.stringify(old.budget);
+const snap = JSON.stringify(clubMgmt(old).budget);
 migrateBudget(old);
-ok(JSON.stringify(old.budget) === snap, 'Zweiter Aufruf ändert nichts (idempotent)');
+ok(JSON.stringify(clubMgmt(old).budget) === snap, 'Zweiter Aufruf ändert nichts (idempotent)');
 applyBudget(old, op!, op!.chosen);
 ok(Math.abs(old.clubs[old.managedClubId].finances.transferBudget - tbo) <= 1000, 'Übernommener Plan reproduziert das Transferbudget');
 

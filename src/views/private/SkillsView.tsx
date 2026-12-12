@@ -16,7 +16,7 @@ import {
 } from '../../game/managerSkills/skills';
 import { ensureMgrSkills, fittingPoints, spendPoint, type MgrSkillState } from '../../game/managerSkills/state';
 
-const AREA_DE: Record<MgrArea, string> = { training: 'Training', team: 'Mannschaft', business: 'Geschäft' };
+export const AREA_DE: Record<MgrArea, string> = { training: 'Training', team: 'Mannschaft', business: 'Geschäft' };
 const RANKS: PointRank[] = ['platinum', 'gold', 'silver', 'bronze', 'xp', 'start'];
 
 /** Höchste Stufe, die mit den vorhandenen Punkten erreichbar wäre (gestrichelte Kästchen). */
@@ -24,7 +24,7 @@ function reach(st: MgrSkillState, k: MgrSkill): number {
   return Math.min(MGR_MAX, st.lv[k] + fittingPoints(st, k));
 }
 
-function SkillRow({ st, k, onSpend }: { st: MgrSkillState; k: MgrSkill; onSpend: (k: MgrSkill) => void }) {
+export function SkillRow({ st, k, onSpend }: { st: MgrSkillState; k: MgrSkill; onSpend: (k: MgrSkill) => void }) {
   const lv = st.lv[k];
   const can = fittingPoints(st, k) > 0;
   return (

@@ -33,6 +33,8 @@ import type { Game } from './state';
 import { windowKeyOf } from './transferLog';
 import { refusesClub } from './transferRefusal';
 import { startTalk, talkBlocker, talkFor } from './transferTalks';
+import { simAiOnly } from './simHuman';
+import { personOf } from './person';
 
 export const AGENT_OFFER = 'agent_offer';
 const FROM_YEAR = 1988;
@@ -100,7 +102,7 @@ export function offerChance(g: Game, year: number, n: number): number {
 
 /** Täglich aus game/day.ts. */
 export function agentOffersDaily(g: Game, today: string): void {
-  if (!g.clubs[g.managedClubId] || (g as { simAutoManage?: boolean }).simAutoManage) return;
+  if (!g.clubs[g.managedClubId] || simAiOnly(g)) return;
   const year = yearOf(today);
   if (year < FROM_YEAR) return;
   if (today.slice(8, 10) === '01') healRelations(g, today);
@@ -149,7 +151,7 @@ function sendOffer(g: Game, c: Cand, today: string, phase: Exclude<Phase, null>)
   });
   msg.choices = [{ id: 'gespraech', label: 'Gespräch aufnehmen' }, { id: 'nein', label: 'Kein Interesse' }];
   msg.eventRef = { type: AGENT_OFFER, playerId: p.id, deadline: CalendarEngine.addDays(today, 7), defaultChoice: 'nein', data: { agent: a.id } };
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
 }
 
 CHOICE_HANDLERS[AGENT_OFFER] = (g, ref, choice) => {

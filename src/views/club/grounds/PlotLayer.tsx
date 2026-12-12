@@ -14,6 +14,7 @@ import { GROUNDS_BY_KEY } from '../../../data/groundsCatalog';
 import { ClubPlot, PLOT_KINDS, isOwned, plotsOf, siteOf } from '../../../engine/groundsPlots';
 import { Box, Fence, Flat, GableRoof, P, Tent, Tree, WindowsFront, pts, shade } from './isoKit';
 import { drawSiteBuilding } from './PlotBuildings';
+import { t as tt, tr } from '../../../i18n';
 
 export type PlotKey = `plot:${string}`;
 export const plotKey = (id: string): PlotKey => `plot:${id}`;
@@ -254,7 +255,7 @@ export function drawPlots(c: PlotCtx): ReactNode[] {
       const n = KIND_DRAW[p.kind](p, c);
       c.G(key, back, n.ground, label);
       c.G(key, front, n.top, label);
-      if (!c.active(key)) signs.push(tag(`ps${p.id}`, p, `${PLOT_KINDS[p.kind].name} · ${p.size} Parz.`, false, c.primary));
+      if (!c.active(key)) signs.push(tag(`ps${p.id}`, p, `${tr(PLOT_KINDS[p.kind].name)} · ${tt('{0} Parz.', p.size)}`, false, c.primary));
       continue;
     }
     const site = siteOf(c.gr, p.id);

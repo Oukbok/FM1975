@@ -1,0 +1,111 @@
+/* =============================================================================
+   Screens im Spiel-Look (Wahl Pascal 12.12.2026, Mockups unify-screens-mockups/):
+   - Neues Spiel: Variante 1 „Tischplatte“ – Holz wie die Spielseiten, Boxen glattes Elfenbein
+     mit Navy-Kopf, Kopf- und Fußleiste Navy, gewählte Karten Navy voll (wie 33-picked.css).
+   - Saisonauftakt-Animation: Variante 1 „Navy-Bühne“ – Bühne Dunkelblau statt Schwarz,
+     Fallblatt-Ziffern als Elfenbein-Kacheln.
+   - Auslosung: Variante 2 „Tischplatte“ – Holz (bzw. Bild --draw-desk-bg, docs/images/IMAGES.md),
+     Ziehungstafel als Papierbox mit Navy-Kopf, ohne gezeichnete Studiobühne.
+   Die hellen Tokens erben .ng-root/.dr-root von :root (aus der dunklen Liste in 31-dossier.css genommen).
+   ============================================================================= */
+
+/* ---- Neues Spiel ---------------------------------------------------------- */
+.ng-root {
+  --ng-accent: var(--navy); --ng-sel-bg: var(--pick-on-bg);
+  background: var(--desk-wood) center / cover no-repeat, var(--desk-base);
+}
+.ng-head {
+  background: var(--navy); border-bottom: 0;
+  --text: var(--navy-ink); --text-hi: var(--navy-ink); --text-2: var(--navy-ink-2); --text-3: var(--navy-ink-2); --text-4: var(--navy-ink-3);
+  --ink-rgb: var(--navy-ink-rgb);
+}
+.ng-brand-y { color: var(--navy-ink); }
+.ng-step { color: var(--navy-ink-3); }
+.ng-step.done { color: var(--navy-ink-2); }
+.ng-step.on, .ng-step.on .ng-step-no { color: var(--navy-ink); }
+.ng-step::after { background: var(--navy-line); }
+.ng-step.done::after { background: var(--navy-line-2); }
+.ng-step.on::after { background: var(--accent); height: 4px; }
+.ng-head > .ng-btn, .ng-foot > .ng-btn:not(.primary) { background: var(--navy-line); border-color: var(--navy-line-2); color: var(--navy-ink); }
+.ng-foot {
+  background: var(--navy); border-top: 0;
+  --text: var(--navy-ink); --text-2: var(--navy-ink-2); --text-3: var(--navy-ink-2); --ink-rgb: var(--navy-ink-rgb);
+}
+.ng-btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, var(--navy-ink)); }
+.ng-kicker, .ng-title p { color: var(--desk-ink-2); text-shadow: var(--desk-label-shadow); }
+.ng-title h1 { color: var(--desk-ink); text-shadow: var(--desk-label-shadow); }
+
+.ng-panel {
+  background: var(--paper-card); border: 1px solid var(--border); border-radius: var(--r-m);
+  box-shadow: var(--desk-shadow); backdrop-filter: none;
+}
+/* erster Titel einer Box = Navy-Kopf wie DashBox */
+.ng-panel > .ng-h:first-child, .ng-panel > .ng-h-row:first-child {
+  margin: calc(-1 * var(--ng-pad)) calc(-1 * var(--ng-pad)) 18px; padding: 0 var(--ng-pad); min-height: 50px; align-items: center;
+  background: var(--navy); border-radius: var(--r-m) var(--r-m) 0 0;
+  --text: var(--navy-ink); --text-hi: var(--navy-ink); --text-2: var(--navy-ink-2); --text-3: var(--navy-ink-2); --ink-rgb: var(--navy-ink-rgb);
+  --opt-text: var(--navy-ink-2); --opt-text-on: var(--navy-ink); --opt-ring: var(--pick-on-ink-3); --opt-on: var(--navy-ink); --opt-fill: transparent; --opt-tick: var(--navy);
+}
+.ng-panel > .ng-h:first-child, .ng-panel > .ng-h-row:first-child .ng-h { color: var(--navy-ink); font-weight: 600; letter-spacing: 2px; }
+.ng-panel > .ng-h-row:first-child .ng-h-side { color: var(--navy-ink-2); }
+
+.ng-wh-bg { background: var(--paper-card); }
+.ng-wh-bg::after { display: none; }
+.ng-rule { border-left: 0; background: var(--panel-2); border-radius: var(--ng-r); }
+.ng-coming b { color: var(--navy); }
+.ng-input, .ng-root .ng-sel.sel3 { background: var(--elevated); color: var(--text); border-color: var(--border); }
+.ng-toggle { background: var(--panel-2); border-color: var(--border-soft); }
+.ng-root :is(.ng-bgcard, .ng-rcard, .ng-scopebtn, .ng-ctile, .ng-row, .ng-mode, .ng-offer, .ng-diff) { background: var(--panel-2); border-color: var(--border-soft); }
+.ng-stops > button { border: 1px solid var(--border); background: var(--elevated); color: var(--text); }
+.ng-root :is(.ng-bgcard, .ng-rcard, .ng-scopebtn, .ng-ctile, .ng-row, .ng-mode, .ng-offer, .ng-diff, .ng-natonly-tile).on, .ng-root .ng-stops > button.on {
+  background: var(--pick-on-bg); border-color: var(--pick-on-bg); box-shadow: none; color: var(--pick-on-ink);
+  --text: var(--pick-on-ink); --text-hi: var(--pick-on-ink); --text-2: var(--pick-on-ink-2); --text-3: var(--pick-on-ink-3); --text-4: var(--pick-on-ink-3);
+  --accent: var(--pick-on-ink); --icon-base: var(--pick-on-ink); --ink-rgb: var(--navy-ink-rgb);
+  --opt-text: var(--pick-on-ink-2); --opt-text-on: var(--pick-on-ink); --opt-ring: var(--pick-on-ink-3); --opt-on: var(--pick-on-ink); --opt-fill: transparent; --opt-tick: var(--navy);
+}
+.ng-face-cell.on { border: 3px solid var(--navy); }
+.ng-btn { border-color: var(--btn-border); background: var(--elevated); }
+/* Epochenbild bleibt dunkel unterlegt: Schrift darauf hell */
+.ng-epoch-art { --text: var(--navy-ink); --text-hi: var(--navy-ink); --text-2: var(--navy-ink-2); --text-3: var(--navy-ink-2); --ink-rgb: var(--navy-ink-rgb); --bg-rgb: var(--stage-shade-rgb); }
+.ng-epoch-art .ng-btn { background: var(--navy-line); border-color: var(--navy-line-2); color: var(--navy-ink); }
+
+/* ---- Saisonauftakt: Navy-Bühne -------------------------------------------- */
+.si-stage { background: radial-gradient(ellipse at 50% -10%, var(--navy-stage-hi) 0%, var(--navy) 50%, var(--navy-stage-lo) 100%); }
+.si-year.flap .si-digit {
+  background: linear-gradient(180deg, var(--paper-sheet) 0 50%, var(--paper-card) 50% 100%); color: var(--navy);
+  box-shadow: inset 0 0 0 1px var(--border), var(--desk-shadow);
+}
+.si-year.flap .si-digit::after { background: var(--navy-line-2); }
+.si-slash { color: var(--navy-ink-2); }
+.si-club { border-top-color: var(--navy-line-2); }
+
+/* ---- Auslosung: Tischplatte ------------------------------------------------ */
+.dr-root { background: var(--draw-desk-bg, none) center / cover no-repeat, var(--desk-wood) center / cover no-repeat, var(--desk-base); }
+.dr-gala-svg { display: none; }
+.dg-screen::before, .dg-screen::after { visibility: hidden; }
+.dr-top-l, .dr-top-r { background: var(--paper-card); border: 1px solid var(--border); box-shadow: var(--desk-shadow); backdrop-filter: none; }
+.dg-board {
+  background: var(--paper-card); border: 1px solid var(--border); border-radius: var(--r-m);
+  box-shadow: var(--desk-shadow); padding-top: 0;
+}
+.dg-head {
+  margin: 0 -32px 4px; padding: 12px 32px; background: var(--navy); border-radius: var(--r-m) var(--r-m) 0 0;
+  --text: var(--navy-ink); --text-hi: var(--navy-ink); --text-2: var(--navy-ink-2); --text-3: var(--navy-ink-2); --ink-rgb: var(--navy-ink-rgb);
+}
+.dg-head .dr-comp { color: var(--navy-ink); font-size: 38px; }
+.dg-pool, .dg-lower { background: var(--panel-2); border-color: var(--border-soft); box-shadow: none; }
+.dg-band { background: var(--paper-sheet); border: 1px solid var(--border); }
+.dg-band-txt { color: var(--navy); }
+.dg-go { background: var(--accent); border-color: var(--accent); color: var(--accent-ink, var(--navy-ink)); }
+.dr-summary { --accent: var(--navy); --accent-ink: var(--navy-ink); }
+.dr-sum-kicker { color: var(--text-3); }
+.dr-side-name { color: var(--navy); }
+.dr-wide { background: var(--paper-card); border: 1px solid var(--border); box-shadow: var(--desk-shadow); backdrop-filter: none; }
+:is(.dg-prow.mine, .dg-lrow.mine, .dg-cell.me, .dr-ov-card.mine) {
+  background: var(--pick-on-bg); border-color: var(--pick-on-bg); box-shadow: none; color: var(--pick-on-ink);
+  --text: var(--pick-on-ink); --text-hi: var(--pick-on-ink); --text-2: var(--pick-on-ink-2); --text-3: var(--pick-on-ink-3); --text-4: var(--pick-on-ink-3);
+  --accent: var(--pick-on-ink); --icon-base: var(--pick-on-ink); --ink-rgb: var(--navy-ink-rgb);
+}
+.dg-cell.me .dg-cell-name, .dg-side.me .dg-side-name { color: inherit; }
+.dg-prow.mine.fresh, .dg-lrow.mine.fresh { animation: none; } /* Aufblitzen würde die Navy-Fläche überdecken */
+.ng-clubband::before { display: none; } /* kein farbiger Rand oben (Regel Pascal) */

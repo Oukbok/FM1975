@@ -2,7 +2,7 @@
 // Sponsoren-Pyramide, Bandenwerbung; Karteikarte, Kontextmenü, Vorschau auf dem Trikot, Verhandlungstisch) bei
 // 1920×1080 und 1366×768 – zu Spielbeginn 1975 oder aus einem Spielstand.
 //   npm run build && node tests/sponsor-shots.mjs [ausgabeordner] [präfix]
-//   Vorlage 1978:  SAVE=public/saves/test-10-jahre.txt node tests/sponsor-shots.mjs test-output/sponsor y1978
+//   Vorlage 1978:  SAVE=public/saves/test-1980.txt node tests/sponsor-shots.mjs test-output/sponsor y1978
 //   Später:        HUMAN=1 DUMP=test-output/sponsor/s1995.txt node scripts/sim.mjs 20   (… 40 für 2015)
 //                  SAVE=test-output/sponsor/s1995.txt node tests/sponsor-shots.mjs test-output/sponsor y1995
 //   VIEWS=1920x1080 nur eine Größe.

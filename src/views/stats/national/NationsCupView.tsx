@@ -90,11 +90,13 @@ export function NationsCupView({ g, kind }: { g: Game; kind: TournamentKind }) {
           {e.source === 'history' && <div className="dnote mt8">Vor deinem Spielstart: nur das Endspiel ist bekannt.</div>}
           {e.source === 'record' && <div className="dnote mt8">Aus einem älteren Spielstand: nur das Ergebnis ist gespeichert.</div>}
         </>}
+        {!e && <Empty icon="trophy">Noch kein Turnier bekannt.</Empty>}
       </DashBox>
 
       <DashBox title={list === 'sieger' ? 'Siegerliste' : 'Titel je Land'} className="ncx-side" right={<span className="nt-tabs">{([['sieger', 'Sieger'], ['titel', 'Titel']] as const).map(([k, l]) => (
         <button key={k} type="button" className={`rad ${list === k ? 'on' : ''}`} onClick={() => setList(k)}>{l}</button>))}</span>}>
-        {list === 'sieger' ? (
+        {list === 'sieger' && !eds.some((x) => x.source !== 'plan') ? <Empty icon="trophy">Noch kein Sieger.</Empty>
+        : list === 'sieger' ? (
           <div className="nt-list ncx-winners">
             {eds.filter((x) => x.source !== 'plan').map((x) => (
               <button key={x.year} type="button" className={`nt-arow ncx-wrow ${x.year === e?.year ? 'on' : ''} ${x.source === 'history' ? 'pre' : ''} ${x.winner === home ? 'mine' : ''}`}

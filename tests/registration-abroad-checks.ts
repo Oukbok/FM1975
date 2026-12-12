@@ -13,6 +13,7 @@ import {
 import { registrationHints, registrationHintsDaily } from '../src/game/registrationHints';
 import { registrationBlocker, regState } from '../src/game/registrationGame';
 import { addDaysISO } from '../src/engine/trainingPlan';
+import { personOf } from '../src/game/person';
 
 type Ok = (c: unknown, l: string) => void;
 /** Etablierter Nationalspieler (30 Länderspiele, zuletzt 1985). */
@@ -65,10 +66,10 @@ function competitions(g: Game, ok: Ok): void {
   ok(leagueRegistered(g).length === me.playerIds.length, 'Deutschland: Vorschlag = ganzer Kader');
   // Hinweis: Frist läuft ab (eine Woche vorher), kein zweites Mal
   const before = addDaysISO(dl!, -3);
-  const n0 = g.messages.length;
+  const n0 = personOf(g).messages.length;
   registrationHintsDaily(g, before);
   registrationHintsDaily(g, addDaysISO(before, 1));
-  const hints = g.messages.slice(0, g.messages.length - n0);
+  const hints = personOf(g).messages.slice(0, personOf(g).messages.length - n0);
   ok(hints.length === 1 && /Frist/.test(hints[0].bodyText), `Hinweis „Frist läuft ab“ genau einmal (${hints.length})`);
   // Frist: Trainerteam meldet
   regCompsDaily(g, dl!);

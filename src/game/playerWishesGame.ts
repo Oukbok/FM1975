@@ -29,6 +29,8 @@ import { Game } from './state';
 import { agentFor, agentTerms, relOf } from './agents';
 import { hash01 } from '../engine/transferMarket';
 import { clubSquadSize } from './squadSizeGame';
+import { isHumanClub } from './humanData';
+import { humanRepFor, personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -127,7 +129,8 @@ export function wishCtxFor(g: Game, p: Player, buyer: Club, o: WishOpts = {}): W
     abroad: !!o.abroad,
     yearsAtClub: yearsAtClub(p, today),
     freeAgent: !!o.freeAgent,
-    coachRep: buyer.coach?.reputation,
+    // Dein Ruf als Manager zählt bei deinem Verein als Trainer-Ruf (Wunsch Pascal 12.12.2026: Ruf wirkt in Verhandlungen).
+    coachRep: humanRepFor(g, buyer.id) ?? buyer.coach?.reputation,
   };
 }
 
@@ -180,7 +183,7 @@ export function clubWants(g: Game, p: Player, c: Club): boolean {
  * brauchen; er wählt nach seinen Wünschen (Größe, Stammplatz, Heimat …).
  */
 export function freeAgentDestination(g: Game, p: Player, exclude: string, rng: () => number): Club | null {
-  const cands = Object.values(g.clubs).filter((c) => isLeagueClub(c) && c.id !== exclude && c.id !== g.managedClubId && clubWants(g, p, c) && aiForeignRoom(g, c, p));
+  const cands = Object.values(g.clubs).filter((c) => isLeagueClub(c) && c.id !== exclude && !isHumanClub(g, c.id) && clubWants(g, p, c) && aiForeignRoom(g, c, p));
   return preferredClub(g, p, cands, rng);
 }
 
@@ -214,7 +217,7 @@ export function contractClausesDaily(g: Game, today: string): void {
     if (p.contract.successRaise && tier === 1 && pos > 0 && pos <= 5) {
       const old = p.contract.weeklyWage;
       p.contract.weeklyWage = Math.round(old * (1 + p.contract.successRaise));
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'contract', from: 'Sportdirektor', subject: `Erfolgsklausel: ${p.fullName} verdient mehr`,
         shortText: `Platz ${pos} – sein Gehalt steigt auf ${fmtWage(p.contract.weeklyWage)}.`,
         bodyText: `Vertraglich vereinbart: Bei einem Europapokal-Platz steigt das Gehalt von ${p.fullName} um ${Math.round(p.contract.successRaise * 100)} %. Neu: ${fmtWage(p.contract.weeklyWage)} statt ${fmtWage(old, { unit: false })}.`,
@@ -249,7 +252,7 @@ function loanSeasonEnd(g: Game, today: string, end: string): void {
     });
     msg.choices = [{ id: 'kaufen', label: 'Kaufoption ziehen', hint: fmtPrice(p.loan.optionFee) }, { id: 'zurueck', label: 'Zurückgeben' }];
     msg.eventRef = { type: LOAN_TYPE, playerId: p.id, deadline: CalendarEngine.addDays(today, 3), defaultChoice: 'zurueck', data: {} };
-    pushMessage(g.messages, msg);
+    pushMessage(personOf(g).messages, msg);
   }
 }
 
@@ -293,13 +296,13 @@ export function buyBackDaily(g: Game, today: string, transfer: (p: Player, from:
     if (!bb) continue;
     if (bb.until < today) { p.contract.buyBack = undefined; continue; }
     const from = g.clubs[p.clubId], to = g.clubs[bb.clubId];
-    if (!from || !to || to.id === g.managedClubId || to.id === from.id) continue;
+    if (!from || !to || isHumanClub(g, to.id) || to.id === from.id) continue;
     if (p.contract.transferValue < bb.fee * 1.25 || to.finances.transferBudget < bb.fee) continue;
     const name = p.fullName;
     p.contract.buyBack = undefined;
     transfer(p, from, to, bb.fee);
     if (from.id === g.managedClubId) {
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'transfer', from: 'Sportdirektor', subject: `${to.name} zieht die Rückkaufoption für ${name}`,
         shortText: `${fmtPrice(bb.fee)} – vertraglich vereinbart, der Wechsel ist nicht aufzuhalten.`,
         bodyText: `Beim Kauf von ${name} hatten wir ${to.name} eine Rückkaufoption über ${fmtPrice(bb.fee)} eingeräumt. Sie haben sie gezogen.`,

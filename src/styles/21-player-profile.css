@@ -166,7 +166,7 @@
 .pp-posbtn-val { font-size: var(--fs-m); font-weight: 700; color: var(--text-2); font-variant-numeric: tabular-nums; justify-self: end; }
 .pp-posbtn-kind { grid-column: 1 / 3; font-size: 10px; font-weight: 600; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.6px; }
 .pp-posbtn.on { border-color: var(--accent); background: var(--accent-soft); }
-.pp-posbtn.on .pp-posbtn-code { color: var(--accent); }
+.pp-posbtn.on .pp-posbtn-code { color: var(--accent-fg); }
 .pp-pos-head { display: flex; justify-content: space-between; align-items: baseline; margin-top: 14px; }
 .pp-pos-name { font-size: 15px; font-weight: 600; color: var(--text); }
 .pp-pos-suit { font-size: var(--fs-s); color: var(--text-3); text-transform: uppercase; letter-spacing: 0.6px; }
@@ -208,7 +208,7 @@
 .pp-table-matches td, .pp-table-matches th { text-align: left; }
 .pp-table-matches td:nth-child(n+4), .pp-table-matches th:nth-child(n+4) { text-align: right; }
 .pp-table th:first-child { text-align: left; }
-.pp-row-current td { color: var(--accent); }
+.pp-row-current td { color: var(--accent-fg); }
 .pp-row-total td { font-weight: 900; border-top: 1px solid var(--border); }
 .pp-changes { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 24px; }
 .pp-change { display: flex; justify-content: space-between; font-size: var(--fs-s); padding: 4px 0; border-bottom: 1px solid var(--border-soft); }

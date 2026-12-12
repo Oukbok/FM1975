@@ -30,6 +30,8 @@ import { playerLevel, type Game } from '../src/game/state';
 import type { Club } from '../src/types';
 import { ORIGINS } from '../src/data/origins';
 import { addNames, checkSample, makeChecker, newRep, report, repUnit, setClubs, type Ctx, type RepStat, type Sample, type Src } from './textAuditChecks';
+import { clubMgmt } from '../src/game/clubMgmt';
+import { personOf } from '../src/game/person';
 
 let seed = 1975;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -39,11 +41,11 @@ const GAMES = Number(process.env.GAMES ?? (QUICK ? 8 : 30));
 const DAYS = Number(process.env.DAYS ?? (QUICK ? 40 : 130));
 const YEARS = [1975, 1985, 1995, 2005, 2015, 2025];
 const SAVES = (process.env.SAVES ?? (QUICK
-  ? 'test-10-jahre,test-50-jahre'
-  : 'test-10-jahre,test-25-jahre,test-50-jahre'))
+  ? 'test-1990,test-2020'
+  : 'test-1990,test-2000,test-2020'))
   .split(',').filter(Boolean);
 /** Diese Spielstände laufen über den Saisonwechsel (Saisonstart-Nachrichten, Vorschau, Briefing). */
-const FULL = new Set((process.env.FULL ?? (QUICK ? '' : 'test-10-jahre,test-25-jahre,test-50-jahre')).split(',').filter(Boolean));
+const FULL = new Set((process.env.FULL ?? (QUICK ? '' : 'test-1990,test-2000,test-2020')).split(',').filter(Boolean));
 
 const ch = makeChecker();
 const reps: Record<string, RepStat> = { ticker: newRep(), 'presse (Ausgabe)': newRep(), 'presse (Schlagzeilen je Saison)': newRep(), 'nachrichten (je Spielstand)': newRep() };
@@ -80,7 +82,7 @@ function namesOf(g: Game) {
   for (const p of Object.values(g.youthPlayers ?? {})) ns.push(p.firstName, p.lastName);
   const clubs = [...Object.values(g.clubs), ...Object.values(g.simClubs ?? {}), ...Object.values(g.euroClubs ?? {})] as Club[];
   for (const c of clubs) { ns.push(c.name); if (c.coach?.name) ns.push(c.coach.name); }
-  if (g.manager?.name) ns.push(g.manager.name);
+  if (personOf(g).manager?.name) ns.push(personOf(g).manager.name);
   // Mitarbeiter/Trainer (Arbeitsmarkt) – alle Felder „name“ im Stab
   const walk = (o: unknown, d: number) => {
     if (!o || typeof o !== 'object' || d > 4) return;
@@ -88,7 +90,7 @@ function namesOf(g: Game) {
       if (k === 'name' && typeof v === 'string') ns.push(v); else if (typeof v === 'object') walk(v, d + 1);
     }
   };
-  walk(g.staffWorld, 0); walk(g.hiredStaff, 0); walk(g.coachPool, 0);
+  walk(g.staffWorld, 0); walk(clubMgmt(g).hiredStaff, 0); walk(g.coachPool, 0);
   // alle Namen der Namenspools (Weltspieler tauchen in Texten auf, ohne in g.players zu stehen)
   for (const o of Object.values(ORIGINS)) { ns.push(...o.first, ...o.last); for (const e of o.firstByEra ?? []) ns.push(...(e[1] as string[])); }
   addNames(ch, ns);
@@ -177,10 +179,10 @@ for (const name of SAVES) {
   prepareLoadedGame(g);
   namesOf(g);
   noteRivals(g);
-  const seen = new Set(g.messages.map((m) => m.id));
+  const seen = new Set(personOf(g).messages.map((m) => m.id));
   const subjects: string[] = [];
   const checkMsgs = () => {
-    for (const m of g.messages) {
+    for (const m of personOf(g).messages) {
       if (seen.has(m.id)) continue;
       seen.add(m.id);
       const ctx = gameCtx(g, m.date);

@@ -1,5 +1,5 @@
 // Stimmen des Stabs (components/player/staffVoices.ts): Vielfalt der Sätze messen.
-//   node scripts/run-ts.mjs tests/staff-voices-test.ts   (SAVES=public/saves/test-10-jahre.txt,…)
+//   node scripts/run-ts.mjs tests/staff-voices-test.ts   (SAVES=public/saves/test-1990.txt,…)
 // Prüft je Test-Vorlage den eigenen Kader (Ziel: kaum doppelte Sätze) und die ganze Liga (jeder Verein einmal als
 // „eigener“ Verein), dazu: jede Lage in data/staffVoiceTexts.ts hat mindestens 10 Varianten, keine Platzhalter bleiben stehen.
 import { readFileSync } from 'node:fs';
@@ -19,7 +19,7 @@ for (const [name, set] of Object.entries({ COACH_STATUS, COACH_REMARK, SKILL_TEX
   }
 }
 
-const files = (process.env.SAVES ?? 'public/saves/test-10-jahre.txt,public/saves/test-25-jahre.txt,public/saves/test-50-jahre.txt').split(',');
+const files = (process.env.SAVES ?? 'public/saves/test-1990.txt,public/saves/test-2000.txt,public/saves/test-2020.txt').split(',');
 for (const file of files) {
   const txt = readFileSync(file, 'utf8');
   const raw = JSON.parse(txt.startsWith('LZ1:') ? decompressFromUTF16(txt.slice(4)) : txt);

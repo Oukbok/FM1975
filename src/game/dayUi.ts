@@ -18,6 +18,8 @@ export interface DayUi {
    * wird das Spiel wie jedes andere im Spieltag simuliert.
    */
   onOwnMatchDue?(info: OwnMatchInfo): void;
+  /** Hot Seat: ein anderer Mensch muss handeln (eigenes Spiel/Entscheidung) – Tag nicht verarbeitet, Zug übergeben. */
+  onHumanDue?(id: string, reason: 'match' | 'decision'): void;
   /**
    * Heute wurde ausgelost (game/cupDraw.ts). Rückgabe true = die Oberfläche
    * zeigt die Ziehung, der Vorlauf hält an. Fehlt der Rückruf: nur Nachricht.

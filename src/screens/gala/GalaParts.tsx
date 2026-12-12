@@ -67,7 +67,7 @@ export function kpis(e: GBEntry): { k: string; v: string }[] {
 export function NomineeCard({ g, e, season, mine, style, className = '' }: { g: Game; e: GBEntry; season: string; mine: boolean; style?: CSSProperties; className?: string }) {
   return (
     <article className={`gl-ncard ${mine ? 'mine' : ''} ${className}`} style={style}>
-      <div className="gl-ncard-ph"><StageFace g={g} e={e} h={228} /></div>
+      <div className="gl-ncard-ph"><StageFace g={g} e={e} h={200} /></div>
       <div className={`gl-ncard-nm ${e.n.length > 17 ? 'long' : ''}`}><PlayerLink id={e.p}>{e.n}</PlayerLink></div>
       <div className="gl-ncard-mt"><NatTag nat={e.nat} /><PosBadge pos={e.pos} /><span>{e.a} Jahre</span></div>
       <div className="gl-ncard-cl"><TeamName g={g} id={e.c} season={season} size={22} /></div>

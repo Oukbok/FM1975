@@ -88,7 +88,7 @@ export function StepCountry({ d, chooseCountry, chooseDataset }: {
             {rules.map((r) => <div key={r.k} className="ng-rule"><span>{r.label}</span><b>{r.value}</b><small>{r.note}</small></div>)}
           </div>
           <div className="ng-cpyr">
-            <h3 className="ng-h">Ligensystem</h3>
+            <h3 className="ng-h">Ligensystem <InfoTip k="ngLigensystem" /></h3>
             <Pyramid cc={sel.cc} year={y} />
           </div>
         </div>

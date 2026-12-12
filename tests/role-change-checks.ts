@@ -10,6 +10,7 @@ import { holdRoleChange, roleChangeOptions, roleReasonOptions } from '../src/gam
 import { roleTopics } from '../src/game/roleTalk';
 import type { Game } from '../src/game/state';
 import type { Player } from '../src/types';
+import { personOf } from '../src/game/person';
 
 export function roleChangeChecks(g: Game, own: () => Player[], expect: (c: unknown, m: string) => void): void {
   // ------------------------------------------------------------ 1) Rechnung
@@ -52,13 +53,13 @@ export function roleChangeChecks(g: Game, own: () => Player[], expect: (c: unkno
   const down = opts.find((o) => !o.disabled && o.r === 'rotation') ?? opts.find((o) => !o.disabled)!;
   const reasons = roleReasonOptions(g, p.id, down.r);
   expect(reasons.length >= 4 && reasons.every((r) => r.judge.fact && r.chance > 0), 'Begründungen ohne Einschätzung');
-  const trust0 = g.promiseTrust ?? 70, from = p.role!.r, src0 = p.role!.src;
+  const trust0 = personOf(g).promiseTrust ?? 70, from = p.role!.r, src0 = p.role!.src;
   const res = holdRoleChange(g, p.id, down.r, reasons[0].key);
   console.log(`Gespräch ${p.lastName}: ${from} → ${p.role!.r} (${reasons[0].label}): ${res.text} „${res.quote}“ | ${res.effects.join(', ')}`);
   expect(res.ok && p.role!.r === down.r, 'Rolle nicht geändert');
   const isUp = ['backup', 'prospect', 'sub', 'rotation', 'key', 'star'].indexOf(down.r) > ['backup', 'prospect', 'sub', 'rotation', 'key', 'star'].indexOf(from);
   expect(p.role!.src === (isUp ? 'talk' : 'set'), `Herkunft falsch (${p.role!.src})`);
-  if (!isUp && (src0 === 'neg' || src0 === 'talk')) expect((g.promiseTrust ?? 70) < trust0, 'Zurückgenommene Zusage kostet keine Glaubwürdigkeit');
+  if (!isUp && (src0 === 'neg' || src0 === 'talk')) expect((personOf(g).promiseTrust ?? 70) < trust0, 'Zurückgenommene Zusage kostet keine Glaubwürdigkeit');
   const again = holdRoleChange(g, p.id, from, reasons[0].key);
   expect(!again.ok, 'Zweites Gespräch am selben Tag möglich');
 }

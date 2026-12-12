@@ -3,6 +3,8 @@
 // (vorher inline in App.tsx). Reihenfolge ist verbindlich; jede Migration ist
 // idempotent. Genutzt von App.tsx (Laden) und tests/season-test.ts.
 // =============================================================================
+import { worldPoolBusy } from './worldPool';
+import { migrateManagerName } from './private/privateState';
 import { migrateManagerSkills } from './managerSkills/apply';
 import { retireLibero } from './liberoEra';
 import { refreshMarketValues } from '../engine/clubEconomy';
@@ -99,7 +101,7 @@ import { bindHonours } from './clubHonours';
 import { bindLegacy, bindReachRef } from './clubLegacyGame';
 import { bindStaffFactor } from './staffGame';
 import { bindCoaching } from './coachingGame';
-import { refreshOwnEstimates } from './potentialKnowledge';
+import { migrateKnownSquad, refreshOwnEstimates } from './potentialKnowledge';
 import { ensureWorldPool } from './worldPool';
 import { ensureContinents } from './continents';
 import { ensureWorldHeads } from './worldCoaches';
@@ -117,6 +119,8 @@ import { setCompetitionDate } from '../data/competitions/overrides';
 import { migrateAlbum } from './legacy/album';
 import { migrateMemorabilia } from './legacy/museum';
 import { migrateFamilies } from './families';
+import { bundleClubMgmt, clubMgmt } from './clubMgmt';
+import { bundlePerson, personOf } from './person';
 
 /** Bereitet einen gerade gelesenen Spielstand zum Weiterspielen vor (verändert `g`). */
 /**
@@ -132,7 +136,13 @@ export function migrateMarketSpread(g: Game): void {
   g.mvSpread = 1;
 }
 
-export function prepareLoadedGame(g: Game): void {
+/** Geladenen Spielstand vorbereiten (Weltpool-Abgleich bei jeder Abfrage wie bisher, `worldPoolBusy`). */
+export function prepareLoadedGame(g: Game): void { worldPoolBusy(() => prepareLoadedGameInner(g)); }
+function prepareLoadedGameInner(g: Game): void {
+  // Mehrspieler (12/2026): alte flache Felder in die Bündel je Person/Verein – vor allem anderen,
+  // denn ab hier lesen alle über personOf(g)/clubMgmt(g) (game/person.ts, game/clubMgmt.ts).
+  bundlePerson(g);
+  bundleClubMgmt(g);
   // Modul-Zustand des vorigen Spiels verwerfen; die Nachrüstungen/bind-Funktionen unten setzen die Werte dieses Spielstands.
   resetModuleState();
   bindGameIds(g); // IDs aus dem Spielstand (ältere Stände: Zähler ab 0, neues Format ohne Uhrzeit)
@@ -141,7 +151,7 @@ export function prepareLoadedGame(g: Game): void {
   const ds = cachedDataset(dsId);
   applyDataset(ds);
   if (dsId !== BUILTIN_ID && !ds) {
-    g.messages.unshift(makeMessage({
+    personOf(g).messages.unshift(makeMessage({
       date: g.calendar.currentDate, category: 'general', from: 'System',
       subject: 'Datensatz nicht gefunden',
       shortText: `„${g.datasetName ?? dsId}“ ist auf diesem Rechner nicht installiert.`,
@@ -167,6 +177,7 @@ export function prepareLoadedGame(g: Game): void {
   setTransferDate(g.calendar.currentDate);
   applyLeagueBalance(g); // Talent-Salz, Jugendpotenzial, Weltklasse-Bremse des Spielstands (sonst erst im ersten processDay)
   migrateMarketSpread(g);
+  migrateManagerName(g); // Managername fehlte in alten Test-Vorlagen („undefined Lorenz“, 12/2026)
   migrateYouthFollowNotes(g); // Folgevertrag-Hinweis der A-Jugend ist keine Entscheidung mehr (12/2026)
   // Positionen 2.0: alte Kürzel VS/AV/FL → IV, RV/LV, RA/LA (vor allem, was Positionen bewertet).
   try { migratePositions2(g); } catch (err) { console.error('Positionen-2.0-Umrechnung fehlgeschlagen:', err); }
@@ -185,8 +196,8 @@ export function prepareLoadedGame(g: Game): void {
     if (p && !p.history?.attributeSnapshots?.length) snapshotAttributes(p, g.calendar.currentDate, 'Stand beim Laden');
   }
   // Alte Spielstände kennen den Wochen-Trainingsplan noch nicht → nachrüsten.
-  if (!g.trainingPlan || !Array.isArray(g.trainingPlan.days) || g.trainingPlan.days.length !== 7) {
-    g.trainingPlan = createDefaultWeeklyPlan();
+  if (!clubMgmt(g).trainingPlan || !Array.isArray(clubMgmt(g).trainingPlan.days) || clubMgmt(g).trainingPlan.days.length !== 7) {
+    clubMgmt(g).trainingPlan = createDefaultWeeklyPlan();
   }
   // Alte Spielstände ohne erweiterte Aufstellung → Startelf/Positionen nachrüsten.
   for (const c of Object.values(g.clubs) as any[]) {
@@ -274,7 +285,7 @@ export function prepareLoadedGame(g: Game): void {
       );
       addCupCalendarEvents(g.calendar, cup);
       g.cup = cup;
-      pushMessage(g.messages, cupDrawMessage(cup, g.clubs, g.managedClubId, curDate));
+      pushMessage(personOf(g).messages, cupDrawMessage(cup, g.clubs, g.managedClubId, curDate));
     } catch (err) {
       console.error('Pokal-Nachrüstung fehlgeschlagen:', err);
     }
@@ -295,7 +306,7 @@ export function prepareLoadedGame(g: Game): void {
         const ec = g.euroCups[comp];
         if (!ec) continue;
         const dmsg = euroDrawMessage(comp, ec, g.clubs, euroClubs, g.managedClubId, 0, g.calendar.currentDate);
-        if (dmsg) pushMessage(g.messages, dmsg);
+        if (dmsg) pushMessage(personOf(g).messages, dmsg);
       }
     } catch (err) {
       console.error('Europapokal-Nachrüstung fehlgeschlagen:', err);
@@ -332,9 +343,9 @@ export function prepareLoadedGame(g: Game): void {
   retrofitFrische(g.players);
   retrofitFrische(g.youthPlayers);
   // Block p11 (Mitarbeiter / Marketing / Kalender) → fehlende Felder nachrüsten.
-  if (!Array.isArray(g.hiredStaff)) g.hiredStaff = [];
-  if (!g.marketing || typeof g.marketing !== 'object') g.marketing = {};
-  if (!Array.isArray(g.activities)) g.activities = [];
+  if (!Array.isArray(clubMgmt(g).hiredStaff)) clubMgmt(g).hiredStaff = [];
+  if (!clubMgmt(g).marketing || typeof clubMgmt(g).marketing !== 'object') clubMgmt(g).marketing = {};
+  if (!Array.isArray(clubMgmt(g).activities)) clubMgmt(g).activities = [];
   // Mehrstufiges Ligasystem (SAVE_VERSION 4) → alte Einliga-Spielstände auf die
   // neue Struktur heben: bestehende Profivereine bleiben Tier 1 (Spielerliga),
   // die 2. Liga Nord/Süd wird als aggregierte Sim-Ligen ergänzt.
@@ -495,7 +506,7 @@ export function prepareLoadedGame(g: Game): void {
   migrateTacticsRefs(g);
   migrateTacticInstr(g); // Einzelanweisungen/Fokus: ungültige Angaben entfernen (engine/playerInstr.ts)
   // Potenzial-Einschätzung des eigenen Kaders nach Trainerteam + Jahren im Verein (idempotent, nur Anzeige).
-  try { refreshOwnEstimates(g); } catch (err) { console.error('Potenzial-Einschätzung fehlgeschlagen:', err); }
+  try { migrateKnownSquad(g); refreshOwnEstimates(g); } catch (err) { console.error('Potenzial-Einschätzung fehlgeschlagen:', err); }
   // Sammelalbum für ältere Stände aus den Stationen nachbauen (idempotent, game/legacy/album.ts).
   try { migrateAlbum(g); } catch (err) { console.error('Sammelalbum-Nachbau fehlgeschlagen:', err); }
   // Erinnerungsstücke fürs Vereinsmuseum aus Titeln/Aufstiegen seit Spielstart nachtragen (idempotent, game/legacy/museum.ts).
@@ -519,7 +530,7 @@ export function fixStaleContracts(g: Game): void {
 /** Menü „Statistiken“ → „Wettbewerbe“ (Wunsch Pascal 12/2026): Pfadangaben „Statistiken › …“ in
  *  gespeicherten Nachrichten umschreiben. Idempotent (der neue Name enthält den alten nicht). */
 export function migrateMenuPaths(g: Game): void {
-  for (const m of (g.messages ?? []) as unknown as Record<string, unknown>[]) {
+  for (const m of (personOf(g).messages ?? []) as unknown as Record<string, unknown>[]) {
     for (const k of ['subject', 'shortText', 'bodyText']) {
       const v = m[k];
       if (typeof v === 'string' && v.includes('Statistiken ›')) m[k] = v.split('Statistiken ›').join('Wettbewerbe ›');

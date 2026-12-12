@@ -30,6 +30,8 @@ await next();
 await page.fill('.ng-field input[placeholder*="Max"]', 'Tief');
 await page.fill('.ng-field input[placeholder*="Mustermann"]', 'Tester');
 await next();
+await page.waitForSelector('.ng-skillstep');
+await next();
 await page.waitForSelector('.ng-rcards');
 await next();
 await page.waitForSelector('.ng-clist');

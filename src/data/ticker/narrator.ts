@@ -23,6 +23,7 @@ import { SITUATIONS_MORE } from './situationsMore';
 import { ATTR_DUELS_MORE } from './attrDuelsMore';
 import { TACTIC_TEXT } from './tactics';
 import { STAGES } from './stages';
+import { isGerman, numLocale, t as tl, tr } from '../../i18n';
 
 /** Alle Textbausteine des Textmodus, Zusatz-Varianten angehängt (je Szene mindestens zehn, `tests/ticker-variants-test.ts`). */
 export function tickerGrammar() {
@@ -37,7 +38,7 @@ export function tacticKeys(T: TeamState, year: number, ball: boolean): string[] 
   const k: string[] = [];
   const v = (x: number | undefined) => x ?? 50;
   if (ball) {
-    if (t.style === 'attacking') k.push('tac_style_att'); else if (t.style === 'defensive') k.push('tac_style_def'); else if (t.style === 'counter') k.push('tac_style_counter');
+    if (t.style === 'attacking' || t.style === 'veryAttacking') k.push('tac_style_att'); else if (t.style === 'defensive') k.push('tac_style_def'); else if (t.style === 'counter') k.push('tac_style_counter');
     if (t.buildup === 'long') k.push('tac_long'); else if (t.buildup === 'short' && v(t.tempo) <= 50) k.push('tac_short');
     if (v(t.tempo) >= 75) k.push('tac_fast'); else if (v(t.tempo) <= 25) k.push('tac_slow');
     if (v(t.widthFocus) >= 75) k.push('tac_wide'); else if (v(t.widthFocus) <= 25) k.push('tac_narrow');
@@ -125,6 +126,10 @@ function colorAdjective(c: Club): string | null {
   const a = colorWord(c.colors?.primary), b = colorWord(c.colors?.secondary);
   const ok = ['Rot', 'Weiß', 'Schwarz', 'Gelb', 'Grün', 'Blau'];
   if (!ok.includes(a)) return null;
+  if (!isGerman()) {
+    const en: Record<string, string> = { Rot: 'red', Weiß: 'white', Schwarz: 'black', Gelb: 'yellow', Grün: 'green', Blau: 'blue' };
+    return a === b || !ok.includes(b) ? `${en[a]}s` : `${en[a]}-and-${en[b]}s`;
+  }
   if (a === b || !ok.includes(b)) return `${a.toLowerCase()}e`;
   return `${a.toLowerCase()}-${b.toLowerCase()}e`;
 }
@@ -185,9 +190,10 @@ export class Narrator {
     const c = this.sim.team(side).club;
     const opts = [c.name, c.name, c.name];
     const adj = colorAdjective(c);
-    if (adj) opts.push(`die ${adj} Elf`);
-    opts.push(side === 'home' ? 'der Gastgeber' : 'der Gast');
-    if (c.city && !c.name.includes(c.city)) opts.push(`die Mannschaft aus ${c.city}`);
+    const de = isGerman();
+    if (adj) opts.push(de ? `die ${adj} Elf` : `the ${adj}`);
+    opts.push(de ? (side === 'home' ? 'der Gastgeber' : 'der Gast') : (side === 'home' ? 'the hosts' : 'the visitors'));
+    if (c.city && !c.name.includes(c.city)) opts.push(de ? `die Mannschaft aus ${c.city}` : `the men from ${c.city}`);
     const i = (this.labelMem[side] + 1 + Math.floor(this.rnd() * (opts.length - 1))) % opts.length;
     this.labelMem[side] = i;
     return opts[i];
@@ -195,7 +201,7 @@ export class Narrator {
 
   private keeperName(side: Side): string {
     const k = onPitch(this.sim.team(side)).find((m) => m.group === 'GK');
-    return k ? this.name(k.id) : 'der Torwart';
+    return k ? this.name(k.id) : (isGerman() ? 'der Torwart' : 'the goalkeeper');
   }
 
   private ctx(ev: SimEvent | null, extra: Record<string, string | number | undefined> = {}, flags: string[] = []): TextCtx {
@@ -211,8 +217,8 @@ export class Narrator {
     return {
       year: sim.year, flags: f,
       slots: {
-        score: `${h}:${a}`, home: sim.home.club.name, away: sim.away.club.name,
-        stadium: sim.home.club.stadium?.name ?? 'Stadion', crowd: sim.attendance.toLocaleString('de-DE'),
+        score: `${h}${isGerman() ? ":" : "-"}${a}`, home: sim.home.club.name, away: sim.away.club.name,
+        stadium: sim.home.club.stadium?.name ?? tr('Stadion'), crowd: sim.attendance.toLocaleString(numLocale()),
         t: side ? this.team(side) : '', o: side ? this.team(other(side)) : '', tn: side ? this.subject(side) : '',
         p: this.name(ev?.player), a: this.name(ev?.assist), d: this.name(ev?.other),
         k: side ? this.keeperName(other(side)) : '', dist: 17 + Math.floor(this.rnd() * 14),
@@ -223,7 +229,7 @@ export class Narrator {
 
   private line(ev: SimEvent | null, text: string, kind: LineKind, more: Partial<Line> = {}): Line | null {
     if (!text) return null;
-    const minute = !ev ? '' : ev.kind === 'halftime' ? 'HZ' : ev.kind === 'fulltime' && ev.detail !== 'et' ? 'Ende'
+    const minute = !ev ? '' : ev.kind === 'halftime' ? tr('HZ') : ev.kind === 'fulltime' && ev.detail !== 'et' ? (isGerman() ? 'Ende' : 'FT')
       : ev.stoppage ? `${ev.minute}+${ev.stoppage}'` : `${ev.minute}'`;
     return { id: ++this.n, minute, text, kind, side: ev?.side, seq: ev?.seq, evk: ev?.kind, ...more };
   }
@@ -254,7 +260,7 @@ export class Narrator {
         case 'fulltime': out.push(this.line(ev, this.sp.say(ev.detail === 'et' ? 'fulltime_et' : 'fulltime', this.ctx(ev)), 'phase', { hold: 1.5 })); break;
         case 'et_start': case 'et_half': case 'et_second': case 'et_end': case 'shootout_start':
           out.push(this.line(ev, this.sp.say(ev.kind, this.ctx(ev)), 'phase')); break;
-        case 'stoppage': { const n = ev.value as number; out.push(this.line(ev, this.sp.say('stoppage', this.ctx(ev, { nmin: n === 1 ? 'Eine Minute' : `${n} Minuten` })), 'color')); break; }
+        case 'stoppage': { const n = ev.value as number; out.push(this.line(ev, this.sp.say('stoppage', this.ctx(ev, { nmin: n === 1 ? tl('Eine Minute') : tl('{0} Minuten', n) })), 'color')); break; }
         case 'flow': out.push(...this.flow(ev)); break;
         case 'attack_fail': {
           const sp = ev.build === 'ecke' || ev.build === 'freistoss';
@@ -324,13 +330,13 @@ export class Narrator {
           const sym = ev.card === 'red' ? 'red' : ev.card === 'yellowRed' ? 'yellowRed' : 'yellow';
           out.push(this.line(ev, this.sp.say(sym, c), ev.card === 'yellow' ? 'card' : 'red'));
           if (ev.card !== 'yellow') out.push(this.line(ev, this.sp.say('red_after', c), 'normal'));
-          else if (ev.detail === 'zeitstrafe') out.push(this.line(ev, this.pickOne([`Blaue Karte: ${c.slots.p} muss für zehn Minuten raus.`, `Zeitstrafe für ${c.slots.p} – zehn Minuten Unterzahl.`]), 'card'));
+          else if (ev.detail === 'zeitstrafe') out.push(this.line(ev, this.pickOne([tl('Blaue Karte: {0} muss für zehn Minuten raus.', c.slots.p), tl('Zeitstrafe für {0} – zehn Minuten Unterzahl.', c.slots.p)]), 'card'));
           break;
         }
         case 'injury': {
           const c = this.ctx(ev);
           out.push(this.line(ev, this.sp.say('injury', c), 'normal'));
-          if (ev.detail === 'wartet') { out.push(this.line(ev, this.pickOne([`${c.slots.p} humpelt weiter – die Bank wartet auf dein Zeichen.`, `${c.slots.p} beißt auf die Zähne. Du musst entscheiden, ob er raus soll.`]), 'you')); break; }
+          if (ev.detail === 'wartet') { out.push(this.line(ev, this.pickOne([tl('{0} humpelt weiter – die Bank wartet auf dein Zeichen.', c.slots.p), tl('{0} beißt auf die Zähne. Du musst entscheiden, ob er raus soll.', c.slots.p)]), 'you')); break; }
           const m = this.sim.team(ev.side!).players.find((x) => x.id === ev.player);
           out.push(this.line(ev, this.sp.say(m?.onPitch ? 'injury_on' : 'injury_off', c), 'normal'));
           break;
@@ -344,7 +350,7 @@ export class Narrator {
         }
         case 'mentality': {
           const v = ev.value as Mentality;
-          if (ev.side === this.opts.mySide) out.push(this.line(ev, `Neue Ausrichtung: ${MENTALITY_LABEL[v]}.`, 'you'));
+          if (ev.side === this.opts.mySide) out.push(this.line(ev, tl('Neue Ausrichtung: {0}.', tr(MENTALITY_LABEL[v])), 'you'));
           else out.push(this.line(ev, this.sp.say(v > 0 ? 'ment_up' : v < 0 ? 'ment_down' : 'ment_zero', this.ctx(ev)), 'normal'));
           break;
         }
@@ -355,8 +361,8 @@ export class Narrator {
           break;
         }
         case 'reshape': {
-          if (ev.side === this.opts.mySide) out.push(this.line(ev, ev.detail === 'formation' ? `Umstellung: Deine Elf spielt jetzt im ${ev.value}.` : 'Du stellst um – einige Spieler tauschen die Positionen.', 'you'));
-          else out.push(this.line(ev, `${this.team(ev.side!)} stellt um, jetzt im ${ev.value}.`, 'normal'));
+          if (ev.side === this.opts.mySide) out.push(this.line(ev, ev.detail === 'formation' ? tl('Umstellung: Deine Elf spielt jetzt im {0}.', ev.value) : tl('Du stellst um – einige Spieler tauschen die Positionen.'), 'you'));
+          else out.push(this.line(ev, tl('{0} stellt um, jetzt im {1}.', this.team(ev.side!), ev.value), 'normal'));
           break;
         }
         // Aufwärmen hat keine Wirkung und ist für niemanden bedienbar (seit 6.12.2026) – also auch für keine Seite
@@ -364,8 +370,8 @@ export class Narrator {
         case 'warmup': break;
         case 'ptalk': {
           const p = this.name(ev.player);
-          const say = ev.value === 'loben' ? `Daumen hoch für ${p} von der Bank.` : ev.value === 'fordern' ? `Du winkst ${p} an die Seitenlinie: Da muss mehr kommen!` : ev.value === 'mut' ? `Du machst ${p} Mut: Kopf hoch, weiter!` : `Ein paar ruhige Worte an ${p}.`;
-          const echo = ev.detail === 'gut' ? `${p} nickt entschlossen.` : ev.detail === 'schlecht' ? `${p} wirkt eher verstimmt.` : `${p} nimmt es zur Kenntnis.`;
+          const say = ev.value === 'loben' ? tl('Daumen hoch für {0} von der Bank.', p) : ev.value === 'fordern' ? tl('Du winkst {0} an die Seitenlinie: Da muss mehr kommen!', p) : ev.value === 'mut' ? tl('Du machst {0} Mut: Kopf hoch, weiter!', p) : tl('Ein paar ruhige Worte an {0}.', p);
+          const echo = ev.detail === 'gut' ? tl('{0} nickt entschlossen.', p) : ev.detail === 'schlecht' ? tl('{0} wirkt eher verstimmt.', p) : tl('{0} nimmt es zur Kenntnis.', p);
           out.push(this.line(ev, `${say} ${echo}`, 'you'));
           break;
         }
@@ -373,9 +379,9 @@ export class Narrator {
           // Ansprache an einen Mannschaftsteil (value „unit:<teil>:<art>“), sonst an alle
           const u = typeof ev.value === 'string' && ev.value.startsWith('unit:') ? ev.value.split(':') : null;
           if (u) {
-            const who = u[1] === 'def' ? 'die Abwehr' : u[1] === 'mid' ? 'das Mittelfeld' : 'den Angriff';
-            const say = u[2] === 'loben' ? `Lob für ${who}.` : u[2] === 'fordern' ? `Du nimmst dir ${who} vor: Da muss mehr kommen.` : u[2] === 'mut' ? `Du machst ${who} Mut.` : `Ruhige Worte an ${who}.`;
-            const echo = ev.detail === 'gut' ? 'Die Jungs nicken entschlossen.' : ev.detail === 'schlecht' ? 'Nicht alle wirken überzeugt.' : 'Sie hören zu.';
+            const who = isGerman() ? (u[1] === 'def' ? 'die Abwehr' : u[1] === 'mid' ? 'das Mittelfeld' : 'den Angriff') : (u[1] === 'def' ? 'the defence' : u[1] === 'mid' ? 'the midfield' : 'the attack');
+            const say = u[2] === 'loben' ? tl('Lob für {0}.', who) : u[2] === 'fordern' ? tl('Du nimmst dir {0} vor: Da muss mehr kommen.', who) : u[2] === 'mut' ? tl('Du machst {0} Mut.', who) : tl('Ruhige Worte an {0}.', who);
+            const echo = ev.detail === 'gut' ? tl('Die Jungs nicken entschlossen.') : ev.detail === 'schlecht' ? tl('Nicht alle wirken überzeugt.') : tl('Sie hören zu.');
             out.push(this.line(ev, `${say} ${echo}`, 'you'));
           } else out.push(this.line(ev, this.sp.say(`talk_${ev.detail ?? 'neutral'}`, this.ctx(ev)), 'you'));
           break;
@@ -423,7 +429,7 @@ export class Narrator {
     const possTot = st(this.sim.home).possession + st(this.sim.away).possession || 1;
     const c = this.ctx(ev, {
       p: pick(pt), d: pick(po), k_t: this.keeperName(side),
-      poss: Math.round((st(t).possession / possTot) * 100), shots: st(t).shots, shotsn: `${st(t).shots} ${st(t).shots === 1 ? 'Torschuss' : 'Torschüsse'}`,
+      poss: Math.round((st(t).possession / possTot) * 100), shots: st(t).shots, shotsn: st(t).shots === 1 ? tl('1 Torschuss') : tl('{0} Torschüsse', st(t).shots),
       duels: Math.round((st(t).duelsWon / Math.max(1, st(t).duels)) * 100), passes: Math.round(st(t).passes),
       xg_h: st(this.sim.home).xg.toFixed(2), xg_a: st(this.sim.away).xg.toFixed(2),
       corners: `${st(this.sim.home).corners}:${st(this.sim.away).corners}`,
@@ -435,7 +441,7 @@ export class Narrator {
     }
     if (r < 0.22) return [this.line(ev, this.sp.say('color', c), 'color')];
     if (r < 0.3) { const rl = this.roleLine(ev); if (rl) return [rl]; }
-    if (r < 0.4) { const tl = this.tacticLine(ev); if (tl) return [tl]; }
+    if (r < 0.4) { const tln = this.tacticLine(ev); if (tln) return [tln]; }
     // Ruhige Phasen seltener als Einzeiler (Wunsch Pascal 12/2026: lieber ausführliche Chancen)
     if (r < 0.48) return [this.line(ev, this.sp.say(`flow_${ev.zone ?? 'mid'}`, c), 'normal')];
     return [];
@@ -505,7 +511,7 @@ export class Narrator {
       d: this.name(ev.other) || this.randomDefender(other(side)),
       a: this.name(ev.assist) || this.randomAttacker(side, ev.player),
       b: this.randomAttacker(side, ev.player, ev.assist),
-      score: `${h}:${a}`, xgp: Math.round(ch.xg * 100),
+      score: `${h}${isGerman() ? ":" : "-"}${a}`, xgp: Math.round(ch.xg * 100),
     }, flags);
     const build = ev.build ?? 'kurzpass';
 
@@ -550,7 +556,7 @@ export class Narrator {
       word = words[Math.floor(this.rnd() * words.length)];
       if (tense) {
         const good = mine == null ? null : ch.outcome === 'goal' ? mine : !mine;
-        out.push(this.line(ev, word, scored ? 'goal' : 'chance', { suspense: { word, good }, score: scored ? [h, a] : prev, danger: 3 }));
+        out.push(this.line(ev, tr(word), scored ? 'goal' : 'chance', { suspense: { word: tr(word), good }, score: scored ? [h, a] : prev, danger: 3 }));
       }
     }
     // Ausgang
@@ -562,16 +568,19 @@ export class Narrator {
     else if (ch.outcome === 'post') osym = 'o_post';
     else osym = `o_${ch.outcome}`;
     let otext = (ev.fin && !ch.ownGoal && ch.type !== 'penalty' && this.sp.say(`o_${ch.outcome}_${ev.fin}`, c)) || this.sp.say(osym, c);
-    if (ch.outcome === 'post' && word) otext = otext.replace(word === 'LATTE!' ? /Pfosten!/ : /Latte!/, word === 'LATTE!' ? 'Latte!' : 'Pfosten!');
-    const scorer = scored ? `${this.plainName(ev.player)}${ch.type === 'penalty' ? ' (E)' : ch.ownGoal ? ' (ET)' : ''}` : undefined;
+    if (ch.outcome === 'post' && word) {
+      const [post, bar] = isGerman() ? ['Pfosten!', 'Latte!'] : ['Post!', 'Crossbar!'];
+      otext = otext.replace(word === 'LATTE!' ? post : bar, word === 'LATTE!' ? bar : post);
+    }
+    const scorer = scored ? `${this.plainName(ev.player)}${ch.type === 'penalty' ? (isGerman() ? ' (E)' : ' (pen)') : ch.ownGoal ? (isGerman() ? ' (ET)' : ' (og)') : ''}` : undefined;
     out.push(this.line(ev, otext, scored ? 'goal' : ch.outcome === 'saved' ? 'save' : ch.big ? 'chance' : 'normal', { score: scored ? [h, a] : undefined, hold: scored ? 1.4 : ch.big ? 1.1 : 1, scorer, scorerId: scored && !ch.ownGoal ? ev.player : undefined, end: true }));
 
     if (ch.disallowed) {
       const v = next?.kind === 'var' ? next : null;
       if (this.sim.era.var) {
         out.push(this.line(ev, this.sp.say('var_check', c), 'chance', { hold: 1.3 }));
-        const s = this.opts.suspense ? { word: 'KEIN TOR!', good: mine == null ? null : !mine } : undefined;
-        if (s) out.push(this.line(ev, 'KEIN TOR!', 'chance', { suspense: s }));
+        const s = this.opts.suspense ? { word: tr('KEIN TOR!'), good: mine == null ? null : !mine } : undefined;
+        if (s) out.push(this.line(ev, tr('KEIN TOR!'), 'chance', { suspense: s }));
         out.push(this.line(ev, this.sp.say(v?.detail === 'foul' ? 'var_foul' : 'var_abseits', c), 'chance', { score: prev }));
       } else out.push(this.line(ev, this.sp.say('disallowed', c), 'chance', { score: prev }));
       return out;
@@ -588,11 +597,11 @@ export class Narrator {
     const s = ev.shootout!;
     const c = this.ctx(ev, { k: this.name(ev.keeper), sh: s.home, sa: s.away });
     const mine = this.opts.mySide ? ev.side === this.opts.mySide : null;
-    const out: (Line | null)[] = [this.line(ev, this.sp.say('so_kick', c), 'chance', { minute: 'Elf.' } as Partial<Line>)];
-    const word = s.scored ? 'TOR!' : s.saved ? 'GEHALTEN!' : 'VERSCHOSSEN!';
+    const out: (Line | null)[] = [this.line(ev, this.sp.say('so_kick', c), 'chance', { minute: tr('Elf.') } as Partial<Line>)];
+    const word = tr(s.scored ? 'TOR!' : s.saved ? 'GEHALTEN!' : 'VERSCHOSSEN!');
     if (this.opts.suspense) out.push(this.line(ev, word, s.scored ? 'goal' : 'chance', { suspense: { word, good: mine == null ? null : s.scored ? mine : !mine } }));
     out.push(this.line(ev, this.sp.say(s.scored ? 'so_goal' : s.saved ? 'so_saved' : 'so_miss', c), s.scored ? 'goal' : 'save'));
-    for (const l of out) if (l) l.minute = 'i. E.';
+    for (const l of out) if (l) l.minute = tr('i. E.');
     const last = out[out.length - 1];
     if (last) last.pens = [s.home, s.away];
     return out;

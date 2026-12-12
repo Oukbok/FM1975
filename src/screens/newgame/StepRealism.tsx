@@ -37,9 +37,11 @@ export function StepRealism({ d, set }: { d: NewGameDraft; set: (p: Partial<NewG
           const img = newGameImage(REALISM_IMAGE_FILES[r.id]);
           return (
             <button key={r.id} type="button" data-realism={r.id} className={`ng-rcard ${d.realism === r.id ? 'on' : ''}`} onClick={() => set({ realism: r.id })}>
-              <span className="ng-rcard-art" style={img ? { backgroundImage: `url(${img})` } : undefined}>{!img && <Curve id={r.id} />}</span>
-              <span className="ng-rcard-body">
+              <span className="ng-rcard-art" style={img ? { backgroundImage: `url(${img})` } : undefined}>
+                {!img && <Curve id={r.id} />}
                 {r.id === 'standard' && <span className="ng-tag">Empfohlen</span>}
+              </span>
+              <span className="ng-rcard-body">
                 <b>{r.label}</b>
                 <em>{r.short}</em>
                 <small>{r.desc}</small>
@@ -65,7 +67,7 @@ export function StepRealism({ d, set }: { d: NewGameDraft; set: (p: Partial<NewG
           <div className="ng-mrow"><span>Ligen</span><b>{sel.leagues}</b></div>
           <div className="ng-mrow"><span>Vereine</span><b className={clubsOn ? '' : 'off'}>{clubsOn ? sel.clubs : 'Nur Erfolg, Geld und Glück zählen'}</b></div>
           <div className="ng-mrow"><span>Dein Verein</span><b>Nie gelenkt – du allein bestimmst seinen Weg</b></div>
-          <p className="ng-note ng-push">Steht ab dem Spielstart fest. Die Lenkung läuft nach den echten Daten (2025) langsam aus.</p>
+          <p className="ng-note ng-push">Gilt für das ganze Spiel. Nach 2025 gibt es keine echte Geschichte mehr – dann läuft die Lenkung langsam aus.</p>
         </section>
       </div>
     </div>

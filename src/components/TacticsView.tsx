@@ -85,11 +85,12 @@ export default function TacticsView({ g, onChange }: { g: Game; onChange: () => 
 
   // Feld links: Punkte mit Namen, gegen den Ball die Form gegen den Ball mit dünnen Linien von der Lage mit Ball
   const name = (id: string) => g.players[map[id] ?? '']?.lastName;
+  const extra = (id: string) => { const p = g.players[map[id] ?? '']; return p ? { cap: t.captainId === p.id, inj: !!p.injury } : {}; };
   const dots: Dot[] = useMemo(() => {
-    if (phase === 'ball') return formation.slots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'with', pos: s.position, name: name(s.id) }));
+    if (phase === 'ball') return formation.slots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'with', pos: s.position, name: name(s.id), ...extra(s.id) }));
     return againstSpots(t, year, formation.slots).map((s) => {
       const o = formation.slots.find((x) => x.id === s.id)!;
-      return { id: s.id, x: s.x, y: s.y, kind: 'against', pos: s.position, from: { x: o.x, y: o.y } };
+      return { id: s.id, x: s.x, y: s.y, kind: 'against', pos: s.position, from: { x: o.x, y: o.y }, ...extra(s.id) };
     });
   }, [phase, formation, tJson]); // eslint-disable-line react-hooks/exhaustive-deps
   const def = defFormationOf(t);
@@ -122,7 +123,7 @@ export default function TacticsView({ g, onChange }: { g: Game; onChange: () => 
                 </button>))}
             </div>
           </div>
-          <ShapePitch big dots={dots} onPick={setPlayer} className="tsp-pitch" />
+          <ShapePitch big dots={dots} sel={player} onPick={setPlayer} className="tsp-pitch" />
           <div className="tsp-hint">Spieler anklicken: Rolle, Einzelanweisungen, Harmonie</div>
         </section>
         <InstrTiles t={t} year={year} base={base} onOpen={setInstr} set={set} />

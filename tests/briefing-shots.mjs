@@ -1,7 +1,7 @@
 // Screenshots des Saison-Briefings: Popup (alle Reiter) zu Spielbeginn und das Archiv
 // Zentrale › Briefing; mit SAVE=… zusätzlich eine spätere Saison aus dem Archiv.
 //   npm run build && node tests/briefing-shots.mjs [ausgabeordner]
-//   Test-Vorlage (Spiel laden › Test-Vorlagen): TPL=50 node tests/briefing-shots.mjs
+//   Test-Vorlage (Spiel laden › Test-Vorlagen): TPL=2020 node tests/briefing-shots.mjs
 //   Spätere Saison: DUMP=test-output/briefing/save.txt node scripts/sim.mjs 21
 //                   SAVE=test-output/briefing/save.txt node tests/briefing-shots.mjs
 import { createServer } from 'node:http';
@@ -55,7 +55,7 @@ async function archive(prefix) {
 if (process.env.SAVE || process.env.TPL) {
   if (process.env.TPL) {
     await page.click('text=Spiel laden');
-    await page.click(`.svb-row:has-text("Test ${process.env.TPL} Jahre") button:has-text("Laden")`);
+    await page.click(`.svb-row:has-text("Test ${process.env.TPL}") button:has-text("Laden")`);
     await page.waitForSelector('.hd-nav-item', { timeout: 120000 });
     await page.waitForTimeout(1500);
     // Fenster nach dem Laden (z. B. Nachrichten) schließen

@@ -2,6 +2,7 @@
 // Hier, damit auch Spiel und Editor sie lesen können (z. B. Paradewerte der Starspieler).
 import type { AttributeKey } from '../types';
 import { ATTRIBUTE_LABELS_DE } from '../types';
+import { tx } from '../i18n';
 
 /** Seit 12/2026 überall dieselben Namen wie `ATTRIBUTE_LABELS_DE` (Spielerwerte 2.0). */
 export const PROFILE_ATTR_DE: Record<AttributeKey, string> = ATTRIBUTE_LABELS_DE;
@@ -25,3 +26,7 @@ export function attrKeyOf(name: string): AttributeKey | null {
     ?? keys.find((k) => OLD_NAMES[k]?.some((x) => x.toLowerCase() === n))
     ?? null;
 }
+
+/** Anzeigename einer Fähigkeit in der aktuellen Sprache. Doppeldeutige Wörter („Abschluss“,
+ *  „Übersicht“) stehen im Wörterbuch als „Wort@attr“. Nur für die Anzeige, nie für Spielstände. */
+export const attrLabel = (k: AttributeKey): string => tx(PROFILE_ATTR_DE[k] ?? k, 'attr');

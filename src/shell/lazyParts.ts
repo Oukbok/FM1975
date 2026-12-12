@@ -24,7 +24,7 @@ function lz<M, K extends keyof M>(load: () => Promise<M>, key: K): M[K] {
  * beim Start der Shell –, damit dort nie ein Platzhalter vor einem Pflicht-Fenster steht.
  */
 export function preloadEarlyParts(): void {
-  for (const c of [BriefingModal, BudgetModal, FirstTrainingModal, PrematchScreen, MatchModal, DrawShow]) preloadOf.get(c)?.().catch(() => {});
+  for (const c of [BriefingModal, BudgetModal, FirstTrainingModal, PrematchScreen, OppReportWindow, MatchModal, DrawShow]) preloadOf.get(c)?.().catch(() => {});
 }
 
 /** Alle Stücke im Leerlauf vorladen (nacheinander, damit der Zeitlauf nicht ruckelt). */
@@ -104,6 +104,7 @@ export const VereinDashboard = lz(() => import('../views/categoryDashboards'), '
 // --- Fenster & Shows ------------------------------------------------------
 export const MatchScreen = lz(() => import('../screens/match/MatchScreen'), 'MatchScreen');
 export const PrematchScreen = lz(() => import('../screens/prematch/PrematchScreen'), 'PrematchScreen');
+export const OppReportWindow = lz(() => import('../screens/prematch/OppReportWindow'), 'OppReportWindow');
 export const PressConfScreen = lz(() => import('../screens/pressConf/PressConfScreen'), 'PressConfScreen');
 export const ContractScreen = lz(() => import('../screens/contract/ContractScreen'), 'ContractScreen');
 export const GameOverScreen = lz(() => import('../screens/GameOverScreen'), 'GameOverScreen');

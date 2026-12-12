@@ -70,5 +70,31 @@ export function upgradeDataset(d: Dataset, std: Dataset): number {
       for (const t of se) if (!have.has(t.town) && !gone.has(`pool:${cc}:${t.town}`) && !gone.has(`pool:${t.town}`)) { list.push(clone(t)); n++; }
     }
   }
+  tidyDataset(d); // zählt nicht als „ergänzt“
+  return n;
+}
+
+/**
+ * Regeln, die ältere Kopien noch nicht einhalten (12/2026), still nachziehen; liefert die Zahl der Änderungen:
+ * - Spitzenablösen fallen nie (Wunsch Pascal): Einbrüche bleiben als Plateau stehen, wie in der eingebauten Kurve.
+ * - Spielerbilder eines Starspielers ohne Bild, Foto und Ethnie (bleibt nach „Entfernen“ zurück) wirken nicht – weg damit.
+ */
+export function tidyDataset(d: Dataset): number {
+  let n = 0;
+  const recs = d.economy?.transferRecords;
+  if (Array.isArray(recs)) {
+    const sorted = [...recs].sort((a, b) => a.year - b.year);
+    let w = 0, ge = 0;
+    for (const r of sorted) {
+      if (r.world < w) { r.world = w; n++; }
+      if (r.germany < ge) { r.germany = ge; n++; }
+      w = r.world; ge = r.germany;
+    }
+  }
+  if (Array.isArray(d.playerPhotos)) {
+    const before = d.playerPhotos.length;
+    d.playerPhotos = d.playerPhotos.filter((e) => !(e?.legendId && !e.photos?.length && !e.portrait && !e.face));
+    n += before - d.playerPhotos.length;
+  }
   return n;
 }

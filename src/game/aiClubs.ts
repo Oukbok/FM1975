@@ -14,6 +14,7 @@
 // Ende des Sommerfensters. Der eigene Verein wird nie angefasst (nur in der
 // Simulation ohne Oberfläche, `simAutoManage`).
 // =============================================================================
+import { aiMedical, aiMedNews, noteAiMedMiss } from './aiMedical';
 import { aiJudgeOf, judgeNoise, scoutedOverall } from './aiJudgement';
 import { bookAiSigning } from './signingFees';
 import { ddrBorderClosed, isDdrClub } from './ddrHome';
@@ -50,6 +51,8 @@ import { coachRecordsSeasonEnd } from './coachRecord';
 import { aiCanLose, aiForeignRoom, quotaYear } from './aiForeign';
 import { aiRoleMissed } from './squadRolesGame';
 import { quotaCulprit, quotaExcess } from '../engine/foreignQuota';
+import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r5k = (v: number) => Math.round(v / 5000) * 5000;
@@ -85,7 +88,7 @@ export function aiMarketEra(year: number): { summer: number; season: number; win
 const sim = (g: Game) => !!(g as any).simAutoManage;
 /** Wird der Verein von der KI geführt? */
 export function isAiClub(g: Game, c: Club): boolean {
-  return isLeagueClub(c) && (c.id !== g.managedClubId || sim(g));
+  return isLeagueClub(c) && (!isHumanClub(g, c.id) || sim(g));
 }
 const aiClubs = (g: Game) => Object.values(g.clubs).filter((c) => isAiClub(g, c));
 export const squadOf = (g: Game, c: Club) => c.playerIds.map((id) => g.players[id]).filter((p): p is Player => !!p);
@@ -170,7 +173,7 @@ function marketRound(g: Game, today: string, winter: boolean, rng: () => number)
   const year = Number(today.slice(0, 4));
   const clubs = aiClubs(g);
   const levels = clubs.map((c) => squadLevel11(squadOf(g, c))).sort((a, b) => a - b);
-  const busy = new Set((g.transferTalks ?? []).filter((t) => t.phase !== 'done' && t.phase !== 'failed').map((t) => t.playerId));
+  const busy = new Set((personOf(g).transferTalks ?? []).filter((t) => t.phase !== 'done' && t.phase !== 'failed').map((t) => t.playerId));
   const ctx: RoundCtx = {
     g, today, year, winter, rng, busy,
     leagueRef: levels[Math.floor(levels.length * 0.6)] ?? 72,
@@ -352,12 +355,18 @@ function buyDomestic(ctx: RoundCtx, buyer: Club, a: SquadAssessment, need: Group
     // Spieler: will er? (Persönlichkeit, Vereinsgröße, Stammplatz, Heimat, Rivalität – game/playerWishesGame.ts)
     const join = willJoin(g, p, buyer, rng);
     if (!join.ok || !aiCanPay(g, buyer, join.wishes.demand.min, year, 0, p)) continue;
+    // Medizincheck des Käufers (game/aiMedical.ts): Absage, gesenkte Ablöse oder übersehenes Problem.
+    const med = aiMedical(g, p, buyer, fee);
+    if (med.act !== 'go') market(g).news.push(aiMedNews(buyer, p, med));
+    if (med.act === 'drop') { ctx.busy.add(p.id); continue; }
+    const paid = med.fee;
     const name = p.fullName;
-    transferPlayer(g, p, seller, buyer, fee, today);
+    transferPlayer(g, p, seller, buyer, paid, today);
+    noteAiMedMiss(g, p, med);
     p.contract.weeklyWage = Math.round(join.wishes.demand.min);
     bookAiSigning(g, buyer, p, today, false, join.wishes.demand);
     ctx.busy.add(p.id);
-    reportDeal(ctx, `${buyer.name} verpflichtet ${name} von ${seller.name} (${fmtPrice(fee)})`, fee, name, buyer, seller.name, need, p.id);
+    reportDeal(ctx, `${buyer.name} verpflichtet ${name} von ${seller.name} (${fmtPrice(paid)})`, paid, name, buyer, seller.name, need, p.id);
     return true;
   }
   return false;
@@ -473,7 +482,7 @@ export function aiForeignTrim(g: Game, club: Club, today: string): boolean {
   const squad = squadOf(g, club);
   const kind = quotaExcess(squad, year);
   if (!kind || (kind === 'national' && club.playerIds.length <= clubSquadSize(g, club).min + 2)) return false;
-  const busy = new Set((g.transferTalks ?? []).filter((t) => t.phase !== 'done' && t.phase !== 'failed').map((t) => t.playerId));
+  const busy = new Set((personOf(g).transferTalks ?? []).filter((t) => t.phase !== 'done' && t.phase !== 'failed').map((t) => t.playerId));
   const p = squad.filter((x) => quotaCulprit(x, kind, year) && !x.loan && !x.contract.preContractClubId && !busy.has(x.id))
     .sort((x, y) => (x.overall - x.age * 0.3) - (y.overall - y.age * 0.3))[0];
   if (!p) return false;
@@ -545,7 +554,7 @@ export function aiWindowClose(g: Game, today: string): string[] {
 export function needBidders(g: Game, p: Player, fee: number): Club[] {
   const group = GROUP_OF[p.naturalPosition];
   return aiClubs(g)
-    .filter((c) => c.id !== p.clubId && c.id !== g.managedClubId && c.finances.transferBudget >= fee && c.playerIds.length < clubSquadSize(g, c).max && aiForeignRoom(g, c, p))
+    .filter((c) => c.id !== p.clubId && !isHumanClub(g, c.id) && c.finances.transferBudget >= fee && c.playerIds.length < clubSquadSize(g, c).max && aiForeignRoom(g, c, p))
     .map((c) => {
       const a = assessSquad(squadOf(g, c), c.tactics?.formation);
       const need = a.groups[group];

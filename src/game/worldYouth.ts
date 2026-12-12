@@ -32,6 +32,7 @@ import { LEAGUE_DEFS } from '../data/world/leagues';
 import type { Position } from '../types';
 import type { Game } from './state';
 import { foreignOrigin, homeOriginOf, worldValue, WP_FIELD as W, type WorldClubInfo, type WorldPool, type WP } from './worldPool';
+import { personOf } from './person';
 
 export interface WorldYouth {
   v: 1;
@@ -418,13 +419,13 @@ export const promotedId = (g: Game, id: string): string | undefined => g.worldYo
 /** Verweise (Scouting-Bericht, Beobachtungslisten, laufende/wartende Scouting-Aufträge, Sichtungs-Protokoll)
  *  von einer alten auf die neue Spieler-ID übertragen. */
 export function carryRefs(g: Game, from: string, to: string): void {
-  const s = g.scouting;
+  const s = personOf(g).scouting;
   const rep = s?.reports[from];
   if (rep) { s!.reports[to] = rep; delete s!.reports[from]; }
   for (const j of s?.jobs ?? []) if (j.id === from) j.id = to;
   for (const q of s?.queue ?? []) if (q.id === from) q.id = to;
   for (const d of s?.youthLog ?? []) { const i = d.top.indexOf(from); if (i >= 0) d.top[i] = to; }
-  for (const l of g.watchLists ?? []) { const i = l.ids.indexOf(from); if (i >= 0) l.ids[i] = to; }
+  for (const l of personOf(g).watchLists ?? []) { const i = l.ids.indexOf(from); if (i >= 0) l.ids[i] = to; }
 }
 
 /** Jugendspieler in den Profikader seines Vereins (neuer Weltspieler im Pool). Rückgabe: neue ID. */
@@ -573,31 +574,89 @@ function proTrainingPicks(a: number[], year: number): Set<number> {
 type Row = import('./playerPool').PoolRow;
 const rowCache = new WeakMap<WorldYouth, { key: string; rows: Row[] }>();
 export function worldYouthPoolRows(g: Game, clubs: Map<string, WorldClubInfo>, year: number, rows: Row[]): void {
+  for (const r of youthRowsCached(g, clubs, year)) rows.push(r);
+}
+
+function youthRowsCached(g: Game, clubs: Map<string, WorldClubInfo>, year: number): Row[] {
   const ys = g.worldYouth;
-  if (!ys) return;
+  if (!ys) return [];
   const season = Number(g.season.slice(0, 4)) || year;
   // Zeilen ändern sich nur mit dem Bestand bzw. dem Jahr (Nation, Marktwert) – nicht täglich neu bauen.
   const key = `${worldYouthRev(g)}|${year}|${season}|${clubs.size}`;
   const hit = rowCache.get(ys);
-  if (hit?.key === key) { for (const r of hit.rows) rows.push(r); return; }
+  if (hit?.key === key) return hit.rows;
   const out: Row[] = [];
   rowCache.set(ys, { key, rows: out });
   for (const [cid, a] of Object.entries(ys.c)) {
     const c = clubs.get(cid);
     if (!c) continue;
-    for (let i = 0; i < a.length; i += STRIDE) {
-      const e = decode(cid, a, i);
-      const id = identity(ys, c.country, e.n, e.born, e.pos);
-      const n = e.n;
-      const value = worldValue([e.id, cid, '', '', '', '', e.born, e.pos, e.ov, e.pot, 0, 0, 1], year);
-      out.push({
-        id: e.id, kind: 'world', clubId: cid, country: c.country, level: c.level, nat: natOf(id, c.country, Math.max(year, season), e.id),
-        get name() { const m = namesOf(id, n); return `${m.first} ${m.last}`; },
-        get face() { return namesOf(id, n).face; },
-        age: season - e.born, born: e.born, pos: e.pos, ov: e.ov, pot: e.pot, value, youth: true,
-        foot: id.foot === 1 ? 'left' : id.foot === 2 ? 'both' : 'right', height: id.height,
-      });
-    }
+    for (let i = 0; i < a.length; i += STRIDE) out.push(youthRow(ys, cid, c, a, i, year, season));
   }
-  for (const r of out) rows.push(r);
+  return out;
+}
+
+function youthRow(ys: WorldYouth, cid: string, c: WorldClubInfo, a: number[], i: number, year: number, season: number): Row {
+  const e = decode(cid, a, i);
+  const id = identity(ys, c.country, e.n, e.born, e.pos);
+  const n = e.n;
+  const value = worldValue([e.id, cid, '', '', '', '', e.born, e.pos, e.ov, e.pot, 0, 0, 1], year);
+  return new YouthPoolRow(e.id, cid, c.country, c.level, natOf(id, c.country, Math.max(year, season), e.id), season - e.born, e.born, e.pos, e.ov, e.pot, value,
+    id.foot === 1 ? 'left' : id.foot === 2 ? 'both' : 'right', id.height, id, n);
+}
+
+/**
+ * Zeile eines Weltjugendspielers. Name und Gesicht entstehen erst beim Anzeigen (Getter auf dem Prototyp –
+ * Leistung 12/2026: vorher zwei eigene Getter-Funktionen je Zeile, bei ≈ 100 000 Zeilen viel Speicher).
+ */
+class YouthPoolRow {
+  readonly kind = 'world' as const;
+  readonly youth = true;
+  constructor(
+    readonly id: string, readonly clubId: string, readonly country: string, readonly level: number, readonly nat: string,
+    readonly age: number, readonly born: number, readonly pos: Position, readonly ov: number, readonly pot: number, readonly value: number,
+    readonly foot: string, readonly height: number, private readonly _ident: Ident, private readonly _n: number,
+  ) {}
+  get name(): string { const m = namesOf(this._ident, this._n); return `${m.first} ${m.last}`; }
+  get face(): string { return namesOf(this._ident, this._n).face; }
+}
+
+const youthRowIndex = new WeakMap<Row[], Map<string, Row>>();
+// Nummern, die mehrfach im Bestand stehen (sollte nie vorkommen) – dort entscheidet die volle Liste.
+const dupCache = new WeakMap<WorldYouth, { rev: number; dup: Set<number> }>();
+function dupNumbers(ys: WorldYouth): Set<number> {
+  const rev = revs.get(ys) ?? 0;
+  const hit = dupCache.get(ys);
+  if (hit && hit.rev === rev) return hit.dup;
+  const seen = new Set<number>(), dup = new Set<number>();
+  for (const arr of Object.values(ys.c)) for (let i = 0; i < arr.length; i += STRIDE) { if (seen.has(arr[i])) dup.add(arr[i]); else seen.add(arr[i]); }
+  dupCache.set(ys, { rev, dup });
+  return dup;
+}
+/**
+ * Eine Zeile wie in `worldYouthPoolRows` (gleiche Werte), ohne alle Jugendspieler der Welt zu bauen
+ * (Leistung: Profil/Vorschau fragen einzelne Spieler ab). Liegt der Zwischenspeicher aktuell vor,
+ * kommt die Zeile von dort; in Zweifelsfällen (Nummer doppelt) über die volle Liste.
+ */
+export function worldYouthPoolRow(g: Game, clubs: Map<string, WorldClubInfo>, year: number, pid: string): Row | undefined {
+  const ys = g.worldYouth;
+  if (!ys || !isWorldYouthId(pid)) return undefined;
+  const season = Number(g.season.slice(0, 4)) || year;
+  const key = `${worldYouthRev(g)}|${year}|${season}|${clubs.size}`;
+  const full = (): Row | undefined => {
+    const rows = youthRowsCached(g, clubs, year);
+    let m = youthRowIndex.get(rows);
+    if (!m) { m = new Map(rows.map((r) => [r.id, r])); youthRowIndex.set(rows, m); }
+    return m.get(pid);
+  };
+  if (rowCache.get(ys)?.key === key) return full();
+  const cid = worldYouthClub(g, pid);
+  const c = cid ? clubs.get(cid) : undefined;
+  const a = cid ? ys.c[cid] : undefined;
+  if (!cid || !c || !a) return full();
+  const n = nOf(pid);
+  if (dupNumbers(ys).has(n)) return full();
+  let at = -1;
+  for (let i = 0; i < a.length; i += STRIDE) if (a[i] === n) { at = i; break; }
+  if (at < 0) return full();
+  return youthRow(ys, cid, c, a, at, year, season);
 }

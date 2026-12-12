@@ -14,6 +14,7 @@
 //   Spielern (Wechsel am 1. Juli ablösefrei).
 // Der eigene Verein ist nie betroffen (außer in der Simulation `simAutoManage`).
 // =============================================================================
+import { aiMedical, aiMedNews, noteAiMedMiss } from './aiMedical';
 import { aiJudgeOf, judgeNoise } from './aiJudgement';
 import { bookAiSigning } from './signingFees';
 import { Club, Player } from '../types';
@@ -33,6 +34,7 @@ import { logRenewal } from './transferLog';
 import { Game } from './state';
 import { aiForeignRoom } from './aiForeign';
 import { clubSquadSize } from './squadSizeGame';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r5k = (v: number) => Math.round(v / 5000) * 5000;
@@ -147,7 +149,7 @@ export function aiBosmanSales(g: Game, today: string, rng: () => number = Math.r
   const winter = today.slice(5, 7) === '01';
   const year = Number(today.slice(0, 4));
   const clubs = aiClubsOf(g);
-  const busy = new Set((g.transferTalks ?? []).filter((t) => t.phase !== 'done' && t.phase !== 'failed').map((t) => t.playerId));
+  const busy = new Set((personOf(g).transferTalks ?? []).filter((t) => t.phase !== 'done' && t.phase !== 'failed').map((t) => t.playerId));
   let sold = 0;
   for (const seller of clubs) {
     const sellerMin = clubSquadSize(g, seller, today).min;
@@ -173,10 +175,15 @@ export function aiBosmanSales(g: Game, today: string, rng: () => number = Math.r
         const fee = r5k(Math.min(b.finances.transferBudget, softCap((pos.asking + pos.walkaway) / 2, capBase(year, 'germany'))));
         if (fee < pos.walkaway * 0.9 || fee <= 0) continue;
         if (!willJoin(g, p, b, rng).ok) continue;
+        // Medizincheck des Käufers (game/aiMedical.ts).
+        const med = aiMedical(g, p, b, fee);
+        if (med.act !== 'go') g.aiMarket?.news.push(aiMedNews(b, p, med));
+        if (med.act === 'drop') continue;
         const name = p.fullName;
-        transferPlayer(g, p, seller, b, fee, today);
+        transferPlayer(g, p, seller, b, med.fee, today);
+        noteAiMedMiss(g, p, med);
         bookAiSigning(g, b, p, today, false);
-        g.aiMarket?.news.push(`${seller.name} verkauft ${name} vor Vertragsende an ${b.name} (${fmtPrice(fee)})`);
+        g.aiMarket?.news.push(`${seller.name} verkauft ${name} vor Vertragsende an ${b.name} (${fmtPrice(med.fee)})`);
         done = true;
         break;
       }

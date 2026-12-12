@@ -42,6 +42,8 @@ import { RESERVE_CUP_PREFIX } from './reserveCup';
 import { amateurFinalPos, lowestSimTier } from './amateurLeagues';
 import { seedDdrReserves } from './ddrReserves';
 import { finishLocalSeason, reserveLevel, sortedTable, xiStrengthNow, type ReserveState } from './reserveTeam';
+import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 type G = Game & { reserve?: ReserveState; reserveSeeded?: number };
 export interface Slot { key: string; tier: number; group: LeagueGroup; ids: string[] }
@@ -149,7 +151,7 @@ export function syncReserveClubs(g: Game, year: number, tierOf: (id: string) => 
     const s = g.simClubs[id];
     const parent = g.clubs[pid] ?? g.simClubs[pid];
     if (parent) s.name = reserveName(parent.name, year);
-    if (pid !== g.managedClubId) s.strength = aiStrength(g, pid, year, base);
+    if (!isHumanClub(g, pid)) s.strength = aiStrength(g, pid, year, base);
     else s.strength = Math.round(xiStrengthNow(g) || base + 4);
   }
   return removed;
@@ -179,7 +181,7 @@ export function planPlacement(g: Game, slots: Slot[], year: number): { key: stri
     const n = slot.ids.filter(isReserveId).length + out.filter((o) => o.key === slot.key).length;
     if (n >= per) continue;
     // Platz des Schwächsten (nie dein Verein, keine zweite Mannschaft).
-    const victim = [...slot.ids].reverse().find((id) => !isReserveId(id) && id !== g.managedClubId && !used.has(id)
+    const victim = [...slot.ids].reverse().find((id) => !isReserveId(id) && !isHumanClub(g, id) && !used.has(id)
       && !(g.simClubs[id]?.strength != null && g.simClubs[id].strength > r.strength + 6 && r.id !== own));
     if (!victim) continue;
     used.add(victim);
@@ -334,7 +336,7 @@ export function reserveTransition(
         const i = m.ids.indexOf(id);
         if (dest) {
           const dm = membership[dest.key];
-          const up = dm.ids.find((x) => !isReserveId(x) && x !== g.managedClubId);
+          const up = dm.ids.find((x) => !isReserveId(x) && !isHumanClub(g, x));
           if (!up) continue;
           dm.ids[dm.ids.indexOf(up)] = id; m.ids[i] = up;
         } else {
@@ -348,7 +350,7 @@ export function reserveTransition(
   }
   if (st) st.note = out.notes.length ? out.notes[out.notes.length - 1] : undefined;
   for (const n of out.notes) {
-    pushMessage(g.messages, makeMessage({ date: g.calendar.currentDate, category: 'general', from: 'Trainer der Amateure', subject: 'Zweite Mannschaft', shortText: n, bodyText: n }));
+    pushMessage(personOf(g).messages, makeMessage({ date: g.calendar.currentDate, category: 'general', from: 'Trainer der Amateure', subject: 'Zweite Mannschaft', shortText: n, bodyText: n }));
   }
   return out;
 }
@@ -382,7 +384,7 @@ export function homeBTeamTransition(
       for (const id of m.ids.filter((x) => bParentOf(x))) {
         if (t >= top && t > tierOf(bParentOf(id)!)) continue;
         const lower = keys.filter((x) => membership[x].meta.tier === t + 1);
-        const cands = lower.flatMap((x) => membership[x].ids.map((c) => ({ k: x, c }))).filter((x) => !bParentOf(x.c) && x.c !== g.managedClubId).sort((a, b) => str(b.c) - str(a.c));
+        const cands = lower.flatMap((x) => membership[x].ids.map((c) => ({ k: x, c }))).filter((x) => !bParentOf(x.c) && !isHumanClub(g, x.c)).sort((a, b) => str(b.c) - str(a.c));
         const i = m.ids.indexOf(id);
         if (cands[0]) {
           const dm = membership[cands[0].k];
@@ -412,7 +414,7 @@ function promoteOwn(g: Game, membership: Record<string, { ids: string[]; meta: {
   const slot = slotForRegion(slots, staffelRegionOf(g, g.managedClubId), true);
   if (!slot) return { ok: false, pooled: [], text: 'Meister – für deine Region gibt es auf der nächsten Ebene keine Staffel, der Aufstieg entfällt.' };
   if (slot.ids.filter(isReserveId).length >= reserveCap(year, slots.length === 1)) return { ok: false, pooled: [], text: `Meister – die ${membership[slot.key].meta.name} hat schon die erlaubte Zahl zweiter Mannschaften.` };
-  const victim = [...slot.ids].reverse().find((id) => !isReserveId(id) && id !== g.managedClubId);
+  const victim = [...slot.ids].reverse().find((id) => !isReserveId(id) && !isHumanClub(g, id));
   if (!victim) return { ok: false, pooled: [], text: 'Meister – kein Platz frei.' };
   slot.ids[slot.ids.indexOf(victim)] = own; taken.add(own);
   return { ok: true, pooled: [victim], text: silent ? '' : `Meister! Die zweite Mannschaft steigt in die ${membership[slot.key].meta.name} auf.` };

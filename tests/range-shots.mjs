@@ -1,5 +1,5 @@
 // Screenshots der Zeitraum-Wahl 1 J. / 3 J. / 5 J. / 10 J. / Max (ui/RangeSeg.tsx) an allen Verlaufsdiagrammen.
-//   npm run build && SAVE=public/saves/test-25-jahre.txt node tests/range-shots.mjs [ordner] [präfix]   (VIEW=1366x768 nur eine Größe)
+//   npm run build && SAVE=public/saves/test-2000.txt node tests/range-shots.mjs [ordner] [präfix]   (VIEW=1366x768 nur eine Größe)
 // Je 1920×1080 und 1366×768: Finanzen (Kassenstand), Bilanz (Kontostand), Kabine (Stimmung),
 // Fanartikel › Statistiken, Privat › Karriere (Ansehen), Vereinsprofil › Historie (Platzierungen),
 // Spielerprofil › Statistiken. Meldet JS-Fehler, Seiten-Scroll und Größenänderungen der Box beim Umschalten.
@@ -19,7 +19,7 @@ const server = createServer(async (req, res) => {
   catch { res.writeHead(404).end(); }
 }).listen(0);
 
-const raw = await readFile(process.env.SAVE || 'public/saves/test-25-jahre.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-2000.txt', 'utf8');
 const browser = await chromium.launch();
 const errors = [];
 

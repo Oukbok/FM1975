@@ -111,7 +111,7 @@ export const TOURS: TourDef[] = [
   {
     id: 'golf', from: 2008, days: 5, games: 2, opp: 'top', share: 0.013, minRep: 70, inj: 1.1, heat: 1, jet: 0.4,
     name: () => 'Turnier am Golf',
-    where: () => 'Supercup-Turnier in einer neuen Arena am Persischen Golf',
+    where: () => 'Gipfelpokal-Turnier in einer neuen Arena am Persischen Golf',
     brand: [0, 0, 4], fans: (y) => (y < 2015 ? -1 : -5), photo: 'katar', notFrom: ['qat', 'uae', 'ksa', 'bhr', 'kuw', 'oma'],
   },
 ];

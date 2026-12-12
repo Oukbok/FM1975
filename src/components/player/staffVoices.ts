@@ -19,6 +19,8 @@ import { isRetired } from '../../game/formerProfile';
 import { fitness100, form100, freshness100 } from '../status';
 import { BODY_TEXT, COACH_REMARK, COACH_STATUS, SKILL_TEXT } from '../../data/staffVoiceTexts';
 import { ATTR_DE, attrTiers, type AttrKey } from './shared';
+import { clubMgmt } from '../../game/clubMgmt';
+import { exactText, getLang, tx } from '../../i18n';
 
 export interface StaffVoice { role: string; name?: string; text: string }
 
@@ -38,9 +40,24 @@ const NP: Partial<Record<AttrKey | 'workRate' | 'aggression' | 'leadership', str
   rushingOut: 'sein Herauslaufen', workRate: 'seine Laufbereitschaft', aggression: 'seine Zweikampfhärte',
   leadership: 'seine Ausstrahlung',
 };
-const np = (k: AttrKey) => NP[k] ?? `sein Wert „${ATTR_DE[k]}“`;
+/** Dasselbe auf Englisch (ein Fall für Nominativ und Dativ). */
+const NP_EN: Partial<Record<AttrKey | 'workRate' | 'aggression' | 'leadership', string>> = {
+  crossing: 'his crossing', dribbling: 'his dribbling', firstTouch: 'his first touch', longPassing: 'his long passing',
+  passing: 'his passing', technique: 'his technique', heading: 'his heading', longShots: 'his long-range shooting',
+  shooting: 'his finishing', shotPower: 'his shot power', marking: 'his marking', positioning: 'his positioning',
+  tackling: 'his tackling', corners: 'the quality of his corners', freeKicks: 'the quality of his free kicks',
+  penalties: 'his reliability from the spot', composure: 'his composure on the ball', concentration: 'his concentration',
+  decisions: 'his decision-making', flair: 'his creativity', interceptions: 'his reading of the game',
+  offTheBall: 'his movement off the ball', teamwork: 'his teamwork', vision: 'his vision', acceleration: 'his acceleration',
+  agility: 'his agility', balance: 'his balance', jumping: 'his jumping', speed: 'his pace', stamina: 'his stamina',
+  strength: 'his strength in the challenge', aerialReach: 'his command of the box', communication: 'his organisation of the defence',
+  handling: 'his handling', kicking: 'his kicking', oneOnOnes: 'his one-on-ones', reflexes: 'his reflexes',
+  rushingOut: 'his rushing out', workRate: 'his work rate', aggression: 'his physicality in the challenge', leadership: 'his presence',
+};
+const en = () => getLang() !== 'de';
+const np = (k: AttrKey) => en() ? NP_EN[k] ?? `his ${tx(ATTR_DE[k], 'attr').toLowerCase()}` : NP[k] ?? `sein Wert „${ATTR_DE[k]}“`;
 /** Dativ: „an seinem Abschluss“, „bei seiner Deckung“. */
-const dat = (k: AttrKey) => np(k).replace(/^sein /, 'seinem ').replace(/^seine /, 'seiner ').replace(/^die /, 'der ');
+const dat = (k: AttrKey) => en() ? np(k) : np(k).replace(/^sein /, 'seinem ').replace(/^seine /, 'seiner ').replace(/^die /, 'der ');
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 const hash = (str: string, salt: number) => {
   let h = salt * 2654435761;
@@ -50,8 +67,10 @@ const hash = (str: string, salt: number) => {
 /** Position des Spielers im eigenen Kader (nach ID), fremde Spieler: fester Wert aus der ID. */
 let slotOf: (p: Player) => number = (p) => hash(p.id, 1);
 /** Variante je Lage: verschiedene Spieler eines Kaders bekommen verschiedene Sätze, ein Spieler immer denselben. */
-const vary = (p: Player, key: string, xs: string[]): string => xs[(hash(key, 7) + slotOf(p)) % xs.length];
-const fill = (t: string, v: Record<string, string>) => t.replace(/\{(\w+)\}/g, (_, k) => v[k] ?? '');
+/** Satz in der Spielsprache (deutscher Satz = Schlüssel im Wörterbuch). */
+const loc = (t: string) => en() ? exactText(t) ?? t : t;
+const vary = (p: Player, key: string, xs: string[]): string => loc(xs[(hash(key, 7) + slotOf(p)) % xs.length]);
+const fill = (t: string, v: Record<string, string>) => t.replace(/\{(\w+)\}/g, (_, k) => (v[k] == null ? '' : loc(v[k])));
 
 // ---- Maßstab: Spieler derselben Position und ähnlicher Stärke --------------------------------------------
 type Norm = Map<AttrKey, { mean: number; sd: number }>;
@@ -112,7 +131,7 @@ function skillSentence(p: Player, s: ReturnType<typeof standouts>): string {
 
 // ---- Wer spricht ------------------------------------------------------------------------------------------
 function speaker(g: Game, roles: string[]): { role: string; name?: string } | null {
-  const staff: StaffMember[] = g.staff ?? [];
+  const staff: StaffMember[] = clubMgmt(g).staff ?? [];
   for (const r of roles) {
     const m = staff.find((x) => x.roleId === r);
     if (m) return { role: STAFF_BY_ID[r]?.name ?? r, name: m.name };

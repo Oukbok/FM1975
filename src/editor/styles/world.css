@@ -50,8 +50,8 @@
 .ed-facts dd { margin: 2px 0 0; font-size: 14px; font-weight: 600; color: var(--text); }
 .ed-wd-years { display: grid; grid-template-columns: repeat(auto-fill, minmax(34px, 1fr)); gap: 3px; }
 .ed-wd-y { all: unset; box-sizing: border-box; height: 26px; text-align: center; font-size: 12px; line-height: 26px; color: var(--text-3); border: 1px solid var(--border-soft); border-radius: var(--r-s); cursor: pointer; }
-.ed-wd-y.on { background: var(--navy); border-color: var(--navy); color: var(--navy-ink); }
-.ed-wd-y:hover { border-color: var(--navy); }
+.ed-wd-y.on { background: var(--navy-on); border-color: var(--navy-fg); color: var(--navy-ink); }
+.ed-wd-y:hover { border-color: var(--navy-fg); }
 
 @container (max-width: 640px) {
   .ed-sl-cols.three { grid-template-columns: repeat(2, minmax(0, 1fr)); }

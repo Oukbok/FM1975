@@ -14,6 +14,7 @@ import { yearOf } from '../../engine/economy';
 import { CalendarEngine } from '../../engine/calendar';
 import { DashBox, DashPage, KV } from '../../ui/DashPage';
 import { fmtDM } from '../../ui/format';
+import { personOf } from '../../game/person';
 
 const pct = (f: number) => `${f >= 0 ? '+' : '−'}${Math.abs(f * 100).toFixed(1).replace('.', ',')} %`;
 
@@ -26,7 +27,7 @@ export function LifeTab({ g }: { g: Game }) {
   const kids = kidsOf(st);
   const heirs = heirsOf(g, st);
   const story = storyText(g, st.story);
-  const rep = g.career?.rep ?? 50;
+  const rep = personOf(g).career?.rep ?? 50;
 
   return (
     <DashPage className="pv-page">

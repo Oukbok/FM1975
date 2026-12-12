@@ -250,7 +250,7 @@ if (!wonOnce) {
 // 3) Alter Spielstand ohne Kontinente + 4) Speicher
 // ---------------------------------------------------------------------------
 {
-  const raw = readFileSync('public/saves/test-50-jahre.txt', 'utf8');
+  const raw = readFileSync('public/saves/test-2020.txt', 'utf8');
   const g: Game = JSON.parse(raw.startsWith('LZ1:') ? decompressFromUTF16(raw.slice(4))! : raw).game;
   // Die Vorlagen werden inzwischen mit Kontinenten erzeugt: für den Test „alter Stand“ die Felder entfernen.
   delete (g as any).continents; delete (g as any).icCups;
@@ -275,7 +275,7 @@ if (!wonOnce) {
   console.log(`     Spielstand komprimiert: Vorlage ${before * 2} B, ohne Kontinente ${plain * 2} B, mit 40 Jahren ${full * 2} B`);
   ok(pct < 3, `Speicher +${pct.toFixed(2)} % (Ziel < 3 %)`);
   // Saisonwechsel des alten Stands
-  const raw2 = readFileSync('public/saves/test-10-jahre.txt', 'utf8');
+  const raw2 = readFileSync('public/saves/test-1990.txt', 'utf8');
   const g2: Game = JSON.parse(raw2.startsWith('LZ1:') ? decompressFromUTF16(raw2.slice(4))! : raw2).game;
   delete (g2 as any).continents; delete (g2 as any).icCups;
   prepareLoadedGame(g2);

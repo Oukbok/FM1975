@@ -14,7 +14,7 @@
 // Jahr = Jahrgang mit 15 (Spawn-Jahr).
 // =============================================================================
 import type { Position } from '../types';
-import { LEGENDS, gameToDataPot, isCentury, starPotRange, starsOf, type LegendDef, type LegendType } from '../data/legends';
+import { LEGENDS, gameToDataPot, isCentury, legendGamePot, starPotRange, starsOf, type LegendDef, type LegendType } from '../data/legends';
 import { ORIGINS } from '../data/origins';
 import { nameAndFace } from '../data/ethnicity';
 import { STAR_EXTRA, STAR_NATIONS, STAR_POSITIONS, STARS_TARGET, starNationWeight } from '../data/starRules';
@@ -141,4 +141,33 @@ export function genCenturyCount(salt: string, year: number): number {
   const first = decade + (h % 10), second = decade + ((h >>> 8) % 10);
   const two = ((h >>> 16) % 100) < 40;
   return (born === first ? 1 : 0) + (two && born === second && second !== first ? 1 : 0);
+}
+
+/**
+ * Erzeugter Ersatz für einen weggelassenen Starspieler (Wahl beim Spielstart, game/starAmount.ts):
+ * gleiche Stärke (Sterne, Potenzial, Jahrhunderttalent), gleicher Jahrgang, gleiches Land und gleiche
+ * Position; Name, Charakter und Werte neu. So bleibt die Zahl der Top- und Mittelklassespieler gleich.
+ * Immer gleich je Salz und Eintrag.
+ */
+export function replaceDef(salt: string, orig: LegendDef): LegendDef {
+  const id = `r_${orig.id}`;
+  const born = Number(orig.birth.slice(0, 4));
+  const base = genDef(`${salt}|${id}`, born + 15, 999);
+  const r = seededRng(`repl|${salt}|${id}`);
+  const origin = ORIGINS[COUNTRY_ORIGIN[orig.country] ?? ''] ?? ORIGINS.ger;
+  const nf = nameAndFace(origin, seededRng(`${id}|${salt}|name`), born, `${id}${salt}`);
+  const pot = legendGamePot(orig);
+  const types = TYPES[orig.pos] ?? [orig.type];
+  const d: LegendDef = {
+    ...base, id, firstName: nf.firstName, lastName: nf.lastName, face: nf.face, country: orig.country,
+    birth: `${born}${base.birth.slice(4)}`, pos: orig.pos, pos2: orig.pos2, foot: orig.foot,
+    type: types[Math.floor(r() * types.length)], potential: orig.potential, gamePot: pot, stars: orig.stars ?? starsOf(orig),
+    height: orig.height ?? base.height, maturity: orig.maturity, longevity: orig.longevity,
+  };
+  // Gleicher Jugendverein wie das Vorbild (Startverein oder Jugendstation der Laufbahn), damit sich die Stars
+  // genauso auf Länder und Ligen verteilen; die übrige Laufbahn schreibt das Spiel neu.
+  const youth = orig.club || orig.career?.find((st) => st.youth && st.club.length > 1)?.club;
+  if (youth) { d.club = youth; if (orig.clubIf) d.clubIf = orig.clubIf; } else delete d.club;
+  if (isCentury(orig)) d.century = true; else delete d.century;
+  return d;
 }

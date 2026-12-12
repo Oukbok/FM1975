@@ -27,6 +27,7 @@ import { BLOCKS_BY_ID, blockAvailable } from '../src/engine/weeklyTraining';
 import { blockFactorFn } from '../src/game/trainerTeam';
 import { sanitizePlan } from '../src/engine/trainingPlan';
 import { abroadChecks } from './indoor-abroad-checks';
+import { personOf } from '../src/game/person';
 
 let seed = 1991;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -149,7 +150,7 @@ function runWinter(g: Game, season: string, beforeEachDay?: (d: string) => void)
     const mine = cur.tournaments.filter((t) => t.own === null);
     if (mine.length < 2) fail(`zu wenige Einladungen 1990/91 (${mine.length})`);
     // Erste Einladung über die Nachricht (Auswahl-Handler), zweite absagen.
-    const msg = g.messages.find((m) => m.eventRef?.type === 'indoor_invite' && m.eventRef.data?.tid === mine[0].id);
+    const msg = personOf(g).messages.find((m) => m.eventRef?.type === 'indoor_invite' && m.eventRef.data?.tid === mine[0].id);
     if (!msg) fail('Einladungsnachricht fehlt');
     chooseEventOption(g, msg, 'mix');
     if (mine[0].own !== 'mix') fail('Auswahl in der Nachricht kam nicht an');

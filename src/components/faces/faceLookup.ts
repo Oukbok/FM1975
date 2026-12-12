@@ -148,6 +148,11 @@ export function facePeople(group: string): FacePick[] {
 }
 
 /** Bild einer gewählten Person (`<gruppe>/<epoche>/<nr>`) in der Altersstufe, die `age` am nächsten liegt. */
+/** Bildstand je Gruppe: hochzählen, wenn Bilder unter gleichem Namen ersetzt werden (Cloudflare/Browser halten
+ *  `assets/*` bis zu 30 Tage, `public/_headers`). Managerbilder: neu nummeriert in PR #356 – ohne Versionszusatz
+ *  zeigten Browser in manchen Jahrzehnten noch die alte Reihenfolge (Meldung Pascal 11.12.2026). */
+const FACE_VERSION: Record<string, string> = { manager: '2' };
+
 export function faceImageOfKey(key: string, age: number): FaceImage | null {
   const f = parseFaceKey(key);
   if (!f) return null;
@@ -158,5 +163,6 @@ export function faceImageOfKey(key: string, age: number): FaceImage | null {
   for (const a of staged) if (Math.abs(a - age) < Math.abs(pick - age)) pick = a;
   const file = `${f.epoch}/${person.nr}${pick ? `-${pick}` : ''}`;
   const path = `${FACE_BASE}/${faceDir(f.group)}/${file}`;
-  return { key: `${f.group}/${file}`, src: `${path}.webp`, mask: person.masks.has(pick) ? `${path}-mask.webp` : null };
+  const v = FACE_VERSION[f.group] ? `?v=${FACE_VERSION[f.group]}` : '';
+  return { key: `${f.group}/${file}`, src: `${path}.webp${v}`, mask: person.masks.has(pick) ? `${path}-mask.webp${v}` : null };
 }

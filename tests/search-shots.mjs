@@ -19,7 +19,7 @@ const server = createServer(async (req, res) => {
 }).listen(0);
 const browser = await chromium.launch();
 const errors = [];
-const raw = await readFile(process.env.SAVE || 'public/saves/test-50-jahre.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-2020.txt', 'utf8');
 
 for (const [vw, vh] of views) {
   const tag = `${vw}`;

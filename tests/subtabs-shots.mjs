@@ -29,7 +29,7 @@ const PAGES = [
   ['Verein', 'Erfolge', 'erfolge'],
 ];
 const errors = [];
-const raw = await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-1980.txt', 'utf8');
 const browser = await chromium.launch();
 for (const [w, h] of [[1920, 1080], [1366, 768]]) {
   const page = await browser.newPage({ viewport: { width: w, height: h } });

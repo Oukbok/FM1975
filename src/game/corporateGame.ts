@@ -27,6 +27,8 @@ import { commercialMultiplier, lastRevenue } from '../engine/clubEconomy';
 import { book } from '../engine/finances';
 import { formatMoney, yearOf } from '../engine/economy';
 import { makeMessage, pushMessage } from '../engine/messages';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 /** Flächen, deren Sponsoren als strategische Partner einsteigen. */
@@ -53,9 +55,9 @@ function priceFor(g: Game, share: number, f: number): number {
   const year = yearOf(g.calendar.currentDate);
   return Math.round((investorPrice(lastRevenue(club, year), commercialMultiplier(club, year), share) * f) / 10000) * 10000;
 }
-const shiftFans = (g: Game, d: number) => { if (g.environment) g.environment.fanMood = clamp(g.environment.fanMood + d, 0, 100); };
+const shiftFans = (g: Game, d: number) => { if (clubMgmt(g).environment) clubMgmt(g).environment.fanMood = clamp(clubMgmt(g).environment.fanMood + d, 0, 100); };
 const msg = (g: Game, from: string, subject: string, shortText: string, bodyText: string) =>
-  pushMessage(g.messages, makeMessage({ date: g.calendar.currentDate, category: 'board', from, subject, shortText, bodyText }));
+  pushMessage(personOf(g).messages, makeMessage({ date: g.calendar.currentDate, category: 'board', from, subject, shortText, bodyText }));
 
 // ---------------------------------------------------------------- Partner-Angebote
 export interface PartnerOffer { deal: SponsorDeal; share: number; price: number; ok: boolean; reason?: string }
@@ -162,9 +164,9 @@ export function reintegrate(g: Game): string {
   book(club.finances, g.calendar.currentDate, -q.cost, 'other', 'Rückführung in den e. V. (Steuern, Beratung)', true);
   (club.corporateHistory ??= []).push({ since: c.since, until: year, capitalRaised: c.capitalRaised, dividendsPaid: c.dividendsPaid ?? 0 });
   club.corporate = undefined;
-  const trad = (g.environment?.tradition ?? 50) > 60 ? 3 : 0;
+  const trad = (clubMgmt(g).environment?.tradition ?? 50) > 60 ? 3 : 0;
   shiftFans(g, 5 + trad);
-  if (g.environment) g.environment.identity = clamp(g.environment.identity + 4, 0, 100);
+  if (clubMgmt(g).environment) clubMgmt(g).environment.identity = clamp(clubMgmt(g).environment.identity + 4, 0, 100);
   club.boardConfidence = clamp((club.boardConfidence ?? 60) - 3, 0, 100);
   msg(g, 'Mitgliederversammlung', 'Zurück zum eingetragenen Verein', `Kosten: ${formatMoney(q.cost, year)}.`,
     `Die Mitglieder haben mit großer Mehrheit zugestimmt: Die Profi-Gesellschaft bringt ihren Geschäftsbetrieb in den Verein ein und wird aufgelöst. `
@@ -189,7 +191,7 @@ export function corporateSeason(g: Game, date: string, lastResult: number): void
     const deal = (club.commerce?.deals ?? []).find((d) => d.partner === p.name);
     if (deal && deal.yearsLeft <= 1) {
       deal.yearsLeft += 2; deal.yearsTotal += 2;
-      pushMessage(g.messages, makeMessage({ date, category: 'board', from: p.name, subject: `${p.name} verlängert als Anteilseigner`,
+      pushMessage(personOf(g).messages, makeMessage({ date, category: 'board', from: p.name, subject: `${p.name} verlängert als Anteilseigner`,
         shortText: 'Der Vertrag läuft zwei Jahre länger.', bodyText: `Als Anteilseigner (${p.share} %) verlängert ${p.name} den Vertrag um zwei Jahre zu den bisherigen Konditionen. Ausschüttung der Saison: ${formatMoney(div, year)}.` }));
     }
   }

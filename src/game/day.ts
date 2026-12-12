@@ -3,6 +3,7 @@
 // Jugend, Entwicklung …). Ohne Oberfläche – die Shell reagiert über `ui`.
 // Rückgabe: true = Vorlauf darf weiterlaufen, false = anhalten (Aktion nötig).
 // =============================================================================
+import { worldPoolBusy } from './worldPool';
 import { mgrWeekly } from './managerSkills/apply';
 import { meetingHintDaily } from './teamMeeting';
 import { bindAiJudgement } from './aiJudgement';
@@ -120,11 +121,17 @@ import { ownProTrainingBonus, proTrainingDaily } from './youthProTraining';
 import { aiProTrainingWeekly } from './youthProTrainingAi';
 import { finishActivities, monthlyFinanceClose } from './dayFinance';
 import { setCompetitionDate } from '../data/competitions/overrides';
+import { clubMgmt } from './clubMgmt';
+import { forEachHuman } from './humanData';
+import { humanDueToAct } from './hotseat';
+import { personOf } from './person';
 
 export type { DayUi } from './dayUi';
 export { HEADLESS_UI } from './dayUi';
 
-export function processDay(g: Game, ui: DayUi): boolean {
+/** Ein Spieltag (Weltpool-Abgleich bei jeder Abfrage wie bisher, game/worldPool.ts `worldPoolBusy`). */
+export function processDay(g: Game, ui: DayUi): boolean { return worldPoolBusy(() => processDayInner(g, ui)); }
+function processDayInner(g: Game, ui: DayUi): boolean {
   bindGameIds(g); // IDs aus diesem Spielstand (engine/idSeq.ts)
   bindHonours(g); // Wirkungen der Vereinsauszeichnungen (nur bei neuem Spielstand neu)
   bindMarketing(g); // Werbewirkung des eigenen Vereins (game/marketingGame.ts)
@@ -155,11 +162,12 @@ export function processDay(g: Game, ui: DayUi): boolean {
   bindTransferLog(g); // Transferprotokoll: jeder Wechsel des Tages landet im Fenster
   // Verletzungsrisiko im Spiel: medizinisches Personal und Trainingsphilosophie (nur eigener Verein).
   {
-    const red = staffEffectsOf(g).injuryReduction;
-    const focus = currentFocus(g, today);
+    // Je Menschenverein (Hot Seat): eigenes Personal + eigene Trainingsphilosophie.
+    const own = new Map<string, { red: number; focus: ReturnType<typeof currentFocus> }>();
+    forEachHuman(g, () => { own.set(g.managedClubId, { red: staffEffectsOf(g).injuryReduction, focus: currentFocus(g, today) }); });
     // KI-Vereine: ihr medizinisches Personal wirkt genauso (game/staffGame.ts aiInjuryReductions).
     const aiRed = aiInjuryReductions(g);
-    setInjuryRiskHook((p) => (p.clubId === g.managedClubId ? (1 - red) * focusEffect(focus, p).injury : 1 - (aiRed.get(p.clubId) ?? 0)));
+    setInjuryRiskHook((p) => { const o = own.get(p.clubId); return o ? (1 - o.red) * focusEffect(o.focus, p).injury : 1 - (aiRed.get(p.clubId) ?? 0); });
     applyLeagueBalance(g);
     ensureYouthTeams(g, today);
     stadiumDaily(g, today);
@@ -178,10 +186,14 @@ export function processDay(g: Game, ui: DayUi): boolean {
     const due = findOwnMatchDue(g);
     if (due && !isPrepared(due)) { ui.onOwnMatchDue(due); return false; }
   }
+  if (ui.onHumanDue) {
+    const other = humanDueToAct(g); // Hot Seat: Halt für alle, wenn ein anderer Mensch dran ist (game/hotseat.ts)
+    if (other) { ui.onHumanDue(other.id, other.reason); return false; }
+  }
   setTransferDate(today);
   seasonPromisesFitness(g, today); // „Wer nicht fit ist, spielt nicht“: Frische der Startelf vor dem Anpfiff
   const todaysEvents = CalendarEngine.eventsOn(cal, today).filter((e) => !e.processed);
-  const decisionsBefore = new Set(g.messages.filter((m) => m.choices?.length).map((m) => m.id));
+  const decisionsBefore = new Set(personOf(g).messages.filter((m) => m.choices?.length).map((m) => m.id));
 
   // Kalender-Ereignisse des Tages (game/dayEvents.ts).
   let stopForAction = processDayEvents(g, ui, todaysEvents, today, myClub);
@@ -195,37 +207,41 @@ export function processDay(g: Game, ui: DayUi): boolean {
   // -------------------------------------------------------------------------
   // TRAINING & REGENERATION
   // -------------------------------------------------------------------------
-  const userIds = new Set(myClub.playerIds);
+  // Je Mensch (Hot Seat, game/humanData.ts forEachHuman): Training am spielfreien Tag,
+  // sonst nur Versprechen-Prüfung. Trainierte Kader regenerieren über das Training.
   const utcDay = new Date(today + 'T00:00:00Z').getUTCDay(); // 0=So … 6=Sa
-  // War heute ein Pflichtspiel des Manager-Vereins? Dann kein Training.
-  const isMyMatchDay = todaysEvents.some(
-    (ev) => ev.type === 'matchday' && (() => {
-      const m = g.fixtures.find((x) => x.id === ev.matchId);
-      return !!m && m.involvesPlayerClub;
-    })(),
-  );
-
-  if (!isMyMatchDay) {
+  const trainedIds = new Set<string>();
+  const todaysMatches = todaysEvents.flatMap((ev) => {
+    if (ev.type !== 'matchday') return [];
+    const m = g.fixtures.find((x) => x.id === ev.matchId);
+    return m ? [m] : [];
+  });
+  forEachHuman(g, () => {
+    const club = g.clubs[g.managedClubId];
+    if (!club) return;
+    const mid = g.managedClubId;
+    // War heute ein Pflichtspiel dieses Vereins? Dann kein Training.
+    const isMatchDay = todaysMatches.some((m) => m.homeClubId === mid || m.awayClubId === mid);
+    if (isMatchDay) { seasonPromisesDaily(g, today, false); return; }
     // Manager-Verein trainiert gemäß Wochenplan (füllt den Entwicklungs-Akku).
     // Winterpause: Training baut Fitness auf, aber keine Spielform (kein Form-Plus).
-    const breakForm = inWinterBreak(g, today) ? new Map(myClub.playerIds.map((id) => [id, g.players[id]?.form ?? 0])) : null;
+    const breakForm = inWinterBreak(g, today) ? new Map(club.playerIds.map((id) => [id, g.players[id]?.form ?? 0])) : null;
     // Trainingsplan mit Spiel-Sperren, Trainerteam und Belastungsverletzungen (game/trainingWeek.ts).
     // Vorgemerkte Wochenvorlage (Training › Langfristig) ab ihrem Montag laden.
     applyScheduledTemplate(g, today);
-    ownTrainingDay(g, myClub, today);
+    ownTrainingDay(g, club, today);
+    const d = clubMgmt(g).trainingPlan.days[weekdayIdx(today)];
     // Positionstraining (eine Zielposition je Spieler, game/positionsGame.ts)
-    { const d = g.trainingPlan.days[weekdayIdx(today)]; if (d?.slot1 || d?.slot2) ownPositionTraining(g, today, 0.8 + 0.4 * ((myClub.trainingSchedule?.facilitiesQuality ?? 70) / 100)); }
+    if (d?.slot1 || d?.slot2) ownPositionTraining(g, today, 0.8 + 0.4 * ((club.trainingSchedule?.facilitiesQuality ?? 70) / 100));
     // Erstes Training der Saison: Versprechen-Popup (game/seasonPromisesGame.ts).
-    { const d = g.trainingPlan.days[weekdayIdx(today)]; if (seasonPromisesDaily(g, today, !!(d?.slot1 || d?.slot2))) stopForAction = true; }
+    { const d2 = clubMgmt(g).trainingPlan.days[weekdayIdx(today)]; if (seasonPromisesDaily(g, today, !!(d2?.slot1 || d2?.slot2))) stopForAction = true; }
     if (breakForm) for (const [id, f] of breakForm) { const p = g.players[id]; if (p && p.form > f) p.form = f; }
-    applyFocusLoad(g, myClub, today, staffEffectsOf(g).injuryReduction);
-    // Übrige Liga regeneriert normal; Manager-Verein ist über das Training abgedeckt.
-    dailyRecovery(g.players, userIds, today);
-  } else {
-    seasonPromisesDaily(g, today, false);
-    // An Spieltagen regenerieren alle normal (Startelf hat Match-Ermüdung).
-    dailyRecovery(g.players, undefined, today);
-  }
+    applyFocusLoad(g, club, today, staffEffectsOf(g).injuryReduction);
+    for (const id of club.playerIds) trainedIds.add(id);
+  });
+  // Übrige Liga regeneriert normal; trainierte Menschenvereine sind über das Training abgedeckt.
+  // An Spieltagen regenerieren alle normal (Startelf hat Match-Ermüdung).
+  dailyRecovery(g.players, trainedIds.size ? trainedIds : undefined, today);
   // Trainingsverletzungen der KI-Vereine, Rückfälle, Meldungen des Mannschaftsarztes (game/injuryDaily.ts).
   injuryDaily(g, today);
   updateAges(g.players, today);
@@ -234,7 +250,9 @@ export function processDay(g: Game, ui: DayUi): boolean {
   // MEDIZINISCHE ABTEILUNG: zusätzliche Regeneration + schnellere Reha für den
   // Manager-Verein (Effekt der Infrastruktur, real & beobachtbar).
   // -------------------------------------------------------------------------
-  {
+  forEachHuman(g, () => {
+    const myClub = g.clubs[g.managedClubId];
+    if (!myClub) return;
     const medLvl = myClub.infrastructure?.medical ?? 1;
     const rehaLvl = myClub.infrastructure?.rehaCenter ?? 1;
     // Mitarbeiter-Effekte (Block p11): Reha-Verkürzung (Anteil) + Regeneration (Punkte).
@@ -257,7 +275,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
         }
       }
     }
-  }
+  });
 
   // -------------------------------------------------------------------------
   // JÄHRLICHER NACHWUCHS-JAHRGANG: zum 1. Juli neue Talente in allen Akademien.
@@ -299,7 +317,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
   contractClausesDaily(g, today); // Treueprämie, Erfolgsklausel, Leihe mit Kaufoption (game/playerWishesGame.ts)
   contractBonusesDaily(g, today); // Vertrag 2.0: Einsatz-/Tor-/Zu-null-Prämien (game/contractClausesGame.ts)
   contractSeasonEndDaily(g, today); // Vertrag 2.0: Titelprämie, Klassenerhalt vormerken (29.6.)
-  { const mc = g.clubs[g.managedClubId]; if (mc) assignShirtNumbers(mc, g.players, shirtSeasonOf(today)); }
+  forEachHuman(g, () => { const mc = g.clubs[g.managedClubId]; if (mc) assignShirtNumbers(mc, g.players, shirtSeasonOf(today)); });
   fixDuplicateShirts(g, shirtSeasonOf(today)); // KI-Kader: Neuzugänge mit schon vergebener Nummer (game/squads.ts)
   buyBackDaily(g, today, (p, from, to, fee) => { transferPlayer(g, p, from, to, fee, today); repairSquadLists(g); });
   transferTalkDaily(g, today);
@@ -369,18 +387,23 @@ export function processDay(g: Game, ui: DayUi): boolean {
     // Jugendentwicklung aller Vereine (Talente wachsen; Scouting präzisiert sich).
     // Manager-Verein erhält Boni aus Mitarbeitern (Scouting) und Zukunfts-Bauten
     // (NLZ → Wachstum, Datenanalyse-Zentrum → Scouting) — Block p11.
-    const myStaffFx = staffEffectsOf(g);
-    const myInfra = g.clubs[g.managedClubId]?.infrastructure;
     // NLZ-Wachstum steckt seit den Nachwuchs-Investitionen in academyGrowthOf (engine/youthAcademy.ts).
     const myGrowthBonus = 0;
-    const myScoutBonus = (myStaffFx.scouting ?? 0) + dataScoutingBonus(myInfra?.dataCenter ?? 1);
     // KI: Aushilfen aus der Jugend + Mittrainierende (game/youthProTrainingAi.ts) – vor der Entwicklung,
     // damit jeder Jugendspieler genau einmal wächst (im Jugend-Topf hier, abgestellt in youthCallWeekly).
     const aiBonus = aiProTrainingWeekly(g, today);
-    const ownBonus = ownProTrainingBonus(g);
+    // Je Menschenverein (Hot Seat): Scouting-Bonus + eigenes Mittraining.
+    const humanYouth = new Map<string, { scout: number; own: ReturnType<typeof ownProTrainingBonus> }>();
+    forEachHuman(g, () => {
+      const fx = staffEffectsOf(g);
+      const infra = g.clubs[g.managedClubId]?.infrastructure;
+      humanYouth.set(g.managedClubId, { scout: (fx.scouting ?? 0) + dataScoutingBonus(infra?.dataCenter ?? 1), own: ownProTrainingBonus(g) });
+    });
+    const myScoutBonus = humanYouth.get(g.managedClubId)?.scout ?? 0;
     for (const club of Object.values(g.clubs)) {
-      if (club.id === g.managedClubId) {
-        developYouthWeekly(club, g.youthPlayers, { growthBonus: myGrowthBonus, scoutBonus: myScoutBonus, playerBonus: aiBonus.get(club.id) ?? ownBonus });
+      const hy = humanYouth.get(club.id);
+      if (hy) {
+        developYouthWeekly(club, g.youthPlayers, { growthBonus: myGrowthBonus, scoutBonus: hy.scout, playerBonus: aiBonus.get(club.id) ?? hy.own });
       } else {
         developYouthWeekly(club, g.youthPlayers, { playerBonus: aiBonus.get(club.id) });
       }
@@ -414,7 +437,7 @@ export function processDay(g: Game, ui: DayUi): boolean {
   // Nur Nationaltrainer: Nachrichten des unsichtbaren Platzhalter-Vereins entfernen (offene mit Standardwahl).
   purgeClubMessages(g, (m) => { chooseEventOption(g, m, m.eventRef?.defaultChoice ?? m.choices?.[0]?.id ?? '', true); });
   // Pause nur, wenn heute eine neue Entscheidung ansteht (Ereignis mit Auswahl).
-  if (g.messages.some((m) => m.choices?.length && m.eventRef && !m.eventRef.resolved && m.date === today && !decisionsBefore.has(m.id))) {
+  if (personOf(g).messages.some((m) => m.choices?.length && m.eventRef && !m.eventRef.resolved && m.date === today && !decisionsBefore.has(m.id))) {
     stopForAction = true;
   }
   // Potenzial-Einschätzung des eigenen Kaders (Zugänge, Trainerteam) auf dem Stand des Tages (game/potentialKnowledge.ts).

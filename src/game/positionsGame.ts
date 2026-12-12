@@ -14,6 +14,8 @@ import {
 } from '../engine/positionSkill';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { POSITION_NAMES_DE } from '../engine/positions';
+import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 const allPlayers = (g: Game): Player[] => [...Object.values(g.players), ...Object.values(g.youthPlayers ?? {})];
 
@@ -49,7 +51,7 @@ export function monthlyPositions(g: Game, today: string): void {
 export function aiPositionPlans(g: Game, today: string): number {
   let n = 0;
   for (const club of Object.values(g.clubs)) {
-    if (club.id === g.managedClubId) continue;
+    if (isHumanClub(g, club.id)) continue;
     const squad = club.playerIds.map((id) => g.players[id]).filter((p): p is Player => !!p);
     if (squad.some((p) => p.positionSkill?.train)) continue;
     const need = new Map<Position, number>();
@@ -85,7 +87,7 @@ export function ownPositionTraining(g: Game, today: string, quality = 1): void {
     if (!p || !t || p.injury) continue;
     if (trainPositionDays(p, 1, today, quality)) {
       const tier = skillTier(skillOf(p, t));
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'training', from: 'Trainerstab',
         subject: `${p.lastName}: ${POSITION_NAMES_DE[t]} jetzt „${TIER_DE[tier]}“`,
         shortText: `${p.fullName} hat im Positionstraining die Stufe „${TIER_DE[tier]}“ als ${POSITION_NAMES_DE[t]} erreicht.`,

@@ -84,7 +84,7 @@ export const SQUAD_ITALY_2: string[] = [
   "k-masesi;Giustino;Masesi;1984-10-26;ITA;RA;LA;R;sprinter;1.5;173;;22:62 23:62;;;2016-07-01 ita-chiavari|2017-07-01 ita-pisa|2024-07-01 ?",
   "k-masoni;Aristide;Masoni;1986-02-05;ITA;RV;IV;L;aussen;1.5;185;;22:63 23:59 24:60 25:58;;;2016-07-01 ita-bergamo|2020-07-01 ita-genua-rot-blau|2022-07-01 ita-bozen|2026-07-01 ?",
   "k-masotti;Pino;Masotti;2001-01-27;ITA;ZM;;R;regisseur;2;182;;23:61 24:66 25:64 26:66;;;2020-07-01 ita-san-benedetto L|2021-07-01 ita-lecco L|2022-07-01 ita-novara L|2023-07-01 ita-ascoli L|2024-07-01 ita-genua-rot-blau|2026-07-01 ita-frosinone L",
-  "k-massucci;Diego;Massucci;1998-02-10;ITA;MS;;R;torjaeger;1;180;;23:60;;;2016-07-01 ita-carrara L|2017-07-01 ?|2019-07-01 rou-mioveni|2021-07-01 ?|2023-07-01 rou-mioveni|2024-07-01 ?",
+  "k-massucci;Diego;Massucci;1998-02-10;ITA;MS;;R;torjaeger;1;180;;23:60;;;2016-07-01 ita-carrara L|2017-07-01 ?|2019-07-01 rou-mioveni|2021-07-01 rou-clinceni|2022-07-01 ?|2023-07-01 rou-mioveni|2024-07-01 ?",
   "k-mastari;Guglielmo;Mastari;1991-10-09;ITA;ZM;;R;antreiber;2;175;;22:66;;;2016-07-01 ita-la-spezia|2021-07-01 ita-pisa|2023-07-01 ?",
   "k-matini;Leopoldo;Matini;1998-04-16;ITA;MS;;L;torjaeger;1;177;;22:59;;;2017-07-01 ita-frosinone|2018-07-01 ita-foggia L|2019-07-01 ita-frosinone B|2020-07-01 ita-caserta L|2021-07-01 ? L|2022-07-01 ita-frosinone|2023-07-01 ?",
   "k-mattello;Aristide;Mattello;1998-02-13;ITA;IV;;R;vorstopper;1;181;;22:60;;;2018-07-01 ita-bozen L|2019-07-01 ita-modena|2021-07-01 ita-cittadella|2023-07-01 ?",

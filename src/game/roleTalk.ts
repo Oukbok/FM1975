@@ -18,6 +18,7 @@ import { addBoostJolt, logRoom, roomOf, talkState, talkWeek } from './dressingRo
 import type { TalkOutcome } from './playerTalk';
 import { baseRoleOf, roleSatOf } from './squadRolesGame';
 import type { Game } from './state';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -67,7 +68,7 @@ export function holdRoleTalk(g: Game, pid: string, kind: RoleTalkKind): TalkOutc
   const before = p.moraleScore ?? moraleScoreOf(p.morale);
   const pe = personaOf(p);
   const prof = p.development.professionalism ?? 50;
-  const trust = g.promiseTrust ?? 70;
+  const trust = personOf(g).promiseTrust ?? 70;
   const base = baseRoleOf(g, p, club);
   const h = hash01(`${pid}|${today}|${kind}`);
   const effects: string[] = [];

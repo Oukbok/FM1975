@@ -13,6 +13,7 @@ import { ensureStaff, staffStrengthOf } from '../../game/staffGame';
 import { monthsLeft } from '../../game/trainerTeam';
 import { fmtStaffWage, wageUnit } from '../../ui/format';
 import { availableIn, fitLevel, Level, originText, scopeGroups, scopeRoles, type StaffScope } from './staffUi';
+import { t as tt, tr } from '../../i18n';
 
 const WHAT: Record<string, string> = Object.fromEntries(TEAM_ROLES.map((r) => [r.id, r.what]));
 
@@ -93,7 +94,7 @@ export function StaffSlots({ g, scope, selId, msg, onSelect, onSearch }: {
           <div key={grp.id} className="sf-group">
             {scope === 'club' && <div className="sf-group-h"><span>{grp.label}</span>{grp.now.length > 0 && <i>{grp.now.filter((id) => mine.some((m) => m.roleId === id)).length}/{grp.now.length}</i>}</div>}
             {grp.now.flatMap(role)}
-            {grp.later.length > 0 && <div className="sf-later">Später: {grp.later.slice(0, 3).map((id) => `${roleName(id)} (ab ${STAFF_BY_ID[id].unlockYear})`).join(', ')}{grp.later.length > 3 ? ` und ${grp.later.length - 3} weitere` : ''}</div>}
+            {grp.later.length > 0 && <div className="sf-later">{tt(grp.later.length > 3 ? 'Später: {0} und {1} weitere' : 'Später: {0}', grp.later.slice(0, 3).map((id) => tt('{0} (ab {1})', tr(roleName(id)), STAFF_BY_ID[id].unlockYear)).join(', '), grp.later.length - 3)}</div>}
           </div>
         ))}
       </div>

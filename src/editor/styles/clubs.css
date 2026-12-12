@@ -30,7 +30,7 @@
 .ed-cs-sum b { font-family: var(--font-display); font-weight: 600; font-size: 22px; color: var(--text); margin-right: 5px; }
 .ed-cs-strip { display: flex; align-items: flex-end; gap: 2px; height: 38px; padding: 4px 0 0; border-bottom: 1px solid var(--border); }
 .ed-cs-bar { flex: 1; min-width: 2px; border-radius: 2px 2px 0 0; background: var(--border); height: 4px; }
-.ed-cs-bar.t1 { height: 100%; background: var(--navy); }
+.ed-cs-bar.t1 { height: 100%; background: var(--navy-mark); }
 .ed-cs-bar.t2, .ed-cs-bar.t2b { height: 55%; background: var(--text-4); }
 .ed-cs-bar.champ { background: var(--accent); }
 .ed-cs-axis { display: flex; justify-content: space-between; font-size: 12px; color: var(--text-3); margin-top: -4px; }
@@ -47,7 +47,7 @@
 }
 .ed-cs-key { display: inline-flex; align-items: center; gap: 5px; }
 .ed-cs-key i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-left: 9px; }
-.ed-cs-key i.t1 { background: var(--navy); } .ed-cs-key i.t2 { background: var(--text-4); } .ed-cs-key i.champ { background: var(--accent); }
+.ed-cs-key i.t1 { background: var(--navy-mark); } .ed-cs-key i.t2 { background: var(--text-4); } .ed-cs-key i.champ { background: var(--accent); }
 /* Kopf der Saisontabelle klebt am oberen Rand der Karteikarte (über deren Innenabstand). */
 .ed-cs-table thead th { top: -16px; }
 .ed-rows td.ed-cs-tt { white-space: normal; line-height: 1.9; padding-top: 4px; padding-bottom: 4px; }

@@ -8,6 +8,7 @@
 // =============================================================================
 import type { InboxMessage } from '../types';
 import type { Game } from './state';
+import { personOf } from './person';
 
 /** Höchstzahl gemerkter Meldungen (die Zeitung braucht nur die letzten Wochen). */
 const MAX_WIRE = 60;
@@ -20,4 +21,4 @@ export function pushWire(g: Game, msg: InboxMessage): void {
 }
 
 /** Alle Meldungen, aus denen die Zeitung schöpft: Posteingang + Ticker. */
-export const pressSourceMessages = (g: Game): InboxMessage[] => (g.newsWire?.length ? [...g.messages, ...g.newsWire] : g.messages);
+export const pressSourceMessages = (g: Game): InboxMessage[] => (g.newsWire?.length ? [...personOf(g).messages, ...g.newsWire] : personOf(g).messages);

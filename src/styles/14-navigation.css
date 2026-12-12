@@ -49,7 +49,7 @@
 }
 .tn-main-item:hover { background: var(--panel-2); color: var(--text); }
 .tn-main-item.active {
-  color: var(--accent);
+  color: var(--accent-fg);
   background: transparent;
   border-color: transparent;
 }
@@ -115,7 +115,7 @@
 .tn-sub-item > span { white-space: nowrap; }
 .tn-sub-item:hover { color: var(--text); }
 .tn-sub-item:active { transform: none; }
-.tn-sub-item.active { color: var(--accent); }
+.tn-sub-item.active { color: var(--accent-fg); }
 .tn-sub-item:focus-visible { outline: 2px solid var(--focus-ring); outline-offset: 2px; }
 .ah-fill { flex: 1 1 0; min-width: 16px; }
 /* Kennzahlen des Bereichs: Beschriftung klein und gedämpft, Wert hell und fett */
@@ -126,7 +126,7 @@
    längste Datum („Donnerstag, 30. September 2027“). */
 .tn-date {
   margin-left: 18px; text-align: center; width: 265px; box-sizing: border-box; overflow: hidden; text-overflow: ellipsis;
-  font-size: 15px; font-weight: 800; color: var(--accent);
+  font-size: 15px; font-weight: 800; color: var(--accent-fg);
   letter-spacing: 0.1px; white-space: nowrap;
 }
 /* Letzte Stufe bei Platzmangel (keine Kennzahlen mehr): Reiter und Name enger */

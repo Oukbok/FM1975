@@ -15,8 +15,7 @@ import { poolRows, type PoolRow } from '../../../game/playerPool';
 import { rowsFor } from '../../../game/marketView';
 import {
   createList, DEFAULT_LIST_ID, deleteList, moveToList, renameList, unwatch, watchIds, watchLists,
-  WATCH_LISTS_MAX, WATCH_MAX, WATCH_NAME_MAX, type WatchList,
-} from '../../../game/watchlist';
+  WATCH_LISTS_MAX, WATCH_MAX, WATCH_NAME_MAX, type WatchList, listLabel } from '../../../game/watchlist';
 import { DashBox, DashPage, Empty } from '../../../ui/DashPage';
 import Select, { type SelectOption } from '../../../ui/Select';
 import { SubTabsPage, useSubTab } from '../../../ui/SubTabs';
@@ -30,7 +29,7 @@ const REMOVE = '__remove';
 function moveOptions(lists: readonly WatchList[], current: string): SelectOption[] {
   const others = lists.filter((l) => l.id !== current);
   return [
-    ...others.map((l, i) => ({ value: l.id, label: l.name, text: l.name, group: i === 0 ? 'Verschieben nach' : undefined, disabled: l.ids.length >= WATCH_MAX })),
+    ...others.map((l, i) => ({ value: l.id, label: listLabel(l.name), text: listLabel(l.name), group: i === 0 ? 'Verschieben nach' : undefined, disabled: l.ids.length >= WATCH_MAX })),
     { value: REMOVE, label: 'Beobachtung beenden', text: 'Beobachtung beenden', divider: others.length > 0 },
   ];
 }
@@ -64,9 +63,9 @@ export function BeobachtungView({ g, onChange = () => {} }: { g: Game; onChange?
 
   return (
     <SubTabsPage active={active.id} onSelect={(t) => { setNote(null); setTab(t); }}
-      tabs={lists.map((l) => ({ id: l.id, label: l.name, count: counts.get(l.id) ?? 0 }))}>
+      tabs={lists.map((l) => ({ id: l.id, label: listLabel(l.name), count: counts.get(l.id) ?? 0 }))}>
       <DashPage className="wl-page">
-        <DashBox title={active.name} info="beobachtung" span={1} rows={2} flush right={<span className="dnote">{active.ids.length} / {WATCH_MAX}</span>}>
+        <DashBox title={listLabel(active.name)} info="beobachtung" span={1} rows={2} flush right={<span className="dnote">{active.ids.length} / {WATCH_MAX}</span>}>
           {rows.length ? (
             <MarketTable g={g} rows={rows} onOpen={open} compact filtered
               bulk={(ids, clear) => (<>
@@ -145,15 +144,15 @@ function ListsBox({ g, active, counts, onSelect, onChange }: {
           );
           if (edit?.kind === 'delete' && edit.id === l.id) return (
             <div key={l.id} className="wl-row edit ask">
-              <span className="wl-ask">„{l.name}“ löschen?{n ? ` ${n} Spieler werden nicht mehr beobachtet.` : ''}</span>
+              <span className="wl-ask">„{listLabel(l.name)}“ löschen?{n ? ` ${n} Spieler werden nicht mehr beobachtet.` : ''}</span>
               <button type="button" className="b3 b3-s b3-primary" onClick={() => remove(l.id)}>Löschen</button>
               <button type="button" className="b3 b3-s" onClick={() => setEdit(null)}>Abbrechen</button>
             </div>
           );
           return (
             <div key={l.id} className={`wl-row ${l.id === active ? 'on' : ''}`}>
-              <button type="button" className="wl-name" title={l.name} aria-current={l.id === active ? 'true' : undefined} onClick={() => { setEdit(null); setErr(null); onSelect(l.id); }}>
-                <span>{l.name}</span>{l.id === DEFAULT_LIST_ID && <small>Standard</small>}
+              <button type="button" className="wl-name" title={listLabel(l.name)} aria-current={l.id === active ? 'true' : undefined} onClick={() => { setEdit(null); setErr(null); onSelect(l.id); }}>
+                <span>{listLabel(l.name)}</span>{l.id === DEFAULT_LIST_ID && <small>Standard</small>}
               </button>
               <span className="wl-n">{n}</span>
             </div>

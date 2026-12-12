@@ -2,7 +2,7 @@
 // Zeitraum (1975er), archivierte Liga (DDR, aufgelöste Staaten) mit Stempel „Archiviert“; Pokale des
 // Landes neben der Pyramide (Trophäe + Auf/Ab je Liga), Wettbewerbe › Liga › Ligen der Welt/Ligaansehen (die Fünfjahreswertung
 // steht unter Wettbewerbe › International – Screenshots dort: INTL=1 node tests/statsland-shots.mjs).
-//   npm run build && SAVE=public/saves/test-50-jahre.txt node tests/leaguehist-shots.mjs [ordner] [präfix]
+//   npm run build && SAVE=public/saves/test-2020.txt node tests/leaguehist-shots.mjs [ordner] [präfix]
 //   VIEW=1366x768 für kleine Bildschirme. Prüft Kopf-Überlauf, feste Boxgröße und JS-Fehler.
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';

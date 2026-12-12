@@ -1,6 +1,7 @@
 // Kopfleiste des laufenden Spiels: Logo, Hauptnavigation, Kontostand, Zahnrad-Menü und
 // der Weiter-Knopf (feste Breite in allen Zuständen, CSS 18-header.css).
 import { useEffect, useRef, useState } from 'react';
+import { tr } from '../i18n';
 import ClubCrest from '../components/ClubCrest';
 import Icon from '../components/Icon';
 import type { OwnMatchInfo } from '../game/ownMatch';
@@ -13,6 +14,7 @@ import { homeCountryKey, homeCountryOf } from '../game/state';
 import { COUNTRY_BY_CC } from '../data/world/countries';
 import { natName } from '../game/national/nationalGame';
 import type { AppSettings } from '../engine/save';
+import { personOf } from '../game/person';
 
 export interface HeaderMenu {
   settings: () => void; wiki: () => void; achievements: () => void;
@@ -22,7 +24,7 @@ export interface HeaderMenu {
 }
 
 export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg, menu, running, seasonOver, due, prematchOn, mustRead,
-  onOpenPrematch, onQuickSim, onStartText, onReadMail, onContinue, cats = MENU_STRUCTURE, view = 'club', natCode, onView, natOnly }: {
+  onOpenPrematch, onQuickSim, onStartText, onReadMail, onContinue, cats = MENU_STRUCTURE, view = 'club', natCode, onView, natOnly, hotseat }: {
   g: Game; settings: AppSettings; onSettings: (s: AppSettings) => void; screen: Screen; setScreen: (s: Screen) => void; saveMsg: string; menu: HeaderMenu;
   running: boolean; seasonOver: boolean; due: OwnMatchInfo | null; prematchOn: boolean; mustRead: boolean;
   onOpenPrematch: () => void; onQuickSim: () => void; onStartText: () => void; onReadMail: () => void; onContinue: () => void;
@@ -30,6 +32,8 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
   cats?: MainCat[]; view?: 'club' | 'national'; natCode?: string; onView?: (v: 'club' | 'national') => void;
   /** Nur Nationaltrainer (game/national/nationalOnly.ts): Nation (auch zwischen zwei Ämtern) – kein Verein, kein Kontostand. */
   natOnly?: string;
+  /** Hot Seat (game/hotseat.ts): alle Menschen + Zug weitergeben (nur bei stehender Zeit). */
+  hotseat?: { roster: { id: string; name: string; clubId: string; active: boolean }[]; onPass: (id: string) => void };
 }) {
   const myClub = g.clubs[g.managedClubId];
   const league = natOnly === undefined && myClub ? ownLeague(g) : null;
@@ -46,10 +50,21 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
   }, [menuOpen]);
   useEffect(() => { if (running) setMenuOpen(false); }, [running]);
   const pick = (fn: () => void) => () => { setMenuOpen(false); fn(); };
+  // Hot Seat: Liste „Zug weitergeben“ (öffnet per Klick, Klick außerhalb schließt).
+  const [turnOpen, setTurnOpen] = useState(false);
+  const turnRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!turnOpen) return;
+    const onDocClick = (e: MouseEvent) => { if (turnRef.current && !turnRef.current.contains(e.target as Node)) setTurnOpen(false); };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, [turnOpen]);
+  useEffect(() => { if (running) setTurnOpen(false); }, [running]);
+  const meHs = hotseat?.roster.find((r) => r.active);
   // Aktive Hauptkategorie für die Navigation.
   const navMatched = cats.find((c) => c.dash === screen || c.subs.some((s) => s.screen === screen));
   // Abstieg aus der untersten Liga ohne neuen Verein: der Saisonwechsel führt zum Abschluss-Bildschirm (game/relegationGame.ts).
-  const ends = seasonOver && g.career?.releg?.season === g.season && !g.career.pendingMove && !g.career.offers?.length;
+  const ends = seasonOver && personOf(g).career?.releg?.season === g.season && !personOf(g).career.pendingMove && !personOf(g).career.offers?.length;
   const hdrBtnLabel = seasonOver ? (ends ? 'Abschluss' : 'Neue Saison') : running ? 'Pause' : 'Weiter';
 
   return (
@@ -98,6 +113,25 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
             <span className="hd-club-name">{natName(natCode)}</span>
           </button>
         </> : null}
+        {hotseat && meHs && <>
+          <div className="hd-turn" ref={turnRef}>
+            <button type="button" className="hd-turn-btn" disabled={running} aria-haspopup="true" aria-expanded={turnOpen}
+              title={running ? 'Zug weitergeben geht nur bei stehender Zeit' : 'Zug an einen anderen Manager weitergeben'} onClick={() => setTurnOpen((o) => !o)}>
+              <Icon name="person" size={22} /><span className="hd-turn-lbl">Am Zug</span><span translate="no">{meHs.name}</span>
+            </button>
+            {turnOpen && (
+              <div className="menu-dropdown hd-turn-menu" role="menu">
+                {hotseat.roster.filter((r) => !r.active).map((r) => (
+                  <button key={r.id} className="menu-dd-item" role="menuitem" onClick={() => { setTurnOpen(false); hotseat.onPass(r.id); }}>
+                    {g.clubs[r.clubId] ? <ClubCrest club={g.clubs[r.clubId]} size={26} /> : null}
+                    <span>Zug an <span translate="no">{r.name}</span></span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <span className="hd-sep" aria-hidden="true" />
+        </>}
         {natOnly === undefined && <>{natCode && onView ? <span className="hd-sep" aria-hidden="true" /> : null}
         <div className="hd-balance">
           <span className="hd-balance-ico"><Icon name="finances" /></span>
@@ -118,10 +152,10 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
               <button className="menu-dd-item" role="menuitem" onClick={pick(menu.save)}><Icon name="save" /> <span>Speichern</span></button>
               {!menu.ironman && <button className="menu-dd-item" role="menuitem" onClick={pick(menu.load)}><Icon name="loadGame" /> <span>Laden</span></button>}
               <div className="menu-dd-sep" />
-              <button className="menu-dd-item" role="menuitem" onClick={pick(() => { if (confirm(menu.ironman ? 'Zurück zum Hauptmenü? Das Spiel wird vorher gespeichert.' : 'Zurück zum Hauptmenü? Nicht gespeicherter Fortschritt geht verloren.')) menu.exit(); })}>
+              <button className="menu-dd-item" role="menuitem" onClick={pick(() => { if (confirm(tr(menu.ironman ? 'Zurück zum Hauptmenü? Das Spiel wird vorher gespeichert.' : 'Zurück zum Hauptmenü? Nicht gespeicherter Fortschritt geht verloren.'))) menu.exit(); })}>
                 <Icon name="mainmenu" /> <span>Hauptmenü</span>
               </button>
-              <button className="menu-dd-item danger" role="menuitem" onClick={pick(() => { if (confirm(menu.ironman ? 'Spiel beenden? Das Spiel wird vorher gespeichert.' : 'Spiel wirklich beenden? Nicht gespeicherter Fortschritt geht verloren.')) menu.exit(); })}>
+              <button className="menu-dd-item danger" role="menuitem" onClick={pick(() => { if (confirm(tr(menu.ironman ? 'Spiel beenden? Das Spiel wird vorher gespeichert.' : 'Spiel wirklich beenden? Nicht gespeicherter Fortschritt geht verloren.'))) menu.exit(); })}>
                 <Icon name="quit" /> <span>Spiel beenden</span>
               </button>
             </div>
@@ -161,7 +195,7 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
                 <svg viewBox="0 0 24 24" width="45" height="45"><path d="M8 5.5v13l11-6.5z" fill="currentColor" /></svg>
               )}
             </span>
-            <span className="hd-continue-txt"><span className="hd-continue-lbl">{hdrBtnLabel}</span></span>
+            <span className="hd-continue-txt"><span className="hd-continue-lbl" data-tx="season">{hdrBtnLabel}</span></span>
           </button>
         )}
       </div>

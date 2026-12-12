@@ -8,7 +8,7 @@ import { activeDatasetChoice, datasetFileName, downloadDataset, freeDatasetId, l
 import { loadWork, loadWorkState, saveWork, saveWorkState } from './store';
 import { HomeSection, type Msg } from './sections/Home';
 import { checkDataset, Issue } from './validate';
-import { upgradeDataset } from '../data/dataset/upgrade';
+import { tidyDataset, upgradeDataset } from '../data/dataset/upgrade';
 import { ClubsSection } from './sections/Clubs';
 import { EuropeSection } from './sections/Europe';
 import { CompetitionsSection } from './sections/Competitions';
@@ -84,7 +84,9 @@ export default function EditorApp() {
     Promise.all([loadWork(), loadWorkState()]).then(([w, st]) => {
       const d = w ?? freshFromBuiltin(); dsRef.current = d; hist.current = new EditHistory(() => JSON.stringify(dsRef.current));
       // Alte Kopie: neue Spieldaten ergänzen (data/dataset/upgrade.ts), Arbeitskopie gleich sichern.
+      const tidied = w ? tidyDataset(d) : 0; // Kurven/leere Bildeinträge nach den Regeln von 12/2026
       const added = w ? upgradeDataset(d, builtinDataset()) : 0;
+      if (tidied && !added) void saveWork(d);
       if (added) { void saveWork(d); setMsg({ kind: 'info', text: `Datensatz um ${added.toLocaleString('de-DE')} neue Einträge des Spiels ergänzt (z. B. Starspieler, Vereine, Saisons). Deine Änderungen bleiben erhalten.` }); }
       dirtyRef.current = !!(w && st.dirty); setDirtyS(dirtyRef.current); setDs(d);
     });
@@ -216,7 +218,7 @@ export default function EditorApp() {
   const body: Record<Sec, ReactNode> = {
     clubs: <ClubsSection {...p} />, world: <WorldSection {...p} />, pool: <PoolSection {...p} />, graphics: <GraphicsSection {...p} />, europe: <EuropeSection {...p} />, competitions: <CompetitionsSection {...p} />,
     changes: <ChangesSection {...p} />, timeline: <TimelineSection {...p} />, leagues: <LeaguesSection {...p} />, facilities: <FacilitiesSection {...p} />,
-    staff: <StaffSection {...p} />, marketing: <MarketingSection {...p} />, names: <NamesSection {...p} />, legends: <LegendsSection {...p} />, photos: <PhotosSection {...p} />, formations: <FormationsSection {...p} />, press: <PressQuestionsSection {...p} />,
+    staff: <StaffSection {...p} />, marketing: <MarketingSection {...p} />, names: <NamesSection {...p} />, legends: <LegendsSection key="star" {...p} rev={ver} kind="star" />, squadPlayers: <LegendsSection key="squad" {...p} rev={ver} kind="squad" />, photos: <PhotosSection {...p} />, formations: <FormationsSection {...p} />, press: <PressQuestionsSection {...p} />,
     economy: <EconomySection {...p} />, history: <HistorySection {...p} />,
     general: <StartSection ds={ds} onChange={onChange} dirty={dirty} issues={issues} onCheck={runCheck} onSave={() => void doSave()} onExport={doExport} onJump={jumpIssue} />,
     home: <HomeSection ds={ds} dirty={dirty} libVer={libVer} onSave={doSave} onSaveAs={doSaveAs} onNew={doNew} onOpen={(d, t) => replace(d, t)}

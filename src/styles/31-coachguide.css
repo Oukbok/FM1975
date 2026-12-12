@@ -1,0 +1,26 @@
+/* =============================================================================
+   Begleitete erste Saison: Karte des Co-Trainers unten rechts (shell/CoachGuideCard.tsx).
+   Feste Größe (Fenster wachsen nie), Papier wie die Boxen, liegt unter allen Fenstern
+   (.modal-overlay z-index 100) und über der Seite. Kein farbiger Rand, Akzent nur am Hauptknopf.
+   ============================================================================= */
+.cgd-card {
+  position: fixed; right: 93px; bottom: 84px; z-index: 90;
+  display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 10px;
+  width: 470px; height: 214px; padding: 16px 20px 16px; box-sizing: border-box;
+  background: var(--desk-paper); color: var(--text);
+  border: 1px solid var(--border); border-radius: var(--radius);
+  box-shadow: var(--desk-shadow); animation: fadeIn 0.25s ease;
+}
+.cgd-who { display: flex; align-items: center; gap: 12px; min-width: 0; }
+.cgd-face { flex: 0 0 52px; width: 52px; height: 52px; border-radius: 50%; overflow: hidden; }
+.cgd-face-empty { background: var(--border-soft); }
+.cgd-id { display: flex; flex-direction: column; min-width: 0; }
+.cgd-role { font-family: var(--font-display); font-size: var(--fs-m); font-weight: 700; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
+.cgd-name { font-size: var(--fs-l); font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.cgd-text { margin: 0; font-family: var(--font-ui); font-size: var(--fs-l); line-height: 1.42; color: var(--text-2); overflow: auto; }
+.cgd-acts { display: flex; align-items: center; justify-content: flex-end; gap: 8px; }
+.cgd-off {
+  margin-right: auto; padding: 0; border: 0; background: none; cursor: pointer;
+  font-family: var(--font-ui); font-size: var(--fs-m); color: var(--text-3); text-decoration: underline; text-underline-offset: 3px;
+}
+.cgd-off:hover { color: var(--text-2); }

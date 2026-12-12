@@ -4,7 +4,8 @@
 // PopupLayer), Kopfleiste (HeaderBar), Routing der Seiten (ScreenRouter).
 // =============================================================================
 import { setMastersScoring } from '../game/indoorMasters';
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useLang } from '../i18n/useLang';
 import { ClubProfileProvider } from '../components/club/ClubProfileContext';
 import { PlayerMenuProvider } from '../components/playerMenu/PlayerContextMenu';
 import { CountryProfileProvider } from '../components/country/CountryProfileContext';
@@ -35,16 +36,23 @@ import { setViewMode, useViewMode } from './viewMode';
 import { activeJob, nationalJob } from '../game/national/nationalJob';
 import { isNationalOnly } from '../game/national/nationalOnly';
 import { natName } from '../game/national/nationalGame';
+import { reportSeen } from '../game/oppReport';
 import { nationAccent } from '../views/national/natColors';
 import { PopupLayer } from './PopupLayer';
 import { ScreenRouter } from './ScreenRouter';
 import { chainFlags, usePopupQueue } from './usePopupQueue';
 import { usePressConf } from './usePressConf';
 import { useScreenHistory } from './useScreenHistory';
+import { CoachGuideCard } from './CoachGuideCard';
 import { CONTRACT_SCREEN_EVENT, ContractOpenReq } from '../screens/contract/contractOpen';
 import { setCompetitionDate } from '../data/competitions/overrides';
 import { AchievementToast } from './AchievementToast';
 import { AchievementsScreen } from '../screens/AchievementsScreen';
+import { clubMgmt } from '../game/clubMgmt';
+import { personOf } from '../game/person';
+import { humanRoster, isHotSeat, type HumanDueReason } from '../game/hotseat';
+import { switchActiveHuman } from '../game/humanData';
+import { HotSeatHandoff } from './HotSeatHandoff';
 
 /**
  * Automatisierte Oberflächentests (Playwright setzt navigator.webdriver): die Sperre „Weiter“
@@ -55,12 +63,19 @@ function automatedRun(): boolean {
   try { return typeof navigator !== 'undefined' && !!navigator.webdriver && localStorage.getItem('fmTestMail') !== '1'; } catch { return false; }
 }
 
+/** Gegnerbericht vor dem Spiel auch in automatisierten Tests? Nur mit `localStorage.fmTestReport = '1'` (tests/season-walk.mjs). */
+function reportInTests(): boolean {
+  try { return typeof navigator === 'undefined' || !navigator.webdriver || localStorage.getItem('fmTestReport') === '1'; } catch { return true; }
+}
+
 export function GameShell({ game, rerender, currentSlot, setCurrentSlot, settings, onExit, onLoad, onUpdateSettings }: {
   game: Game; rerender: () => void; currentSlot: string | null;
   setCurrentSlot: (s: string | null) => void; settings: AppSettings; onExit: () => void;
   onLoad: (slot: string) => unknown; onUpdateSettings: (s: AppSettings) => void;
 }) {
   // Seitenwahl + Verlauf Zurück/Vorwärts (Alt+←/→), Chronik-Fenster (shell/useScreenHistory.ts).
+  // Sprachwechsel im Spiel: Kopf und Seite bauen sich neu auf (Fragment key), Seitenwahl und offene Fenster bleiben.
+  const lang = useLang();
   const nav = useScreenHistory(game.calendar.currentDate);
   const { screen, setScreen, chronicleOpen, setChronicleOpen } = nav;
   // i-Hilfen: „Mehr im Wiki“ öffnet den Artikel (ui/InfoTip.tsx)
@@ -136,7 +151,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
     const clubLabel = natOnly ? `Nationaltrainer ${natName(nationalJob(g)?.nat ?? '')}` : myClub.name;
     return saveGame(useSlot, {
       name: !iron && name && name.trim() ? name.trim() : `${clubLabel} · ${g.season}`,
-      managerName: g.manager.name, clubName: clubLabel, clubId: g.managedClubId,
+      managerName: personOf(g).manager.name, clubName: clubLabel, clubId: g.managedClubId,
       season: g.season, gameDate: g.calendar.currentDate, ...(iron ? { ironman: true } : {}),
     }, g).then((ok) => {
       if (ok) setCurrentSlot(useSlot);
@@ -150,15 +165,25 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
   // Ironman: Saisonende speichert immer, dazu jeder Montag (einmal je Spieltag).
   const { dayUi } = q;
   const ironDayRef = useRef('');
+  // Hot Seat (game/hotseat.ts): Zug an einen anderen Menschen – erst Übergabe-Bildschirm, dann sein Spiel.
+  const [handoff, setHandoff] = useState<HumanDueReason | 'pass' | null>(null);
+  const passTurn = useCallback((id: string, reason: HumanDueReason | 'pass') => {
+    setRunning(false);
+    switchActiveHuman(g, id);
+    q.setPrematchClosed(null);
+    setHandoff(reason);
+    setScreen('dashboard');
+    rerender();
+  }, [g, rerender]); // eslint-disable-line react-hooks/exhaustive-deps
   const processDay = useCallback((): boolean => {
-    const ok = processGameDay(g, dayUi(() => { if (settings.autosave || iron) void doSave(); }));
+    const ok = processGameDay(g, { ...dayUi(() => { if (settings.autosave || iron) void doSave(); }), onHumanDue: (id, reason) => passTurn(id, reason) });
     if (!ok) setRunning(false);
     if (iron && ironmanWeeklyDue(g) && ironDayRef.current !== g.calendar.currentDate) {
       ironDayRef.current = g.calendar.currentDate;
       void doSave();
     }
     return ok;
-  }, [g, dayUi, settings.autosave, doSave, iron]);
+  }, [g, dayUi, settings.autosave, doSave, iron, passTurn]);
 
   useEffect(() => {
     if (!running) return;
@@ -173,7 +198,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
   const jumpToDecision = () => { setScreen('dashboard'); setTimeout(() => window.dispatchEvent(new Event(JUMP_DECISION_EVENT)), 0); };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === 'Space' && !q.liveMatchId && !q.textMatch && !g.briefing?.pending && !g.budget?.pending && !drawOpenRef.current && !document.querySelector('.vt-root')) {
+      if (e.code === 'Space' && !q.liveMatchId && !q.textMatch && !g.briefing?.pending && !clubMgmt(g).budget?.pending && !drawOpenRef.current && !document.querySelector('.vt-root')) {
         const tag = (e.target as HTMLElement)?.tagName;
         if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
         e.preventDefault();
@@ -181,8 +206,8 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
         // nicht „Weiter“ setzen – processGameDay hält am Spieltag sofort an, es passierte nichts.
         if (!runningRef.current && spaceDueRef.current) { spaceDueRef.current(); return; }
         // Offene Entscheidung: Leertaste springt wie der rote Brief zur Nachricht (Wunsch Pascal).
-        if (!runningRef.current && !automatedRun() && pendingDecisions(g.messages ?? []).length > 0) { jumpToDecision(); return; }
-        setRunning((r) => (r ? false : automatedRun() || pendingDecisions(g.messages ?? []).length === 0));
+        if (!runningRef.current && !automatedRun() && pendingDecisions(personOf(g).messages ?? []).length > 0) { jumpToDecision(); return; }
+        setRunning((r) => (r ? false : automatedRun() || pendingDecisions(personOf(g).messages ?? []).length === 0));
       }
     };
     window.addEventListener('keydown', onKey);
@@ -233,20 +258,24 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
   // Vorschau „Nächstes Spiel“ (screens/prematch/): ersetzt die zwei Knöpfe, solange sie eingeschaltet ist.
   const prematchOn = settings.prematchScreen !== false;
   const flags0 = chainFlags(q, due, prematchOn);
+  // Gegnerbericht vor dem Spiel (screens/prematch/OppReportWindow.tsx): kommt vor der Vorschau, einmal je Spiel.
+  // Automatisierte Tests sehen ihn nur mit localStorage.fmTestReport = '1' (sonst warten sie auf die Vorschau).
+  const reportFirst = !!due && settings.oppReportFirst !== false && !reportSeen(g, due.matchId) && reportInTests()
+    && chainFlags(q, due, true).showPrematch && q.prematchClosed !== due.matchId;
   // Pressekonferenz (shell/usePressConf.ts): nach allen anderen Pausen-Fenstern, vor der Vorschau.
   const pcFree = flags0.chainBase && !flags0.drawOn && !flags0.campOn && !q.indoorDue && !q.twKey && !q.promisesDue
     && !(q.galaDue && q.showAwards) && !(q.awardsDue && q.showAwards) && !q.planDue && !running;
   const pc = usePressConf(g, settings, due, pcFree, setRunning);
-  const flags = { ...flags0, showPrematch: flags0.showPrematch && !pc.conf, pcConf: pc.conf, closePc: pc.close };
+  const flags = { ...flags0, showPrematch: flags0.showPrematch && !pc.conf && !reportFirst, showOppReport: reportFirst && !pc.conf, pcConf: pc.conf, closePc: pc.close };
   // Leertaste am Spieltag: geschlossene Vorschau wieder öffnen (die Vorschau selbst startet dann per
   // Leertaste); ohne Vorschau gleich in der zuletzt gewählten Spielart anpfeifen. Offene Vorschau
   // bzw. offene Pausen-Fenster behandeln die Taste selbst.
   spaceDueRef.current = !due ? null
-    : flags.showPrematch || !flags.chainBase || pc.conf ? () => {}
+    : flags.showPrematch || flags.showOppReport || !flags.chainBase || pc.conf ? () => {}
     : prematchOn ? () => q.setPrematchClosed(null)
     : () => { if ((settings.lastMatchMode ?? 'text') === 'sim') quickSim(); else startText(); };
   // Wichtige Nachrichten (offene Entscheidungen): „Weiter“ gesperrt, Knopf verweist auf die Nachrichten.
-  const mustRead = !running && !seasonOver && !automatedRun() && pendingDecisions(g.messages ?? []).length > 0;
+  const mustRead = !running && !seasonOver && !automatedRun() && pendingDecisions(personOf(g).messages ?? []).length > 0;
 
   // Szenen-Seiten (gezeichnetes Bild füllt alles unter der Menüleiste): ohne Footer und Hintergrundfoto.
   const isScene = screen === 'stadium';
@@ -264,7 +293,9 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
     {/* Länderprofil: jede Flagge öffnet es (components/country/CountryProfileContext.tsx). */}
     <CountryProfileProvider g={g} onChange={rerender} onGoto={(s) => setScreen(s as Screen)}>
     <div className={`app-shell ${screen === 'dashboard' ? 'shell-zentrale' : ''} shell-dashlike ${isScene ? 'shell-scene' : ''} ${calLive ? 'cal-live' : ''}`}>
+      <Fragment key={`top-${lang}`}>
       <HeaderBar g={g} settings={settings} onSettings={onUpdateSettings} screen={screen} setScreen={setScreen} saveMsg={saveMsg} running={running} seasonOver={seasonOver}
+        hotseat={isHotSeat(g) ? { roster: humanRoster(g), onPass: (id) => passTurn(id, 'pass') } : undefined}
         due={due} prematchOn={prematchOn} mustRead={mustRead} cats={menu} view={view} natCode={job?.nat} onView={switchView} natOnly={natOnly ? accentNat ?? '' : undefined}
         menu={{
           settings: () => setShowSettings(true), wiki: () => setScreen('wiki'), achievements: () => setAchOpen(true),
@@ -296,6 +327,8 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
         </footer>
       )}
 
+      </Fragment>
+
       <PopupLayer g={g} settings={settings} onSettings={onUpdateSettings} rerender={rerender} q={q} f={flags} due={due}
         calLive={calLive} canContinue={!seasonOver && !mustRead} setRunning={setRunning} quickSim={quickSim} startText={startText} finishText={finishText} setScreen={setScreen}
         w={{
@@ -306,11 +339,16 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
           currentSlot, doSave, onLoad,
           contractReq, closeContract: () => { setContractReq(null); rerender(); },
         }} />
+      <Fragment key={`side-${lang}`}>
       {/* Spielergespräch von überall (Spielerprofil, Rechtsklick-Menü): views/squad/talk/talkOpen.ts */}
       <PlayerTalkHost g={g} onChange={rerender} />
+      {/* Begleitete erste Saison: Hinweise des Co-Trainers unten rechts (game/coachGuide.ts). */}
+      <CoachGuideCard g={g} screen={screen} running={running || view !== 'club'} setScreen={(s) => setScreen(s as Screen)} />
       {/* Erfolge: Prüfung nach jedem Tag + Hinweis beim Freischalten, Liste über Menü › Erfolge. */}
       <AchievementToast g={g} slot={currentSlot} onOpen={() => setAchOpen(true)} />
+      {handoff && <HotSeatHandoff g={g} reason={handoff} onGo={() => setHandoff(null)} />}
       {achOpen && <div className="modal-overlay stw-overlay" onClick={() => setAchOpen(false)}><AchievementsScreen g={g} onBack={() => setAchOpen(false)} /></div>}
+      </Fragment>
     </div>
     </CountryProfileProvider>
     </PlayerMenuProvider>

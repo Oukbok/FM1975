@@ -22,6 +22,8 @@ import { ATTRIBUTE_LABELS_DE as ATTRIBUTE_LABEL, Player } from '../types';
 import { fmtPrice } from '../ui/format';
 import { CHOICE_HANDLERS } from './eventsGame';
 import { Game } from './state';
+import { simAiOnly } from './simHuman';
+import { personOf } from './person';
 
 const TYPE = 'youth_recruit';
 const FREQ: Record<string, number> = { wenige: 0.5, normal: 1, viele: 1.8 };
@@ -72,7 +74,7 @@ function describe(p: Player, ev: YouthRecruitEvent): string {
 
 /** Monatlich (1. des Monats): vielleicht ein Rekrutierungs-Ereignis. */
 export function monthlyYouthRecruit(g: Game, today: string): void {
-  if ((g as any).simAutoManage) return;
+  if (simAiOnly(g)) return;
   const club = g.clubs[g.managedClubId];
   if (!club) return;
   const r = seeded(`${g.managedClubId}|youthrec|${today}`);
@@ -101,7 +103,7 @@ export function monthlyYouthRecruit(g: Game, today: string): void {
     { id: 'ablehnen', label: 'Absagen' },
   ];
   msg.eventRef = { type: TYPE, deadline: CalendarEngine.addDays(today, 7), defaultChoice: cost ? 'ablehnen' : 'aufnehmen', data: { ids: players.map((p) => p.id).join(','), cost } };
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
 }
 
 CHOICE_HANDLERS[TYPE] = (g, ref, choice) => {

@@ -94,5 +94,5 @@
   font-size: 10px; padding: 2px 7px; border-radius: var(--r-m);
   background: var(--bg-2); color: var(--text-3); border: 1px solid var(--panel-2);
 }
-.bc-attr.primary { color: var(--accent); border-color: var(--accent-dim); }
+.bc-attr.primary { color: var(--accent-fg); border-color: var(--accent-dim); }
 .bc-attr.rec { color: var(--green); }

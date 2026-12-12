@@ -10,6 +10,7 @@ import { adoptWorldYouth, youthToWorld } from '../src/game/youthCarry';
 import { WP_FIELD as W } from '../src/game/worldPool';
 import type { Game } from '../src/game/state';
 import type { Player } from '../src/types';
+import { personOf } from '../src/game/person';
 
 type Ok = (c: boolean, msg: string) => void;
 const key = (first: string, last: string, born: number, pos: string) => `${first} ${last}|${born}|${pos}`;
@@ -52,8 +53,8 @@ export function youthCarryChecks(mk: () => Game, ok: Ok): void {
   for (const [c, m] of before) { const v = [...m.values()][0]; if (v) { refs.push(v.id); refClub.set(v.id, c); } }
   for (const [c, m] of fullBefore) { const v = [...m.values()].find((x) => x.p.age >= 15 && x.p.age < 18); if (v) { refs.push(v.id); refClub.set(v.id, c); } }
   const listed = [...refs];
-  g.scouting = { v: 1, jobs: [], reports: Object.fromEntries(refs.map((id) => [id, { k: 0.9, date: '1975-07-01' }])), queue: [] };
-  g.watchLists = [{ id: 'std', name: 'Beobachtet', ids: [...refs] }];
+  personOf(g).scouting = { v: 1, jobs: [], reports: Object.fromEntries(refs.map((id) => [id, { k: 0.9, date: '1975-07-01' }])), queue: [] };
+  personOf(g).watchLists = [{ id: 'std', name: 'Beobachtet', ids: [...refs] }];
   startNextSeason(g);
   const up = [...before.keys()].filter((id) => g.clubs[id] && !g.clubs[id].guest);
   const down = [...full0].filter((id) => !g.clubs[id] && g.simClubs[id]);
@@ -85,14 +86,14 @@ export function youthCarryChecks(mk: () => Game, ok: Ok): void {
   }
   const ids = allYouthIds(g);
   ok(new Set(ids).size === ids.length, `keine doppelten Jugend-IDs (${ids.length})`);
-  const moved = refs.filter((id) => !g.scouting!.reports[id]);
-  const newIds = Object.keys(g.scouting!.reports);
-  ok(newIds.length === refs.length && g.watchLists![0].ids.length === refs.length, `Berichte/Beobachtung ziehen mit (${moved.length} neue IDs)`);
-  const lost = g.watchLists![0].ids.filter((id) => !(g.youthPlayers[id] || ids.includes(id) || g.worldPool!.p.some((w) => w[W.id] === id)));
+  const moved = refs.filter((id) => !personOf(g).scouting!.reports[id]);
+  const newIds = Object.keys(personOf(g).scouting!.reports);
+  ok(newIds.length === refs.length && personOf(g).watchLists![0].ids.length === refs.length, `Berichte/Beobachtung ziehen mit (${moved.length} neue IDs)`);
+  const lost = personOf(g).watchLists![0].ids.filter((id) => !(g.youthPlayers[id] || ids.includes(id) || g.worldPool!.p.some((w) => w[W.id] === id)));
   console.log('  nicht mehr vorhanden:', lost.join(', ') || '–');
   // Übergänge: jede ID zieht mit; bei Vereinen ohne Übergang können 18-Jährige mit 19 gehen (wie bisher).
   const moving = new Set([...up, ...down]);
-  const lostOrig = listed.filter((id, i) => lost.includes(g.watchLists![0].ids[i]) && moving.has(refClub.get(id)!));
+  const lostOrig = listed.filter((id, i) => lost.includes(personOf(g).watchLists![0].ids[i]) && moving.has(refClub.get(id)!));
   // Höchstens einer darf nach dem Übergang den normalen Abgang (5 % je Jugendjahr, worldYouthSeason) erwischt haben – je nach Zufallsfolge.
   ok(lostOrig.length <= 1, `beobachtete Spieler auf- und absteigender Vereine gibt es (bis auf zufällige Abgänge: ${lostOrig.length}; anderswo mit 19 gegangen: ${lost.length})`);
 

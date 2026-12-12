@@ -26,7 +26,7 @@
 .mib-marks { display: flex; flex-wrap: nowrap; align-items: center; gap: 5px; height: 30px; overflow: hidden; }
 /* Feste Zeilenhöhen und Markenbreiten (Wunsch Pascal): beim Durchschalten verrutscht nichts */
 .mib-marks .pos-badge { display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; min-width: 40px; height: 26px; }
-.mib-status { display: inline-flex; align-items: center; box-sizing: border-box; height: 28px; padding: 0 8px; border-radius: var(--r-s); font-size: var(--fs-m); font-weight: 700; white-space: nowrap; color: var(--navy); background: rgba(var(--ink-rgb), 0.06); border: 1px solid rgba(var(--ink-rgb), 0.14); }
+.mib-status { display: inline-flex; align-items: center; box-sizing: border-box; height: 28px; padding: 0 8px; border-radius: var(--r-s); font-size: var(--fs-m); font-weight: 700; white-space: nowrap; color: var(--navy-fg); background: rgba(var(--ink-rgb), 0.06); border: 1px solid rgba(var(--ink-rgb), 0.14); }
 .mib-name { margin: 0; font-family: var(--font-display); font-size: var(--mib-name, 42px); font-weight: 600; line-height: 1.1; letter-spacing: 0.3px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.2; min-width: 0; max-width: 100%; }
 /* Feste Höhe für den längsten Namen in voller Größe; kürzere/kleinere Namen sitzen unten, Marken darüber bleiben stehen */
 .mib-namebox { flex: none; height: var(--mib-name-h, 56px); display: flex; align-items: flex-end; min-width: 0; }
@@ -100,13 +100,13 @@
 .mib-deal-t { font-size: var(--fs-xl); font-weight: 700; white-space: nowrap; }
 .mib-deal-s { max-width: 100%; font-size: var(--fs-m); font-weight: 500; opacity: 0.88; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .mib-deal.primary { background: var(--btn-on-bg); color: var(--btn-on-text); border-color: var(--btn-on-border); }
-.mib-deal.navy { background: var(--navy); color: var(--navy-ink); border-color: var(--navy); }
+.mib-deal.navy { background: var(--navy-on); color: var(--navy-ink); border-color: var(--navy-fg); }
 .mib-deal.primary:hover, .mib-deal.navy:hover { filter: brightness(1.08); }
 .mib-deal.off { background: var(--panel-2); color: var(--text-3); border-color: var(--border-soft); cursor: not-allowed; }
 /* Große Knöpfe wie Taktik-Kopf (Wunsch Pascal 7.12.2026) */
-.mib-small { height: 56px; font-size: 19px; font-weight: 600; border-radius: 6px; gap: 10px; background: var(--panel); border: 1px solid var(--navy); color: var(--navy); }
+.mib-small { height: 56px; font-size: 19px; font-weight: 600; border-radius: 6px; gap: 10px; background: var(--panel); border: 1px solid var(--navy-fg); color: var(--navy-fg); }
 .mib-small svg { width: 22px; height: 22px; }
-.mib-small:hover:not(:disabled):not(.on) { background: var(--panel-hover); border-color: var(--navy); }
+.mib-small:hover:not(:disabled):not(.on) { background: var(--panel-hover); border-color: var(--navy-fg); }
 .mib-deal { border-radius: 6px; }
 .mib-deal:focus-visible, .mib-small:focus-visible { box-shadow: var(--focus-ring); outline: none; }
 .mib-note { flex: none; min-height: 2.7em; font-size: 15px; line-height: 1.35; color: var(--text-3); }

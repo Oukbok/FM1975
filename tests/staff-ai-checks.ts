@@ -17,6 +17,8 @@ import { offerContract, demandOf } from '../src/game/trainerTeam';
 import { prepareLoadedGame } from '../src/game/loadMigrations';
 import { STAFF_BY_ID, staffAvailable } from '../src/data/staff';
 import { runAiEconomy } from '../src/engine/clubEconomy';
+import { clubMgmt } from '../src/game/clubMgmt';
+import { personOf } from '../src/game/person';
 
 function fail(msg: string): never { console.error('FEHLER:', msg); process.exit(1); }
 const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 0);
@@ -81,7 +83,7 @@ export function staffAiChecks(): string[] {
   const year = yearOf(g.calendar.currentDate);
   const ai = staffedClubs(g)[0];
   const aiList = staffIndex(g).get(ai.id) ?? [];
-  const own = staffStrengthFor(g.staff ?? [], year).factor;
+  const own = staffStrengthFor(clubMgmt(g).staff ?? [], year).factor;
   if (Math.abs(own - staffStrengthOf(g).factor) > 1e-12) fail('eigener Faktor weicht ab');
   const swapped = staffStrengthFor(aiList, year).factor;
   if (Math.abs(swapped - staffStrengthOf(g, ai.id).factor) > 1e-12) fail('KI-Faktor nicht nach derselben Formel');
@@ -184,21 +186,21 @@ export function staffAiChecks(): string[] {
   // 6) KI wirbt deine Leute ab: Nachricht mit Wahl, Freigeben/Halten/Ablehnen
   // ---------------------------------------------------------------------------
   const gm = make(1975, 'off'); // kleiner Verein – größere bieten
-  const target = gm.staff!.find((m) => m.roleId === 'cotrainer')!;
+  const target = clubMgmt(gm).staff!.find((m) => m.roleId === 'cotrainer')!;
   target.quality = 89; target.hired = '1970-07-01'; target.traits = undefined; target.deal = undefined;
   if (target.skills) for (const k of Object.keys(target.skills) as (keyof typeof target.skills)[]) target.skills[k] = Math.max(target.skills[k] ?? 1, 86.5);
   gm.calendar.currentDate = '1976-05-20';
   aiStaffOffers(gm, '1976-05-20', () => 0.01);
-  const msg = gm.messages.find((x) => x.eventRef?.type === STAFF_OFFER_TYPE);
+  const msg = personOf(gm).messages.find((x) => x.eventRef?.type === STAFF_OFFER_TYPE);
   if (!msg || msg.choices?.length !== 3) fail('kein Abwerbe-Angebot mit drei Wahlmöglichkeiten');
   const fee6 = Number(msg.eventRef!.data!.fee);
   const keep = JSON.parse(JSON.stringify(msg.eventRef));
   const sal = target.salaryFactor;
   answerStaffOffer(gm, keep, 'halten');
-  if (!(target.salaryFactor > sal) || !gm.staff!.includes(target)) fail('Halten: Gehalt nicht erhöht');
+  if (!(target.salaryFactor > sal) || !clubMgmt(gm).staff!.includes(target)) fail('Halten: Gehalt nicht erhöht');
   const bal = gm.clubs[gm.managedClubId].finances.balance;
   answerStaffOffer(gm, keep, 'freigeben');
-  if (gm.staff!.includes(target)) fail('Freigeben: Mitarbeiter noch da');
+  if (clubMgmt(gm).staff!.includes(target)) fail('Freigeben: Mitarbeiter noch da');
   if (Math.round(gm.clubs[gm.managedClubId].finances.balance - bal) !== fee6) fail('Freigeben: Ablöse nicht gebucht');
   const at = gm.staffWorld!.people.find((m) => m.name === target.name);
   if (!at || at.clubId !== keep.data.buyer) fail('Freigeben: arbeitet nicht beim neuen Verein');

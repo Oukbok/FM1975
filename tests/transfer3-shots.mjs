@@ -1,7 +1,7 @@
 // Screenshots Transferbilanz (Top-Transfers + Bilanz nach Fensterschluss) und Spielersuche.
 //   npm run build && node tests/transfer3-shots.mjs [ordner]
 //   SAVE=… Spielstand kurz VOR dem Tag nach Fensterschluss (z. B. `CLUB=fra DUMP=… UNTIL=1979-09-01 node scripts/sim.mjs 4`),
-//   ohne SAVE: Vorlage „Test 10 Jahre“ (Bilanz nur nachträglich aus dem Transfermarkt).
+//   ohne SAVE: Vorlage „Test 1980“ (Bilanz nur nachträglich aus dem Transfermarkt).
 //   PREFIX=… Dateinamen-Präfix. Je Bild 1920×1080 und 1366×768; meldet Überläufe und JS-Fehler.
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -19,7 +19,7 @@ const server = createServer(async (req, res) => {
   try { res.writeHead(200, { 'Content-Type': TYPES[extname(path)] || 'application/octet-stream' }).end(await readFile(join('dist', path))); }
   catch { res.writeHead(404).end(); }
 }).listen(0);
-const raw = await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-1980.txt', 'utf8');
 const browser = await chromium.launch();
 const errors = [];
 

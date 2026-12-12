@@ -2,14 +2,14 @@
 // components/EstValue.tsx): Vereinsprofil (Kader), Spielerprofil eines fremden Spielers (alle
 // Reiter), Infokarte, Gegner-Seite, Leihkandidaten. Prüft: Spannen sichtbar, nichts abgeschnitten/übergelaufen,
 // keine JS-Fehler. 1920×1080 und 1366×768.
-//   npm run build && node tests/estimate-shots.mjs [ordner]   (SAVES=a,b Standard test-10-jahre + test-50-jahre)
+//   npm run build && node tests/estimate-shots.mjs [ordner]   (SAVES=a,b Standard test-1980 + test-2020)
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join, basename } from 'node:path';
 import { chromium } from 'playwright';
 
 const outDir = process.argv[2] || 'test-output/estimate';
-const SAVES = (process.env.SAVES || 'public/saves/test-10-jahre.txt,public/saves/test-50-jahre.txt').split(',');
+const SAVES = (process.env.SAVES || 'public/saves/test-1980.txt,public/saves/test-2020.txt').split(',');
 await mkdir(outDir, { recursive: true });
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webp': 'image/webp' };
 const server = createServer(async (req, res) => {
