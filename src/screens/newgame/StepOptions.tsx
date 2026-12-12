@@ -3,6 +3,7 @@ import { DIFF_DE, type NewGameDraft } from './draft';
 import { sanitizeStart, spentOf, startPointsFor } from '../../game/managerSkills/state';
 import { Toggle } from './parts';
 import { INDOOR_MODES } from '../../game/indoorMode';
+import { STAR_AMOUNTS } from '../../game/starAmount';
 
 // Schritt „Feinschliff“: Schwierigkeit + Spielsysteme (bisherige Einstellungen des Assistenten).
 // Spieltempo ist bewusst nicht wählbar (Wunsch Pascal: 800 ms, im Spiel unter Einstellungen).
@@ -36,7 +37,6 @@ export function StepOptions({ d, set }: { d: NewGameDraft; set: (p: Partial<NewG
       <section className="ng-panel">
         <h3 className="ng-h">Spielwelt</h3>
         <div className="ng-toggles">
-          <Toggle on={d.legends} onChange={(v) => set({ legends: v })} tip="ngStarspieler" label="Starspieler" text="Große Namen der Fußballgeschichte und neue Stars. Sie sind nicht markiert – du musst sie selbst entdecken." />
           <Toggle on={d.injuries} onChange={(v) => set({ injuries: v })} label="Verletzungen" text="Spieler können sich in Spielen und im Training verletzen." />
           <Toggle on={d.privateLife} onChange={(v) => set({ privateLife: v })} tip="privatleben" label="Privatleben" text="Energie, Familie, Kontakte und Vermögen. Wer erschöpft ist, trainiert und redet schlechter." />
           <Toggle id="futureRules" on={d.futureRules} onChange={(v) => set({ futureRules: v })} tip="zukunftsregeln" label="Zukünftige Regeländerungen"
@@ -55,7 +55,17 @@ export function StepOptions({ d, set }: { d: NewGameDraft; set: (p: Partial<NewG
         {d.country !== 'ger' && <p className="ng-note">Gilt für die Hallenturniere in Deutschland. Turniere in anderen Ländern folgen ihrer Geschichte.</p>}
       </section>
       <section className="ng-panel">
-        <h3 className="ng-h">Einstieg</h3>
+        <h3 className="ng-h">Starspieler <InfoTip k="ngStarspieler" /></h3>
+        <div className="ng-stars" role="radiogroup" aria-label="Starspieler">
+          {STAR_AMOUNTS.map((a) => (
+            <button key={a.id} type="button" role="radio" aria-checked={d.starAmount === a.id} data-stars={a.id}
+              className={`ng-diff ng-diff-s ${d.starAmount === a.id ? 'on' : ''}`} onClick={() => set({ starAmount: a.id })}>
+              <b>{a.label}</b>
+            </button>
+          ))}
+        </div>
+        <p className="ng-note ng-starnote">{STAR_AMOUNTS.find((a) => a.id === d.starAmount)?.text} Die Welt bleibt gleich stark – alle wachsen unerkannt heran wie andere Talente.</p>
+        <h3 className="ng-h ng-h-gap">Einstieg</h3>
         {d.nationalOnly ? <p className="ng-note">Das Saison-Briefing und die Auftakt-Animation erzählen vom eigenen Verein – ohne Verein entfallen sie.</p> : <div className="ng-toggles">
           <Toggle on={d.briefingAuto} onChange={(v) => set({ briefingAuto: v, ...(v ? {} : { briefingIntro: false }) })} label="Saison-Briefing & Tipps" text="Zu jedem Saisonstart: was neu ist, deine Aufgaben und Tipps zur Epoche." />
           <Toggle on={d.briefingIntro && d.briefingAuto} onChange={(v) => set({ briefingIntro: v && d.briefingAuto })} label="Auftakt-Animation" text="Kurze Einstimmung vor dem Briefing." />

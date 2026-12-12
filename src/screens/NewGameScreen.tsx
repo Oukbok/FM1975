@@ -73,7 +73,7 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
     applyDataset(cachedDataset(ds0));
     return {
       datasetId: ds0, difficulty: 'normal', injuries: true, realism: 'standard', realismScope: 'both',
-      briefingAuto: defaults.briefingAuto !== false, briefingIntro: defaults.briefingIntro !== false, legends: true, indoorMode: 'historic', ironman: false,
+      briefingAuto: defaults.briefingAuto !== false, briefingIntro: defaults.briefingIntro !== false, starAmount: 'all', indoorMode: 'historic', ironman: false,
       mode: 'manager', offerSeed: Math.floor(Math.random() * 2 ** 31),
       league: 'tier1', clubId: topClub(), startYear: 1975, country: 'ger',
       firstName: '', lastName: '', birthDay: 1, birthMonth: 1, birthYear: 1940,

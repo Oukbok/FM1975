@@ -26,7 +26,7 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { recordTransfer } from '../engine/history';
 import { seededRng } from './legendFactory';
 import { sellAbroad } from './aiOffers';
-import { defectStar, legendIds } from './legendsGame';
+import { defectStar, defOfKey, legendIds } from './legendsGame';
 import { legendById } from '../data/legends';
 import { ORIGINS } from '../data/origins';
 import { nameAndFace } from '../data/ethnicity';
@@ -98,7 +98,7 @@ function ddrCands(g: Game, year: number): Cand[] {
   // überwacht und privilegiert) oder ein guter Spieler eines Oberligisten, der im Westen neu auftaucht.
   const date = `${year}-12-31`;
   for (const [key, v] of Object.entries(g.legends2?.on ? g.legends2.done : {})) {
-    const def = v === '~' ? legendById(key) : undefined;
+    const def = v === '~' ? (legendById(key) ?? (key.startsWith('r_') ? defOfKey(g, key) : undefined)) : undefined;
     if (!def || def.country !== 'DDR') continue;
     const age = ageOn(def.birth, date);
     if (age < 19 || age > 30 || legendStrengthAt(def, age, 0.5) < 74) continue;

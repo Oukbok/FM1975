@@ -372,3 +372,8 @@
 .ng-natonly-tile:nth-child(4) { border-top-color: var(--ng-info); }
 .ng-natonly-tile b { font: 500 24px var(--font-display); letter-spacing: 1px; text-transform: uppercase; color: var(--text-hi); }
 .ng-natonly-tile small { font-size: var(--fs-l); line-height: 1.45; color: var(--text-2); }
+/* Starspieler-Menge (game/starAmount.ts): vier kompakte Auswahl-Kacheln, gewählt Navy wie überall */
+.ng-stars { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+.ng-stars .ng-diff.ng-diff-s { width: auto; min-width: 0; padding: 12px 6px; }
+.ng-stars .ng-diff.ng-diff-s b { white-space: nowrap; }
+.ng-starnote { min-height: 4.2em; }
