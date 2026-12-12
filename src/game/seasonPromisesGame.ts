@@ -29,6 +29,7 @@ import { ownFixtures } from './trainingWeek';
 import type { Club, Player } from '../types';
 import type { LineupPrefs } from '../engine/lineupAI';
 import type { Game } from './state';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -385,14 +386,14 @@ function settle(g: Game, rec: SeasonPromiseRecord, pick: SeasonPromisePick, kept
   const believers = Object.entries(rec.react ?? {}).filter(([, v]) => v >= 0.7).map(([pid]) => g.players[pid]).filter((p): p is Player => !!p && p.clubId === club.id);
   const env = ensureEnvironment(g);
   if (kept) {
-    g.promiseTrust = clamp(trustOf(g) + 4, 0, 100);
+    personOf(g).promiseTrust = clamp(trustOf(g) + 4, 0, 100);
     for (const p of believers) moraleJolt(g, p, 3, `Versprechen gehalten: ${def.label}`, today);
     addBoost(dr, '*', 3, `Versprechen gehalten: ${def.label}`, today, 30);
     if (def.public) { club.boardConfidence = clamp(club.boardConfidence + 3, 0, 100); env.fanMood = clamp(env.fanMood + 2, 0, 100); }
     logRoom(dr, today, `Versprechen gehalten: ${def.label}`);
     return;
   }
-  g.promiseTrust = clamp(trustOf(g) - 8, 0, 100);
+  personOf(g).promiseTrust = clamp(trustOf(g) - 8, 0, 100);
   for (const p of believers) { moraleJolt(g, p, -5, `Versprechen gebrochen: ${def.label}`, today); addBoost(dr, p.id, -3, `Versprechen gebrochen: ${def.label}`, today, 45); }
   addBoost(dr, '*', -4, `Versprechen gebrochen: ${def.label}`, today, 40);
   if (def.public) { club.boardConfidence = clamp(club.boardConfidence - 3, 0, 100); env.fanMood = clamp(env.fanMood - 3, 0, 100); }
@@ -424,7 +425,7 @@ export function seasonPromisesFitness(g: Game, today: string): void {
 
 /** Täglich (game/day.ts), nur eigener Verein. Rückgabe true = Popup ist jetzt fällig. */
 export function seasonPromisesDaily(g: Game, today: string, trainedToday: boolean): boolean {
-  if (g.nationalOnly) return false; // nur Nationaltrainer: kein Vereinstraining, kein Versprechen-Fenster
+  if (personOf(g).nationalOnly) return false; // nur Nationaltrainer: kein Vereinstraining, kein Versprechen-Fenster
   const me = g.managedClubId;
   const rec = spRecord(g);
   if (!rec) {

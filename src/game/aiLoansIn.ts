@@ -31,6 +31,7 @@ import { addSoldAbroad, dropWorldPlayer, materializeWorldPlayer, numberWorldPool
 import { poolByGroup } from './starMarket';
 import { aiCanPay, isAiClub, squadOf } from './aiClubs';
 import { aiForeignFull, aiForeignRoom } from './aiForeign';
+import { aiMedical } from './aiMedical';
 import { isNational } from '../engine/registration';
 import { affinity, worldLoanName } from './aiLoansWorld';
 import { noteSquad } from './aiSquadLog';
@@ -103,7 +104,8 @@ function borrowOne(g: Game, club: Club, today: string, clubs: Map<string, WorldC
     sum -= o.w;
     const p = materializeWorldPlayer(g, o.id);
     if (!p) continue;
-    if (!aiForeignRoom(g, club, p) || !aiCanPay(g, club, p.contract.weeklyWage, year)) { dropWorldPlayer(g, o.id); continue; }
+    // Ausländerregel, Gehalt und Medizincheck des Leihvereins (game/aiMedical.ts).
+    if (!aiForeignRoom(g, club, p) || !aiCanPay(g, club, p.contract.weeklyWage, year) || aiMedical(g, p, club, 0, 'loan').act === 'drop') { dropWorldPlayer(g, o.id); continue; }
     const value = p.contract.transferValue;
     removeWorldEntry(g, o.id);
     if (year < FIXED_SHIRTS_FROM && g.worldPool) {

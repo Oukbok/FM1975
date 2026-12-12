@@ -10,6 +10,7 @@ import { ensureStaff } from '../../../game/staffGame';
 import { skillForBlock } from '../../../game/trainerTeam';
 import { CoachSkill, SKILL_LABEL } from '../../../engine/staffSkills';
 import { effectiveOf, StaffMember } from '../../../engine/staffPeople';
+import { clubMgmt } from '../../../game/clubMgmt';
 
 export type PlanTab = 'team' | 'players' | 'groups' | 'youth' | 'long';
 export const PLAN_TABS: { id: PlanTab; label: string }[] = [
@@ -64,7 +65,7 @@ export const LOW_FITNESS = 50;
  * Positionstraining › Feldspieler. Alle (außer Verletzten) trainieren nach dem Wochenplan.
  */
 export function trainingGroups(g: Game, squad: Player[]): TrainGroup[] {
-  const foerder = new Set(g.foerderSpieler ?? []);
+  const foerder = new Set(clubMgmt(g).foerderSpieler ?? []);
   const by: Record<GroupId, Player[]> = { feld: [], tw: [], foerder: [], position: [], schonung: [], verletzt: [] };
   for (const p of squad) {
     if (p.injury) by.verletzt.push(p);

@@ -13,6 +13,7 @@ import {
   AREA_OF, MGR_BASE, MGR_MAX, MGR_SKILLS, RANK_CAP, START_POINTS,
   type MgrArea, type MgrSkill, type PointRank,
 } from './skills';
+import { personOf } from '../person';
 
 export interface MgrPoint {
   rank: PointRank;
@@ -20,6 +21,15 @@ export interface MgrPoint {
   area?: MgrArea;
   /** Herkunft (Meilenstein-ID oder „xp“/„start“). */
   src: string;
+  date: string;
+}
+
+/** Ein Grund für neue Punkte (Fenster beim Punktgewinn). */
+export interface MgrPointNews {
+  /** Meilenstein-ID oder „xp“. */
+  src: string;
+  /** Anzahl Punkte (Erfahrung kann mehrere bringen). */
+  n: number;
   date: string;
 }
 
@@ -43,6 +53,10 @@ export interface MgrSkillState {
   wasNeg?: boolean;
   /** Stadionkapazität beim Amtsantritt im aktuellen Verein. */
   cap0?: { club: string; cap: number };
+  /** Spielzeiten mit Europapokal bzw. Transferplus (Meilensteine über mehrere Jahre). */
+  track?: { euro?: string[]; tplus?: string[] };
+  /** Neue Punkte, die noch im Fenster „Neuer Fähigkeitspunkt“ gezeigt werden (shell/usePopupQueue.ts). */
+  news?: MgrPointNews[];
   /** Protokoll (neueste zuerst, höchstens 40). */
   log: { d: string; t: string }[];
 }
@@ -83,7 +97,7 @@ export function ensureMgrSkills(g: Game, id = HUMAN_ID): MgrSkillState {
   const h = humanData(g, id);
   if (h.skills?.v === 1) return h.skills;
   const pts = startPointsFor(g.difficulty);
-  const chosen = g.manager?.skills;
+  const chosen = personOf(g).manager?.skills;
   const lv = chosen ? sanitizeStart(chosen as Partial<Record<MgrSkill, number>>, pts) : blankLevels();
   const left = pts - spentOf(lv);
   const today = g.calendar.currentDate;
@@ -148,4 +162,16 @@ export function mgrLevel(g: Game, k: MgrSkill): number {
 /** Punkt gutschreiben. */
 export function grantPoint(st: MgrSkillState, p: MgrPoint): void {
   st.bank.push(p);
+}
+
+/** Neue Punkte für das Fenster „Neuer Fähigkeitspunkt“ (leer = nichts zu zeigen). */
+export function pendingSkillNews(g: Game, id = HUMAN_ID): MgrPointNews[] | undefined {
+  const n = mgrSkillsPeek(g, id)?.news;
+  return n?.length ? n : undefined;
+}
+
+/** Fenster geschlossen: Vormerkung löschen (die Punkte bleiben auf dem Konto). */
+export function clearSkillNews(g: Game, id = HUMAN_ID): void {
+  const st = mgrSkillsPeek(g, id);
+  if (st) delete st.news;
 }

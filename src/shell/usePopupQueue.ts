@@ -3,7 +3,8 @@
 // die feste Reihenfolge. Immer nur EIN Pausen-Fenster zur Zeit:
 //   Spielbericht/Textmodus/Bewertung/Briefing/Budget → Auslosung → Trainingslager
 //   → Hallenturnier → Transferbilanz → Erstes Training → Kristallstern
-//   → Die Besten der Saison → Kalender-Ergebnis (Teambuilding, Fanclubs) → Vorschau „Nächstes Spiel“.
+//   → Die Besten der Saison → Kalender-Ergebnis (Teambuilding, Fanclubs) → Neuer Fähigkeitspunkt
+//   → Vorschau „Nächstes Spiel“.
 // Solange eines offen ist, steht die Zeit. Gezeichnet in shell/PopupLayer.tsx.
 // =============================================================================
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
@@ -19,9 +20,11 @@ import { pendingIndoorShow, playIndoorShowHeadless } from '../game/indoorGame';
 import { briefingLog, briefingOfRecord, clearPendingBriefing } from '../game/seasonBriefing';
 import { isNationalOnly } from '../game/national/nationalOnly';
 import { pendingSeasonPromises } from '../game/seasonPromisesGame';
+import { clearSkillNews, pendingSkillNews } from '../game/managerSkills/state';
 import type { Game } from '../game/state';
 import type { PlayerDevReveal } from '../types';
 import type { DrawComp } from '../types/draw';
+import { clubMgmt } from '../game/clubMgmt';
 
 /**
  * Fenster gesehen → passende Nachricht der letzten Tage als gelesen markieren, damit dieselbe
@@ -67,7 +70,7 @@ export function usePopupQueue(g: Game, settings: AppSettings, rerender: () => vo
   const pendingBriefing = useMemo(() => (pendingRec ? briefingOfRecord(pendingRec) : null), [pendingRec]);
   const closeBriefing = useCallback(() => { markShownRead(g, 'Saison-Briefing '); clearPendingBriefing(g); rerender(); }, [g, rerender]);
   // Saisonbudget (game/budgetPlan.ts): nach dem Briefing; `popupHold` hält alle späteren Fenster zurück.
-  const budgetDue = !pendingBriefing && !!g.budget?.pending && g.budget.pending === g.season;
+  const budgetDue = !pendingBriefing && !!clubMgmt(g).budget?.pending && clubMgmt(g).budget.pending === g.season;
   useEffect(() => { if (budgetDue) setRunning(false); }, [budgetDue]);
   const popupHold = !!pendingBriefing || budgetDue;
   // Die Besten der Saison (game/seasonAwardsGame.ts): Popup nach dem letzten Ligaspieltag.
@@ -90,6 +93,15 @@ export function usePopupQueue(g: Game, settings: AppSettings, rerender: () => vo
   const planDue = pendingPlanResult(g);
   useEffect(() => { if (planDue) setRunning(false); }, [planDue]);
   const closePlan = useCallback(() => { closePlanResult(g); rerender(); }, [g, rerender]);
+  // Neuer Fähigkeitspunkt (game/managerSkills/): Grund + gleich verteilen; unter Playwright nur mit window.__FM_SKILLPOP__.
+  const skillNews = !isNationalOnly(g) && (!navigator.webdriver || !!(window as { __FM_SKILLPOP__?: boolean }).__FM_SKILLPOP__) ? pendingSkillNews(g) : undefined;
+  useEffect(() => { if (skillNews) setRunning(false); }, [skillNews]);
+  const closeSkills = useCallback(() => {
+    markShownRead(g, 'Meilenstein: ');
+    markShownRead(g, 'Neuer Fähigkeitspunkt');
+    markShownRead(g, '', 'neue Fähigkeitspunkte');
+    clearSkillNews(g); rerender();
+  }, [g, rerender]);
   // Hallenturnier deines Vereins als Show (game/indoorGame.ts → screens/indoor/); Einstellung aus = Hintergrund.
   const indoorDue = pendingIndoorShow(g);
   const indoorOn = settings.indoorShow !== 'aus';
@@ -135,7 +147,7 @@ export function usePopupQueue(g: Game, settings: AppSettings, rerender: () => vo
     drawQueue, setDrawQueue, replayDraw, campQueue, setCampQueue, twKey, setTwKey,
     prematchClosed, setPrematchClosed, ratingCeremony, setRatingCeremony,
     pendingBriefing, closeBriefing, budgetDue, popupHold, awardsDue, closeAwards, galaDue, closeGala, showAwards,
-    indoorDue, indoorOn, promisesDue, dayUi, planDue, closePlan,
+    indoorDue, indoorOn, promisesDue, dayUi, planDue, closePlan, skillNews, closeSkills,
   };
 }
 export type PopupQueue = ReturnType<typeof usePopupQueue>;
@@ -154,8 +166,9 @@ export function chainFlags(q: PopupQueue, due: OwnMatchInfo | null, prematchOn: 
   const galaOn = !!q.galaDue && q.showAwards && chainBase && !draws && !camps && !indoorBusy && !q.twKey && !q.promisesDue;
   const awardsOn = !!q.awardsDue && q.showAwards && !q.galaDue && chainBase && !draws && !camps && !indoorBusy && !q.twKey && !q.promisesDue;
   const planOn = !!q.planDue && chainBase && !draws && !camps && !indoorBusy && !q.twKey && !q.promisesDue && !galaOn && !awardsOn;
+  const skillsOn = !!q.skillNews && chainBase && !draws && !camps && !indoorBusy && !q.twKey && !q.promisesDue && !galaOn && !awardsOn && !planOn;
   const showPrematch = !!due && prematchOn && q.prematchClosed !== due.matchId && chainBase
-    && !draws && !camps && !indoorBusy && !q.twKey && !promisesOn && !galaOn && !awardsOn && !planOn;
-  return { chainBase, drawOn, campOn, indoorShowOn, twOn, promisesOn, galaOn, awardsOn, planOn, showPrematch };
+    && !draws && !camps && !indoorBusy && !q.twKey && !promisesOn && !galaOn && !awardsOn && !planOn && !skillsOn;
+  return { chainBase, drawOn, campOn, indoorShowOn, twOn, promisesOn, galaOn, awardsOn, planOn, skillsOn, showPrematch };
 }
 export type ChainFlags = ReturnType<typeof chainFlags>;

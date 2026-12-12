@@ -19,6 +19,7 @@ import { isForeignId } from '../../engine/world';
 import { youthAgeClass, type Player, type Position } from '../../types';
 import type { Game } from '../state';
 import type { YouthCompsState } from './types';
+import { isHumanClub } from '../humanData';
 
 export function hash32(s: string): number {
   let h = 2166136261;
@@ -85,7 +86,7 @@ function youthOf(g: Game, clubId: string, cls: YcCls): Player[] {
 export function refStrength(g: Game, cls: YcCls): number {
   let sum = 0, n = 0;
   for (const c of Object.values(g.clubs)) {
-    if (c.id === g.managedClubId || c.id.startsWith('am')) continue;
+    if (isHumanClub(g, c.id) || c.id.startsWith('am')) continue;
     for (const p of youthOf(g, c.id, cls)) { sum += p.overall; n++; }
   }
   return n >= 6 ? sum / n : cls === 'A' ? 52 : 46;

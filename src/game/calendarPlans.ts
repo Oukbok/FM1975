@@ -25,6 +25,8 @@ import { yearsAtClub } from './playerWishesGame';
 import { type Game, homeCountryOf } from './state';
 import { SPONSOR_SLOTS } from '../data/sponsorCatalog';
 import { clubTierNow, freeSlots } from './sponsorGame';
+import { isHumanClub } from './humanData';
+import { clubMgmt } from './clubMgmt';
 
 // -----------------------------------------------------------------------------
 // Typen
@@ -79,7 +81,7 @@ const scaleNow = (g: Game) => economyScale(yearOf(g.calendar.currentDate));
 const rngOf = (key: string) => mulberry32(hashStr(key));
 const squadOf = (g: Game) => mine(g).playerIds.map((id) => g.players[id]).filter((p): p is Player => !!p && !p.isYouth);
 /** Eigene Termine eines Typs, die zählen (eingeplant oder gelaufen). */
-export const plansOf = (g: Game, type: ActivityType) => (g.activities ?? []).filter((a) => a.type === type);
+export const plansOf = (g: Game, type: ActivityType) => (clubMgmt(g).activities ?? []).filter((a) => a.type === type);
 
 /** Foto der Kachel bzw. des Popups je Art (Epoche des Spieljahres). */
 export function planPhoto(g: Game, type: ActivityType): string | null {
@@ -105,7 +107,7 @@ export function planPhoto(g: Game, type: ActivityType): string | null {
 export function busyDays(g: Game): Map<string, string> {
   const out = new Map<string, string>();
   for (const ev of g.calendar.events) if (ev.type === 'matchday' || ev.type === 'cup_matchday') out.set(ev.date, ev.type === 'matchday' ? 'Ligaspiel' : 'Pokalspiel');
-  for (const a of g.activities ?? []) for (const d of daysInRange(a.startDate, a.endDate)) if (!out.has(d)) out.set(d, ACTIVITY_DEFS[a.type].name);
+  for (const a of clubMgmt(g).activities ?? []) for (const d of daysInRange(a.startDate, a.endDate)) if (!out.has(d)) out.set(d, ACTIVITY_DEFS[a.type].name);
   return out;
 }
 
@@ -121,7 +123,7 @@ export function planEvent(g: Game, type: ActivityType, start: string, days: numb
   const def = ACTIVITY_DEFS[type];
   if (cost > 0) book(club.finances, today, -cost, 'other', `${def.name} (geplant)`, true);
   const act: PlannedActivity = { id: activityId(), type, startDate: start, endDate: end, label, cost, applied: false, plan };
-  (g.activities ??= []).push(act);
+  (clubMgmt(g).activities ??= []).push(act);
   pushMessage(g.messages, makeMessage({
     date: today, category: 'board', from: 'Trainerstab', subject: `${def.name} eingeplant`,
     shortText: `${label}: ${days > 1 ? `${fmtDay(start)} – ${fmtDay(end)}` : fmtDay(start)}.`,
@@ -255,7 +257,7 @@ export interface NeedyClub { club: Club; league: string; debt: number; note: str
 /** Vereine in finanzieller Not (eigenes Land, Konto im Minus), schlimmste zuerst. */
 export function needyClubs(g: Game): NeedyClub[] {
   const cc = homeCountryOf(g);
-  return Object.values(g.clubs).filter((c) => c.id !== g.managedClubId && c.finances.balance < 0 && clubTier(c) <= 4)
+  return Object.values(g.clubs).filter((c) => !isHumanClub(g, c.id) && c.finances.balance < 0 && clubTier(c) <= 4)
     .sort((a, b) => a.finances.balance - b.finances.balance).slice(0, 3)
     .map((c) => ({ club: c, league: leagueName(cc, clubTier(c)), debt: -c.finances.balance, note: c.pointDeduction?.season === g.season ? 'Punktabzug, Lizenz in Gefahr' : 'Kasse leer, Lizenz in Gefahr' }));
 }
@@ -385,7 +387,7 @@ export function sponsorVoices(g: Game): SponsorVoice[] {
   const pos = rows.findIndex((r) => r.clubId === club.id) + 1;
   const n = rows.length || 18;
   const placeScore = pos ? 1 - (pos - 1) / Math.max(1, n - 1) : 0.5;
-  const fan = g.environment?.fanMood ?? 55;
+  const fan = clubMgmt(g).environment?.fanMood ?? 55;
   const SLOT: Record<string, string> = { brust: 'Trikot', ausruester: 'Ausrüster', banden: 'Bande', regional: 'Regional', premium: 'Premium', copartner: 'Co-Partner', trainingswear: 'Trainingsanzug', jugend: 'Nachwuchs', digital: 'Digital', wetten: 'Wetten', aermel: 'Ärmel', krypto: 'Krypto' };
   return deals.slice(0, 4).map((d) => {
     const r = rngOf(`voice|${d.id}|${g.calendar.currentDate.slice(0, 7)}`);

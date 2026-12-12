@@ -16,9 +16,10 @@ import type { BuildMode } from '../../../game/stadiumBuild';
 import type { Game } from '../../../game/state';
 import type { BlockId, StadiumBlock } from '../../../types';
 import { PlanMap, applyPlan, cleanPlan, planList, putInPlan } from './planModel';
+import { personOf } from '../../../game/person';
 
 const KEY = 'fm_stadium_plan';
-const fingerprint = (g: Game) => `${g.managedClubId}|${g.manager?.name ?? ''}|${(g as unknown as { startYear?: number }).startYear ?? 1975}`;
+const fingerprint = (g: Game) => `${g.managedClubId}|${personOf(g).manager?.name ?? ''}|${(g as unknown as { startYear?: number }).startYear ?? 1975}`;
 const copy = <T,>(v: T): T => JSON.parse(JSON.stringify(v));
 const sameX = (a: StadiumExtras, b: StadiumExtras) => a.board === b.board && a.ads === b.ads && a.track === b.track
   && JSON.stringify([...a.spots].sort()) === JSON.stringify([...b.spots].sort());

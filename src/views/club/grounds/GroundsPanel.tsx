@@ -22,6 +22,7 @@ import { plotKey } from './PlotLayer';
 import Icon from '../../../components/Icon';
 import type { GroundKey } from './GroundsScene';
 import { InfoTip } from '../../../ui/InfoTip';
+import { clubMgmt } from '../../../game/clubMgmt';
 
 const pctS = (v: number) => `${v > 0 ? '+' : ''}${(v * 100).toFixed(1).replace('.', ',')} %`;
 const date = (d: string) => d.split('-').reverse().join('.');
@@ -48,7 +49,7 @@ function Overview({ g, club, gr, year, onChange, onSelect }: Props) {
   const typ = typicalAttendance(club);
   const accTyp = accessInfo(club, gr, year, typ);
   const accFull = accessInfo(club, gr, year, club.stadium.capacity);
-  const mood = g.environment?.fanMood ?? 55;
+  const mood = clubMgmt(g).environment?.fanMood ?? 55;
   const risk = incidentRisk(gr, year, false, mood);
   const riskD = incidentRisk(gr, year, true, mood);
   const att = groundsAttendanceParts(club, gr, year);

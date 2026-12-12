@@ -22,6 +22,8 @@ import { careerLog, ensureCareer } from '../careerState';
 import { ensureStaff } from '../staffGame';
 import { makeMessage, pushMessage } from '../../engine/messages';
 import { LEGEND_APPS, LEGEND_APPS_STAR, LEGACY_REP_MAX, MIN_HANDOVER_AGE } from '../../data/legacyRules';
+import { clubMgmt } from '../clubMgmt';
+import { personOf } from '../person';
 
 export { MIN_HANDOVER_AGE, LEGACY_REP_MAX };
 
@@ -63,7 +65,7 @@ export function managerName(g: Game): string {
     const self = st.persons[st.selfId];
     if (self?.first) return `${self.first} ${self.last}`;
   }
-  return g.manager.name || [g.manager.firstName, g.manager.lastName].filter(Boolean).join(' ') || 'Manager';
+  return personOf(g).manager.name || [personOf(g).manager.firstName, personOf(g).manager.lastName].filter(Boolean).join(' ') || 'Manager';
 }
 
 export function managerAge(g: Game): number {
@@ -73,7 +75,7 @@ export function managerAge(g: Game): number {
     const self = st.persons[st.selfId];
     if (self?.birth) return ageOn(self.birth, today);
   }
-  const birth = g.manager.birthDate ?? `${g.manager.birthYear}-07-01`;
+  const birth = personOf(g).manager.birthDate ?? `${personOf(g).manager.birthYear}-07-01`;
   return ageOn(birth, today);
 }
 
@@ -148,7 +150,7 @@ export function handOverTo(g: Game, s: Successor): string {
     if (!m) return 'Der Co-Trainer ist nicht mehr da.';
     given = { ...splitName(m.name), birth: `${Number(today.slice(0, 4)) - m.age}-03-15`, label: `sein Co-Trainer ${m.name}`, fuehrung: Math.min(95, Math.round(m.quality * 0.8)), bg: m.exPro ? 'ex_pro' : 'tactician' };
     staff.splice(staff.indexOf(m), 1);
-    g.hiredStaff = staff.map((x) => x.roleId);
+    clubMgmt(g).hiredStaff = staff.map((x) => x.roleId);
   } else if (s.kind === 'legende') {
     const p = (g as { former?: { p?: Record<string, Player> } }).former?.p?.[s.ref];
     if (!p) return 'Die Legende ist nicht zu finden.';
@@ -159,22 +161,22 @@ export function handOverTo(g: Game, s: Successor): string {
     text = given
       ? handOver(g, 'extern', { first: given.first, last: given.last, birth: given.birth, sex: 'm', fuehrung: given.fuehrung, label: given.label })
       : handOver(g, s.kind === 'kind' ? s.ref : 'extern');
-    if (given) g.manager.background = given.bg;
+    if (given) personOf(g).manager.background = given.bg;
   } else {
     // Ohne Privatleben: nur die Person des Managers wechselt.
-    const who = given ?? { ...splitName(`Nachfolger ${g.manager.lastName ?? ''}`.trim()), birth: `${Number(today.slice(0, 4)) - 38}-05-20`, label: 'sein Nachfolger', fuehrung: 55, bg: 'rookie' as const };
+    const who = given ?? { ...splitName(`Nachfolger ${personOf(g).manager.lastName ?? ''}`.trim()), birth: `${Number(today.slice(0, 4)) - 38}-05-20`, label: 'sein Nachfolger', fuehrung: 55, bg: 'rookie' as const };
     if (!given && s.kind === 'extern') { who.first = 'Thomas'; who.last = 'Brandt'; }
     const c = ensureCareer(g);
     const before = c.rep;
     c.rep = Math.max(20, Math.min(90, c.rep * 0.75 + 12 + (who.fuehrung - 50) * 0.15));
-    g.manager = { ...g.manager, name: `${who.first} ${who.last}`, firstName: who.first, lastName: who.last, birthYear: Number(who.birth.slice(0, 4)), birthDate: who.birth, background: who.bg, avatarSeed: `succ_${s.ref}_${today}` };
-    careerLog(g, `Generationswechsel: ${g.manager.name} übernimmt von ${oldName}.`);
+    personOf(g).manager = { ...g.manager, name: `${who.first} ${who.last}`, firstName: who.first, lastName: who.last, birthYear: Number(who.birth.slice(0, 4)), birthDate: who.birth, background: who.bg, avatarSeed: `succ_${s.ref}_${today}` };
+    careerLog(g, `Generationswechsel: ${personOf(g).manager.name} übernimmt von ${oldName}.`);
     pushMessage(g.messages, makeMessage({
-      date: today, category: 'board', from: 'Vereinsvorstand', subject: `${g.manager.name} übernimmt`,
+      date: today, category: 'board', from: 'Vereinsvorstand', subject: `${personOf(g).manager.name} übernimmt`,
       shortText: `${oldName} übergibt den Verein.`,
-      bodyText: `Auf der Pressekonferenz sitzt ${oldName} ein letztes Mal vorne – daneben ${who.label}.\n\nAnsehen ${Math.round(before)} → ${Math.round(c.rep)}. Du spielst ab jetzt als ${g.manager.name} weiter.`,
+      bodyText: `Auf der Pressekonferenz sitzt ${oldName} ein letztes Mal vorne – daneben ${who.label}.\n\nAnsehen ${Math.round(before)} → ${Math.round(c.rep)}. Du spielst ab jetzt als ${personOf(g).manager.name} weiter.`,
     }));
-    text = `${g.manager.name} übernimmt den Verein.`;
+    text = `${personOf(g).manager.name} übernimmt den Verein.`;
   }
   // Vermächtnis festhalten und vererben.
   ls.gens.push({ n: oldName, from: tenureStart(g), to: today, score: score.total, seasons: score.seasons, how: ls.how ?? 'start' });

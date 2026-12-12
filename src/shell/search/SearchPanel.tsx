@@ -15,9 +15,10 @@ import { searchIndexFor } from './searchIndex';
 import { useSearchOpen } from './searchActions';
 import { SearchRow } from './SearchRows';
 import { SearchResultsModal } from './SearchResultsModal';
+import { personOf } from '../../game/person';
 
 /** Kennung des Spielstands für „Zuletzt gesucht“ (localStorage). */
-export const saveTag = (g: Game) => `${g.manager?.name ?? ''}|${g.startYear ?? 1975}|${g.homeCountry ?? 'ger'}`;
+export const saveTag = (g: Game) => `${personOf(g).manager?.name ?? ''}|${g.startYear ?? 1975}|${g.homeCountry ?? 'ger'}`;
 
 export function SearchPanel({ g, setScreen, onClose }: { g: Game; setScreen: (s: Screen) => void; onClose: () => void }) {
   const [q, setQ] = useState('');

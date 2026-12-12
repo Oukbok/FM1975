@@ -23,6 +23,7 @@ import { humanData, humanDataPeek } from './humanData';
 import { ownCoaching } from './coachingGame';
 import { staffEffectsOf } from './staffGame';
 import type { Game } from './state';
+import { clubMgmt } from './clubMgmt';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -92,7 +93,7 @@ function ownQuality(g: Game, p: Player, scout: number, team: ReturnType<typeof o
 
 /** Genauigkeit 0–1 deines Stabs für einen eigenen Spieler (Scouts bzw. Trainerteam; auch für verdeckte Werte). */
 export function ownKnowQuality(g: Game, p: Player): number {
-  return ownQuality(g, p, ownScoutQuality(g), g.staff ? ownCoaching(g) : null);
+  return ownQuality(g, p, ownScoutQuality(g), clubMgmt(g).staff ? ownCoaching(g) : null);
 }
 
 /** Spannen des eigenen Kaders neu rechnen (Profis; die Jugend nähert sich wöchentlich an). */
@@ -100,7 +101,7 @@ export function refreshOwnEstimates(g: Game, only?: Player): void {
   const club = g.clubs[g.managedClubId];
   if (!club) return;
   const scout = ownScoutQuality(g);
-  const team = g.staff ? ownCoaching(g) : null;
+  const team = clubMgmt(g).staff ? ownCoaching(g) : null;
   for (const id of only ? [only.id] : club.playerIds) {
     const p = g.players[id];
     if (!p || p.isYouth || p.clubId !== club.id || !club.playerIds.includes(id)) continue;

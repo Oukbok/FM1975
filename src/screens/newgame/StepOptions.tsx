@@ -36,13 +36,14 @@ export function StepOptions({ d, set }: { d: NewGameDraft; set: (p: Partial<NewG
       <section className="ng-panel">
         <h3 className="ng-h">Spielwelt</h3>
         <div className="ng-toggles">
-          <Toggle on={d.legends} onChange={(v) => set({ legends: v })} label="Starspieler" text="Große Talente der Fußballgeschichte und neue Stars wachsen in ihren Heimatländern heran – unerkannt wie alle anderen." />
+          <Toggle on={d.legends} onChange={(v) => set({ legends: v })} tip="ngStarspieler" label="Starspieler" text="Große Namen der Fußballgeschichte und neue Stars. Sie sind nicht markiert – du musst sie selbst entdecken." />
           <Toggle on={d.injuries} onChange={(v) => set({ injuries: v })} label="Verletzungen" text="Spieler können sich in Spielen und im Training verletzen." />
-          <Toggle on={d.privateLife} onChange={(v) => set({ privateLife: v })} label="Privatleben" text="Familie, Freizeit, Vermögen – mit Folgen für den Verein." />
+          <Toggle on={d.privateLife} onChange={(v) => set({ privateLife: v })} tip="privatleben" label="Privatleben" text="Energie, Familie, Kontakte und Vermögen. Wer erschöpft ist, trainiert und redet schlechter." />
           <Toggle id="futureRules" on={d.futureRules} onChange={(v) => set({ futureRules: v })} tip="zukunftsregeln" label="Zukünftige Regeländerungen"
             text="Ab 2027/28 erfundene, aber plausible Regeln wie Zeitstrafe oder Einkick statt Einwurf. Aus: Es bleibt bei den Regeln von heute." />
         </div>
         <h3 className="ng-h ng-h-gap">Hallenturniere <InfoTip k="hallenModus" /></h3>
+        <p className="ng-note ng-indoor-lead">Einladungsturniere in der Winterpause – wie lange es sie gibt:</p>
         <div className="ng-indoor" role="radiogroup" aria-label="Hallenturniere">
           {INDOOR_MODES.map((m) => (
             <button key={m.id} type="button" role="radio" aria-checked={d.indoorMode === m.id} data-indoor={m.id}
@@ -58,6 +59,7 @@ export function StepOptions({ d, set }: { d: NewGameDraft; set: (p: Partial<NewG
         {d.nationalOnly ? <p className="ng-note">Das Saison-Briefing und die Auftakt-Animation erzählen vom eigenen Verein – ohne Verein entfallen sie.</p> : <div className="ng-toggles">
           <Toggle on={d.briefingAuto} onChange={(v) => set({ briefingAuto: v, ...(v ? {} : { briefingIntro: false }) })} label="Saison-Briefing & Tipps" text="Zu jedem Saisonstart: was neu ist, deine Aufgaben und Tipps zur Epoche." />
           <Toggle on={d.briefingIntro && d.briefingAuto} onChange={(v) => set({ briefingIntro: v && d.briefingAuto })} label="Auftakt-Animation" text="Kurze Einstimmung vor dem Briefing." />
+          <Toggle id="coachGuide" on={d.coachGuide} onChange={(v) => set({ coachGuide: v })} label="Begleitete erste Saison" text="Dein Co-Trainer sagt dir in der ersten Saison kurz, was gerade wichtig ist. Jederzeit abschaltbar." />
         </div>}
         <p className="ng-note ng-push">Spieltempo, Anzeigen und Shows stellst du jederzeit im Spiel unter Einstellungen ein.</p>
       </section>

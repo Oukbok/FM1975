@@ -13,6 +13,7 @@ import { minTransferAge, MIN_SIGN_AGE, MINOR_RULE_FROM } from '../data/worldYout
 import type { Club, Player } from '../types';
 import { countryName, worldClubInfo } from './worldPool';
 import { homeCountryKey, type Game } from './state';
+import { isHumanClub } from './humanData';
 
 const seasonYear = (g: Game) => Number((g.season ?? '1975').slice(0, 4));
 
@@ -50,7 +51,7 @@ export function sellerTalent(g: Game, p: Player, seller: Club): TalentHold {
  * (`pos` wird geändert). null = Gespräch kann beginnen.
  */
 export function applyTalentHold(g: Game, p: Player, seller: Club, pos: SellerPosition): string | null {
-  if (seller.id === g.managedClubId) return null;
+  if (isHumanClub(g, seller.id)) return null;
   const h = sellerTalent(g, p, seller);
   if (h.refuse) return `${seller.name} lehnt ab: ${p.fullName} gilt als eines der größten Talente des Vereins und ist nicht zu haben – vielleicht in einer späteren Saison.`;
   if (h.factor > 1) {

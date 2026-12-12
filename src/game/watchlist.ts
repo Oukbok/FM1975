@@ -13,6 +13,7 @@
 // Reihenfolge je Liste: älteste zuerst gespeichert, angezeigt neueste zuerst.
 // =============================================================================
 import type { Game } from './state';
+import { personOf } from './person';
 
 export interface WatchList { id: string; name: string; ids: string[] }
 
@@ -27,25 +28,25 @@ export const DEFAULT_LIST_NAME = 'Beobachtet';
 
 /** Listen zum Lesen (ändert den Spielstand nicht; liest auch das alte Feld). */
 export function watchLists(g: Game): readonly WatchList[] {
-  if (g.watchLists?.length) return g.watchLists;
-  return [{ id: DEFAULT_LIST_ID, name: DEFAULT_LIST_NAME, ids: [...(g.watchlist ?? [])] }];
+  if (personOf(g).watchLists?.length) return personOf(g).watchLists;
+  return [{ id: DEFAULT_LIST_ID, name: DEFAULT_LIST_NAME, ids: [...(personOf(g).watchlist ?? [])] }];
 }
 
 /** Listen zum Ändern: legt das Feld an und übernimmt das alte `watchlist`. */
 function lists(g: Game): WatchList[] {
-  if (!g.watchLists?.length) {
-    g.watchLists = [{ id: DEFAULT_LIST_ID, name: DEFAULT_LIST_NAME, ids: [...(g.watchlist ?? [])].slice(-WATCH_MAX) }];
-    delete g.watchlist;
+  if (!personOf(g).watchLists?.length) {
+    personOf(g).watchLists = [{ id: DEFAULT_LIST_ID, name: DEFAULT_LIST_NAME, ids: [...(personOf(g).watchlist ?? [])].slice(-WATCH_MAX) }];
+    delete personOf(g).watchlist;
   }
-  return g.watchLists;
+  return personOf(g).watchLists;
 }
 
 /** Ladeschritt (game/loadMigrations.ts): altes Feld → Standardliste, idempotent. */
 export function migrateWatchLists(g: Game): void {
-  if (g.watchlist && !g.watchLists?.length) lists(g);
-  else if (g.watchlist) delete g.watchlist;
-  if (g.watchLists && !g.watchLists.some((l) => l.id === DEFAULT_LIST_ID)) {
-    g.watchLists.unshift({ id: DEFAULT_LIST_ID, name: DEFAULT_LIST_NAME, ids: [] });
+  if (personOf(g).watchlist && !personOf(g).watchLists?.length) lists(g);
+  else if (personOf(g).watchlist) delete personOf(g).watchlist;
+  if (personOf(g).watchLists && !personOf(g).watchLists.some((l) => l.id === DEFAULT_LIST_ID)) {
+    personOf(g).watchLists.unshift({ id: DEFAULT_LIST_ID, name: DEFAULT_LIST_NAME, ids: [] });
   }
 }
 

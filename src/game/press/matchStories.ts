@@ -9,6 +9,7 @@ import type { PressCtx } from './context';
 import { count, plural, scoreOf, story, winnerOf } from './context';
 import type { PressResult, PressStory, PressTableRow } from './types';
 import { weekdayOf } from './calendar';
+import { personOf } from '../person';
 
 const GOAL = new Set(['goal', 'penalty_goal']);
 
@@ -138,7 +139,7 @@ function matchStory(c: PressCtx, x: Rated, posAfter: Map<string, number>): Press
   if (red?.playerId && c.player(red.playerId)) p2.push(c.say('sp_rot', { rot: c.player(red.playerId)!.fullName }));
   if (motm) p2.push(c.say('sp_motm', slots));
   const p3: string[] = [];
-  const coach = (id: string) => (id === c.my ? g.manager?.name : g.clubs[id]?.coach?.name);
+  const coach = (id: string) => (id === c.my ? personOf(g).manager?.name : g.clubs[id]?.coach?.name);
   const quoteBy = wl ? (c.rng() < 0.6 ? wl.w : wl.l) : (c.rng() < 0.5 ? m.homeClubId : m.awayClubId);
   const qc = coach(quoteBy);
   if (qc) p3.push(c.say(!wl ? 'sp_zitat_d' : quoteBy === wl.w ? 'sp_zitat_w' : 'sp_zitat_l', { coach: qc }));

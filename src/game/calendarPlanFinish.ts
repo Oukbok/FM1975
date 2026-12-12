@@ -27,6 +27,7 @@ import { moraleJolt } from './moraleJolt';
 import { yearsAtClub } from './playerWishesGame';
 import { sponsorDayOffers } from './sponsorGame';
 import type { Game } from './state';
+import { clubMgmt } from './clubMgmt';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const squadOf = (g: Game, club: Club) => club.playerIds.map((id) => g.players[id]).filter((p): p is Player => !!p && !p.isYouth);
@@ -35,7 +36,7 @@ const toneOf = (n: number): Tone => (n > 0 ? 'pos' : n < 0 ? 'neg' : '');
 const msg = (g: Game, date: string, from: string, subject: string, body: string, relatedId?: string) =>
   pushMessage(g.messages, makeMessage({ date, category: 'board', from, subject, shortText: body.split('\n')[0].slice(0, 120), bodyText: body, relatedId }));
 function fanMood(g: Game, d: number): [number, number] {
-  const env = g.environment;
+  const env = clubMgmt(g).environment;
   if (!env) return [0, 0];
   const before = Math.round(env.fanMood);
   env.fanMood = clamp(env.fanMood + d, 0, 100);
@@ -239,7 +240,7 @@ const FANCLUBS = ['Fanclub „Adlerhorst“', 'Treue Seelen', 'Kurvenkinder', 'A
 const PLACES = ['Nord', 'Süd', 'Ost', 'West', 'Altstadt', 'Umland', 'Hafen', 'Bahnhofsviertel'];
 function fanVisit(g: Game, club: Club, act: PlannedActivity, plan: PlanMeta, today: string, r: () => number): boolean {
   const ps = (plan.pids ?? []).map((id) => g.players[id]).filter((p): p is Player => !!p && p.clubId === club.id);
-  const prev = (g.activities ?? []).filter((a) => a.type === 'fanvisit' && a.applied && a.id !== act.id && a.startDate < act.startDate).sort((a, b) => b.startDate.localeCompare(a.startDate))[0];
+  const prev = (clubMgmt(g).activities ?? []).filter((a) => a.type === 'fanvisit' && a.applied && a.id !== act.id && a.startDate < act.startDate).sort((a, b) => b.startDate.localeCompare(a.startDate))[0];
   const recent = prev && (Date.parse(act.startDate) - Date.parse(prev.startDate)) / 86400000 < 60;
   const matchesPlayed = Math.max(1, ...squadOf(g, club).map((p) => p.seasonStats.appearances));
   const rows: PlanResult['rows'] = [];
@@ -282,10 +283,10 @@ function fanVisit(g: Game, club: Club, act: PlannedActivity, plan: PlanMeta, tod
 
 // ----------------------------------------------------------------- Ergebnis-Fenster
 function pushResult(g: Game, r: PlanResult): void {
-  const list = (g.planResults ??= []);
+  const list = (clubMgmt(g).planResults ??= []);
   list.push(r);
   if (list.length > 4) list.splice(0, list.length - 4);
 }
 /** Nächstes offenes Ergebnis-Fenster (Fensterkette). */
-export const pendingPlanResult = (g: Game): PlanResult | undefined => g.planResults?.[0];
-export function closePlanResult(g: Game): void { g.planResults?.shift(); if (g.planResults && !g.planResults.length) delete g.planResults; }
+export const pendingPlanResult = (g: Game): PlanResult | undefined => clubMgmt(g).planResults?.[0];
+export function closePlanResult(g: Game): void { clubMgmt(g).planResults?.shift(); if (clubMgmt(g).planResults && !clubMgmt(g).planResults.length) delete clubMgmt(g).planResults; }

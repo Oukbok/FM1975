@@ -102,6 +102,22 @@ Das Feld **Suchen** im dunkelblauen Bereichskopf unter dem Vereinswappen (oder *
 - **Alle Ergebnisse zeigen** öffnet ein Fenster mit allen Treffern und einem Reiter je Gruppe. Jede Spielerzeile (Vorschau und Fenster) zeigt vor der Position das **Potenzial** (Sterne) und die **Stärke**: bei eigenen Spielern genau, bei fremden als Spanne bzw. weiße Sterne – so genau, wie dein Stab sie kennt (siehe „Spielerpool“).`,
   },
   {
+    id: 'core-guide',
+    category: 'core',
+    title: 'Begleitete erste Saison',
+    keywords: ['co-trainer', 'hinweise', 'tipps', 'einstieg', 'anfänger', 'neuling', 'hilfe', 'erste saison'],
+    body: `## Der Co-Trainer hilft beim Einstieg
+In der ersten Saison meldet sich dein **Co-Trainer** mit kurzen Hinweisen unten rechts: was gerade ansteht und wo du es findest. Die Karte blockiert nichts und erscheint nur, solange die Zeit steht.
+- **Beim ersten Besuch einer Seite** (z. B. Aufstellung, Taktik, Transfermarkt, Konto) ein Satz, worauf es dort ankommt.
+- **Zur Lage im Spiel** höchstens ein Hinweis je Tag: vor dem ersten Pflichtspiel, nach dem ersten Ergebnis, kurz vor dem Ende des Transferfensters, bei Verletzungen, drei Niederlagen in Folge, Minus auf dem Konto, Winterpause, auslaufenden Verträgen und nach zehn Spieltagen mit dem Blick auf das Saisonziel.
+- **Hinführen** springt zur passenden Seite, **Verstanden** schließt den Hinweis. Jeder Hinweis kommt nur einmal.
+
+## Abschalten
+- Im Spielstart unter **Letzte Einstellungen › Einstieg** („Begleitete erste Saison“, Standard an).
+- Im Spiel über **Hinweise aus** auf der Karte oder unter **Einstellungen › Fenster & Shows › Co-Trainer-Hinweise**. Dort lässt es sich auch wieder einschalten; dann läuft es bis zum Ende der laufenden Saison weiter.
+- Zum Saisonende verabschiedet sich der Co-Trainer und die Hinweise gehen von selbst aus.`,
+  },
+  {
     id: 'core-overview',
     category: 'core',
     title: 'Spielüberblick',
@@ -1165,7 +1181,7 @@ Die Behandlung hängt vom Jahr ab:
     id: 'medical-check',
     category: 'condition',
     title: 'Medizincheck vor dem Transfer',
-    keywords: ['medizincheck', 'medizinischer test', 'transfer', 'arzt', 'mrt', 'kernspin', 'röntgen', 'rückfall', 'verletzungsanfällig', 'ablöse nachverhandeln'],
+    keywords: ['medizincheck', 'medizinischer test', 'transfer', 'arzt', 'mrt', 'kernspin', 'röntgen', 'rückfall', 'verletzungsanfällig', 'ablöse nachverhandeln', 'fehlkauf', 'ki-vereine'],
     body: `## Wann
 Hast du dich mit dem abgebenden Verein auf die Ablöse geeinigt, untersucht dein medizinischer Stab den Spieler, bevor du mit ihm über den Vertrag sprichst (bei ablösefreien Wechseln gleich zu Beginn). Am Verhandlungstisch ist das der Schritt **Medizincheck** zwischen „Verein“ und „Spieler“.
 
@@ -1184,7 +1200,14 @@ Eine aktuelle Verletzung sieht jeder Arzt. Was nicht ausgeheilt ist (ein drohend
 ## Deine Entscheidung
 - **Weiter zum Spielergespräch:** Der Transfer läuft normal weiter.
 - **Ablöse nachverhandeln:** Nur bei bedenklichem Befund, ein Versuch. Je nach Schwere senkt der Verein die Ablöse um 12 oder 25 % – harte Verhandler lehnen eher ab.
-- **Transfer abbrechen:** Das Gespräch endet.`,
+- **Transfer abbrechen:** Das Gespräch endet.
+
+## Die anderen Vereine
+Auch die KI-Vereine lassen jeden Neuzugang und jeden Leihspieler untersuchen – mit derselben Technik ihrer Zeit und ihrem eigenen Mannschaftsarzt. Große Vereine mit gutem Arzt finden mehr, kleine Vereine in den 70ern fast nichts.
+- Droht ein Karriereende, platzt der Wechsel.
+- Bei bedenklichem Befund (nicht ausgeheilt, lange Krankenakte, anfälliger Körper) drückt der Käufer die Ablöse um 12 % oder lässt den Wechsel meist platzen. Eine Leihe sagt er ab.
+- Das gilt auch, wenn ein KI-Verein **deinen** Spieler kauft: Nimmst du ein Angebot an, kann der Käufer nach dem Medizincheck weniger zahlen oder abspringen.
+- Übersieht der Arzt etwas, wird es ein **Fehlkauf**: Bricht die alte Verletzung beim neuen Verein innerhalb eines Jahres wieder auf oder fällt der Neuzugang lange aus, berichtet die Sportpresse darüber.`,
   },
   {
     id: 'opponent-report',

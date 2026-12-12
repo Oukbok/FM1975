@@ -7,6 +7,7 @@ import Icon from '../Icon';
 import { youthCallLeft } from '../../game/youthCall';
 import { proTrainingLeft } from '../../game/youthProTraining';
 import { fmtDateShort } from '../../ui/format';
+import { clubMgmt } from '../../game/clubMgmt';
 
 export function YouthCallTag({ p, today, short = false }: { p: Player; today?: string; short?: boolean }) {
   const c = p.youthCall;
@@ -22,7 +23,7 @@ export function YouthCallTag({ p, today, short = false }: { p: Player; today?: s
 
 /** Marke „Profitraining“ für Jugendspieler, die nur mittrainieren (game/youthProTraining.ts) – Jugend, Training. */
 export function ProTrainingTag({ g, p }: { g: import('../../game/state').Game; p: Player }) {
-  const e = g.youthProTraining?.[p.id];
+  const e = clubMgmt(g).youthProTraining?.[p.id];
   if (!e || p.youthCall) return null;
   const left = proTrainingLeft(g, p.id);
   const title = `Trainiert mit den Profis (${e.until ? `bis ${fmtDateShort(e.until).dmy}` : 'dauerhaft'}), spielt weiter in der Jugend – bei den Profis nicht spielberechtigt. Rechtsklick: ändern oder beenden.`;

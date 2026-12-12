@@ -16,6 +16,7 @@ import { bookAiStaffPayroll, staffedClubs, staffIndex } from './staffAi';
 import { aiRunsOwnStaff } from './staffWorld';
 import { fmtDM } from '../ui/format';
 import { finishPlan } from './calendarPlanFinish';
+import { clubMgmt } from './clubMgmt';
 
 /** MONATSABSCHLUSS (am 1.): Buchungen aller Vereine, dann Mitarbeiter & Werbung (nur eigener Verein). */
 export function monthlyFinanceClose(g: Game, today: string, curMonth: string): void {
@@ -86,9 +87,9 @@ export function monthlyFinanceClose(g: Game, today: string, curMonth: string): v
     const scale = economyScale(yearOf(today));
     const mine = g.clubs[g.managedClubId];
     // 1) Mitarbeitergehälter → Ausgabe-Kategorie 'staff_wages'.
-    const staffCost = g.staff
-      ? g.staff.reduce((a, m) => a + memberMonthlySalary(m, scale), 0)
-      : staffMonthlyTotal(g.hiredStaff ?? [], scale);
+    const staffCost = clubMgmt(g).staff
+      ? clubMgmt(g).staff.reduce((a, m) => a + memberMonthlySalary(m, scale), 0)
+      : staffMonthlyTotal(clubMgmt(g).hiredStaff ?? [], scale);
     if (staffCost > 0 && mine && !aiRunsOwnStaff(g)) {
       book(mine.finances, today, -staffCost, 'staff_wages', 'Gehälter Mitarbeiterstab (Monat)', true);
     }
@@ -104,9 +105,9 @@ export function monthlyFinanceClose(g: Game, today: string, curMonth: string): v
  */
 export function finishActivities(g: Game, today: string): boolean {
   let popup = false;
-  if (Array.isArray(g.activities) && g.activities.length > 0) {
+  if (Array.isArray(clubMgmt(g).activities) && clubMgmt(g).activities.length > 0) {
     const mine = g.clubs[g.managedClubId];
-    for (const act of g.activities) {
+    for (const act of clubMgmt(g).activities) {
       if (act.applied || act.endDate > today) continue;
       act.applied = true;
       // Kalender › Planen mit Details (game/calendarPlanFinish.ts): eigene Wirkung, Nachricht bzw. Ergebnis-Fenster.

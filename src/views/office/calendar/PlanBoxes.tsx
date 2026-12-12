@@ -17,6 +17,7 @@ import type { Game } from '../../../game/state';
 import { cancelRest, claimHover, restAt } from '../../../ui/hoverRing';
 import { fmtDay } from '../../../ui/format';
 import { type CampWindowInfo, campBoxPhoto, rangeLabel, shortDay } from './planInfo';
+import { clubMgmt } from '../../../game/clubMgmt';
 
 export type PlanKind = ActivityType;
 
@@ -67,7 +68,7 @@ export function PlanBoxes({ g, camps, msg, onOpen, onCancel }: {
   g: Game; camps: CampWindowInfo[]; msg: string | null; onOpen: (k: PlanKind) => void; onCancel: (id: string) => void;
 }) {
   const today = g.calendar.currentDate;
-  const next = (type: ActivityType) => (g.activities ?? []).filter((a) => a.type === type && a.startDate > today && !a.applied).sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
+  const next = (type: ActivityType) => (clubMgmt(g).activities ?? []).filter((a) => a.type === type && a.startDate > today && !a.applied).sort((a, b) => a.startDate.localeCompare(b.startDate))[0];
   const when = (a: PlannedActivity) => (a.startDate === a.endDate ? shortDay(a.startDate) : rangeLabel(a.startDate, a.endDate));
   const plannedLine = (a: PlannedActivity, label: string) => <span>Geplant: <strong>{when(a)}</strong>{label ? ` · ${label}` : ''}</span>;
   const em = (t: string) => <em>{t}</em>;

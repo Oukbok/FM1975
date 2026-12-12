@@ -23,6 +23,8 @@ import { cpi, busySlots, scoutSlots, scoutingOf, SCOUT_ROLE_IDS } from './scouti
 import { poolRows } from './playerPool';
 import { countryName } from './worldPool';
 import { homeCountryKey, type Game } from './state';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 export interface AbroadJob { country: string; staffId: string; staffName: string; start: string; days: number; /** Preisschild */ cost: number; k: number }
 export interface AbroadDone { country: string; staffName: string; end: string; k: number; finds: string[] }
@@ -46,8 +48,8 @@ export const CLUB_SCOUT = 'club';
 
 /** Scouting-Mitarbeiter des eigenen Vereins (+ Vereinsscout) mit Qualität und ob gerade unterwegs. */
 export function scoutStaff(g: Game): { id: string; name: string; roleId: string; q: number; busy: boolean }[] {
-  const out = (g.staff ?? []).filter((m) => SCOUT_ROLE_IDS.includes(m.roleId));
-  const busy = new Set([...(g.scouting?.abroad ?? []), ...(g.scouting?.youthTrips ?? [])].map((j) => j.staffId)); // im Ausland oder bei einer Jugend-Sichtung
+  const out = (clubMgmt(g).staff ?? []).filter((m) => SCOUT_ROLE_IDS.includes(m.roleId));
+  const busy = new Set([...(personOf(g).scouting?.abroad ?? []), ...(personOf(g).scouting?.youthTrips ?? [])].map((j) => j.staffId)); // im Ausland oder bei einer Jugend-Sichtung
   return [
     ...out.map((m) => ({ id: m.id, name: m.name, roleId: m.roleId, q: roleQuality(m.skills, m.roleId, m.quality), busy: busy.has(m.id) })),
     { id: CLUB_SCOUT, name: 'Vereinsscout (nebenberuflich)', roleId: '', q: 63, busy: busy.has(CLUB_SCOUT) },
@@ -88,7 +90,7 @@ export function startAbroad(g: Game, country: string, weeks: number, staffId: st
 
 /** Reise abbrechen (Reisegeld bleibt weg, Wissen bis heute bleibt anteilig). */
 export function cancelAbroad(g: Game, country: string): void {
-  const s = g.scouting;
+  const s = personOf(g).scouting;
   const j = s?.abroad?.find((x) => x.country === country);
   if (!s || !j) return;
   const part = j.k * abroadProgress(g, j);
@@ -109,7 +111,7 @@ function noteArea(g: Game, country: string, k: number, date: string): void {
 
 /** Länderwissen heute (laufende Reise anteilig, sonst verfallend). */
 export function areaKnowledge(g: Game, country: string): number {
-  const s = g.scouting;
+  const s = personOf(g).scouting;
   if (!s) return 0;
   let k = 0;
   const a = s.areas?.[country];
@@ -122,7 +124,7 @@ export function areaKnowledge(g: Game, country: string): number {
 /** Länderwissen aller Länder (für knowCtx). */
 export function areaMap(g: Game): Map<string, number> {
   const out = new Map<string, number>();
-  const s = g.scouting;
+  const s = personOf(g).scouting;
   if (!s) return out;
   for (const c of new Set([...Object.keys(s.areas ?? {}), ...(s.abroad ?? []).map((j) => j.country)])) {
     const k = areaKnowledge(g, c);
@@ -139,7 +141,7 @@ const h01 = (str: string) => {
 
 /** Täglich: Rückkehr der Scouts, Funde, Nachricht. */
 export function abroadDaily(g: Game, today: string): void {
-  const s = g.scouting;
+  const s = personOf(g).scouting;
   if (!s?.abroad?.length) return;
   const done = s.abroad.filter((j) => CalendarEngine.addDays(j.start, j.days) <= today);
   if (!done.length) return;
@@ -176,5 +178,5 @@ export function abroadDaily(g: Game, today: string): void {
 
 /** Rückkehrtermine der Scouts (Kalender). */
 export function abroadReturns(g: Game): { date: string; country: string; name: string }[] {
-  return (g.scouting?.abroad ?? []).map((j) => ({ date: CalendarEngine.addDays(j.start, j.days), country: j.country, name: j.staffName }));
+  return (personOf(g).scouting?.abroad ?? []).map((j) => ({ date: CalendarEngine.addDays(j.start, j.days), country: j.country, name: j.staffName }));
 }

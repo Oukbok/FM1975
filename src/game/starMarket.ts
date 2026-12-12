@@ -32,6 +32,8 @@ import { seededRng } from './legendFactory';
 import { clubPower } from './worldInvestors';
 import { OVERSEAS_MARKET } from '../data/worldInvestors';
 import { clubSquadSize } from './squadSizeGame';
+import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r5k = (v: number) => Math.round(v / 5000) * 5000;
@@ -131,9 +133,9 @@ export function worldBuysFromLeague(g: Game, today: string): number {
   // Stammspieler unterhalb der Spitze: höchstens 4 je Sommer bis 1995, dann 7, ab 2005 10; Schwelle 82 → 79.
   const maxN = year < 1995 ? 4 : year < 2005 ? 7 : 10;
   const minOv = year < 1995 ? 82 : 79;
-  const busy = new Set((g.transferTalks ?? []).filter((t) => t.phase !== 'done' && t.phase !== 'failed').map((t) => t.playerId));
+  const busy = new Set((personOf(g).transferTalks ?? []).filter((t) => t.phase !== 'done' && t.phase !== 'failed').map((t) => t.playerId));
   let n = 0;
-  const clubs = Object.values(g.clubs).filter((c) => isLeagueClub(c) && !c.guest && (sim || c.id !== g.managedClubId));
+  const clubs = Object.values(g.clubs).filter((c) => isLeagueClub(c) && !c.guest && (sim || !isHumanClub(g, c.id)));
   for (const club of clubs) {
     const land = g.ddrHome && isDdrClub(g, club.id) ? 'DDR' : home;
     const ovs = club.playerIds.map((id) => g.players[id]?.overall ?? 0).sort((a, b) => b - a).slice(0, 14);

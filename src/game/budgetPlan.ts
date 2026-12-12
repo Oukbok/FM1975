@@ -25,6 +25,7 @@ import { staffMonthlyTotal } from '../data/staff';
 import { formatMoney } from '../engine/economy';
 import { forecastSeason, IncomeSplit, incomeSoFar, personnelSoFar, sumIncome } from './budgetForecast';
 import { Game } from './state';
+import { clubMgmt } from './clubMgmt';
 
 export type BudgetKey = 'wages' | 'transfers' | 'infra' | 'youth' | 'other';
 export type BudgetSplit = Record<BudgetKey, number>;
@@ -74,11 +75,11 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 const sim = (g: Game) => !!(g as any).simAutoManage;
 
 export function budgetState(g: Game): BudgetState {
-  if (!g.budget) g.budget = { plans: [] };
-  return g.budget;
+  if (!clubMgmt(g).budget) clubMgmt(g).budget = { plans: [] };
+  return clubMgmt(g).budget;
 }
 export function planFor(g: Game, season = g.season): BudgetPlan | undefined {
-  return g.budget?.plans.find((p) => p.season === season);
+  return clubMgmt(g).budget?.plans.find((p) => p.season === season);
 }
 
 /** Mindestreserve-Anteil am Umsatz: strenger nach 2002 (Lizenzierung, Kirch-Pleite), bei Schulden/Auflagen. */
@@ -123,7 +124,7 @@ export function sliderRange(p: BudgetPlan, key: BudgetKey, ist: number): [number
 }
 
 function staffAnnual(g: Game, scale: number): number {
-  const m = g.staff ? g.staff.reduce((a, s) => a + memberMonthlySalary(s, scale), 0) : staffMonthlyTotal(g.hiredStaff ?? [], scale);
+  const m = clubMgmt(g).staff ? clubMgmt(g).staff.reduce((a, s) => a + memberMonthlySalary(s, scale), 0) : staffMonthlyTotal(clubMgmt(g).hiredStaff ?? [], scale);
   return m * 12;
 }
 
@@ -227,7 +228,7 @@ export function reactionsFor(g: Game, p: BudgetPlan, s: BudgetSplit): Reactions 
   const reserveGap = (plannedReserve(p, s) - p.reserveMin) / rev;
   const amb = (s.transfers + s.wages) / Math.max(1, p.advice.transfers + p.advice.wages) - 1;
   const wageRatio = Math.max(s.wages, p.fixed.personnel) / rev;
-  const mood = g.environment?.fanMood ?? 55;
+  const mood = clubMgmt(g).environment?.fanMood ?? 55;
   const conf = club?.boardConfidence ?? 60;
   return {
     board: Math.round(clamp(56 + clamp(reserveGap, -0.6, 0.15) * 110 - Math.max(0, wageRatio - 0.7) * 120 + (conf - 60) / 4 + (s.youth - p.advice.youth) / rev * 60, 2, 98)),
@@ -259,13 +260,13 @@ export function confirmBudget(g: Game, chosen: BudgetSplit): BudgetPlan | undefi
   const eff = reactionEffects(g, p, next);
   const before = p.applied ?? { board: 0, fans: 0 };
   club.boardConfidence = clamp((club.boardConfidence ?? 60) + eff.board - before.board, 0, 100);
-  if (g.environment) g.environment.fanMood = clamp(g.environment.fanMood + eff.fans - before.fans, 0, 100);
+  if (clubMgmt(g).environment) clubMgmt(g).environment.fanMood = clamp(clubMgmt(g).environment.fanMood + eff.fans - before.fans, 0, 100);
   p.applied = eff;
   applyBudget(g, p, prev);
   return p;
 }
 
-export function clearPendingBudget(g: Game): void { if (g.budget) g.budget.pending = undefined; }
+export function clearPendingBudget(g: Game): void { if (clubMgmt(g).budget) clubMgmt(g).budget.pending = undefined; }
 
 // -----------------------------------------------------------------------------
 // Grenzen im Spiel

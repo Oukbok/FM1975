@@ -57,6 +57,9 @@ import { applyTalentHold, minorBlocker, sellerTalent } from './talentTransfer';
 import { announceRefusal, refusalFor } from './transferRefusal';
 import { agentTerms, bindAgent, relOf } from './agents';
 import { agentRelationWord } from '../data/agents';
+import { isHumanClub } from './humanData';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 /** Verkäufer: Verein mit vollem Kader oder (Weltspieler) ein schlanker Ersatz aus der Hintergrund-Welt. */
 const sellerCache = new Map<string, Club>();
@@ -135,7 +138,7 @@ export function inTransferWindow(date: string): boolean {
   return m === 7 || m === 8 || m === 1;
 }
 
-export function talksOf(g: Game): TransferTalk[] { return (g.transferTalks ??= []); }
+export function talksOf(g: Game): TransferTalk[] { return (personOf(g).transferTalks ??= []); }
 export function activeTalks(g: Game): TransferTalk[] {
   return talksOf(g).filter((t) => t.phase === 'club' || t.phase === 'player' || t.phase === 'agreed');
 }
@@ -496,12 +499,12 @@ function completeTalk(g: Game, t: TransferTalk): string {
   const oldWage = p.contract.weeklyWage;
   transferPlayer(g, p, seller, own, upfront, today);
   for (let k = 1; k < rates; k++) {
-    (g.transferInstallments ??= []).push({ due: CalendarEngine.addDays(today, 365 * k), amount: Math.round((fee - upfront) / (rates - 1)), from: own.id, to: seller.id, name: p.fullName, kind: 'rate' });
+    (clubMgmt(g).transferInstallments ??= []).push({ due: CalendarEngine.addDays(today, 365 * k), amount: Math.round((fee - upfront) / (rates - 1)), from: own.id, to: seller.id, name: p.fullName, kind: 'rate' });
   }
   if (rates > 1) own.finances.transferBudget -= fee - upfront;
-  if (pkg?.bonus) (g.transferInstallments ??= []).push({ due: `${seasonEndYear(today)}-06-30`, amount: pkg.bonus, from: own.id, to: seller.id, name: p.fullName, kind: 'bonus', playerId: p.id });
-  if (pkg?.euroBonus) (g.transferInstallments ??= []).push({ due: `${seasonEndYear(today)}-06-28`, amount: pkg.euroBonus, from: own.id, to: seller.id, name: p.fullName, kind: 'euro', playerId: p.id });
-  if (pkg?.friendly && g.clubs[seller.id]) (g.transferInstallments ??= []).push({ due: friendlyDate(g, today), amount: friendlyGate(own.reputation, seller.stadium?.capacity ?? 20000), from: own.id, to: seller.id, name: p.fullName, kind: 'friendly' });
+  if (pkg?.bonus) (clubMgmt(g).transferInstallments ??= []).push({ due: `${seasonEndYear(today)}-06-30`, amount: pkg.bonus, from: own.id, to: seller.id, name: p.fullName, kind: 'bonus', playerId: p.id });
+  if (pkg?.euroBonus) (clubMgmt(g).transferInstallments ??= []).push({ due: `${seasonEndYear(today)}-06-28`, amount: pkg.euroBonus, from: own.id, to: seller.id, name: p.fullName, kind: 'euro', playerId: p.id });
+  if (pkg?.friendly && g.clubs[seller.id]) (clubMgmt(g).transferInstallments ??= []).push({ due: friendlyDate(g, today), amount: friendlyGate(own.reputation, seller.stadium?.capacity ?? 20000), from: own.id, to: seller.id, name: p.fullName, kind: 'friendly' });
   if (pkg?.sellOn) p.sellOn = { clubId: seller.id, pct: pkg.sellOn };
   if (pkg?.buyBack) p.contract.buyBack = { clubId: seller.id, fee: pkg.buyBack, until: `${seasonEndYear(today) + 2}-06-30` };
   if (pkg?.loan) { p.loan = { fromClubId: seller.id, until: `${seasonEndYear(today)}-06-30`, optionFee: pkg.optionFee ?? 0, wage: oldWage }; noteLoan(g, p.id); }
@@ -555,7 +558,7 @@ function completeTalk(g: Game, t: TransferTalk): string {
 
 /** Täglich: Einigungen im Fenster vollziehen, Raten/Prämien fällig, alte Gespräche schließen. */
 export function transferTalkDaily(g: Game, today: string): void {
-  const talks = g.transferTalks;
+  const talks = personOf(g).transferTalks;
   if (talks?.length) {
     for (const t of talks) {
       if (t.phase === 'agreed' && inTransferWindow(today)) {
@@ -568,14 +571,14 @@ export function transferTalkDaily(g: Game, today: string): void {
       }
     }
     // Abgeschlossene Gespräche nach 60 Tagen entfernen.
-    g.transferTalks = talks.filter((t) => !(t.phase === 'done' || t.phase === 'failed') || CalendarEngine.addDays(t.lastAction, 60) >= today);
+    personOf(g).transferTalks = talks.filter((t) => !(t.phase === 'done' || t.phase === 'failed') || CalendarEngine.addDays(t.lastAction, 60) >= today);
     // Weltspieler ohne laufendes Gespräch wieder in den Weltpool zurück (nur sein Eintrag bleibt).
     for (const t of talks) if (t.phase === 'failed' && !activeTalks(g).some((x) => x.playerId === t.playerId)) dropWorldPlayer(g, t.playerId);
   }
-  const due = g.transferInstallments;
+  const due = clubMgmt(g).transferInstallments;
   if (due?.length) {
     const scale = economyScale(yearOf(today));
-    g.transferInstallments = due.filter((d) => {
+    clubMgmt(g).transferInstallments = due.filter((d) => {
       if (d.due > today) return true;
       const from = g.clubs[d.from], to = g.clubs[d.to];
       if (d.kind === 'bonus') {
@@ -590,8 +593,8 @@ export function transferTalkDaily(g: Game, today: string): void {
       const nominal = Math.round(d.amount * scale);
       if (d.kind === 'friendly') { playFriendly(g, d, nominal, today); return false; }
       const label = d.kind === 'bonus' ? 'Nachschlag nach Einsätzen' : d.kind === 'euro' ? 'Nachschlag Europapokal' : 'Rate';
-      if (from) book(from.finances, today, -nominal, 'transfer_expense', `${label}: ${d.name}`, from.id === g.managedClubId);
-      if (to) book(to.finances, today, nominal, 'transfer_income', `${label}: ${d.name}`, to.id === g.managedClubId);
+      if (from) book(from.finances, today, -nominal, 'transfer_expense', `${label}: ${d.name}`, isHumanClub(g, from.id));
+      if (to) book(to.finances, today, nominal, 'transfer_income', `${label}: ${d.name}`, isHumanClub(g, to.id));
       return false;
     });
   }

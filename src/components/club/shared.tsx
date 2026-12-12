@@ -18,6 +18,7 @@ import { coachOfClub } from '../../game/worldCoaches';
 import { staffOfClub } from '../../game/staffWorld';
 import { isLeagueClub } from '../../engine/clubEconomy';
 import { roleLevel, roleName } from '../../engine/staffSkills';
+import { personOf } from '../../game/person';
 
 export interface ClubTabProps {
   g: Game;
@@ -69,7 +70,7 @@ function Predecessors({ club }: { club?: Club }) {
 export function CoachBox({ g, d, rows }: { g: Game; d: ClubProfileData; rows?: 1 | 2 }) {
   const today = g.calendar.currentDate;
   if (d.isPlayerClub) {
-    const m = g.manager;
+    const m = personOf(g).manager;
     const st = currentStint(g);
     const hc = headCoachRows(g).find((e) => e.live);
     return (

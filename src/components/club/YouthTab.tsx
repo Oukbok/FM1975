@@ -38,6 +38,7 @@ import { cancelYouthTrip, startYouthTrip, suggestedWeeks, YOUTH_WEEKS, youthTrip
 import WeekPick from '../../ui/WeekPick';
 import YouthForecast from './YouthForecast';
 import { CalendarEngine } from '../../engine/calendar';
+import { personOf } from '../../game/person';
 
 /** Ab dieser Bekanntheit zeigt das Profil Spannen statt „?“. */
 export const KNOWN_MIN = 0.35;
@@ -76,7 +77,7 @@ export default function YouthTab({ g, d, onChange, onTalk, talkErr }: ClubTabPro
       return { r, e, known: own || k >= KNOWN_MIN, own, cls: clsOf(r), stLo, stHi };
     });
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [g, d.clubId, own, g.calendar.currentDate, tick, g.scouting?.reports && Object.keys(g.scouting.reports).length]);
+  }, [g, d.clubId, own, g.calendar.currentDate, tick, personOf(g).scouting?.reports && Object.keys(personOf(g).scouting.reports).length]);
 
   if (!rows.length) {
     return (
@@ -111,7 +112,7 @@ export default function YouthTab({ g, d, onChange, onTalk, talkErr }: ClubTabPro
     openScoutOrder({ id: x.r.id, name: x.r.name, clubName: d.name, abroad: abroad(x.r), youth: true,
       done: (text) => { setMsg(text); setTick((t) => t + 1); onChange(); } });
   };
-  const full = (g.scouting?.jobs.length ?? 0) >= scoutSlots(g);
+  const full = (personOf(g).scouting?.jobs.length ?? 0) >= scoutSlots(g);
   const terms = jobTerms(g, abroad(rows[0].r), true);
   const unknown = rows.filter((x) => !x.known).length;
   const scouted = rows.filter((x) => scoutReport(g, x.r.id) != null).length;
