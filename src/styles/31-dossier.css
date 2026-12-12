@@ -17,6 +17,11 @@
   --navy-hover: #263a5c;     /* Box-Kopf als Link beim Zeigen (DashBox onTitle) */
   --navy-ink: #ffffff;
   --navy-ink-2: rgba(255, 255, 255, 0.72);
+  --navy-ink-3: rgba(255, 255, 255, 0.45);   /* gedimmt auf Dunkelblau (offene Schritte) */
+  --navy-line-2: rgba(255, 255, 255, 0.3);   /* Rahmen/erledigte Schritte auf Dunkelblau */
+  --navy-stage-hi: #2c4266; --navy-stage-lo: #0e1828;  /* Navy-Bühne Saisonauftakt (33-unified-screens.css) */
+  --stage-shade-rgb: 10, 14, 22;             /* Abdunklung unter Bildern (Epochenbild Neues Spiel) */
+  --draw-desk-bg: none;                      /* Auslosung: Hintergrundbild, Ersatz = Holz (docs/images/IMAGES.md) */
   --navy-ink-rgb: 255, 255, 255;  /* Überlagerungen auf Dunkelblau bzw. in gezeichneten Hallenbildern */
   /* Gewählte Auswahl-Boxen (styles/33-picked.css, Wahl Pascal 8.12.2026: Mockup 04 „Navy gefüllt“) */
   --pick-on-bg: var(--navy); --pick-on-hover: var(--navy-hover);
@@ -417,8 +422,10 @@ body { background: var(--paper-page); }
    Hauptknopf tragen auch hier die Vereinsfarbe (Wunsch Pascal 1.12.2026), der Akzent in der
    für dunklen Grund aufgehellten Fassung --club-accent-dark (ui/clubAccent.ts).
    Die Hallen-Show (.ix-root, 28-indoor.css) und der Textmodus (.ms-root, 28-textmode2.css,
-   Mockup 2 „Blaue Boxköpfe“, Wunsch Pascal 3.12.2026) sind hell wie die Spielseiten. */
-.menu-bg, .menu-panel, .ng-root, .dr-root, .gb-root, .rt-root, .rb2-overlay, .pm-dark, .si-stage, .modal.mr2 {
+   Mockup 2 „Blaue Boxköpfe“, Wunsch Pascal 3.12.2026) sind hell wie die Spielseiten.
+   Seit 12.12.2026 (Wahl Pascal) auch der Assistent „Neues Spiel“ (.ng-host/.ng-root) und die Auslosung (.dr-root):
+   Tischplatte mit Papierboxen, siehe 33-unified-screens.css. Der Saisonauftakt ist eine Navy-Bühne. */
+.menu-bg:not(.ng-host), .menu-panel, .gb-root, .rt-root, .rb2-overlay, .pm-dark, .si-stage, .modal.mr2 {
   color-scheme: dark;
   color: var(--text);
   --bg: #0c0f15; --bg-2: #13161c; --panel: #1a1d23; --panel-2: #22252b; --panel-hover: #292c32; --elevated: #2a2d33;

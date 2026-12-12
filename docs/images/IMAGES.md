@@ -145,6 +145,7 @@ Je mehr Personen eine Gruppe hat, desto seltener sehen zwei Spieler gleich aus (
 | `trophies/{league-champions-plate,gdr-champions-cup,division-winners-plate,national-cup,continental-champions-cup,cup-winners-cup,continental-league-cup,europe-trophy,world-club-cup,indoor-cup,youth-cup,youth-champions-cup,promotion-plaque}.webp` (Zuordnung Form → Datei in `src/data/trophyImages.ts`) | Trophäe frontal, mittig, Licht von links oben, dunkler Schiefersockel, ohne Schrift | 1000×1100, Alpha | Verein › Erfolge, Saisonehrung, Gala |
 | `trophies/player-of-the-year.webp` | Goldene Kugel-Trophäe auf schwarzem Sockel | 1000×1100, Alpha | Gala Kristallstern |
 | `draw/lostopf.webp` | Glaskugeln/Lostopf auf Bühne | 1200×900, Alpha | Auslosung |
+| `draw/desk-bg.webp` (Wunsch Pascal 12.12.2026, **offen**) | Tisch im Sitzungssaal des Verbands von oben: dunkles Holz, nur am Rand Lostopf aus Glas mit Kugeln, Pokalsockel, Papierstapel, Füller, Namenskärtchen ohne Schrift; Mitte frei (dort liegt die Ziehungstafel), ruhig, leicht unscharf, keine Logos/Schrift | 3840×2160 | Hintergrund der Auslosung. Einbau: in `31-dossier.css` `--draw-desk-bg: url('assets/draw/desk-bg.webp')`; Ersatz bis dahin = Holz der Tischplatte |
 | `awards/podest.webp` | Podest mit Spotlights | 1600×900 | Saisonehrung |
 
 ## 5. Spieltag & Textmodus (B)
