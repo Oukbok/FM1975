@@ -585,6 +585,7 @@
 [data-fs] .ng-toggle-txt small,
 [data-fs] .ng-natswitch small { font-size: 17.6px; }
 [data-fs] .ng-wait b { font-size: 26px; }
+[data-fs] .ng-wait small { font-size: 17.6px; }
 
 /* 24-newgame-steps.css */
 [data-fs] .ng-face-name { font-size: 34px; }
