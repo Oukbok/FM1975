@@ -131,7 +131,7 @@ export const ERA_TIPS: EraTipSet[] = [
     ],
   },
   {
-    from: 2000, to: 2004, label: 'Euro, Fernsehkrise und Leistungszentren', motif: 'digital',
+    from: 2000, to: 2004, label: 'Fernsehkrise und Leistungszentren', motif: 'digital',
     tips: [
       { topic: 'taktik', title: 'Viererkette statt Libero', where: 'Aufstellung › Taktik',
         text: 'Nach der schwachen EM 2000 stellt der deutsche Fußball um: Raumdeckung und Viererkette werden Standard.',
@@ -148,7 +148,7 @@ export const ERA_TIPS: EraTipSet[] = [
     ],
   },
   {
-    from: 2005, to: 2010, label: 'Arenen und Heim-WM', motif: 'digital',
+    from: 2005, to: 2010, label: 'Neue Arenen und volle Stadien', motif: 'digital',
     tips: [
       { topic: 'geld', title: 'Das Stadion als Geldquelle', where: 'Verein › Stadion',
         text: 'Rund um die WM 2006 entstehen im ganzen Land moderne Arenen mit Logen und Business-Seats.',
