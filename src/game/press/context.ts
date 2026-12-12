@@ -9,6 +9,19 @@ import { playerLevel, type Game } from '../state';
 import { divisionTitle } from '../../engine/leagues';
 import type { Match, Player } from '../../types';
 import type { PressStory } from './types';
+import { getLang } from '../../i18n';
+
+/** Englische Nomen zu den deutschen Singularformen in count()/plural(). */
+const EN_NOUN: Record<string, [string, string]> = {
+  Spiel: ['game', 'games'], Partie: ['match', 'matches'], Punkt: ['point', 'points'], Zähler: ['point', 'points'],
+  Einsatz: ['appearance', 'appearances'], Tor: ['goal', 'goals'], Jahr: ['year', 'years'], Heimsieg: ['home win', 'home wins'],
+  Auswärtssieg: ['away win', 'away wins'], Unentschieden: ['draw', 'draws'], Sieg: ['win', 'wins'], Niederlage: ['defeat', 'defeats'],
+};
+const enCount = (n: number, sing: string): string | null => {
+  const f = EN_NOUN[sing];
+  if (!f || getLang() === 'de') return null;
+  return n === 0 ? `no ${f[1]}` : `${n} ${n === 1 ? f[0] : f[1]}`;
+};
 
 export interface PressCtx {
   g: Game;
@@ -81,6 +94,13 @@ export const posName = (p: Player, year = 2000) => (p.naturalPosition === 'DM' &
 
 /** Tage → „drei Wochen“, „zwei Monate“ … (Akkusativ; `dat` = Dativ: „mit zwölf Tagen“, „mit einem Monat“). */
 export function durationText(days: number, dat = false): string {
+  if (getLang() !== 'de') {
+    const w = ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine'];
+    if (days < 14) return days === 1 ? 'one day' : `${days} days`;
+    if (days < 60) { const k = Math.round(days / 7); return `${w[k] ?? k} weeks`; }
+    const mo = Math.round(days / 30);
+    return mo === 1 ? 'one month' : `${w[mo] ?? mo} months`;
+  }
   const words = ['', 'eine', 'zwei', 'drei', 'vier', 'fünf', 'sechs', 'sieben', 'acht', 'neun'];
   if (days < 14) return days === 1 ? (dat ? 'einem Tag' : 'einen Tag') : `${days} Tage${dat ? 'n' : ''}`;
   if (days < 60) { const w = Math.round(days / 7); return `${words[w] ?? w} Wochen`; }
@@ -94,6 +114,8 @@ export function durationText(days: number, dat = false): string {
  * `forms` = [Singular, Plural im gewünschten Kasus], `g` = Genus des Nomens.
  */
 export function count(n: number, kasus: 'nom' | 'acc' | 'dat', forms: [string, string], g: 'm' | 'f' | 'n' = 'm'): string {
+  const en = enCount(n, forms[0]);
+  if (en) return en;
   const ART: Record<string, Record<string, string>> = {
     nom: { m: 'ein', f: 'eine', n: 'ein' }, acc: { m: 'einen', f: 'eine', n: 'ein' }, dat: { m: 'einem', f: 'einer', n: 'einem' },
   };
@@ -103,4 +125,4 @@ export function count(n: number, kasus: 'nom' | 'acc' | 'dat', forms: [string, s
 }
 
 /** „1 Punkt“ / „3 Punkte“ / „kein Punkt“. */
-export const plural = (n: number, one: string, many: string) => n === 1 ? `ein${one.endsWith('e') ? 'e' : ''} ${one}` : `${n === 0 ? `kein${one.endsWith('e') ? 'e' : ''}` : n} ${n === 0 ? one : many}`;
+export const plural = (n: number, one: string, many: string) => enCount(n, one) ?? (n === 1 ? `ein${one.endsWith('e') ? 'e' : ''} ${one}` : `${n === 0 ? `kein${one.endsWith('e') ? 'e' : ''}` : n} ${n === 0 ? one : many}`);

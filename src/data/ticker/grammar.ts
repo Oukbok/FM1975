@@ -10,7 +10,22 @@
 // hintereinander wiederkommt.
 // =============================================================================
 
+import { exactText, getLang } from '../../i18n';
+
 export type Grammar = Record<string, string[]>;
+
+// Regeln in der Spielsprache: jede deutsche Regel (samt @Jahr/?flag, #symbol#, {slot})
+// ist zugleich Schlüssel im Wörterbuch; fehlt die Übersetzung, bleibt die deutsche Regel.
+const localCache = new WeakMap<string[], { lang: string; rules: string[] }>();
+function localRules(rules: string[]): string[] {
+  const lang = getLang();
+  if (lang === 'de') return rules;
+  const hit = localCache.get(rules);
+  if (hit && hit.lang === lang) return hit.rules;
+  const out = rules.map((r) => exactText(r) ?? r);
+  localCache.set(rules, { lang, rules: out });
+  return out;
+}
 
 export interface TextCtx {
   year: number;
@@ -54,8 +69,9 @@ export class Speaker {
 
   /** Wählt eine Regel des Symbols, die zu Jahr/Flags passt und zuletzt nicht dran war. */
   pick(symbol: string, ctx: TextCtx): string | null {
-    const rules = this.grammar[symbol];
-    if (!rules || !rules.length) return null;
+    const raw = this.grammar[symbol];
+    if (!raw || !raw.length) return null;
+    const rules = localRules(raw);
     const ok = parseRules(rules).filter((r) => ctx.year >= r.from && ctx.year <= r.to
       && r.need.every((f) => ctx.flags.has(f)) && !r.not.some((f) => ctx.flags.has(f)));
     if (!ok.length) return null;
@@ -83,7 +99,9 @@ export class Speaker {
     });
     out = out.replace(/\{([a-zA-Z0-9_]+)\}/g, (_, k: string) => {
       const v = ctx.slots[k];
-      return v == null ? '' : String(v);
+      if (v == null) return '';
+      // Ausgefüllte Wörter (Positionsname, „wenigen Monaten“ …) in der Spielsprache.
+      return typeof v === 'string' && getLang() !== 'de' ? exactText(v) ?? v : String(v);
     });
     return depth === 0 ? tidy(out) : out;
   }
