@@ -1,4 +1,4 @@
-// Vorbereitung für tests/photos-shots.mjs: Vorlage „Test 10 Jahre“ mit eigenem Datensatz „fototest“,
+// Vorbereitung für tests/photos-shots.mjs: Vorlage „Test 1990“ mit eigenem Datensatz „fototest“,
 // der zu dem Spieler der jüngsten Nachricht mit Spielerbezug und dem Spieler eines Zeitungsartikels Fotos hat.
 //   node scripts/run-ts.mjs tests/photos-prep.ts <ausgabe.json>
 import { readFileSync, writeFileSync } from 'node:fs';
@@ -10,7 +10,7 @@ import type { Game } from '../src/game/state';
 import { personOf } from '../src/game/person';
 
 const out = process.argv[2] || 'test-output/photos-prep.json';
-const txt = readFileSync('public/saves/test-10-jahre.txt', 'utf8');
+const txt = readFileSync('public/saves/test-1990.txt', 'utf8');
 const wrap = JSON.parse(txt.startsWith('LZ1:') ? decompressFromUTF16(txt.slice(4))! : txt) as { game: Game };
 const g = wrap.game;
 const files = ['images/faces/central-europe', 'images/faces/northern-europe'].map((d) => `${d}/1970`);

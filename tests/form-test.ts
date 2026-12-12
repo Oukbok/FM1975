@@ -19,7 +19,7 @@ function load(f: string): Game {
   return g;
 }
 
-const saves = process.env.SAVE ? [process.env.SAVE] : ['public/saves/test-10-jahre.txt', 'public/saves/test-25-jahre.txt', 'public/saves/test-50-jahre.txt'];
+const saves = process.env.SAVE ? [process.env.SAVE] : ['public/saves/test-1990.txt', 'public/saves/test-2000.txt', 'public/saves/test-2020.txt'];
 for (const f of saves) {
   const g = load(f);
   const today = g.calendar.currentDate;

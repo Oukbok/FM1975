@@ -9,7 +9,7 @@
 // Öffnet ein Klick ein Fenster, werden dessen Knöpfe eine Ebene tief mitgeklickt.
 // Bericht: test-output/click-all/report.md + findings.json. Schwere Funde (crash/js) → Exit 1.
 //   npm run test:clickall
-//   SAVES=neu,test-10-jahre PARTS=game,start,newgame,editor MAX=45 ONLY=Kader node tests/click-all.mjs
+//   SAVES=neu,test-1990 PARTS=game,start,newgame,editor MAX=45 ONLY=Kader node tests/click-all.mjs
 //   VIEW=1366x768  POPUP_MAX=20  OUT=test-output/click-all
 // Für lesbare Fehlerstellen vorher `DEBUG_BUILD=1 node scripts/build.mjs` (ohne Verkleinerung, mit Sourcemaps).
 import { mkdir, writeFile, readFile } from 'node:fs/promises';
@@ -19,7 +19,7 @@ import { serveDist, closeAll as closeWindows } from './popup-probe.mjs';
 import { startNewGame } from './newgame-flow.mjs';
 
 const OUT = process.env.OUT || 'test-output/click-all';
-const SAVES = (process.env.SAVES || 'neu,test-10-jahre,test-25-jahre,test-50-jahre').split(',').filter(Boolean);
+const SAVES = (process.env.SAVES || 'neu,test-1990,test-2000,test-2020').split(',').filter(Boolean);
 const PARTS = new Set((process.env.PARTS || 'start,newgame,game,editor').split(','));
 const [VW, VH] = (process.env.VIEW || '1920x1080').split('x').map(Number);
 const MAX = Number(process.env.MAX || 45);          // Klicks je Seite

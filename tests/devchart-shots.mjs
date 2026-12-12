@@ -1,6 +1,6 @@
 // Screenshots Spielerentwicklung (Spielerprofil › Statistiken): Hover mit Alter, Ereignis-Marker
 // mit Ursachen-Karte, schraffierte Zeit bei anderen Vereinen.
-//   npm run build && SAVE=public/saves/test-25-jahre.txt PLAYERS="Hans-Georg Kinzel,Torben Rehder" node tests/devchart-shots.mjs [ordner]
+//   npm run build && SAVE=public/saves/test-2000.txt PLAYERS="Hans-Georg Kinzel,Torben Rehder" node tests/devchart-shots.mjs [ordner]
 // Je 1920×1080 und 1366×768 (VIEW=… nur eine Größe). Meldet JS-Fehler, fehlende Marker und Überlauf der Karte.
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -17,7 +17,7 @@ const server = createServer(async (req, res) => {
   catch { res.writeHead(404).end(); }
 }).listen(0);
 
-const raw = await readFile(process.env.SAVE || 'public/saves/test-25-jahre.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-2000.txt', 'utf8');
 const PLAYERS = (process.env.PLAYERS || 'Hans-Georg Kinzel,Torben Rehder').split(',');
 const browser = await chromium.launch();
 const errors = [];

@@ -1,6 +1,6 @@
 // Screenshots: Zentrale › Briefing – Artikel im Popup (views/office/briefing/ArticleModal.tsx).
 //   npm run build && node tests/briefing-article-shots.mjs [ordner]
-//   Spielstand mit SAVE=… (Standard: Vorlage „Test 50 Jahre“), Saison im Archiv mit SEASON=… (z. B. 1985/86).
+//   Spielstand mit SAVE=… (Standard: Vorlage „Test 2020“), Saison im Archiv mit SEASON=… (z. B. 1985/86).
 // Je Auflösung 3840×2160, 1920×1080, 1366×768: Seite, Aufmacher, Nebenthema (Pfeil rechts), Karte „Neu im Spiel“.
 // Meldet JS-Fehler, springende Artikelliste, Fenster außerhalb des Bildes, Größenänderung beim Blättern und Esc/Klick-daneben.
 import { createServer } from 'node:http';
@@ -37,7 +37,7 @@ for (const [w, h] of [[3840, 2160], [1920, 1080], [1366, 768]]) {
     await page.waitForTimeout(1500);
     await page.click('text=Spiel laden');
     await page.waitForTimeout(1500);
-    await page.locator('.svb-row', { hasText: 'Test 50 Jahre' }).locator('button:has-text("Laden")').first().click();
+    await page.locator('.svb-row', { hasText: 'Test 2020' }).locator('button:has-text("Laden")').first().click();
     await page.waitForSelector('.hd-nav-item', { timeout: 90000 });
   }
   await page.waitForTimeout(2000);

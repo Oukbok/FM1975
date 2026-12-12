@@ -22,8 +22,8 @@ const errors = [];
 page.on('pageerror', (e) => errors.push('JS-Fehler: ' + e.message));
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
 await page.click('text=Spiel laden');
-// Test-Vorlage (Standard „50 Jahre“, VORLAGE=10|25|50): Stand mit Camp-Talenten
-await page.click(`.svb-row:has(.svb-name:has-text("${process.env.VORLAGE || '50'}")) button:has-text("Laden")`);
+// Test-Vorlage (Standard „Test 2020“, VORLAGE=1980|1990|2000|2010|2020|2030): Stand mit Camp-Talenten
+await page.click(`.svb-row:has(.svb-name:has-text("${process.env.VORLAGE || '2020'}")) button:has-text("Laden")`);
 await page.waitForTimeout(8000);
 for (let i = 0; i < 3 && await page.locator('.bf-continue').count(); i++) { await page.locator('.bf-continue').click(); await page.waitForTimeout(200); }
 for (let i = 0; i < 6 && await page.locator('.modal-overlay, .pm-root').count(); i++) { await page.keyboard.press('Escape'); await page.waitForTimeout(250); }

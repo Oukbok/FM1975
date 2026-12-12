@@ -1,7 +1,7 @@
 // Screenshots „Rollen im Kader“: Verhandlungstisch (Verlängerung mit Rolle, Transfer eines
 // 17-Jährigen mit Jugend-/Profivertrag), Spielerprofil Reiter „Rolle“, Kader mit Rollen-Spalte,
 // Tooltip am gesperrten Knopf. Prüft Überläufe, abgeschnittene Texte und JS-Fehler.
-//   node scripts/run-ts.mjs tests/roles-prep.ts public/saves/test-10-jahre.txt test-output/roles/stand.txt
+//   node scripts/run-ts.mjs tests/roles-prep.ts public/saves/test-1980.txt test-output/roles/stand.txt
 //   npm run build && node tests/roles-shots.mjs [ordner]   (VIEW=1366x768)
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';

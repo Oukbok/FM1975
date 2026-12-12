@@ -23,7 +23,7 @@ const ui: DayUi = {
   onOwnMatch: () => {}, onRatingCeremony: () => {}, onSeasonEnd: () => {}, onOwnMatchDue: () => {},
   onCupDraw: () => false, onCampEnd: () => true, onTransferWindow: () => true, onIndoorShow: () => false,
 };
-function load(file = 'public/saves/test-10-jahre.txt'): Game {
+function load(file = 'public/saves/test-1990.txt'): Game {
   const raw = readFileSync(file, 'utf8');
   const slot = JSON.parse(raw.startsWith('LZ1:') ? decompressFromUTF16(raw.slice(4))! : raw);
   const g = slot.game as Game;
@@ -69,7 +69,7 @@ const rngOf = (v: number) => () => v;
 
 // 3) Wichtiges Spiel: Tage bis zu einem großen Spiel vorspulen, Fokus wirkt im Spiel
 {
-  const g = load('public/saves/test-50-jahre.txt');
+  const g = load('public/saves/test-2020.txt');
   let found = false;
   for (let d = 0; d < 300 && !found; d++) {
     const occ = meetingOccasion(g);

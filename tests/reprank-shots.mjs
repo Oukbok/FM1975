@@ -1,13 +1,13 @@
 // Screenshots Wettbewerbe › International › Ruf (views/stats/RepRankPage.tsx): ganze Liste, Filter
 // Südamerika, Klick auf ein Land öffnet das Länderprofil (Ruf im Kopf = Wert der Tabelle). Meldet JS-Fehler.
-//   npm run build && node tests/reprank-shots.mjs [ordner]   (TEMPLATE="Test 25 Jahre", VIEW=1366x768)
+//   npm run build && node tests/reprank-shots.mjs [ordner]   (TEMPLATE="Test 2000", VIEW=1366x768)
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { serveDist, closeAll } from './popup-probe.mjs';
 
 const outDir = process.argv[2] || 'test-output/reprank';
 await mkdir(outDir, { recursive: true });
-const TEMPLATE = process.env.TEMPLATE || 'Test 50 Jahre';
+const TEMPLATE = process.env.TEMPLATE || 'Test 2020';
 const VIEWS = process.env.VIEW ? [process.env.VIEW] : ['1920x1080', '1366x768'];
 const { server, url } = serveDist();
 const browser = await chromium.launch();

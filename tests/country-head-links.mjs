@@ -8,7 +8,7 @@ import { serveDist, loadSave, closeAll } from './popup-probe.mjs';
 
 const outDir = process.argv[2] || 'test-output/country-links';
 await mkdir(outDir, { recursive: true });
-const SAVE = process.env.SAVE || 'public/saves/test-10-jahre.txt';
+const SAVE = process.env.SAVE || 'public/saves/test-1990.txt';
 const [W, H] = (process.env.VIEW || '1920x1080').split('x').map(Number);
 const { server, url } = serveDist();
 const browser = await chromium.launch();

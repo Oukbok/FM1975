@@ -65,7 +65,7 @@ function run(file: string, kind: 'liga' | 'euro', want: number): void {
   ok(done === want, `${file}: ${done}/${want} eigene ${kind === 'liga' ? 'Liga' : 'Europapokal'}-Spiele mit Konferenz`);
 }
 
-run('public/saves/test-10-jahre.txt', 'liga', 3);
-run('public/saves/test-50-jahre.txt', 'euro', 2);
+run('public/saves/test-1990.txt', 'liga', 3);
+run('public/saves/test-2020.txt', 'euro', 2);
 console.log(fails ? `${fails} Fehler` : 'Konferenz: alles in Ordnung.');
 process.exit(fails ? 1 : 0);

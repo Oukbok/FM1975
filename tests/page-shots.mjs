@@ -1,5 +1,5 @@
 // Screenshots beliebiger Seiten aus einem Spielstand + Maße aller DashBoxen.
-//   npm run build && SAVE=public/saves/test-25-jahre.txt PAGES="Verein:Verein,Finanzen:Bilanz" node tests/page-shots.mjs [ordner]
+//   npm run build && SAVE=public/saves/test-2000.txt PAGES="Verein:Verein,Finanzen:Bilanz" node tests/page-shots.mjs [ordner]
 //   VIEW=1366x768 (Standard 1920x1080), CLICK="Text|Text" klickt nach dem Öffnen jeder Seite nacheinander (optional)
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -24,7 +24,7 @@ const errors = [];
 page.on('pageerror', (e) => errors.push(`JS-Fehler: ${e.message}`));
 await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
 await page.goto(url);
-const raw = await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-1980.txt', 'utf8');
 await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
 await page.goto(url);
 await page.click('text=Spiel laden');

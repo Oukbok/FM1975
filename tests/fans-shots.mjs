@@ -1,5 +1,5 @@
 // Screenshots Verein › Fans (Überblick, Rivalitäten, Fanszene) bei 1920×1080 und 1366×768.
-//   npm run build && node scripts/run-ts.mjs tests/fans-prep.ts public/saves/test-25-jahre.txt test-output/fans/fans.txt
+//   npm run build && node scripts/run-ts.mjs tests/fans-prep.ts public/saves/test-2000.txt test-output/fans/fans.txt
 //   SAVE=test-output/fans/fans.txt node tests/fans-shots.mjs [ausgabeordner]
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -13,8 +13,8 @@ const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/cs
 const server = createServer(async (req, res) => {
   let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
   if (path.endsWith('/')) path += 'index.html';
-  // Vorbereiteter Stand ersetzt die Vorlage „Test 25 Jahre“ (zu groß für localStorage).
-  const file = path === '/saves/test-25-jahre.txt' ? (process.env.SAVE || 'test-output/fans/fans.txt') : join('dist', path);
+  // Vorbereiteter Stand ersetzt die Vorlage „Test 2000“ (zu groß für localStorage).
+  const file = path === '/saves/test-2000.txt' ? (process.env.SAVE || 'test-output/fans/fans.txt') : join('dist', path);
   try { res.writeHead(200, { 'Content-Type': TYPES[extname(path)] || 'application/octet-stream' }).end(await readFile(file)); }
   catch { res.writeHead(404).end(); }
 }).listen(0);
@@ -26,7 +26,7 @@ for (const [W, H] of views) {
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   await page.click('text=Spiel laden');
   await page.waitForTimeout(800);
-  await page.locator('.svb-row:has-text("25 Jahre") button:has-text("Laden")').first().click();
+  await page.locator('.svb-row:has-text("Test 2000") button:has-text("Laden")').first().click();
   await page.waitForTimeout(6000);
   for (let i = 0; i < 4; i++) for (const sel of ['.bf-continue', '.aw-close', '.modal-close']) if (await page.locator(sel).count()) await page.locator(sel).first().click().catch(() => {});
   await page.keyboard.press('Escape').catch(() => {});

@@ -5,7 +5,7 @@
 // Klasse die Lage des ersten sichtbaren Elements (Toleranz 2 px) – getrennt nach „Format“ (Spaltenköpfe
 // des Baums, Zahl der Gruppen/Tabellenzeilen), damit nur Sprünge bei gleichem Format gemeldet werden.
 //   npm run build && node tests/season-flip-audit.mjs [ordner]
-//   SAVE=… (Standard public/saves/test-25-jahre.txt), VIEW=1920x1080, N=8 (Saisons je Ansicht)
+//   SAVE=… (Standard public/saves/test-2000.txt), VIEW=1920x1080, N=8 (Saisons je Ansicht)
 import { mkdir, writeFile } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { serveDist, loadSave, closeAll } from './popup-probe.mjs';
@@ -13,7 +13,7 @@ import { pickOption, optionsOf } from './select3.mjs';
 
 const outDir = process.argv[2] || 'test-output/season-flip';
 await mkdir(outDir, { recursive: true });
-const SAVE = process.env.SAVE || 'public/saves/test-25-jahre.txt';
+const SAVE = process.env.SAVE || 'public/saves/test-2000.txt';
 const [W, H] = (process.env.VIEW || '1920x1080').split('x').map(Number);
 const N = Number(process.env.N || 8);
 const { server, url } = serveDist();

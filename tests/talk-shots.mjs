@@ -3,7 +3,7 @@
 // Antwort, Wunsch Pascal 11/2026), 1920×1080 und 1366×768.
 // Prüft Überläufe im Buch und JS-Fehler.
 //   npm run build && node tests/talk-shots.mjs [ordner]
-//   Standard-Spielstand: Vorlage „Test 10 Jahre“; anderer mit SAVE=…
+//   Standard-Spielstand: Vorlage „Test 1980“; anderer mit SAVE=…
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
@@ -18,7 +18,7 @@ const server = createServer(async (req, res) => {
   try { res.writeHead(200, { 'Content-Type': TYPES[extname(path)] || 'application/octet-stream' }).end(await readFile(join('dist', path))); }
   catch { res.writeHead(404).end(); }
 }).listen(0);
-const raw = await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-1980.txt', 'utf8');
 const browser = await chromium.launch();
 const errors = [];
 

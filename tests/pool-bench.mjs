@@ -3,7 +3,7 @@
 //   kalt  = sofort nach dem Laden (kein Leerlauf zum Vorrechnen),
 //   warm  = nach WAIT ms Leerlauf (game/poolMarket.ts rechnet vor),
 //   erneut = zweiter Besuch am selben Tag, Reiterwechsel „Talente“ und zurück.
-//   npm run build && SAVE=public/saves/test-50-jahre.txt node tests/pool-bench.mjs   (DIST=… anderer Build, WAIT=8000, RUNS=2)
+//   npm run build && SAVE=public/saves/test-2020.txt node tests/pool-bench.mjs   (DIST=… anderer Build, WAIT=8000, RUNS=2)
 import { createServer } from 'node:http';
 import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';

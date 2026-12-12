@@ -27,7 +27,7 @@ async function walk(dir, rel = '') {
 }
 await walk('dist');
 const index = JSON.parse(await readFile('dist/saves/index.json', 'utf8'));
-if (index.length !== 3) fail(`index.json: ${index.length} Vorlagen statt 3`);
+if (index.length !== 6) fail(`index.json: ${index.length} Vorlagen statt 6`);
 for (const b of index) {
   if (!b.parts?.length) { fail(`${b.file}: keine Stücke`); continue; }
   const whole = await readFile(join('dist/saves', b.file), 'utf8');
@@ -37,6 +37,8 @@ for (const b of index) {
   const json = gunzipSync(await readFile(join('dist/saves', b.gz))).toString('utf8');
   if (json !== (whole.startsWith('LZ1:') ? lz.decompressFromUTF16(whole.slice(4)) : whole)) fail(`${b.file}: gzip-Fassung weicht ab`);
 }
+const TPL = process.env.TPL || "1990"; // TPL=2030 lädt die größte Vorlage
+const tpl = index.find((b) => b.file === `test-${TPL}.txt`) ?? index[0];
 ok(`Upload-Größen und Stücke (${index.map((b) => `${b.file}: ${b.parts?.length}`).join(', ')})`);
 
 // 2) Live-Server nachgestellt: saves/*.txt → 404.
@@ -61,19 +63,19 @@ for (const pass of ['gzip', 'Stücke']) {
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   await page.click('text=Spiel laden');
   const rows = page.locator('.svb-row:has-text("Test ")');
-  try { await rows.nth(2).waitFor({ timeout: 10000 }); ok(`${pass}: Spiel laden zeigt ${await rows.count()} Test-Vorlagen`); }
-  catch { fail(`${pass}: Spiel laden zeigt keine 3 Test-Vorlagen: ${(await page.locator('.svb').innerText()).replace(/\s+/g, ' ')}`); }
-  await page.locator('.svb-row:has-text("Test 10 Jahre") button:has-text("Laden")').first().click();
+  try { await rows.nth(5).waitFor({ timeout: 10000 }); ok(`${pass}: Spiel laden zeigt ${await rows.count()} Test-Vorlagen`); }
+  catch { fail(`${pass}: Spiel laden zeigt keine 6 Test-Vorlagen: ${(await page.locator('.svb').innerText()).replace(/\s+/g, ' ')}`); }
+  await page.locator(`.svb-row:has-text("Test ${TPL}") button:has-text("Laden")`).first().click();
   try {
     await page.locator('.svb').waitFor({ state: 'detached', timeout: 60000 });
     await page.waitForSelector('.hd-bar', { state: 'visible', timeout: 60000 });
-    ok(`${pass}: Vorlage „Test 10 Jahre“ geladen`);
+    ok(`${pass}: Vorlage „Test ${TPL}“ geladen`);
   } catch { fail(`${pass}: Laden hängt/fehlgeschlagen: ${(await page.locator('.svb-err').allInnerTexts()).join(' ')}`); }
-  const parts = requested.filter((p) => p.startsWith('/saves/parts/test-10-jahre.'));
-  const gz = requested.filter((p) => p === `/saves/${index[0].gz}`);
+  const parts = requested.filter((p) => p.startsWith(`/saves/parts/test-${TPL}.`));
+  const gz = requested.filter((p) => p === `/saves/${tpl.gz}`);
   if (pass === 'gzip') {
     if (!gz.length || parts.length) fail(`gzip: geladen ${requested.join(', ')}`); else ok('gzip: aus der gzip-Fassung geladen, keine Stücke');
-  } else if (parts.length !== index[0].parts.length) fail(`Stücke geladen: ${parts.join(', ') || 'keine'}`); else ok(`aus ${parts.length} Stücken geladen`);
+  } else if (parts.length !== tpl.parts.length) fail(`Stücke geladen: ${parts.join(', ') || 'keine'}`); else ok(`aus ${parts.length} Stücken geladen`);
   await ctx.close();
 }
 await browser.close(); server.close();

@@ -22,6 +22,7 @@ import { ATTRIBUTE_LABELS_DE as ATTRIBUTE_LABEL, Player } from '../types';
 import { fmtPrice } from '../ui/format';
 import { CHOICE_HANDLERS } from './eventsGame';
 import { Game } from './state';
+import { simAiOnly } from './simHuman';
 import { personOf } from './person';
 
 const TYPE = 'youth_recruit';
@@ -73,7 +74,7 @@ function describe(p: Player, ev: YouthRecruitEvent): string {
 
 /** Monatlich (1. des Monats): vielleicht ein Rekrutierungs-Ereignis. */
 export function monthlyYouthRecruit(g: Game, today: string): void {
-  if ((g as any).simAutoManage) return;
+  if (simAiOnly(g)) return;
   const club = g.clubs[g.managedClubId];
   if (!club) return;
   const r = seeded(`${g.managedClubId}|youthrec|${today}`);

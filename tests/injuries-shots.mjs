@@ -1,7 +1,7 @@
 // Screenshots Verletzungen & Medizin: Arztmeldung mit Entscheidung im Newscenter,
 // „Früher zurückholen“, Spielerprofil › Details.
-//   npm run build && node scripts/run-ts.mjs tests/injuries-prep.ts public/saves/test-25-jahre.txt <stand.txt>
-//   SAVE=<stand.txt> node tests/injuries-shots.mjs [ordner]   (Stand wird als Vorlage „Test 25 Jahre“ untergeschoben)
+//   npm run build && node scripts/run-ts.mjs tests/injuries-prep.ts public/saves/test-2000.txt <stand.txt>
+//   SAVE=<stand.txt> node tests/injuries-shots.mjs [ordner]   (Stand wird als Vorlage „Test 2000“ untergeschoben)
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
@@ -23,11 +23,11 @@ const errors = [];
 for (const [w, h] of [[1920, 1080], [1366, 768]]) {
   const page = await browser.newPage({ viewport: { width: w, height: h } });
   page.on('pageerror', (e) => errors.push(`${w}: JS-Fehler: ${e.message}`));
-  // Großer Stand passt nicht in localStorage: als Test-Vorlage „Test 25 Jahre“ ausliefern.
-  await page.route(/saves\/test-25-jahre\.txt/, (r) => r.fulfill({ status: 200, contentType: 'text/plain', body: raw }));
+  // Großer Stand passt nicht in localStorage: als Test-Vorlage „Test 2000“ ausliefern.
+  await page.route(/saves\/test-2000\.txt/, (r) => r.fulfill({ status: 200, contentType: 'text/plain', body: raw }));
   await page.goto(`http://127.0.0.1:${server.address().port}/`);
   await page.click('text=Spiel laden');
-  await page.locator('.svb-row:has-text("Test 25 Jahre") button:has-text("Laden")').first().click();
+  await page.locator('.svb-row:has-text("Test 2000") button:has-text("Laden")').first().click();
   await page.waitForTimeout(6000);
   await page.waitForTimeout(1500);
   for (let i = 0; i < 3 && await page.locator('.bf-continue').count(); i++) { await page.locator('.bf-continue').click(); await page.waitForTimeout(200); }

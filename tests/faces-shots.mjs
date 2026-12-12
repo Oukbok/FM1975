@@ -1,7 +1,7 @@
 // Screenshots der Gesichtsbilder (PlayerAvatar mit Foto aus images/faces):
 // Spielerprofil, Zentrale (Newscenter), Budget-Berater (Mitarbeiter-Foto).
 //   npm run build && node tests/faces-shots.mjs [ordner]
-//   Standard-Spielstand: Vorlage „Test 10 Jahre“; anderer mit SAVE=…; VIEW=1366x768;
+//   Standard-Spielstand: Vorlage „Test 1980“; anderer mit SAVE=…; VIEW=1366x768;
 //   ONLY=text nur Textmodus, TEXT=0 ohne Textmodus.
 // Zählt je Ansicht Foto-Boxen (.pa-photo) und geladene Fotos; meldet JS-Fehler und
 // Größensprünge (Box-Größe vor/nach dem Laden). Ohne Bilder im Register gibt es
@@ -32,7 +32,7 @@ page.on('response', (r) => { if (r.status() === 404 && r.url().includes('/faces/
 await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
 
-const raw = await readFile(process.env.SAVE || 'public/saves/test-10-jahre.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-1980.txt', 'utf8');
 await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
 await page.reload();
 await page.click('text=Spiel laden');

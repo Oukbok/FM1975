@@ -97,7 +97,7 @@ ok(homeAway / total > 0.97, `Auswärts zu oft ohne Abstand zur Heimfarbe (${Math
 ok((styleCount.get('einfarbig') ?? 0) / total > 0.25, 'zu wenige einfarbige Heimtrikots');
 
 // 4) Spielstand
-const raw = readFileSync('public/saves/test-50-jahre.txt', 'utf8');
+const raw = readFileSync('public/saves/test-2020.txt', 'utf8');
 const g = JSON.parse(raw.startsWith('LZ1:') ? decompressFromUTF16(raw.slice(4))! : raw).game as Game;
 const all = Object.values(g.clubs);
 let n = 0;

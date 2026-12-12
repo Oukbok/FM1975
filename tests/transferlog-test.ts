@@ -99,8 +99,8 @@ const size = JSON.stringify(log).length;
 expect(size < 260_000, `Protokoll zu groß: ${size} Zeichen`);
 console.log(`Speicher: ${before} → ${size} Zeichen bei 16×700 Wechseln, ${log.wins.length} Fenster ✓`);
 
-// 5) Migration: alter Spielstand ohne Feld (Vorlage „Test 10 Jahre“)
-const old = load('public/saves/test-10-jahre.txt');
+// 5) Migration: alter Spielstand ohne Feld (Vorlage „Test 1990“)
+const old = load('public/saves/test-1990.txt');
 delete old.transferLog;
 migrateTransferLog(old);
 const wv = windowsForView(old);

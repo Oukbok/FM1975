@@ -18,7 +18,7 @@ import { personOf } from '../src/game/person';
 
 let fails = 0;
 const ok = (c: unknown, msg: string) => { if (!c) { fails++; console.error('FEHLER:', msg); } };
-const raw = readFileSync('public/saves/test-50-jahre.txt', 'utf8');
+const raw = readFileSync('public/saves/test-2020.txt', 'utf8');
 const parse = (): Game => JSON.parse(raw.startsWith('LZ1:') ? decompressFromUTF16(raw.slice(4))! : raw).game as Game;
 
 const g0 = parse();

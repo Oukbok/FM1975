@@ -5,7 +5,7 @@
 // (Weiter ohne Fortschritt) und neue Nachrichten je Halt (Doppelungen Nachricht/Popup).
 // Fenstergrößen werden beim ersten Auftreten mit popup-probe gemessen (PROBE=0 aus).
 //   npm run build && node tests/season-walk.mjs [ordner]
-//   Neues Spiel 1975 (Standard) oder SAVE=public/saves/test-10-jahre.txt; UNTIL=JJJJ-MM-TT (Standard: nach dem
+//   Neues Spiel 1975 (Standard) oder SAVE=public/saves/test-1990.txt; UNTIL=JJJJ-MM-TT (Standard: nach dem
 //   nächsten Saisonwechsel bis zum ersten Ligaspiel + 14 Tage), SPEED=Millisekunden je Tag (Standard 300).
 import { mkdir, writeFile, appendFile } from 'node:fs/promises';
 import { chromium } from 'playwright';

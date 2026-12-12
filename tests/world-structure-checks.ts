@@ -6,7 +6,7 @@
 //     Mehrere Staffeln der 2. Ebene (Frankreich, Portugal): jede Staffel eine eigene Liga in historischer Größe.
 //  2b. Deutschland im Hintergrund (Heimat Frankreich): Nord/Süd 1975–1980, eingleisig 1981, zwei Staffeln 1991/92.
 //  2c. Heimatland Aufteilen einer eingleisigen 2. Liga in drei Staffeln nach Zone (älterer Spielstand Portugal).
-//  4. Älterer Spielstand (Vorlage Test 10 Jahre): eingleisige 2. Ligen teilen sich zum nächsten Saisonwechsel auf.
+//  4. Älterer Spielstand (Vorlage Test 1990): eingleisige 2. Ligen teilen sich zum nächsten Saisonwechsel auf.
 //  3. Heimatland England 1994/95 → 1995/96 (22 → 20), Frankreich 1992/93 → 1993/94 (zwei Staffeln → eine),
 //     Frankreich 1985/86 → 1986/87 (zwei bleiben zwei), Portugal 1987/88 → 1988/89 (drei Staffeln), 1989/90 → 1990/91 (drei → eine).
 //   node scripts/run-ts.mjs tests/world-structure-checks.ts [saisons] [ohne-heimat]
@@ -198,7 +198,7 @@ if (!skipHome) {
   }
   console.log(`3) Heimatland: ${fails - f1 ? fails - f1 + ' Fehler' : 'ok'}`);
 }
-// --- 4) Älterer Spielstand (Vorlage „Test 10 Jahre“, 1985/86, 2. Ligen im Hintergrund noch eingleisig):
+// --- 4) Älterer Spielstand (Vorlage „Test 1990“, 1985/86, 2. Ligen im Hintergrund noch eingleisig):
 //        läuft weiter, die Staffeln entstehen zum nächsten Saisonwechsel (Frankreich 2 × 18, Portugal 3 × 16).
 if (!skipHome) {
   const f4 = fails;
@@ -209,7 +209,7 @@ if (!skipHome) {
   const { HEADLESS_UI } = await import('../src/game/dayUi');
   const { findOwnMatchDue, quickSimOwnMatch } = await import('../src/game/ownMatch');
   const { startNextSeason } = await import('../src/game/season');
-  const raw = readFileSync('public/saves/test-10-jahre.txt', 'utf8');
+  const raw = readFileSync('public/saves/test-1990.txt', 'utf8');
   const g: any = JSON.parse(raw.startsWith('LZ1:') ? lz.decompressFromUTF16(raw.slice(4)) : raw).game;
   prepareLoadedGame(g); g.simAutoManage = true;
   const sizes = (k: string) => secondGroups(g.world.countries[k]).map((x: string[]) => x.length).join('+');

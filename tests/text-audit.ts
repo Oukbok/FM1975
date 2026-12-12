@@ -41,11 +41,11 @@ const GAMES = Number(process.env.GAMES ?? (QUICK ? 8 : 30));
 const DAYS = Number(process.env.DAYS ?? (QUICK ? 40 : 130));
 const YEARS = [1975, 1985, 1995, 2005, 2015, 2025];
 const SAVES = (process.env.SAVES ?? (QUICK
-  ? 'test-10-jahre,test-50-jahre'
-  : 'test-10-jahre,test-25-jahre,test-50-jahre'))
+  ? 'test-1990,test-2020'
+  : 'test-1990,test-2000,test-2020'))
   .split(',').filter(Boolean);
 /** Diese Spielstände laufen über den Saisonwechsel (Saisonstart-Nachrichten, Vorschau, Briefing). */
-const FULL = new Set((process.env.FULL ?? (QUICK ? '' : 'test-10-jahre,test-25-jahre,test-50-jahre')).split(',').filter(Boolean));
+const FULL = new Set((process.env.FULL ?? (QUICK ? '' : 'test-1990,test-2000,test-2020')).split(',').filter(Boolean));
 
 const ch = makeChecker();
 const reps: Record<string, RepStat> = { ticker: newRep(), 'presse (Ausgabe)': newRep(), 'presse (Schlagzeilen je Saison)': newRep(), 'nachrichten (je Spielstand)': newRep() };

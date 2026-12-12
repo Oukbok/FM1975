@@ -44,7 +44,8 @@ import { speedNote, speedSeason, speedSummary } from './simSpeed';
 import { gbSummary, gbTrack, seasonAwardsTrack } from './simAwards';
 import { hallSummary, hallTrack } from './simHall';
 import { legacyFx, legacyPoints } from '../src/engine/clubLegacy';
-import { managerDaily, managerInit, managerReport } from './simManager';
+import { managerDaily, managerInit, managerReport, mgrOff } from './simManager';
+import { MANAGER_UI, managerMatchDay } from './simManagerMatch';
 import { goalsSummary, goalsTrack } from './simGoals';
 import { campAfter, campBefore, campInit, campModeFromEnv, campSeasonReport, campSeasonStart, campSummary } from './simCamp';
 import { personOf } from '../src/game/person';
@@ -55,9 +56,15 @@ const seasons = Number(process.argv[2] ?? 3);
 let seed = Number(process.env.SEED ?? 1975);
 Math.random = () => { seed |= 0; seed = (seed + 0x6d2b79f5) | 0; let t = Math.imul(seed ^ (seed >>> 15), 1 | seed); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
 
+// MANAGER=1 (Test-Vorlagen, Wunsch Pascal 12/2026): Manager „Pascal Franke“ mit dem ersten Gesicht der Galerie.
+const MANAGER_PROFILE = {
+  name: 'Pascal Franke', firstName: 'Pascal', lastName: 'Franke', nationality: 'GER', birthYear: 1948, birthDate: '1948-05-14',
+  style: 'balanced', background: 'tactician', avatarSeed: 'pascal-franke', faceKey: 'manager/01', startMode: 'manager', sex: 'm',
+  skills: { angriff: 3, abwehr: 4, athletik: 4, taktik: 5, fuehrung: 4, jugend: 5, verhandlung: 4, marketing: 3 },
+};
 const g: Game = createNewGame({
   managedClubId: process.env.CLUB ?? 'mgl',
-  manager: { name: 'Sim', nationality: 'GER', birthYear: 1940, style: 'balanced', background: 'newcomer' } as any,
+  manager: (process.env.MANAGER ? MANAGER_PROFILE : { name: 'Sim', nationality: 'GER', birthYear: 1940, style: 'balanced', background: 'newcomer' }) as any,
   difficulty: 'normal' as any, realisticSquads: true, injuriesEnabled: true, speedMs: 300,
   legends: process.env.LEG !== '0', // LEG=0: ohne Ausnahmetalente (Vergleich)
   ...(process.env.START ? { startYear: Number(process.env.START) } : {}), // START=1995: anderes Startjahr
@@ -398,6 +405,8 @@ function balanceReport(game: Game, ps: Player[]) {
   const top11 = (c: { playerIds: string[] }) => { const o = c.playerIds.map((id) => game.players[id]?.overall ?? 0).sort((a, b) => b - a).slice(0, 11); return o.reduce((a, b) => a + b, 0) / Math.max(1, o.length); };
   const nm = (id: string) => game.clubs[id]?.shortName ?? id;
   console.log(`   BAL Neu in der Liga: ${newcomers.map((n) => `${nm(n.id)} Platz ${n.rank} (Top11 ${top11(game.clubs[n.id]).toFixed(1)})`).join(', ') || '-'} | Liga-Top11 Median ${(() => { const t = lc.map(top11).sort((a, b) => a - b); return t[t.length >> 1]?.toFixed(1); })()}`);
+  { const t = lc.map((c) => ({ id: c.id, v: top11(c) })).sort((a, b) => b.v - a.v); const r = t.findIndex((x) => x.id === game.managedClubId);
+    console.log(`   BAL Eigener Verein Top11 ${r >= 0 ? t[r].v.toFixed(1) : '-'} Rang ${r + 1}/${t.length} | Bester ${t[0] ? `${nm(t[0].id)} ${t[0].v.toFixed(1)}` : '-'}`); }
   console.log(`   BAL Tore/Sp ${row.tore.toFixed(2)} Heim ${(row.heim * 100).toFixed(0)}% Remis ${(row.remis * 100).toFixed(0)}% | Verl. ${inj} verletzt Nov/Mär ${snap.join('/')} (${Math.round(injDays / Math.max(1, ps.length))} T/Sp.) | TW je Verein 0:${tw.filter((n) => n === 0).length} 1:${tw.filter((n) => n === 1).length} 2+:${tw.filter((n) => n >= 2).length}`
     + ` | Alter ≤21 ${pct((a) => a <= 21)}% 22–25 ${pct((a) => a >= 22 && a <= 25)}% 26–29 ${pct((a) => a >= 26 && a <= 29)}% 30–33 ${pct((a) => a >= 30 && a <= 33)}% ≥34 ${pct((a) => a >= 34)}%`
     + ` | weg ${gone} (≥31: ${goneOld}) | Jugend-Eigengew. ${youthOrigin} (bester ${Math.max(0, ...ps.filter((p) => p.id.includes('_y_')).map((p) => p.overall))}) U21≥75 ${youngStars}`);
@@ -481,6 +490,12 @@ function awardsReport(game: Game) {
   console.log(`   AWARDS ${AWARD_CATS.map((c) => { const w = a.cats[c][0]; return w ? `${c} ${w.n.split(' ').pop()} (${w.cn.slice(0, 12)}, ${w.ap} Sp, Note ${w.g.toFixed(2)}, ${w.gl}/${w.as}, ${w.cs} z.n., ${w.pts})` : `${c} —`; }).join(' | ')} | SdS ${best?.n ?? '—'} (${a.best ?? '-'}) | Newc. ${a.rookie ? `${a.rookie.n} ${a.rookie.a}J ${a.rookie.cat}` : '—'}`);
 }
 let structErrors = 0;
+/** Ein Tag: ohne Manager-Autopilot im Hintergrund; mit (MANAGER=1) wie die Oberfläche mit Pause vor eigenen Spielen. */
+function dayStep(game: Game): void {
+  if (!managerMode) { processDay(game, HEADLESS_UI); return; }
+  if (mgrOff.has('match')) { processDay(game, HEADLESS_UI); return; }
+  if (!processDay(game, MANAGER_UI)) managerMatchDay(game);
+}
 if (process.env.AI) aiReport(g);
 for (let s = 0; s < seasons; s++) {
   let guard = 0;
@@ -494,8 +509,8 @@ for (let s = 0; s < seasons; s++) {
     promBefore(g);
     budgetCheck(g);
     if (managerMode) managerDaily(g);
-    if (process.env.SPEED) { const t0 = performance.now(); processDay(g, HEADLESS_UI); speedNote(performance.now() - t0); }
-    else processDay(g, HEADLESS_UI);
+    if (process.env.SPEED) { const t0 = performance.now(); dayStep(g); speedNote(performance.now() - t0); }
+    else dayStep(g);
     campAfter(g);
     if (process.env.AI && g.calendar.currentDate.endsWith('-02-01')) loanSnapshot(g);
     if (process.env.KABINE) kabineTrack(g);
@@ -540,7 +555,7 @@ for (let s = 0; s < seasons; s++) {
       const t = g.clubs[g.managedClubId]?.tactics;
       if (t && t.startingXI?.length) { t.startingXI = []; t.lineupMap = undefined; }
       if (managerMode) managerDaily(g);
-      processDay(g, HEADLESS_UI);
+      dayStep(g);
     }
     await writeTemplate(g, dumpAt[1]);
   }
@@ -558,7 +573,7 @@ function saveSize(g: Game) { const j = JSON.stringify(g); console.log(`Spielstan
  */
 // Als Funktion (nicht const): renameManager läuft schon in der Saisonschleife oben, vor dieser Zeile –
 // eine const wäre dort im Bündel noch undefined und löschte den Namen („undefined Lorenz“, 12/2026).
-function templateManager(): string { return process.env.MANAGER_NAME || 'Felix Morgenroth'; }
+function templateManager(): string { return process.env.MANAGER_NAME || (process.env.MANAGER ? 'Pascal Franke' : 'Felix Morgenroth'); }
 function renameManager(game: Game): void {
   const walk = (o: Record<string, unknown>) => {
     for (const k of Object.keys(o)) {
@@ -584,11 +599,12 @@ async function writeTemplate(game: Game, file: string): Promise<void> {
   const { writeFileSync } = await import('node:fs');
   const copy = JSON.parse(JSON.stringify(game));
   delete copy.simAutoManage; // Vorlage: eigener Verein wieder als Spieler
-  delete copy.simOwnStaff; delete copy.simCareer; delete copy.simCareerAccept; delete copy.simManualBuild;
+  delete copy.simOwnStaff; delete copy.simCareer; delete copy.simCareerAccept; delete copy.simManualBuild; delete copy.simHuman;
   if (managerMode) {
     // Wie ein Mensch zum Saisonstart: Angebote für ohnehin freie Werbeflächen (so ist auch die Sponsor-Verhandlung erreichbar).
     const { offerFreeSlots } = await import('../src/game/sponsorGame');
     offerFreeSlots(copy);
+    delete copy.planResults; // Ergebnisfenster geplanter Termine hat der Manager schon gelesen
   }
   renameManager(copy);
   const my = copy.clubs[copy.managedClubId];

@@ -2,7 +2,7 @@
 // Startwerte nach Alter und Talent (Wunsch Pascal 12/2026): Messung beim Spielstart
 // in mehreren Startjahren und Vergleich mit einem lange gelaufenen Spiel.
 //   node scripts/run-ts.mjs tests/startvalues-probe.ts [jahre=1975,1990,2005,2026]
-//   REF=public/saves/test-50-jahre.txt …   zusätzlich die Verteilung im laufenden Spiel
+//   REF=public/saves/test-2020.txt …   zusätzlich die Verteilung im laufenden Spiel
 //   LEG=1 …                                Starspieler einzeln (Alter, Sterne, Stärke, Körper/Kopf)
 // Je Startjahr: Liga des eigenen Vereins nach Altersgruppen (Anzahl, Ø Stärke, Stärke/Potenzial,
 // Körper − Kopf), Torhüter getrennt, Weltspieler (Ø Stärke/Potenzial je Alter), Ligastärke

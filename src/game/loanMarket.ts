@@ -31,6 +31,7 @@ import { lendToWorld, pickDest, worldLoanCtx, worldLoanName, worldLoanTaker, typ
 import { worldClubs, type WorldClubInfo } from './worldPool';
 import type { Game } from './state';
 import { clubSquadSize } from './squadSizeGame';
+import { simAiOnly } from './simHuman';
 import { personOf } from './person';
 
 export const LOAN_ASK_TYPE = 'ai_loan_request';
@@ -139,7 +140,7 @@ function postOffer(g: Game, p: Player, to: Club, t: LoanTerms, today: string, li
 
 /** Täglich: Angebote für deine Leihliste und Anfragen nach jungen Ergänzungsspielern. */
 export function loanMarketDaily(g: Game, today: string, rng: () => number = Math.random): void {
-  if (sim(g)) return;
+  if (simAiOnly(g)) return;
   const own = g.clubs[g.managedClubId];
   if (!own) return;
   const md = today.slice(5);

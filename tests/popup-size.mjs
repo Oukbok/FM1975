@@ -2,7 +2,7 @@
 // (getBoundingClientRect), bedient Reiter/Auswahl/Häkchen/Regler/Hover und meldet jede
 // Größen- oder Lageänderung > 1 px. Dazu Seiten-Boxen (DashBox) beim Bedienen.
 //   npm run build && node tests/popup-size.mjs [ordner]      (npm run test:popups)
-//   Spielstand: Vorlage „Test 10 Jahre“, anderer mit SAVE=…; nur eine Größe mit VIEW=1366x768
+//   Spielstand: Vorlage „Test 1990“, anderer mit SAVE=…; nur eine Größe mit VIEW=1366x768
 //   Nur einzelne Fenster: ONLY=profil,verein,…
 import { mkdir } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
@@ -12,7 +12,7 @@ import { serveDist, loadSave, probeWindow, closeAll, rectOf } from './popup-prob
 const outDir = process.argv[2] || 'test-output/popups';
 await mkdir(outDir, { recursive: true });
 const { server, url } = serveDist();
-const SAVE = process.env.SAVE || 'public/saves/test-10-jahre.txt';
+const SAVE = process.env.SAVE || 'public/saves/test-1990.txt';
 const VIEWS = process.env.VIEW ? [process.env.VIEW] : ['1920x1080', '1366x768'];
 const ONLY = process.env.ONLY ? process.env.ONLY.split(',') : null;
 const browser = await chromium.launch();

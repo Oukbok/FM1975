@@ -1,6 +1,6 @@
 // Screenshots Wiki „Handbuch“ (Seitenleiste mit Kapiteln + Artikel als Blatt, einheitliche Typografie): Kalender & Aktivitäten,
 // Europapokal, Suche, Verweis aus der Chronik; prüft Seiten-/Box-Überlauf. 1920×1080 + 1366×768.
-//   npm run build && node tests/wiki-shots.mjs [ordner]   (SAVE=…, Standard Vorlage „Test 10 Jahre“)
+//   npm run build && node tests/wiki-shots.mjs [ordner]   (SAVE=…, Standard Vorlage „Test 1990“)
 import { mkdir } from 'node:fs/promises';
 import { chromium } from 'playwright';
 import { serveDist, loadSave } from './popup-probe.mjs';
@@ -14,7 +14,7 @@ for (const [w, h] of [[1920, 1080], [1366, 768]]) {
   const page = await browser.newPage({ viewport: { width: w, height: h } });
   page.on('pageerror', (e) => errors.push(`${w}: JS-Fehler: ${e.message}`));
   await page.route(/fonts\.(googleapis|gstatic)\.com/, (r) => r.abort());
-  await loadSave(page, url(), process.env.SAVE || 'public/saves/test-10-jahre.txt');
+  await loadSave(page, url(), process.env.SAVE || 'public/saves/test-1990.txt');
   for (let i = 0; i < 3 && await page.locator('.bf-continue').count(); i++) { await page.locator('.bf-continue').click(); await page.waitForTimeout(200); }
   const shot = async (n) => { await page.waitForTimeout(300); await page.screenshot({ path: `${outDir}/${w}_${n}.png` }); };
   const check = async (n) => {

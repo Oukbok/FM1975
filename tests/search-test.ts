@@ -58,7 +58,7 @@ function load(f: string): Game {
   setDisplayYear(Number(g.calendar.currentDate.slice(0, 4)));
   return g;
 }
-const saves = process.env.SAVE ? [process.env.SAVE] : ['public/saves/test-50-jahre.txt', ...(process.env.QUICK ? [] : ['public/saves/test-50-jahre.txt'])];
+const saves = process.env.SAVE ? [process.env.SAVE] : ['public/saves/test-2020.txt', ...(process.env.QUICK ? [] : ['public/saves/test-2020.txt'])];
 for (const f of saves) {
   const g = load(f);
   const before = JSON.stringify(g).length;

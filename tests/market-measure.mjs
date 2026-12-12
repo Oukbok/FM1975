@@ -6,7 +6,7 @@ import { readFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';
 import { chromium } from 'playwright';
 
-const SAVES = (process.env.SAVES || 'test-10-jahre.txt,test-25-jahre.txt,test-50-jahre.txt').split(',');
+const SAVES = (process.env.SAVES || 'test-1980.txt,test-2000.txt,test-2020.txt').split(',');
 const VIEWS = (process.env.VIEWS || '3840x2160,2560x1440,1920x1080,1366x768').split(',');
 const POOLPAGES = Number(process.env.POOLPAGES || 3);
 const TYPES = { '.html': 'text/html', '.js': 'text/javascript', '.css': 'text/css', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.svg': 'image/svg+xml', '.json': 'application/json', '.txt': 'text/plain', '.wav': 'audio/wav' };
