@@ -9,6 +9,8 @@
 // Transferfensters. Nur Anzeige – Daten aus transferTalks, Player.loan,
 // Player.contract.preContractClubId.
 // =============================================================================
+import { EmptyStage, photoFor } from '../../ui/photo/PhotoKit';
+import { openScreen } from '../../ui/screenOpener';
 import { LeaderName } from '../../components/player/LeaderMark';
 import FaceThumb from '../../components/FaceThumb';
 import { PlayerInfoButton } from '../../components/playerCard/PlayerCardFloat';
@@ -53,8 +55,9 @@ export function RunningTalksBox({ g, onOpen, onChange }: { g: Game; onOpen: (t: 
   const offers = incomingOffers(g);
   const [done, setDone] = useOfferAnswers();
   const today = g.calendar.currentDate;
+  const empty = !talks.length && !offers.length && !done.length;
   return (
-    <DashBox title="Laufende Verhandlungen" info="verhandlungen" span={2} flush
+    <DashBox title="Laufende Verhandlungen" info="verhandlungen" span={2} flush className={empty ? 'pk-box' : ''}
       right={offers.length ? `${offers.length} ${offers.length === 1 ? 'Angebot' : 'Angebote'} · ${talks.length} eigene` : `${talks.length}`}>
       {(offers.length > 0 || done.length > 0) && <>
         <div className="dsec ioff-sec">Angebote für deine Spieler</div>
@@ -90,7 +93,14 @@ export function RunningTalksBox({ g, onOpen, onChange }: { g: Game; onOpen: (t: 
           </tbody>
         </table>
       ) : offers.length || done.length ? <div className="dnote ioff-none">Keine eigenen Gespräche. Verhandeln kannst du im Transfermarkt, im Spielerpool und in der Beobachtung.</div>
-        : <Empty icon="negotiations" action={{ label: 'Zum Transfermarkt', screen: 'transfers' }}>Keine laufenden Gespräche. Verhandeln kannst du im Transfermarkt, im Spielerpool und in der Beobachtung – oder per Rechtsklick auf einen Spieler. Angebote anderer Vereine für deine Spieler erscheinen ebenfalls hier.</Empty>}
+        : <EmptyStage src={photoFor(Number(today.slice(0, 4)), { press: ['vertrag'] }, 'empty-talks')}
+          cap="Verhandlungen" title="Keine Gespräche offen" sub="Angebote für deine Spieler und deine eigenen Verhandlungen erscheinen hier."
+          actions={[{ label: 'Zum Transfermarkt', onClick: () => openScreen('transfers'), primary: true }]}
+          steps={[
+            { t: 'Spieler wählen', s: 'Transfermarkt, Spielerpool, Beobachtung oder Rechtsklick' },
+            { t: 'Mit dem Verein einig werden', s: 'Ablöse, Raten und Klauseln am Verhandlungstisch' },
+            { t: 'Vertrag mit dem Spieler', s: 'Gehalt, Laufzeit und Rolle' },
+          ]} />}
     </DashBox>
   );
 }

@@ -8,6 +8,9 @@
 // anlegen; Umbenennen/Löschen für die gewählte Liste) und das Jugend-Scouting. Logik: game/watchlist.ts.
 // CSS 28-watchlists.css (Präfix `.wl-`).
 // =============================================================================
+import { EmptyStage, photoFor } from '../../../ui/photo/PhotoKit';
+import { openScreen } from '../../../ui/screenOpener';
+import { yearOf } from '../../../engine/economy';
 import { ScoutBulkButton } from '../../../components/scouting/ScoutBulkButton';
 import { useState } from 'react';
 import type { Game } from '../../../game/state';
@@ -65,7 +68,7 @@ export function BeobachtungView({ g, onChange = () => {} }: { g: Game; onChange?
     <SubTabsPage active={active.id} onSelect={(t) => { setNote(null); setTab(t); }}
       tabs={lists.map((l) => ({ id: l.id, label: listLabel(l.name), count: counts.get(l.id) ?? 0 }))}>
       <DashPage className="wl-page">
-        <DashBox title={listLabel(active.name)} info="beobachtung" span={1} rows={2} flush right={<span className="dnote">{active.ids.length} / {WATCH_MAX}</span>}>
+        <DashBox title={listLabel(active.name)} info="beobachtung" span={1} rows={2} flush className={!rows.length && active.id === DEFAULT_LIST_ID ? 'pk-box pk-narrow' : ''} right={<span className="dnote">{active.ids.length} / {WATCH_MAX}</span>}>
           {rows.length ? (
             <MarketTable g={g} rows={rows} onOpen={open} compact filtered
               bulk={(ids, clear) => (<>
@@ -81,12 +84,18 @@ export function BeobachtungView({ g, onChange = () => {} }: { g: Game; onChange?
                 </span>
               )} />
           ) : (
-            <Empty icon="watchlist" action={active.id === DEFAULT_LIST_ID ? { label: 'Spieler suchen', screen: 'spielerpool' } : undefined}>
-              {active.id === DEFAULT_LIST_ID
-                ? 'Noch niemand auf der Liste. „Beobachten“ in der Spielerinfo (Transfermarkt, Spielerpool) oder im Rechtsklick-Menü setzt einen Spieler hierher.'
-                : 'Diese Liste ist leer. Verschiebe Spieler aus einer anderen Liste hierher.'}
-            </Empty>
-          )}
+active.id === DEFAULT_LIST_ID ? (
+            <EmptyStage src={photoFor(yearOf(g.calendar.currentDate), { press: ['trainer'], news: ['scouting'] }, 'empty-watch')}
+              cap="Beobachtung" title="Noch niemand auf der Liste" sub="Merk dir Spieler, die dich interessieren: Hier siehst du sie gesammelt, mit Stärke, Potenzial und Vertrag."
+              actions={[{ label: 'Spieler suchen', onClick: () => openScreen('spielerpool'), primary: true }]}
+              steps={[
+                { t: 'Spieler finden', s: 'im Transfermarkt oder Spielerpool' },
+                { t: '„Beobachten“ wählen', s: 'in der Spielerinfo oder im Rechtsklick-Menü' },
+                { t: 'Vergleichen und handeln', s: 'Scout schicken, Gespräch führen, Angebot machen' },
+              ]} />
+          ) : (
+            <Empty icon="watchlist">Diese Liste ist leer. Verschiebe Spieler aus einer anderen Liste hierher.</Empty>
+          ))}
           {(note || talk.err) && <div className="dnote wl-err">{note ?? talk.err}</div>}
         </DashBox>
 

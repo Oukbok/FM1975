@@ -331,3 +331,9 @@ Im Spiel zeigen die Erfolge schlichte Linien-Symbole (Pokal/Schloss). Steam verl
 | `steam/achievements/<API_NAME>.jpg` | Symbol des Erfolgs (z. B. Pokal, Aufstiegspfeil, Kalenderblatt 2000) im Look der Taktiktafel: Navy, Creme, Salbeigrün, keine Schrift | 256×256 | Steamworks › Stats & Achievements, „Achieved“ |
 | `steam/achievements/<API_NAME>_locked.jpg` | dasselbe in Graustufen | 256×256 | „Unachieved“ |
 Liste der API-Namen: `node scripts/run-ts.mjs scripts/steam-achievements.ts` (28 Erfolge). Gezeichneter Ersatz: keiner nötig (nur Steam).
+
+## Vereinsfarben-Fotos für die Seiten im Foto-Stil (Wunsch Pascal 12.12.2026) – Prompt geliefert, Bilder offen
+- Zweck: Fotokarten und Bühnen (`ui/photo/PhotoKit.tsx`: Bilanz, Kartenverkauf, Familie, Leerzustände, später Fans und Turniere) zeigen Bilder in den Farben des eigenen Vereins statt zufälliger Trikotfarben.
+- Umfang: 16 Farbpaare (blue-white, red-white, green-white, red-black, black-white, red-blue, yellow-blue, yellow-black, claret-white, white-black, skyblue-white, blue-yellow, red-yellow, purple-white, orange-black, green-black; ≈ 92 % aller Vereine) × 6 Epochen (1975/1980/1990/2000/2010/2020) × 8 Motive (fans, celebration, duel, training, youth, shop, stand, press) = 768 Bilder.
+- Datei: `images/club/<epoche>/<farbpaar>/<motiv>.webp` (3:2 geliefert, Mitte wichtig, unten Platz für Text). Zuordnung beim Einbau: nächstes Farbpaar zu `club.colors.primary/secondary`, sonst nach Hauptfarbe; ohne Bild das bisherige Presse-/Nachrichtenfoto (`photoFor`).
+- Prompt: Projektordner `bilder/vereinsfarben/prompt-vereinsfarben.md`.
