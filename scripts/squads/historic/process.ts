@@ -4,7 +4,7 @@
 // Run (in the repo folder, after export.ts): WORK=<work folder> node scripts/run-ts.mjs scripts/squads/historic/process.ts <folder with club-*.json>
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
-import { DENY, alias, H, setReal } from './names';
+import { DENY, alias, H, lev, setReal } from './names';
 
 const WORK = process.env.WORK ?? 'tm-work';
 const OUT = process.env.OUT ?? 'src/data/legends/squads';
@@ -43,7 +43,7 @@ function clubStrength(g: string, y: number): number | undefined {
 // --- countries ---------------------------------------------------------------------------------------------
 const DE2C: Record<string, string> = Object.fromEntries(Object.entries(exp.countries).map(([k, v]) => [v, k]));
 Object.assign(DE2C, {
-  Sowjetunion: 'RUS', Tschechoslowakei: 'CZE', 'Serbien und Montenegro': 'SRB', DDR: 'DDR', Mazedonien: 'MKD', Weißrussland: 'BLR',
+  Sowjetunion: 'RUS', Tschechoslowakei: 'CZE', CSSR: 'CZE', Monaco: 'FRA', 'Serbien und Montenegro': 'SRB', DDR: 'DDR', Mazedonien: 'MKD', Weißrussland: 'BLR',
   Moldawien: 'MDA', Zaire: 'COD', Neukaledonien: 'FRA', Martinique: 'FRA', Guadeloupe: 'FRA', 'Französisch-Guayana': 'FRA', Réunion: 'FRA',
   Bermuda: 'ENG', Montserrat: 'ENG', 'Vereinigte Staaten': 'USA', Curacao: 'CUW', "Côte d'Ivoire": 'CIV', 'Korea, Süd': 'KOR',
 });
@@ -120,16 +120,44 @@ for (const [key, page] of Object.entries(raw)) {
   }
 }
 
-// --- 2) existing entries: same birthday and a common season at the same club ------------------------------
+// --- 2) existing entries: same birthday and either the same real name or a common season at the same club ----
+// Optional WORK/names-existing.tsv (real name, name in game, id) of the squads from 2022 on; real names stay in the work folder.
+const realName = new Map<string, string[]>();
+const nameParts = (s: string) => fold(s.replace(/\(.*?\)/g, ' ').replace(/[øØ]/g, 'o').replace(/[łŁ]/g, 'l').replace(/[đĐð]/g, 'd').replace(/ı/g, 'i').replace(/ß/g, 'ss')).replace(/[^a-z]+/g, ' ').trim().split(' ').filter(Boolean);
+if (existsSync(`${WORK}/names-existing.tsv`)) for (const l of readFileSync(`${WORK}/names-existing.tsv`, 'utf8').split(/\r?\n/).slice(1)) {
+  const [real, , id] = l.split('\t');
+  if (id) realName.set(id, nameParts(real));
+}
+function sameName(a: string[], b: string[]): boolean {
+  if (!a.length || !b.length) return false;
+  const [s, l] = a.length <= b.length ? [a, b] : [b, a];
+  const la = a[a.length - 1], lb = b[b.length - 1];
+  if (s.every((x) => l.includes(x)) || (la === lb && (a[0][0] === b[0][0] || lev(a[0], b[0]) <= 1))) return true;
+  return a.length > 1 && b.length > 1 && a[0] === b[0] && Math.min(la.length, lb.length) >= 5 && lev(la, lb) <= 2; // spelling variants (Hegazy/Hegazi)
+}
 const clubAt = (car: [string, string][], y: number) => { let c: string | undefined; for (const [f, club] of [...car].sort()) if (f <= `${y}-10-01`) c = club; return c; };
 const byBirth = new Map<string, typeof exp.legends>();
 for (const l of exp.legends) if (l.car.length) (byBirth.get(l.b) ?? byBirth.set(l.b, []).get(l.b)!).push(l);
-function existing(d: Pl) {
-  for (const l of byBirth.get(d.birth) ?? []) for (const [y, s] of d.seasons) {
-    const c = clubAt(l.car, y);
-    if (c && (c === s.club || c === `w_${s.club}` || s.club === `w_${c}`)) return l;
-  }
-  return undefined;
+// Same club and birthday, but a clearly different real name = another person (twins, chance)
+function otherPerson(a: string[], b: string[]): boolean {
+  if (!a.length || !b.length) return false;
+  return !a.some((x) => b.some((y) => x === y || (x.length >= 4 && y.length >= 4 && (x.slice(0, 4) === y.slice(0, 4) || lev(x, y) <= 2))));
+}
+const owner = new Map<string, string>(); // entry -> TM player; exact names first, every entry only once
+for (const [pid, d] of P) {
+  const parts = nameParts(d.name).join(' ');
+  for (const l of byBirth.get(d.birth) ?? []) if (parts && realName.get(l.id)?.join(' ') === parts && !owner.has(l.id)) owner.set(l.id, pid);
+}
+function existing(pid: string, d: Pl) {
+  const parts = nameParts(d.name);
+  const free = (byBirth.get(d.birth) ?? []).filter((l) => (owner.get(l.id) ?? pid) === pid);
+  const hit = free.find((l) => owner.get(l.id) === pid) ?? free.find((l) => sameName(parts, realName.get(l.id) ?? []))
+    ?? free.find((l) => !otherPerson(parts, realName.get(l.id) ?? []) && [...d.seasons].some(([y, s]) => {
+      const c = clubAt(l.car, y);
+      return !!c && (c === s.club || c === `w_${s.club}` || s.club === `w_${c}`);
+    }));
+  if (hit) owner.set(hit.id, pid);
+  return hit;
 }
 
 // --- 3) rating per season ----------------------------------------------------------------------------------
@@ -208,7 +236,7 @@ const order = [...P.entries()].sort((a, b) => a[1].birth.localeCompare(b[1].birt
 for (const [pid, d] of order) {
   if (maps.legendTm[pid]) { stars++; continue; }
   const rts = [...d.seasons.keys()].sort((a, b) => a - b).map((y) => `${y}:${d.seasons.get(y)!.r}`).join(' ');
-  const ex = existing(d);
+  const ex = existing(pid, d);
   if (ex) {
     if (ex.sq) patch.push(`${ex.id};${rts}`); else stars++;
     mapping.push([d.name, ex.id, ex.id, ex.sq ? 'ergänzt' : 'Starspieler', pid]);

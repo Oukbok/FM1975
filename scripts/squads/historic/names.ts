@@ -44,7 +44,7 @@ const SUF: Record<string, string[]> = {
 const LANG_ORIGIN: Record<string, string> = { es: 'esp', pt: 'por', fr: 'fra', it: 'ita', de: 'ger', en: 'eng', nl: 'ned', sl: 'srb', sc: 'swe', tr: 'tur', af: 'civ', ar: 'mar', gr: 'gre', hu: 'hun', ro: 'yug' };
 export const DENY = {
   first: ['Matthäus', 'Karl-Heinz', 'Rüdiger', 'Keegan', 'Cristiano', 'Rubens', 'Lothar', 'Jupp', 'Berti', 'Clinton', 'Michelangelo', 'Xavi', 'Brecht', 'Aílton', 'Kennedy'],
-  last: ['Neuberger', 'Castilla'],
+  last: ['Neuberger', 'Castilla', 'Herberger'],
 };
 const VOW = new Set('aeiouyäöüéèáíóúàìòùâêîôûãõ');
 
