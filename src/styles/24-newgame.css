@@ -23,13 +23,13 @@
 .ng-head, .ng-body, .ng-foot { position: relative; z-index: 1; }
 
 /* --- Kopf: Marke · Schritte · Hauptmenü --- */
-.ng-head { display: grid; grid-template-columns: 280px minmax(0, 1fr) 280px; align-items: stretch; gap: 32px; padding: 0 56px; height: 96px; border-bottom: 1px solid rgba(var(--ink-rgb), 0.08); }
+.ng-head { display: grid; grid-template-columns: 620px minmax(0, 1fr) 280px; align-items: stretch; gap: 32px; padding: 0 56px; height: 96px; border-bottom: 1px solid rgba(var(--ink-rgb), 0.08); }
 .ng-head > .ng-btn { align-self: center; justify-self: end; }
 .ng-brand { display: flex; flex-direction: column; justify-content: center; line-height: 1.05; min-width: 0; }
 .ng-brand-y { font: 600 36px var(--font-display); letter-spacing: 4px; color: var(--ng-accent); text-transform: uppercase; white-space: nowrap; }
 .ng-brand-t { font: 500 15px var(--font-display); letter-spacing: 3px; text-transform: uppercase; color: var(--text-2); }
 .ng-brand-n { margin-top: 3px; font-size: 15px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.ng-steps { display: grid; gap: 4px; align-items: stretch; max-width: 1240px; width: 100%; justify-self: center; }
+.ng-steps { display: grid; gap: 4px; align-items: stretch; max-width: 1760px; width: 100%; justify-self: center; }
 .ng-step {
   position: relative; display: flex; align-items: center; gap: 12px; min-width: 0; padding: 0 12px;
   background: none; border: 0; color: var(--text-4); font-family: var(--font-display); cursor: default; text-align: left;

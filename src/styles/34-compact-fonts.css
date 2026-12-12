@@ -3068,6 +3068,12 @@
 [data-fs] .msk-ms-txt b { font-size: 17.6px; }
 [data-fs] .msk-ms-txt small { font-size: 17.6px; }
 [data-fs] .msk-ms-date { font-size: 17.6px; }
+[data-fs] .skp-rank { font-size: 17.6px; }
+[data-fs] .skp-reason b { font-size: 24px; }
+[data-fs] .skp-reason p { font-size: 17.6px; }
+[data-fs] .skp-reason small { font-size: 17.6px; }
+[data-fs] .skp-area h5 { font-size: 17.6px; }
+[data-fs] .skp-left-n { font-size: 18px; }
 
 /* 28-leadermark.css */
 [data-fs] .pp2-name .ldm,

@@ -37,6 +37,7 @@ import { noteHonourMood } from './clubHonours';
 import { harmonyTalk, harmonyTeamEvent } from './harmonyGame';
 import { honourFx } from '../engine/honourEffects';
 import { clubLanguage, LANG_COURSE_SPEED } from './languages';
+import { isHumanClub } from './humanData';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const days = (a: string, b: string) => (Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000;
@@ -342,7 +343,7 @@ export function aiDressingRoomsWeekly(g: Game): void {
   for (const r of g.table.rows) forms.set(r.clubId, r.form ?? []);
   for (const d of g.leagues?.otherDivisions ?? []) for (const r of d.table.rows) forms.set(r.clubId, r.form ?? []);
   for (const club of Object.values(g.clubs)) {
-    if (club.id === g.managedClubId || !club.playerIds.length) continue;
+    if (isHumanClub(g, club.id) || !club.playerIds.length) continue;
     const dr = roomOf(club);
     dr.mood = Math.round((dr.mood + (aiMoodTarget(forms.get(club.id) ?? []) - dr.mood) * 0.4) * 10) / 10;
     noteHonourMood(g, club.id, dr.mood);

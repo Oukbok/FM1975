@@ -18,6 +18,7 @@ import type { Game } from './state';
 import { addDaysISO } from '../engine/trainingPlan';
 import { calledUpYouth, endYouthCall, moveYouthToPros, youthCallMinAge } from './youthCall';
 import { PRO_TRAINING_FREE, PRO_TRAINING_MIN_AGE, proSquadLevel, proTrainingGrowth } from './youthProTraining';
+import { isHumanClub } from './humanData';
 
 /** Einsatzbereite Profis, unter denen die KI Jugendliche zur Aushilfe holt (Elf + Bank). */
 export const AI_CALL_NEED = 16;
@@ -29,7 +30,7 @@ const byStrength = (a: Player, b: Player) => b.overall - a.overall || b.potentia
 /** Läuft für diesen Verein die KI (eigener Verein nur im Autopiloten der Simulation)? */
 function aiRuns(g: Game, c: Club): boolean {
   if (c.guest) return false;
-  if (c.id !== g.managedClubId) return true;
+  if (!isHumanClub(g, c.id)) return true;
   return !!(g as Game & { simAutoManage?: boolean }).simAutoManage;
 }
 

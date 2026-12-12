@@ -34,6 +34,13 @@ export function xpForResult(info: Pick<OwnMatchInfo, 'kind' | 'euroComp' | 'labe
   return win ? base : Math.round(base / 3);
 }
 
+/** Für das Fenster „Neuer Fähigkeitspunkt“ vormerken (Erfahrung desselben Fensters zusammengefasst). */
+function addNews(st: MgrSkillState, src: string, n: number, date: string): void {
+  const list = (st.news ??= []);
+  const same = src === 'xp' ? list.find((x) => x.src === 'xp') : undefined;
+  if (same) { same.n += n; same.date = date; } else list.push({ src, n, date });
+}
+
 function addXp(g: Game, st: MgrSkillState, xp: number, date: string, quiet = false): void {
   st.xp += xp;
   let got = 0;
@@ -45,6 +52,7 @@ function addXp(g: Game, st: MgrSkillState, xp: number, date: string, quiet = fal
   }
   if (!got) return;
   mgrLog(st, date, got > 1 ? `${got} Erfahrungspunkte erhalten` : 'Erfahrungspunkt erhalten');
+  if (!quiet) addNews(st, 'xp', got, date);
   if (!quiet) pushMessage(g.messages, makeMessage({
     date, category: 'milestone', from: 'Deine Laufbahn',
     subject: got > 1 ? `${got} neue Fähigkeitspunkte` : 'Neuer Fähigkeitspunkt',
@@ -75,6 +83,7 @@ function award(g: Game, st: MgrSkillState, id: string, date: string, quiet: bool
   st.ms[id] = date;
   grantPoint(st, { rank: m.rank, area: m.area, src: id, date });
   mgrLog(st, date, `Meilenstein „${m.label}“ (${RANK_LABEL[m.rank]})`);
+  if (!quiet) addNews(st, id, 1, date);
   if (!quiet) {
     const where = m.area ? { training: 'im Bereich Training', team: 'im Bereich Mannschaft', business: 'im Bereich Geschäft' }[m.area] : 'frei auf jede Fähigkeit';
     pushMessage(g.messages, makeMessage({

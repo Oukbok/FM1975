@@ -16,10 +16,11 @@ import { getHomeOrigin, ORIGINS, originNat } from '../data/origins';
 import { nameAndFace } from '../data/ethnicity';
 import { hashSeed, mulberry32 } from '../engine/youthShared';
 import type { Game } from './state';
+import { isHumanClub } from './humanData';
 
 /** Saison (Startjahr), deren Regel gilt – im Januar noch die laufende Saison. */
 export const quotaYear = (g: Game) => Number((g.season ?? '').slice(0, 4)) || Number(g.calendar.currentDate.slice(0, 4));
-const freeClub = (g: Game, c: Club) => c.id === g.managedClubId && !(g as { simAutoManage?: boolean }).simAutoManage;
+const freeClub = (g: Game, c: Club) => isHumanClub(g, c.id) && !(g as { simAutoManage?: boolean }).simAutoManage;
 const squad = (g: Game, c: Club) => c.playerIds.map((id) => g.players[id]).filter((p): p is Player => !!p);
 
 /** Passt `p` in den Kader von `club` (KI-Verein), ohne die Ausländerregel der Saison zu brechen? */

@@ -22,6 +22,7 @@ import { BODY_PART_LABEL, INJURY_BY_ID } from '../data/injuryCatalog';
 import { yearOf } from '../engine/economy';
 import { hash01 } from '../engine/transferMarket';
 import type { Player } from '../types';
+import { effectShare } from '../engine/staffPeople';
 import { estimateHidden } from './hiddenTraits';
 import { ensureStaff } from './staffGame';
 import type { Game } from './state';
@@ -88,7 +89,7 @@ export function medTierOf(year: number, hasDoctor: boolean): MedTier {
 }
 
 /** Trefferquote je Stufe: [Rückfall vorgemerkt, Karriereende droht, Anfälligkeit (Kenntnis 0–1)]. */
-const FIND: Record<MedTier, [number, number, number]> = {
+export const FIND: Record<MedTier, [number, number, number]> = {
   1: [0.12, 0.2, 0.3],
   2: [0.4, 0.45, 0.55],
   3: [0.75, 0.75, 0.8],
@@ -97,23 +98,25 @@ const FIND: Record<MedTier, [number, number, number]> = {
 
 const daysBetween = (a: string, b: string) => Math.round((Date.parse(b) - Date.parse(a)) / 86_400_000);
 
-/** Befund erzeugen (einmal je Gespräch). */
-export function runMedical(g: Game, t: TransferTalk): MedicalReport | null {
-  const p = g.players[t.playerId];
-  if (!p) return null;
-  const today = g.calendar.currentDate;
-  const year = yearOf(today);
-  const staff = ensureStaff(g);
-  const doc = staff.find((m) => m.roleId === 'mannschaftsarzt');
-  const tier = medTierOf(year, !!doc);
-  // Fachwissen Medizin 0–20 → ±0,12 auf jede Trefferquote (10 = Durchschnitt).
-  const skill = teamSkill(staff, 'medizin', year);
-  const bonus = clamp((skill - 10) * 0.012, -0.12, 0.12);
+/** Fachwissen Medizin (1–99) → Zuschlag auf jede Trefferquote, ±0,12 (Spitzenkraft 84 = +0,12, Durchschnitt ≈ 0). */
+export function medSkillBonus(skill: number): number {
+  return clamp((effectShare(skill) - 0.5) * 0.24, -0.12, 0.12);
+}
+
+export interface MedExam {
+  lines: MedLine[];
+  risk: MedicalReport['risk'];
+  file: [string, string, number, boolean][];
+}
+
+/**
+ * Die Untersuchung selbst (für dich und die KI-Vereine, game/aiMedical.ts): Stufe, Zuschlag aus dem
+ * Fachwissen und ein fester Schlüssel für die Trefferwürfe – kein Zufall, kein Eingriff in Zufallsfolgen.
+ */
+export function examinePlayer(p: Player, today: string, tier: MedTier, bonus: number, seed: string): MedExam {
   const [fRe, fEnd, fKnow] = FIND[tier];
-  const seed = `${t.id}|${p.id}|med`;
   const lines: MedLine[] = [];
   let risk = 0;
-
   // 1) Aktuelle Verletzung: sieht jeder.
   if (p.injury) {
     const def = p.injury.code ? INJURY_BY_ID[p.injury.code] : undefined;
@@ -178,8 +181,22 @@ export function runMedical(g: Game, t: TransferTalk): MedicalReport | null {
     .sort((a, b) => b.date.localeCompare(a.date)).slice(0, 8)
     .map((r): [string, string, number, boolean] => [r.date, (r.code ? INJURY_BY_ID[r.code]?.name : undefined) ?? r.description, r.days, !!r.recur]);
 
+  return { lines, risk: risk as MedicalReport['risk'], file };
+}
+
+/** Befund erzeugen (einmal je Gespräch). */
+export function runMedical(g: Game, t: TransferTalk): MedicalReport | null {
+  const p = g.players[t.playerId];
+  if (!p) return null;
+  const today = g.calendar.currentDate;
+  const year = yearOf(today);
+  const staff = ensureStaff(g);
+  const doc = staff.find((m) => m.roleId === 'mannschaftsarzt');
+  const tier = medTierOf(year, !!doc);
+  const bonus = medSkillBonus(teamSkill(staff, 'medizin', year));
+  const { lines, risk, file } = examinePlayer(p, today, tier, bonus, `${t.id}|${p.id}|med`);
   return {
-    d: today, tier, risk: risk as MedicalReport['risk'], file,
+    d: today, tier, risk, file,
     by: doc ? `${doc.name}, Mannschaftsarzt` : tier >= 2 ? 'Vertragsarzt einer Klinik' : 'Hausarzt des Vereins',
     method: METHOD[tier], lines, blind: BLIND[tier],
   };

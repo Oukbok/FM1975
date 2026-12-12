@@ -1,6 +1,7 @@
 // Kopfleiste des laufenden Spiels: Logo, Hauptnavigation, Kontostand, Zahnrad-Menü und
 // der Weiter-Knopf (feste Breite in allen Zuständen, CSS 18-header.css).
 import { useEffect, useRef, useState } from 'react';
+import { tr } from '../i18n';
 import ClubCrest from '../components/ClubCrest';
 import Icon from '../components/Icon';
 import type { OwnMatchInfo } from '../game/ownMatch';
@@ -118,10 +119,10 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
               <button className="menu-dd-item" role="menuitem" onClick={pick(menu.save)}><Icon name="save" /> <span>Speichern</span></button>
               {!menu.ironman && <button className="menu-dd-item" role="menuitem" onClick={pick(menu.load)}><Icon name="loadGame" /> <span>Laden</span></button>}
               <div className="menu-dd-sep" />
-              <button className="menu-dd-item" role="menuitem" onClick={pick(() => { if (confirm(menu.ironman ? 'Zurück zum Hauptmenü? Das Spiel wird vorher gespeichert.' : 'Zurück zum Hauptmenü? Nicht gespeicherter Fortschritt geht verloren.')) menu.exit(); })}>
+              <button className="menu-dd-item" role="menuitem" onClick={pick(() => { if (confirm(tr(menu.ironman ? 'Zurück zum Hauptmenü? Das Spiel wird vorher gespeichert.' : 'Zurück zum Hauptmenü? Nicht gespeicherter Fortschritt geht verloren.'))) menu.exit(); })}>
                 <Icon name="mainmenu" /> <span>Hauptmenü</span>
               </button>
-              <button className="menu-dd-item danger" role="menuitem" onClick={pick(() => { if (confirm(menu.ironman ? 'Spiel beenden? Das Spiel wird vorher gespeichert.' : 'Spiel wirklich beenden? Nicht gespeicherter Fortschritt geht verloren.')) menu.exit(); })}>
+              <button className="menu-dd-item danger" role="menuitem" onClick={pick(() => { if (confirm(tr(menu.ironman ? 'Spiel beenden? Das Spiel wird vorher gespeichert.' : 'Spiel wirklich beenden? Nicht gespeicherter Fortschritt geht verloren.'))) menu.exit(); })}>
                 <Icon name="quit" /> <span>Spiel beenden</span>
               </button>
             </div>

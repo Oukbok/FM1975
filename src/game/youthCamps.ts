@@ -36,6 +36,7 @@ import { checkBudget, noteBudgetSpend } from './budgetPlan';
 import { cpi } from './scoutingGame';
 import type { Game } from './state';
 import { markCampGuess } from './knowledge';
+import { isHumanClub } from './humanData';
 
 export interface CampKid { id: string; born: number; pos: Position; name: string; first: string; last: string; face: string; st: [number, number]; since: string; /** Stufe des Camps beim Eintreffen */ lv: number }
 export interface OwnCamp {
@@ -218,7 +219,7 @@ export function aiCampTalents(g: Game, today: string): number {
   if (!sites.length) return 0;
   let n = 0;
   for (const c of Object.values(g.clubs)) {
-    if (c.id === g.managedClubId || c.playerIds.length < 11) continue;
+    if (isHumanClub(g, c.id) || c.playerIds.length < 11) continue;
     const p = Math.max(0, Math.min(1, (c.reputation - 75) / 20)) * era * 0.5;
     if (p <= 0 || h01(`aic|${c.id}|${year}`) >= p) continue;
     const site = sites[Math.floor(h01(`aics|${c.id}|${year}`) * sites.length)];

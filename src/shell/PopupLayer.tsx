@@ -8,6 +8,7 @@ import type { Game } from '../game/state';
 import { SaveLoadModal, SettingsModal } from '../views/modals/SaveLoadModal';
 import { CalendarOverlay } from './CalendarOverlay';
 import { PlanResultModal } from '../views/office/calendar/PlanResultModal';
+import { SkillPointModal } from '../views/private/SkillPointModal';
 import { LazyWin } from './LazyFallback';
 import * as P from './lazyParts';
 import type { Screen } from './navigation';
@@ -122,6 +123,7 @@ export function PopupLayer({ g, settings, onSettings, rerender, q, f, due, calLi
         <LazyWin><P.AwardsModal g={g} s={q.awardsDue} onClose={q.closeAwards} onArchive={() => { q.closeAwards(); setScreen('auszeichnungen'); }} /></LazyWin>
       )}
       {f.planOn && q.planDue && <PlanResultModal key={q.planDue.id} g={g} r={q.planDue} onClose={q.closePlan} />}
+      {f.skillsOn && q.skillNews && <SkillPointModal g={g} news={q.skillNews} onClose={q.closeSkills} />}
 
       {q.liveMatchId && <LazyWin><P.MatchModal g={g} matchId={q.liveMatchId} onClose={() => { q.setLiveMatchId(null); rerender(); }}
         onContinue={canContinue ? () => setRunning(true) : undefined} /></LazyWin>}

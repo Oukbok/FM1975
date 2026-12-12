@@ -57,6 +57,7 @@ import { applyTalentHold, minorBlocker, sellerTalent } from './talentTransfer';
 import { announceRefusal, refusalFor } from './transferRefusal';
 import { agentTerms, bindAgent, relOf } from './agents';
 import { agentRelationWord } from '../data/agents';
+import { isHumanClub } from './humanData';
 
 /** Verkäufer: Verein mit vollem Kader oder (Weltspieler) ein schlanker Ersatz aus der Hintergrund-Welt. */
 const sellerCache = new Map<string, Club>();
@@ -590,8 +591,8 @@ export function transferTalkDaily(g: Game, today: string): void {
       const nominal = Math.round(d.amount * scale);
       if (d.kind === 'friendly') { playFriendly(g, d, nominal, today); return false; }
       const label = d.kind === 'bonus' ? 'Nachschlag nach Einsätzen' : d.kind === 'euro' ? 'Nachschlag Europapokal' : 'Rate';
-      if (from) book(from.finances, today, -nominal, 'transfer_expense', `${label}: ${d.name}`, from.id === g.managedClubId);
-      if (to) book(to.finances, today, nominal, 'transfer_income', `${label}: ${d.name}`, to.id === g.managedClubId);
+      if (from) book(from.finances, today, -nominal, 'transfer_expense', `${label}: ${d.name}`, isHumanClub(g, from.id));
+      if (to) book(to.finances, today, nominal, 'transfer_income', `${label}: ${d.name}`, isHumanClub(g, to.id));
       return false;
     });
   }

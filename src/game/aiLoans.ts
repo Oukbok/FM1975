@@ -10,6 +10,7 @@
 //   mit Kaufoption bleibt er, wenn der Leihverein ihn will und es sich leisten kann.
 // Nutzt das Leihfeld `Player.loan` der Transferverhandlungen (game/transferTalks.ts).
 // =============================================================================
+import { aiMedical } from './aiMedical';
 import { nOf } from '../engine/textNum';
 import { Club, Player } from '../types';
 import { assessSquad, GROUP_OF, squadLevel11, targetStrength } from '../engine/aiManager';
@@ -107,7 +108,9 @@ export function aiLoanRound(g: Game, today: string, rng: () => number = Math.ran
       if (k >= maxBorrowed(year) || lender.playerIds.length <= lenderMin || rng() > (year >= 2005 ? 0.6 : 0.45) * era) continue;
       // Ziel nach Epoche (game/aiLoansWorld.ts): Spielerliga, eine/zwei Klassen tiefer oder Ausland.
       const dest = pickDest(year, rng);
-      const to = dest === 'liga' ? loanTaker(g, p, lender) : null;
+      // Medizincheck des Leihvereins (game/aiMedical.ts): Bedenken → er sagt ab, der Spieler geht ggf. woandershin.
+      const taker = dest === 'liga' ? loanTaker(g, p, lender) : null;
+      const to = taker && aiMedical(g, p, taker, 0, 'loan').act === 'drop' ? null : taker;
       if (!to || loanLimitBlocker(g, p, lender, to)) {
         if (rules.maxLoans != null && p.age > (rules.exemptAge ?? 99)) {
           const c = loanCount(g, lender.id);

@@ -5,6 +5,7 @@ import { previewClick } from '../../ui/clickSound';
 import { DESK_DEFAULT, DESK_WOODS, deskThumb } from '../../ui/desk';
 import { pressFreqOf } from '../../game/pressConf/freq';
 import { SetGroup, SetRow, Seg, Slider, Switch } from './settingsParts';
+import { LANGUAGES, resolveLang, setLanguage, type Lang } from '../../i18n';
 
 // =============================================================================
 // EINSTELLUNGEN – Inhalt der vier Reiter
@@ -188,6 +189,11 @@ function DisplayTab({ s, set }: P) {
         </SetRow>
         <SetRow title="Schrift vergrößern" note="Für Laptop und Steam Deck. Spalten werden dann enger.">
           <Switch on={!!s.fontLift} onChange={(v) => set({ fontLift: v })} />
+        </SetRow>
+      </SetGroup>
+      <SetGroup title="Sprache">
+        <SetRow title="Sprache" note="Sprache aller Texte im Spiel. Wechselt sofort.">
+          <Seg value={resolveLang(s.language)} options={LANGUAGES.map((l) => [l.id, l.label] as [Lang, string])} onChange={(v) => { set({ language: v }); void setLanguage(v); }} />
         </SetRow>
       </SetGroup>
       <SetGroup title="Ton">

@@ -26,11 +26,12 @@ import { ownBooking } from './trainingCampGame';
 import { summerWindow, winterWindow } from './winterShared';
 import { youthInvestOf } from './youthInvest';
 import { dateWords, freeInStartPhase, openStartPhase, reopenOffer, startPhaseEnd } from './sponsorStart';
+import { isHumanClub } from './humanData';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const sim = (g: Game) => !!(g as any).simAutoManage;
 /** Verein wird vom Spieler geführt (Angebote statt Automatik). */
-const human = (g: Game, c: Club) => c.id === g.managedClubId && !sim(g);
+const human = (g: Game, c: Club) => isHumanClub(g, c.id) && !sim(g);
 const isSponsorClub = (c: Club) => !c.guest && !c.id.startsWith('eu_') && !c.id.startsWith('w_');
 
 export function clubTierNow(g: Game, c: Club): number {

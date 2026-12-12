@@ -409,6 +409,8 @@ export interface AppSettings {
   matchReport?: 'immer' | 'pokal' | 'nie';
   /** Zuletzt gewählte Spielart (Hauptknopf der Vorschau). */
   lastMatchMode?: 'sim' | 'text';
+  /** Sprache der Oberfläche ('de' | 'en'); fehlt sie, gilt die Systemsprache (src/i18n, Wahl Pascal 11.12.2026). */
+  language?: string;
   /** Früher: gewählter Style. Wird ignoriert (einziger Look „Ruhig Flutlicht“, styles/30-theme.css). */
   theme?: string;
 }

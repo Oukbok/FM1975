@@ -11,6 +11,7 @@
 // Alles nur für den eigenen Verein; KI-Vereine pflegen ihre Kader selbst.
 // =============================================================================
 import { ddrBorderClosed } from './ddrHome';
+import { aiMedical, noteAiMedMiss } from './aiMedical';
 import { CalendarEngine } from '../engine/calendar';
 import { baseMarketValue } from '../engine/clubEconomy';
 import { economyScale, yearOf } from '../engine/economy';
@@ -169,11 +170,17 @@ CHOICE_HANDLERS[OFFER_TYPE] = (g, ref, choice) => {
   const bigger = Number(ref.data?.bigger ?? 0) === 1;
   const today = g.calendar.currentDate;
   const sell = (amount: number) => {
+    // Medizincheck des Käufers (game/aiMedical.ts): Bedenken → Ablöse gesenkt oder Wechsel geplatzt.
+    const med = buyer ? aiMedical(g, p, buyer, amount) : null;
+    if (med?.act === 'drop') return { text: `${buyerName} lässt den Wechsel nach dem Medizincheck platzen – ${p.lastName} bleibt.` };
+    const cut = med?.act === 'cut' ? `Nach dem Medizincheck drückt ${buyerName} die Ablöse von ${fmtPrice(amount)} auf ${fmtPrice(med.fee)}. ` : '';
+    if (med) amount = med.fee;
     if (buyer && rivalsOf(g, own.id).includes(buyer.id)) breakNoRivalSale(g, p, buyer.name, today);
     if (buyer) transferPlayer(g, p, own, buyer, amount, today);
     else sellAbroad(g, p, own, buyerName, amount, today, buyerId.replace(/^foreign:/, ''));
+    if (med) noteAiMedMiss(g, p, med);
     repairSquadLists(g);
-    return { text: `${p.fullName} wechselt für ${fmtPrice(amount)} zu ${buyerName}.` };
+    return { text: `${cut}${p.fullName} wechselt für ${fmtPrice(amount)} zu ${buyerName}.` };
   };
   if (choice === 'annehmen') return sell(fee);
   // Gegenangebot: „Mehr fordern“ in der Nachricht = +25 %; Transfermarkt › Verhandlungen bietet

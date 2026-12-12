@@ -30,6 +30,7 @@ import { addTitleRecord } from './clubRecords';
 import { clubStrength, drawClubName } from './cupDraw';
 import { findIcMatch, icMatchday, isIcMatchId, setupIntercontinental } from './intercontinental';
 import { findRelMatch, isRelMatchId, relMatchday } from './relegationHome';
+import { isHumanClub } from './humanData';
 
 export type ScStage = 'QF' | 'SF' | 'F' | 'L1' | 'L2';
 export interface ScMatch {
@@ -302,7 +303,7 @@ function playScMatch(g: Game, ev: ScEvent, m: ScMatch, today: string): void {
 function prize(g: Game, club: string, amount: number, text: string, date: string): void {
   const c = g.clubs[club];
   if (!c || amount <= 0) return;
-  book(c.finances, date, Math.round(amount * economyScale(yearOf(date))), 'prize_money', text, club === g.managedClubId);
+  book(c.finances, date, Math.round(amount * economyScale(yearOf(date))), 'prize_money', text, isHumanClub(g, club));
 }
 
 function finish(g: Game, ev: ScEvent, date: string): void {
