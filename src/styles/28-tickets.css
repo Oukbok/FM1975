@@ -106,3 +106,12 @@ button.tk-cat:hover { border-color: var(--text-3); color: var(--text); }
 .tk-rec-txt { font-size: var(--fs-m); color: var(--text-2); }
 .tk-rec-txt b { color: var(--text); }
 .tk-staff { font-size: var(--fs-s); }
+/* Foto-Stil (Wahl Pascal 12.12.2026, Mockup foto/02 Variante 4): oben Heimspiele als Fotokarten, darunter drei Boxen. */
+.tk2-page { grid-template-columns: 26% 38% 26%; }
+.tk2-games .dbox-body { overflow: hidden; }
+.tk2-head { display: inline-flex; align-items: center; gap: 14px; }
+.tk2-cat { font: 700 13.5px var(--font-ui); color: var(--pk-ink); }
+.tk2-cat.set { cursor: pointer; }
+.tk2-cat i { font-style: normal; font-weight: 500; color: var(--pk-ink-3); }
+.tk2-big { display: inline-flex; align-items: center; gap: 12px; font-size: 34px; }
+.tk2-cards .pk-card-t .pk-bar { margin-top: 6px; }

@@ -2818,6 +2818,8 @@
 [data-fs] .tk-sec { font-size: var(--fs-xs); }
 [data-fs] .tk-rec-txt { font-size: var(--fs-m); }
 [data-fs] .tk-staff { font-size: var(--fs-s); }
+[data-fs] .tk2-cat { font-size: 17.6px; }
+[data-fs] .tk2-big { font-size: 34px; }
 
 /* 28-budget.css */
 [data-fs] .bud-sec { font-size: var(--fs-s); }
