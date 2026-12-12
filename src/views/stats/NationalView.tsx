@@ -19,6 +19,8 @@ import { currentSquad, nationMatches, nationalSeason, natName, relevantTournamen
 import { allStrengths } from '../../game/national/pool';
 import { STAGE_LABEL, groupTable, isGroupStage, isLaterGroup, type NtMatch, type Tournament } from '../../game/national/tournament';
 import { extraLabel } from '../../game/national/bracket';
+import RoundsBracket from '../../components/competition/RoundsBracket';
+import type { RoundLite, TieLite } from '../../game/competitionView';
 import { homeNat } from '../../game/registrationGame';
 import { clubNameOf } from '../../game/careerState';
 import { worldClubInfo } from '../../game/worldPool';
@@ -54,8 +56,39 @@ export function MatchLine({ m, today, label }: { m: NtMatch; today: string; labe
   );
 }
 
-/** `mine` = Nation des Nationaltrainers (Etikett „Dein Team“). */
-export function TournamentBox({ t, today, home, mine }: { t: Tournament; today: string; home: string; mine?: string }) {
+/** K.-o.-Reihenfolge im Baum (Spiel um Platz 3 steht darunter als Zeile). */
+const KO_ORDER = ['R32', 'R16', 'QF', 'SF', 'F'];
+
+/** K.-o.-Spiele als Runden für den Turnierbaum (Wahl Pascal 12.12.2026: Turnierseiten wie Turnierbäume 02).
+ *  Runden, die noch nicht feststehen, bleiben leer („offen“) – keine Vorschau auf Weiterkommen. */
+function koRounds(t: Tournament, shown: string[], today: string, home: string, mine?: string): RoundLite[] {
+  const rounds: RoundLite[] = KO_ORDER.filter((s) => t.matches.some((m) => m.stage === s)).map((s, i) => {
+    const ties: TieLite[] = shown.includes(s) ? t.matches.filter((m) => m.stage === s).map((m, k) => {
+      const played = m.date <= today;
+      const w = !played ? null : m.ga > m.gb ? m.a : m.gb > m.ga ? m.b : m.pw ?? null;
+      return {
+        id: `${s}-${k}`, home: m.a, away: m.b, hg: played ? m.ga : null, ag: played ? m.gb : null,
+        dec: m.extra === 'iE' ? 2 : m.extra ? 1 : 0, winner: w, date: m.date,
+        mine: [m.a, m.b].includes(home) || (!!mine && [m.a, m.b].includes(mine)),
+      };
+    }) : [];
+    return { index: i, name: STAGE_LABEL[s], drawn: ties.length > 0, ties };
+  });
+  // Von hinten ordnen: die beiden Begegnungen, deren Sieger sich in der nächsten Runde treffen, stehen nebeneinander.
+  for (let r = rounds.length - 2; r >= 0; r--) {
+    const next = rounds[r + 1].ties;
+    if (!next.length) continue;
+    const pos = (t: TieLite) => {
+      const k = next.findIndex((n) => n.home === t.winner || n.away === t.winner);
+      return k < 0 ? 999 : k * 2 + (next[k].home === t.winner ? 0 : 1);
+    };
+    rounds[r].ties = [...rounds[r].ties].sort((a, b) => pos(a) - pos(b));
+  }
+  return rounds;
+}
+
+/** `mine` = Nation des Nationaltrainers (Etikett „Dein Team“). `tree`: K.-o.-Runde als Turnierbaum unter den Gruppen. */
+export function TournamentBox({ t, today, home, mine, tree }: { t: Tournament; today: string; home: string; mine?: string; tree?: boolean }) {
   const ko = t.matches.filter((m) => !isGroupStage(m.stage));
   // Eine K.-o.-Runde (oder die Finalrunde) erscheint erst, wenn die Runde davor komplett gespielt ist (keine Vorschau auf Weiterkommen).
   const order = ['G', ...new Set(ko.map((m) => m.stage))];
@@ -72,7 +105,7 @@ export function TournamentBox({ t, today, home, mine }: { t: Tournament; today: 
   const next = stages[0] ? t.matches.filter((m) => m.stage === stages[0]) : [];
   const adv = new Set(next.flatMap((m) => [m.a, m.b]));
   return (
-    <div className={`nt-tourn ${t.groups.length ? '' : 'ko-only'}`}>
+    <div className={`nt-tourn ${t.groups.length ? '' : 'ko-only'} ${tree && stages.length ? 'nt-tree' : ''}`}>
       {groups.length > 0 && <div className="nt-groups">
         {groups.map((gr) => (
           <div key={gr.name} className="nt-group">
@@ -86,7 +119,20 @@ export function TournamentBox({ t, today, home, mine }: { t: Tournament; today: 
           </div>
         ))}
       </div>}
-      <div className="nt-ko">
+      {tree && stages.length > 0 ? (
+        <div className="nt-ko nt-ko-tree">
+          <RoundsBracket rounds={koRounds(t, stages.filter((s) => s !== 'P3'), today, home, mine)}
+            renderTeam={(id) => <span className="cmp-team nt-btm"><NatFlag nat={id} /><NatName nat={id}>{natName(id)}</NatName></span>} />
+          {/* Spiel um Platz 3 klein unten in der Finalspalte (Mockup Turnierseiten 03); der Sieger steht im Foto links. */}
+          {stages.includes('P3') && (() => {
+            const n = koRounds(t, [], today, home, mine).length;
+            return <div className="nt-p3" style={{ width: `${100 / Math.max(1, n)}%` }}>
+              <RoundsBracket rounds={koRounds({ ...t, matches: t.matches.filter((m) => m.stage === 'P3').map((m) => ({ ...m, stage: 'F' })) }, ['F'], today, home, mine).map((r) => ({ ...r, name: STAGE_LABEL.P3 }))}
+                renderTeam={(id) => <span className="cmp-team nt-btm"><NatFlag nat={id} /><NatName nat={id}>{natName(id)}</NatName></span>} />
+            </div>;
+          })()}
+        </div>
+      ) : <div className="nt-ko">
         {stages.map((s) => (
           <div key={s}>
             <div className="dsec">{STAGE_LABEL[s]}</div>
@@ -96,7 +142,7 @@ export function TournamentBox({ t, today, home, mine }: { t: Tournament; today: 
         {!preDone && frFirst && <div className="dnote">{frFirst.stage.startsWith('ZR') ? 'Zwischenrunde' : 'Finalrunde'} ab {fmtD(frFirst.date)} – Teilnehmer nach Abschluss der Vorrunde.</div>}
         {pending && <div className="dnote">{STAGE_LABEL[pending]} ab {fmtD(t.matches.find((m) => m.stage === pending)!.date)} – Paarungen nach Abschluss der Runde davor.</div>}
         {today > t.end && <div className="nt-champ"><NatFlag nat={t.winner} height={20} /> {t.result[t.winner]}: <b><NatName nat={t.winner}>{natName(t.winner)}</NatName></b></div>}
-      </div>
+      </div>}
     </div>
   );
 }

@@ -85,7 +85,7 @@ export function NationsCupView({ g, kind }: { g: Game; kind: TournamentKind }) {
         title={e ? <span className="kv-flag">{e.name} {e.year}{e.place ? <> <LinkedText g={g} text={e.place} /></> : ''}<Flags hosts={e.hosts} /></span> : label}>
         {!e ? <Empty icon="trophy">{kind === 'NL' ? 'Die Nationenliga beginnt im Herbst 2018.' : kind === 'NN' ? 'Die Nationenliga Nord- und Mittelamerikas beginnt im Herbst 2019.' : 'Noch kein Turnier bekannt.'}</Empty>
           : showQ ? <QualificationBox g={g} kind={kind} year={e.year} home={home} mine={job?.nat} />
-          : e.t ? <TournamentBox t={e.t} today={today} home={home} mine={job?.nat} />
+          : e.t ? <TournamentBox t={e.t} today={today} home={home} mine={job?.nat} tree />
             : e.source === 'plan' ? <Empty icon="schedule">Anpfiff am {fmtD(e.start!)} – Teilnehmer, Aufgebote und Spielplan stehen 25 Tage vor dem Anpfiff fest.</Empty>
               : <FinalOnly e={e} />}
       </DashBox>
