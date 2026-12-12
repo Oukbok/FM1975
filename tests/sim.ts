@@ -570,7 +570,7 @@ function renameManager(game: Game): void {
   };
   walk(game as unknown as Record<string, unknown>);
   // Eigene Person im Privatleben: Vor- und Nachname wie der Manager, Familie mit demselben Nachnamen.
-  const st = (game as any).private;
+  const st = (personOf(game) as any).private;
   const self = st?.persons?.[st.selfId];
   if (self) {
     const [first, ...rest] = templateManager().split(' ');

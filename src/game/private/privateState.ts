@@ -186,9 +186,9 @@ const FALLBACK_MANAGER = 'Felix Morgenroth';
  * Name aus dem Privatleben bzw. Ersatzname; Vor-/Nachname der eigenen Person folgen dem Managernamen.
  */
 export function migrateManagerName(g: Game): void {
-  const m = g.manager as (Game['manager'] & { firstName?: string; lastName?: string }) | undefined;
+  const m = personOf(g).manager as (import('../state').PersonFields['manager'] & { firstName?: string; lastName?: string }) | undefined;
   if (!m) return;
-  const st = (g as G).private;
+  const st = personOf(g).private;
   const self = st?.persons?.[st.selfId];
   if (!m.name) {
     const fromSelf = self?.first ? [self.first, self.last].filter(Boolean).join(' ') : '';
