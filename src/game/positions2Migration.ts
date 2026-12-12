@@ -15,6 +15,7 @@ import {
   bumpSkillRev, sideAtX, sideForFoot, withSide, type PitchSide,
 } from '../engine/positions';
 import { dayNum, positionRelation, syncSecondary } from '../engine/positionSkill';
+import { clubMgmt } from './clubMgmt';
 
 const LEGACY = new Set(['VS', 'AV', 'FL']);
 const isLegacy = (c: unknown): boolean => typeof c === 'string' && LEGACY.has(c);
@@ -144,7 +145,7 @@ export function migratePositions2(g: Game): number {
   for (const p of Object.values(g.players)) if (migratePlayerPositions(p, today, hints.get(p.id))) n++;
   for (const p of Object.values(g.youthPlayers ?? {})) if (migratePlayerPositions(p, today, hints.get(p.id))) n++;
   for (const a of g.archive ?? []) if (isLegacy(a.pos)) a.pos = mapLabel(a.pos, a.id);
-  for (const m of [...(g.staff ?? []), ...(g.staffWorld?.people ?? [])]) {
+  for (const m of [...(clubMgmt(g).staff ?? []), ...(g.staffWorld?.people ?? [])]) {
     if (m.exPro && isLegacy(m.exPro.pos)) m.exPro.pos = mapLabel(m.exPro.pos, m.id);
   }
   const cups = g.euroCups ? [g.euroCups.ec, g.euroCups.cwc, g.euroCups.uefa] : [];

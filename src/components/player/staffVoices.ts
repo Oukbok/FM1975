@@ -19,6 +19,7 @@ import { isRetired } from '../../game/formerProfile';
 import { fitness100, form100, freshness100 } from '../status';
 import { BODY_TEXT, COACH_REMARK, COACH_STATUS, SKILL_TEXT } from '../../data/staffVoiceTexts';
 import { ATTR_DE, attrTiers, type AttrKey } from './shared';
+import { clubMgmt } from '../../game/clubMgmt';
 
 export interface StaffVoice { role: string; name?: string; text: string }
 
@@ -112,7 +113,7 @@ function skillSentence(p: Player, s: ReturnType<typeof standouts>): string {
 
 // ---- Wer spricht ------------------------------------------------------------------------------------------
 function speaker(g: Game, roles: string[]): { role: string; name?: string } | null {
-  const staff: StaffMember[] = g.staff ?? [];
+  const staff: StaffMember[] = clubMgmt(g).staff ?? [];
   for (const r of roles) {
     const m = staff.find((x) => x.roleId === r);
     if (m) return { role: STAFF_BY_ID[r]?.name ?? r, name: m.name };

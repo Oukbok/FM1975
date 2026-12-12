@@ -28,6 +28,7 @@ import { willJoin } from './playerWishesGame';
 import { MIN_SQUAD } from './squads';
 import { aiCanLose, aiForeignRoom } from './aiForeign';
 import { clubSquadSize } from './squadSizeGame';
+import { clubMgmt } from './clubMgmt';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r5k = (v: number) => Math.round(v / 5000) * 5000;
@@ -88,7 +89,7 @@ function tryBuy(ctx: RoundCtx, buyer: Club, p: Player, budget: number, credit: n
   transferPlayer(g, p, seller, buyer, upfront, today);
   noteAiMedMiss(g, p, med);
   if (upfront < fee) {
-    (g.transferInstallments ??= []).push({ due: CalendarEngine.addDays(today, 365), amount: fee - upfront, from: buyer.id, to: seller.id, name: p.fullName, kind: 'rate' });
+    (clubMgmt(g).transferInstallments ??= []).push({ due: CalendarEngine.addDays(today, 365), amount: fee - upfront, from: buyer.id, to: seller.id, name: p.fullName, kind: 'rate' });
     buyer.finances.transferBudget -= fee - upfront;
   }
   p.contract.weeklyWage = Math.round(join.wishes.demand.min);

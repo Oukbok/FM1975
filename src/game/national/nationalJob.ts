@@ -30,6 +30,7 @@ import { createPick, ownCampaignStrength } from './nationalPick';
 import type { NjPick } from './nationalPick';
 import { natTournamentName } from '../../data/competitions/overrides';
 import { CHAMP_LABEL, isChampionResult } from '../../data/continentalCups';
+import { personOf } from '../person';
 
 export type { NjPick } from './nationalPick';
 
@@ -175,7 +176,7 @@ export function startNationalJob(g: Game, nat: string, date = g.calendar.current
   pushMessage(g.messages, makeMessage({
     date, category: 'general', from: 'Verband', subject: `Du bist Nationaltrainer: ${natName(nat)}`,
     shortText: `Vertrag bis zum Ende der ${tLong(def)} · Ziel: ${goal.label}`,
-    bodyText: `${g.nationalOnly ? 'Ab heute' : 'Neben deinem Verein'} betreust du ${g.nationalOnly ? '' : 'ab heute '}die Nationalmannschaft ${natName(nat)}.\n\nDein Vertrag läuft bis zum Ende der ${tLong(def)} ${def.place || ''}.\nZiel des Verbandes: ${goal.label} (Rang ${goal.rank} von ${goal.of} nach Stärke).\n\nVor jedem Länderspielfenster und vor dem Turnier nominierst du dein Aufgebot unter Nationalteam › Aufgebot – dein Co-Trainer macht einen Vorschlag. ${g.nationalOnly ? '' : 'Zwischen Verein und Nationalteam schaltest du oben in der Kopfleiste um (Wappen bzw. Flagge). '}Erreichst du das Ziel, bietet dir der Verband eine Verlängerung an; sinkt sein Vertrauen zu stark, ist die Zeit vorbei.`,
+    bodyText: `${personOf(g).nationalOnly ? 'Ab heute' : 'Neben deinem Verein'} betreust du ${personOf(g).nationalOnly ? '' : 'ab heute '}die Nationalmannschaft ${natName(nat)}.\n\nDein Vertrag läuft bis zum Ende der ${tLong(def)} ${def.place || ''}.\nZiel des Verbandes: ${goal.label} (Rang ${goal.rank} von ${goal.of} nach Stärke).\n\nVor jedem Länderspielfenster und vor dem Turnier nominierst du dein Aufgebot unter Nationalteam › Aufgebot – dein Co-Trainer macht einen Vorschlag. ${personOf(g).nationalOnly ? '' : 'Zwischen Verein und Nationalteam schaltest du oben in der Kopfleiste um (Wappen bzw. Flagge). '}Erreichst du das Ziel, bietet dir der Verband eine Verlängerung an; sinkt sein Vertrauen zu stark, ist die Zeit vorbei.`,
   }));
   return true;
 }
@@ -388,7 +389,7 @@ export function resignNationalJob(g: Game): void {
   const job = activeJob(g);
   if (!job) return;
   const cost = resignCost(g);
-  if (cost && g.career) g.career.rep = Math.max(20, g.career.rep - cost);
+  if (cost && personOf(g).career) personOf(g).career.rep = Math.max(20, personOf(g).career.rep - cost);
   const text = cost ? `Du trittst mitten im Turnierzyklus zurück (Ansehen −${cost}).` : 'Du trittst nach dem Turnier zurück.';
   endNationalJob(g, 'resigned', text);
   pushMessage(g.messages, makeMessage({
@@ -406,12 +407,12 @@ export const repNeeded = (r: number) => Math.round(42 + Math.max(0, 30 - r) * 1.
 /** Nach einem Turnier: Verbände mit verfehltem Ziel suchen einen Nachfolger; passt dein Ansehen, fragen sie dich. */
 export function nationalVacancies(g: Game, t: Tournament, today: string): void {
   const gg = g as G;
-  if (activeJob(g) || gg.nationalOffer || !g.career) return;
+  if (activeJob(g) || gg.nationalOffer || !personOf(g).career) return;
   const def = defOfKey(tKey(t));
   if (!def) return;
   const strength = allStrengths(g, today);
   const ranked = [...strength.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c);
-  const rep = g.career.rep;
+  const rep = personOf(g).career.rep;
   const vacant: string[] = [];
   for (const nat of ranked) {
     if (!eligibleFor(nat, def) || !nextCycleDef(nat, today)) continue;

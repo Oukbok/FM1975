@@ -10,6 +10,7 @@ import type { Player, Tactics } from '../../types';
 import type { Game } from '../../game/state';
 import { getFormation } from '../../data/formations';
 import { syncLineup } from './lineupOps';
+import { personOf } from '../../game/person';
 
 export interface SavedLineup {
   id: string;
@@ -30,7 +31,7 @@ export interface SavedLineup {
 export const MAX_SAVED = 12;
 
 export function savedLineups(g: Game): SavedLineup[] {
-  return (g.savedLineups ??= []);
+  return (personOf(g).savedLineups ??= []);
 }
 
 export function saveLineup(g: Game, t: Tactics, name: string): SavedLineup | null {

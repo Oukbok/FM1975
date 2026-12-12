@@ -43,6 +43,7 @@ import { bindGameIds } from './resetModuleState';
 import { clubStrengthFor, finalOrder } from './season';
 import { Game, homeCountryOf } from './state';
 import { ownRelOpen } from './relegationHome';
+import { personOf } from './person';
 
 /** Spielende (optionales Feld `game.over`): Karrierebilanz zum Abschluss-Bildschirm. */
 export interface GameOver {
@@ -82,7 +83,7 @@ const sim = (g: Game) => !!(g as { simAutoManage?: boolean }).simAutoManage;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
 /** Spielart: Karriere (Entlassung mit neuen Angeboten) – sonst Teammanager (ein Verein für immer). */
-export const relegationOffersMode = (g: Game) => g.manager?.startMode === 'career' || g.manager?.startMode === 'young';
+export const relegationOffersMode = (g: Game) => personOf(g).manager?.startMode === 'career' || personOf(g).manager?.startMode === 'young';
 
 /**
  * Abstiegsplätze der eigenen Liga nach dem heutigen Tabellenstand – dieselbe Rechnung wie in
@@ -183,7 +184,7 @@ export function relegationStartNotice(g: Game): void {
 function relegationOffers(g: Game, today: string, dropIds: string[], rep: number, always: boolean): JobOffer[] {
   const own = g.managedClubId;
   const all = g.table.rows.map((r) => r.clubId)
-    .filter((id) => id !== own && !dropIds.includes(id) && !!g.clubs[id] && !isReserveId(id) && id !== g.manager?.avoidClubId)
+    .filter((id) => id !== own && !dropIds.includes(id) && !!g.clubs[id] && !isReserveId(id) && id !== personOf(g).manager?.avoidClubId)
     .map((id) => ({ id, l: jobLevel(g, id) })).sort((a, b) => b.l - a.l || a.id.localeCompare(b.id));
   let fit = all.filter((x) => x.l <= rep + 12);
   if (!fit.length && always) fit = all.slice(-1);
@@ -278,7 +279,7 @@ export function makeGameOver(g: Game, today: string): GameOver {
   const all = data?.totals.all ?? [0, 0, 0, 0, 0];
   const pos = finalOrder(g, g.leagues.playerDivision.id).indexOf(club.id) + 1; // inkl. Zwangsabstieg
   return {
-    reason: 'abstieg', date: today, season: g.season, manager: g.manager?.name ?? 'Manager',
+    reason: 'abstieg', date: today, season: g.season, manager: personOf(g).manager?.name ?? 'Manager',
     clubId: club.id, clubName: club.name, league: g.leagues.playerDivision.name, pos, size: g.table.rows.length,
     seasons: rows.filter((s) => games(s.L) > 0 || !s.live).length,
     record: [all[0], all[1], all[2], all[3], all[4]],

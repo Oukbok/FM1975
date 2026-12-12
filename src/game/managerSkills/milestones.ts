@@ -13,6 +13,7 @@ import { playerLevel, type Game } from '../state';
 import type { Player } from '../../types';
 import type { MgrSkillState } from './state';
 import type { MgrArea, PointRank } from './skills';
+import { personOf } from '../person';
 
 export interface MilestoneDef {
   id: string;
@@ -106,7 +107,7 @@ export function dueMilestones(g: Game, st: MgrSkillState): { ids: string[]; seen
   const add = (id: string) => { if (!has(id)) out.add(id); };
   const seen: string[] = [];
   const own = g.clubs[g.managedClubId];
-  const stints = g.career?.stints ?? [];
+  const stints = personOf(g).career?.stints ?? [];
   // Titel aller deiner Stationen (ab der Saison des Amtsantritts).
   const book = recordBook(g);
   const counts: Record<string, number> = {};

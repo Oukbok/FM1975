@@ -27,6 +27,7 @@ import { summerWindow, winterWindow } from './winterShared';
 import { youthInvestOf } from './youthInvest';
 import { dateWords, freeInStartPhase, openStartPhase, reopenOffer, startPhaseEnd } from './sponsorStart';
 import { isHumanClub } from './humanData';
+import { clubMgmt } from './clubMgmt';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const sim = (g: Game) => !!(g as any).simAutoManage;
@@ -133,9 +134,9 @@ function sign(g: Game, c: Club, o: SponsorDealOffer, today: string, silent = fal
   syncLegacy(c);
   if (human(g, c) && !silent) {
     const img = d.clauses.find((x) => x.kind === 'image');
-    if (img && img.kind === 'image' && g.environment) {
+    if (img && img.kind === 'image' && clubMgmt(g).environment) {
       const hit = img.level * 2 * fanEra(year).volatility;
-      g.environment.fanMood = clamp(g.environment.fanMood - hit, 0, 100);
+      clubMgmt(g).environment.fanMood = clamp(clubMgmt(g).environment.fanMood - hit, 0, 100);
       msg(g, today, `Fans kritisieren den neuen Partner ${d.partner}`, `Kurve und Mitglieder sind unzufrieden: ${d.partner} gilt als umstritten. Die Fan-Stimmung sinkt um ${hit.toFixed(1)} Punkte – und bleibt belastet, solange der Vertrag läuft.`);
     }
     log(c, today, `Vertrag: ${d.partner} (${SLOT_BY_ID[d.slot].name}), ${d.yearsTotal} J.`, Math.round(d.annualValue * economyScale(year)));
@@ -350,11 +351,11 @@ function renewalOffers(g: Game, c: Club, today: string): void {
 }
 
 function imageMood(g: Game, c: Club, year: number): void {
-  if (!g.environment) return;
+  if (!clubMgmt(g).environment) return;
   let lvl = 0;
   for (const d of c.commerce?.deals ?? []) lvl += industryImage(d.industry, year, d.country);
   if (lvl <= 0) return;
-  g.environment.fanMood = clamp(g.environment.fanMood - Math.min(2, 0.25 * lvl * fanEra(year).volatility), 0, 100);
+  clubMgmt(g).environment.fanMood = clamp(clubMgmt(g).environment.fanMood - Math.min(2, 0.25 * lvl * fanEra(year).volatility), 0, 100);
 }
 
 /** Pflichtreisen auswerten, sobald das Fenster vorbei ist; vorher erinnern. */
@@ -508,7 +509,7 @@ export function terminateDeal(g: Game, dealId: string): string | null {
   k.deals = k.deals!.filter((x) => x !== d);
   k.dealOffers = (k.dealOffers ?? []).filter((o) => o.reopen !== d.id);
   k.campObligations = (k.campObligations ?? []).filter((o) => o.dealId !== d.id || o.status !== 'open');
-  if (g.environment && d.clauses.some((x) => x.kind === 'image')) g.environment.fanMood = clamp(g.environment.fanMood + 3, 0, 100);
+  if (clubMgmt(g).environment && d.clauses.some((x) => x.kind === 'image')) clubMgmt(g).environment.fanMood = clamp(clubMgmt(g).environment.fanMood + 3, 0, 100);
   log(c, today, cost > 0 ? `Vertrag aufgelöst: ${d.partner}` : `Vertrag aufgelöst (Startphase, ohne Ablöse): ${d.partner}`, cost > 0 ? -cost : undefined);
   syncLegacy(c);
   const year = yearOf(today);

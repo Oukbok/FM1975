@@ -26,6 +26,7 @@ import type { Screen } from './navigation';
 import { cupName, compNameOr, competitionYear } from '../data/competitions/overrides';
 import { compShortAt } from '../data/competitions/registry';
 import { leagueTrophyShape, type TrophyShape } from '../game/trophyCabinet';
+import { clubMgmt } from '../game/clubMgmt';
 
 // Ereignisse je Kalendertag (früher: Kalenderstreifen oben auf jeder Seite; heute
 // Datenquelle für das Kalender-Overlay `CalendarOverlay.tsx` und die Kalenderseite).
@@ -200,7 +201,7 @@ export function buildDayEventsMap(g: Game): Map<string, StripEvent[]> {
     sponsorday: { icon: 'sponsoring', kind: 'Sponsoren' },
     fanvisit: { icon: 'fans', kind: 'Fans' },
   };
-  for (const act of g.activities ?? []) {
+  for (const act of clubMgmt(g).activities ?? []) {
     const k = PLAN_STRIP[act.type];
     if (!k) continue;
     for (const date of daysInRange(act.startDate, act.endDate)) {

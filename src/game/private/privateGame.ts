@@ -32,6 +32,7 @@ import {
   ageOf, ageOn, clamp, ensurePrivate, fullName, kidsOf, kidTraits, makePerson, partnerOf, privLog, privOf, privOn, salaryOf,
   type Person, type PrivateState,
 } from './privateState';
+import { personOf } from '../person';
 
 const add = (d: string, n: number) => CalendarEngine.addDays(d, n);
 const rnd = (s: string) => mulberry32(hashSeed(s));
@@ -296,7 +297,7 @@ function birth(g: Game, st: PrivateState, today: string): void {
   const sex = r() < 0.51 ? 'm' : 'w';
   const kBirth = adopt ? add(today, -Math.floor(r() * 300)) : today;
   const kid = makePerson(st, r, { sex, birth: kBirth, last: self.last, gen: self.gen + 1, role: 'kind', parents: [self.id, ...(partner ? [partner.id] : [])] });
-  kidTraits(st, kid, r, g.manager?.background === 'ex_pro' || g.manager?.background === 'legend');
+  kidTraits(st, kid, r, personOf(g).manager?.background === 'ex_pro' || personOf(g).manager?.background === 'legend');
   st.expecting = undefined;
   st.wish = false; // Kinderwunsch neu entscheiden (Privat › Familie)
   st.mood = clamp(st.mood + 12);
@@ -364,7 +365,7 @@ export function joinYouth(g: Game, st: PrivateState, k: Person): string {
   const p = generateYouthPlayer(club.id, `kid_${k.id}`, today, Math.max(1, club.infrastructure.youthAcademy), age, { pool: 'talent', potBias: pot });
   p.firstName = k.first; p.lastName = k.last; p.fullName = `${k.first} ${k.last}`;
   p.dateOfBirth = k.birth;
-  p.nationality = g.manager?.nationality || p.nationality;
+  p.nationality = personOf(g).manager?.nationality || p.nationality;
   p.clubId = club.id;
   g.youthPlayers[p.id] = p;
   if (!club.youthPlayerIds.includes(p.id)) club.youthPlayerIds.push(p.id);

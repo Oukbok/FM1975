@@ -19,6 +19,7 @@ import { careerLog, ensureCareer } from '../careerState';
 import { cpi, LAST_NAMES, RETIRE_FORCE_AGE } from '../../data/privateLife';
 import { ageOf, ageOn, clamp, ensurePrivate, fullName, makePerson, privLog, type Person } from './privateState';
 import { heirsOf } from './privateGame';
+import { personOf } from '../person';
 
 export function canHandOver(g: Game, heirId: string): boolean {
   const st = ensurePrivate(g);
@@ -99,12 +100,12 @@ export function handOver(g: Game, heirId: string | 'extern', given?: GivenSucces
   c.rep = clamp(c.rep * 0.75 + 12 + (heir.path === 'manager' ? 6 : 0) + (lead - 50) * 0.15, 20, 90);
   // Spielerprofil.
   const age = ageOn(heir.birth, today);
-  g.manager = {
+  personOf(g).manager = {
     ...g.manager,
     name: fullName(heir), firstName: heir.first, lastName: heir.last, birthYear: +heir.birth.slice(0, 4), birthDate: heir.birth,
     background: heir.path === 'manager' ? 'tactician' : extra ? 'ex_pro' : 'rookie', avatarSeed: heir.id,
   };
-  (g.manager as any).sex = heir.sex;
+  (personOf(g).manager as any).sex = heir.sex;
   careerLog(g, `Generationswechsel: ${fullName(heir)} übernimmt von ${fullName(old)}.`);
   privLog(st, today, `${fullName(heir)} übernimmt den Verein (${age}).`);
   pushMessage(g.messages, makeMessage({

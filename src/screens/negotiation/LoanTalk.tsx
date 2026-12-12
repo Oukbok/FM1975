@@ -32,13 +32,14 @@ import { PositionBar } from './PositionBar';
 import { type TermRow, TermsTable } from './TermsTable';
 import { valueSpan, wageSpan } from '../../game/knownMoney';
 import { EstMoney } from '../../components/EstMoney';
+import { personOf } from '../../game/person';
 
 const r5k = (x: number) => Math.max(0, Math.round(x / 5000) * 5000);
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 const OBL_DE: Record<ObligationCond, string> = { always: 'unbedingt', apps: 'ab 20 Einsätzen', stay: 'bei Klassenerhalt' };
 
 export function LoanTalk({ g, talkId, onClose, onChange }: { g: Game; talkId: string; onClose: () => void; onChange: () => void }) {
-  const t: Talk | undefined = (g.loanTalks ?? []).find((x) => x.id === talkId);
+  const t: Talk | undefined = (personOf(g).loanTalks ?? []).find((x) => x.id === talkId);
   const [, setTick] = useState(0);
   const [tm, setTm] = useState<LoanTerms | null>(() => (t ? t.counter ?? draftTerms(g, t) : null));
   const [notice, setNotice] = useState<{ text: string; bad: boolean } | null>(null);
@@ -175,7 +176,7 @@ export function LoanTalk({ g, talkId, onClose, onChange }: { g: Game; talkId: st
   let outcome: OutcomeData | null = null;
   if (agreed && t.terms) {
     outcome = {
-      ok: true, stamp: t.phase === 'done' ? 'Leihe perfekt' : 'Einig', date: dateTxt, title: `${p.fullName} kommt auf Leihbasis`, parties: [g.manager?.name ?? 'Manager', lender.name],
+      ok: true, stamp: t.phase === 'done' ? 'Leihe perfekt' : 'Einig', date: dateTxt, title: `${p.fullName} kommt auf Leihbasis`, parties: [personOf(g).manager?.name ?? 'Manager', lender.name],
       text: t.phase === 'done' ? `${p.fullName} spielt ab sofort für dich. ${t.playerNote ?? ''}` : `${lender.name} und ${p.lastName} sind einverstanden. Die Leihe beginnt mit dem nächsten Transferfenster.`,
       terms: termsLines(t.terms, fmtPrice, utcDate, fmtWage(p.contract.weeklyWage * t.terms.share)),
       recap: [{ k: 'Runden', v: String(t.round) }, { k: 'Kaderstatus bei dir', v: ROLE_DE[role] }, { k: 'Vertrag beim Stammverein bis', v: utcDate(p.contract.expiryDate) }],

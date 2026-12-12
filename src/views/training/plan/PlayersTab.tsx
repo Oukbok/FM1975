@@ -23,6 +23,7 @@ import Icon from '../../../components/Icon';
 import { byPosition } from './model';
 import PosBadge from '../../../components/PosBadge';
 import Select from '../../../ui/Select';
+import { clubMgmt } from '../../../game/clubMgmt';
 
 const GROUPS: { id: PositionGroup | 'all'; label: string }[] = [
   { id: 'all', label: 'Alle Spieler' }, { id: 'GK', label: 'Torhüter' }, { id: 'DEF', label: 'Abwehr' },
@@ -37,7 +38,7 @@ export function PlayersTab({ g, refresh }: { g: Game; refresh: () => void }) {
   const today = g.calendar.currentDate;
   const squad = squadOf(g).filter((p) => grp === 'all' || POSITION_GROUPS[p.naturalPosition] === grp).sort(byPosition);
   const all = squadOf(g);
-  const foerder = g.foerderSpieler ?? [];
+  const foerder = clubMgmt(g).foerderSpieler ?? [];
   const training = all.filter((p) => p.positionSkill?.train);
   const focus = all[0] ? [...trainingTargets(g, all.find((p) => p.naturalPosition !== 'TW') ?? all[0])].slice(0, 6).map((k) => ATTR_DE[k]) : [];
 

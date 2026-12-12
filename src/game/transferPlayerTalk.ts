@@ -25,6 +25,7 @@ import { agentLabelOf, floorLine, lineOf, NegResult, sanitizeTerms, youthTerms }
 import { transferCtx } from './contractView';
 import { Game } from './state';
 import { refuse, say, sealPlayerTerms, sellerOf, stanceFor } from './transferTalks';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -59,7 +60,7 @@ export function termsFromOffer(o: PlayerOffer): ContractTerms {
 
 /** Eine Runde des Spielergesprächs: Angebot abgeben. */
 export function transferPlayerOffer(g: Game, talkId: string, raw: ContractTerms, locks: ClauseKey[] = []): NegResult {
-  const t = (g.transferTalks ?? []).find((x) => x.id === talkId);
+  const t = (personOf(g).transferTalks ?? []).find((x) => x.id === talkId);
   if (!t || t.phase !== 'player') return { ok: false, done: true, text: 'Kein offenes Spielergespräch.' };
   const today = g.calendar.currentDate;
   const own = g.clubs[g.managedClubId];

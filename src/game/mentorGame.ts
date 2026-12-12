@@ -11,6 +11,7 @@ import {
 } from '../engine/characterGrowth';
 import { memberLevel } from '../engine/coaching';
 import { makeMessage, pushMessage } from '../engine/messages';
+import { clubMgmt } from './clubMgmt';
 
 const own = (g: Game, p: Player | undefined): p is Player => !!p && p.clubId === g.managedClubId;
 const playerOf = (g: Game, id: string): Player | undefined => g.players[id] ?? g.youthPlayers?.[id];
@@ -65,7 +66,7 @@ export function assignMentor(g: Game, youngId: string, mentorId: string | null):
 /** Monatlich: Prägung durch Mentor und Jugendtrainer sammeln; weggegangene Mentoren lösen. */
 export function monthlyCharacter(g: Game, today: string): void {
   const year = Number(today.slice(0, 4));
-  const coach = youthCoachLevel(g.staff, (m) => memberLevel(m, year));
+  const coach = youthCoachLevel(clubMgmt(g).staff, (m) => memberLevel(m, year));
   for (const p of mentees(g)) {
     let mentor: Player | undefined = p.mentorId ? g.players[p.mentorId] : undefined;
     const gone = mentor;

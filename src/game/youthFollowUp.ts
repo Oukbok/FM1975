@@ -40,6 +40,7 @@ import { fmtPrice, fmtWage } from '../ui/format';
 import { CHOICE_HANDLERS } from './eventsGame';
 import { knowledgeView, potentialText } from './knowledge';
 import type { Game } from './state';
+import { clubMgmt } from './clubMgmt';
 
 export const FOLLOW_NOTE = 'jugend_folge';
 export const FOLLOW_OFFER = 'jugend_angebot';
@@ -164,7 +165,7 @@ export function youthFollowUpDaily(g: Game, today: string): void {
   const last = lastYearYouth(g);
   for (const p of last) normalizeYouthEnd(g, p, today);
   const y0 = seasonY0(today);
-  const notes = (g.youthNotes ??= []);
+  const notes = (clubMgmt(g).youthNotes ??= []);
   const mark = (k: string) => { notes.push(k); if (notes.length > 6) notes.splice(0, notes.length - 6); };
   const md = today.slice(5);
   if (md >= '07-02' && md <= '08-31' && !notes.includes(`${y0}-S`)) { mark(`${y0}-S`); sendNotice(g, today, false); }
@@ -172,7 +173,7 @@ export function youthFollowUpDaily(g: Game, today: string): void {
   const inHalf = today >= rr && today < `${y0 + 1}-06-01`;
   if (inHalf && !notes.includes(`${y0}-R`)) { mark(`${y0}-R`); sendNotice(g, today, true); }
   if (inHalf && new Date(`${today}T00:00:00Z`).getUTCDay() === 1) maybeOffers(g, today);
-  if (!g.youthNotes.length) delete g.youthNotes;
+  if (!clubMgmt(g).youthNotes.length) delete clubMgmt(g).youthNotes;
 }
 
 /** Nach Vertragsabschluss: Knöpfe/Angebote zu diesem Spieler erledigen. */

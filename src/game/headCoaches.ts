@@ -16,11 +16,12 @@ import type { CoachRecord } from '../types';
 import { addRecord, leagueRecordSince, recordNow } from './coachRecord';
 import { ensureCareer, HeadCoachEntry } from './careerState';
 import type { Game } from './state';
+import { clubMgmt } from './clubMgmt';
 
 export const HEAD_ROLE = 'cheftrainer';
 
 export function headCoachNow(g: Game): StaffMember | undefined {
-  return g.staff?.find((m) => m.roleId === HEAD_ROLE);
+  return clubMgmt(g).staff?.find((m) => m.roleId === HEAD_ROLE);
 }
 
 function coachList(g: Game): HeadCoachEntry[] {

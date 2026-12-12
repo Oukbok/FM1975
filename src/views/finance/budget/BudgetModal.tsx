@@ -17,6 +17,7 @@ import type { Game } from '../../../game/state';
 import { InfoTip } from '../../../ui/InfoTip';
 import { fmtDM } from '../../../ui/format';
 import { AdvisorBox, BUDGET_COLS, BudgetCol, BudgetColumns, GoalList, IncomeTable, niceStep, ReactionBars, StackBar, colValues } from './BudgetParts';
+import { personOf } from '../../../game/person';
 
 const boardLabel = (v: number) => v >= 80 ? 'Sehr gut' : v >= 60 ? 'Gut' : v >= 40 ? 'Normal' : v >= 25 ? 'Angespannt' : 'Kritisch';
 
@@ -68,7 +69,7 @@ export function BudgetModal({ g, auto = false, onClose }: {
         <div className="mx-head bud-head">
           <ClubCrest club={club} size={52} />
           <div className="bud-head-id">
-            <div className="mx-sub">{club.name} · {g.manager?.name ?? ''}</div>
+            <div className="mx-sub">{club.name} · {personOf(g).manager?.name ?? ''}</div>
             <h2>Saisonbudget {p.season}</h2>
           </div>
           <button className="modal-close" onClick={close} aria-label="Schließen">×</button>

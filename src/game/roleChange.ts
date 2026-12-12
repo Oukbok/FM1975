@@ -20,6 +20,7 @@ import { addBoostJolt, logRoom, roomOf, talkState, talkWeek } from './dressingRo
 import type { TalkOutcome } from './playerTalk';
 import { baseRoleOf, roleSatOf, roleYear, setRole, squadPlanOf, startersOf } from './squadRolesGame';
 import type { Game } from './state';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const dayNo = (d: string) => Math.floor(Date.parse(`${d}T00:00:00Z`) / 86400000);
@@ -87,7 +88,7 @@ function changeInput(g: Game, p: Player, to: RoleKey, reason: RoleReasonKey, jud
   return {
     from: r.r, to, base: baseRoleOf(g, p), promise: isRolePromise(r.src) ? (r.src as 'neg' | 'talk') : null, reason, judge,
     pe: { ehrgeiz: pe.ehrgeiz, loyalitaet: pe.loyalitaet, rampenlicht: pe.rampenlicht },
-    professionalism: p.development?.professionalism ?? 50, age: p.age, trust: g.promiseTrust ?? 70,
+    professionalism: p.development?.professionalism ?? 50, age: p.age, trust: personOf(g).promiseTrust ?? 70,
     sinceChange: (r.src === 'talk' || r.src === 'set') && r.on ? dayNo(today) - dayNo(r.on) : null,
     wear: talkState(g, p.id).wear,
   };
@@ -141,7 +142,7 @@ export function holdRoleChange(g: Game, pid: string, to: RoleKey, reason: RoleRe
   if (r.sat !== satB) effects.push(`Zufriedenheit mit dem Kaderstatus ${r.sat > satB ? '+' : ''}${r.sat - satB}`);
   addBoostJolt(g, dr, pid, x.morale, `${dir === 'up' ? 'Höherer' : 'Niedrigerer'} Kaderstatus: ${roleLabel(to)}`, today, 30);
   if (x.contract) { p.contract.satisfaction = clamp((p.contract.satisfaction ?? 60) + x.contract, 0, 100); effects.push(`Vertragszufriedenheit ${x.contract > 0 ? '+' : ''}${x.contract}`); }
-  if (x.trust) { g.promiseTrust = clamp((g.promiseTrust ?? 70) + x.trust, 0, 100); effects.push(`Glaubwürdigkeit ${x.trust}`); }
+  if (x.trust) { personOf(g).promiseTrust = clamp((personOf(g).promiseTrust ?? 70) + x.trust, 0, 100); effects.push(`Glaubwürdigkeit ${x.trust}`); }
   if (x.caught) effects.push('Begründung durchschaut');
   if (x.wantsOut && r.out !== g.season) {
     r.out = g.season;

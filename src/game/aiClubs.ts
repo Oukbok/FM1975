@@ -52,6 +52,7 @@ import { aiCanLose, aiForeignRoom, quotaYear } from './aiForeign';
 import { aiRoleMissed } from './squadRolesGame';
 import { quotaCulprit, quotaExcess } from '../engine/foreignQuota';
 import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r5k = (v: number) => Math.round(v / 5000) * 5000;
@@ -172,7 +173,7 @@ function marketRound(g: Game, today: string, winter: boolean, rng: () => number)
   const year = Number(today.slice(0, 4));
   const clubs = aiClubs(g);
   const levels = clubs.map((c) => squadLevel11(squadOf(g, c))).sort((a, b) => a - b);
-  const busy = new Set((g.transferTalks ?? []).filter((t) => t.phase !== 'done' && t.phase !== 'failed').map((t) => t.playerId));
+  const busy = new Set((personOf(g).transferTalks ?? []).filter((t) => t.phase !== 'done' && t.phase !== 'failed').map((t) => t.playerId));
   const ctx: RoundCtx = {
     g, today, year, winter, rng, busy,
     leagueRef: levels[Math.floor(levels.length * 0.6)] ?? 72,
@@ -481,7 +482,7 @@ export function aiForeignTrim(g: Game, club: Club, today: string): boolean {
   const squad = squadOf(g, club);
   const kind = quotaExcess(squad, year);
   if (!kind || (kind === 'national' && club.playerIds.length <= clubSquadSize(g, club).min + 2)) return false;
-  const busy = new Set((g.transferTalks ?? []).filter((t) => t.phase !== 'done' && t.phase !== 'failed').map((t) => t.playerId));
+  const busy = new Set((personOf(g).transferTalks ?? []).filter((t) => t.phase !== 'done' && t.phase !== 'failed').map((t) => t.playerId));
   const p = squad.filter((x) => quotaCulprit(x, kind, year) && !x.loan && !x.contract.preContractClubId && !busy.has(x.id))
     .sort((x, y) => (x.overall - x.age * 0.3) - (y.overall - y.age * 0.3))[0];
   if (!p) return false;

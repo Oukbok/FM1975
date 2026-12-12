@@ -13,6 +13,7 @@ import {
 } from '../engine/youthScouting';
 import { staffEffectsOf } from './staffGame';
 import { dataScoutingBonus } from '../engine/infrastructure';
+import { clubMgmt } from './clubMgmt';
 
 function seasonStart(date: string): number {
   const y = Number(date.slice(0, 4));
@@ -27,7 +28,7 @@ export function scoutedYouth(g: Game): Player[] {
 
 /** Bereits in dieser Saison angesprochen? (eine Chance je Talent und Saison) */
 export function approachedThisSeason(g: Game, playerId: string): boolean {
-  return (g.youthApproaches?.[playerId] ?? -1) === seasonStart(g.calendar.currentDate);
+  return (clubMgmt(g).youthApproaches?.[playerId] ?? -1) === seasonStart(g.calendar.currentDate);
 }
 
 export function approachForeignYouth(g: Game, playerId: string): string {
@@ -40,7 +41,7 @@ export function approachForeignYouth(g: Game, playerId: string): string {
   if (mine.finances.ffp?.banSeason && mine.finances.ffp.banSeason.startsWith(String(seasonStart(date)))) {
     return 'Transfersperre: Ausbildungsentschädigungen sind derzeit nicht erlaubt.';
   }
-  (g.youthApproaches ??= {})[playerId] = seasonStart(date);
+  (clubMgmt(g).youthApproaches ??= {})[playerId] = seasonStart(date);
   const res = approachYouth(p, from, mine, g.youthPlayers, date, mine.finances.transferBudget);
   if (!res.ok) return res.text;
   moveYouth(p, from, mine);
