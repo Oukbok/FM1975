@@ -4,7 +4,8 @@
 // PopupLayer), Kopfleiste (HeaderBar), Routing der Seiten (ScreenRouter).
 // =============================================================================
 import { setMastersScoring } from '../game/indoorMasters';
-import { Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { Fragment, Suspense, useCallback, useEffect, useRef, useState } from 'react';
+import { useLang } from '../i18n/useLang';
 import { ClubProfileProvider } from '../components/club/ClubProfileContext';
 import { PlayerMenuProvider } from '../components/playerMenu/PlayerContextMenu';
 import { CountryProfileProvider } from '../components/country/CountryProfileContext';
@@ -73,6 +74,8 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
   onLoad: (slot: string) => unknown; onUpdateSettings: (s: AppSettings) => void;
 }) {
   // Seitenwahl + Verlauf Zurück/Vorwärts (Alt+←/→), Chronik-Fenster (shell/useScreenHistory.ts).
+  // Sprachwechsel im Spiel: Kopf und Seite bauen sich neu auf (Fragment key), Seitenwahl und offene Fenster bleiben.
+  const lang = useLang();
   const nav = useScreenHistory(game.calendar.currentDate);
   const { screen, setScreen, chronicleOpen, setChronicleOpen } = nav;
   // i-Hilfen: „Mehr im Wiki“ öffnet den Artikel (ui/InfoTip.tsx)
@@ -290,6 +293,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
     {/* Länderprofil: jede Flagge öffnet es (components/country/CountryProfileContext.tsx). */}
     <CountryProfileProvider g={g} onChange={rerender} onGoto={(s) => setScreen(s as Screen)}>
     <div className={`app-shell ${screen === 'dashboard' ? 'shell-zentrale' : ''} shell-dashlike ${isScene ? 'shell-scene' : ''} ${calLive ? 'cal-live' : ''}`}>
+      <Fragment key={`top-${lang}`}>
       <HeaderBar g={g} settings={settings} onSettings={onUpdateSettings} screen={screen} setScreen={setScreen} saveMsg={saveMsg} running={running} seasonOver={seasonOver}
         hotseat={isHotSeat(g) ? { roster: humanRoster(g), onPass: (id) => passTurn(id, 'pass') } : undefined}
         due={due} prematchOn={prematchOn} mustRead={mustRead} cats={menu} view={view} natCode={job?.nat} onView={switchView} natOnly={natOnly ? accentNat ?? '' : undefined}
@@ -323,6 +327,8 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
         </footer>
       )}
 
+      </Fragment>
+
       <PopupLayer g={g} settings={settings} onSettings={onUpdateSettings} rerender={rerender} q={q} f={flags} due={due}
         calLive={calLive} canContinue={!seasonOver && !mustRead} setRunning={setRunning} quickSim={quickSim} startText={startText} finishText={finishText} setScreen={setScreen}
         w={{
@@ -333,6 +339,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
           currentSlot, doSave, onLoad,
           contractReq, closeContract: () => { setContractReq(null); rerender(); },
         }} />
+      <Fragment key={`side-${lang}`}>
       {/* Spielergespräch von überall (Spielerprofil, Rechtsklick-Menü): views/squad/talk/talkOpen.ts */}
       <PlayerTalkHost g={g} onChange={rerender} />
       {/* Begleitete erste Saison: Hinweise des Co-Trainers unten rechts (game/coachGuide.ts). */}
@@ -341,6 +348,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
       <AchievementToast g={g} slot={currentSlot} onOpen={() => setAchOpen(true)} />
       {handoff && <HotSeatHandoff g={g} reason={handoff} onGo={() => setHandoff(null)} />}
       {achOpen && <div className="modal-overlay stw-overlay" onClick={() => setAchOpen(false)}><AchievementsScreen g={g} onBack={() => setAchOpen(false)} /></div>}
+      </Fragment>
     </div>
     </CountryProfileProvider>
     </PlayerMenuProvider>

@@ -33,6 +33,7 @@ import { listOf } from './watchlist';
 import { ATTR_DE, strengthsWeaknesses } from '../components/player/shared';
 import { MON_FULL } from '../ui/format';
 import { attrLabel } from '../data/attrNames';
+import { t as tt, tx } from '../i18n';
 
 export type Tone = 'good' | 'mid' | 'bad' | 'unknown';
 export interface InfoTile { key: string; label: string; word: string; tone: Tone; info: string;
@@ -122,7 +123,9 @@ function tilesFor(g: Game, p: Player | undefined): InfoTile[] {
   return out;
 }
 
-const list = (xs: string[]) => (xs.length <= 1 ? xs.join('') : `${xs.slice(0, -1).join(', ')} und ${xs[xs.length - 1]}`);
+const list = (xs: string[]) => (xs.length <= 1 ? xs.join('') : tt('{0} und {1}', xs.slice(0, -1).join(', '), xs[xs.length - 1]));
+/** Name einer Fähigkeit in der Spielsprache (doppeldeutige Wörter wie „Abschluss“ über den Zusammenhang attr). */
+const attrName = (x: Parameters<typeof attrLabel>[0]) => tx(attrLabel(x), 'attr');
 const dayText = (iso: string) => `${Number(iso.slice(8, 10))}. ${MON_FULL[Number(iso.slice(5, 7)) - 1]} ${iso.slice(0, 4)}`;
 
 /** Scout-Punkte: nur, was dein Stab weiß (höchstens vier, die Oberfläche kürzt bei Bedarf). */
@@ -140,8 +143,8 @@ function scoutPoints(g: Game, r: PoolRow, full: Player | undefined, seen: Player
     // Nach der Schätzung deines Stabs (game/knowledge.ts), nie nach den wahren Attributen.
     const { strengths, weaknesses } = strengthsWeaknesses(shownPlayer(g, seen));
     const exact = k >= EXACT_FROM;
-    out.push({ kind: '+', text: `Stärken: ${list(strengths.slice(0, exact ? 3 : 2).map((x) => attrLabel(x)))}.` });
-    out.push({ kind: '-', text: `Schwächen: ${list(weaknesses.slice(0, exact ? 2 : 1).map((x) => attrLabel(x)))}.` });
+    out.push({ kind: '+', text: tt('Stärken: {0}.', list(strengths.slice(0, exact ? 3 : 2).map((x) => attrName(x)))) });
+    out.push({ kind: '-', text: tt('Schwächen: {0}.', list(weaknesses.slice(0, exact ? 2 : 1).map((x) => attrName(x)))) });
   }
   const p = full;
   if (p?.transferListed) out.push({ kind: '+', text: 'Sein Verein hat ihn auf die Transferliste gesetzt.' });

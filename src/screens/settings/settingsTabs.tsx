@@ -20,16 +20,16 @@ export const SETTINGS_TABS: { id: SettingsTab; label: string }[] = [
   { id: 'anzeige', label: 'Anzeige & Ton' },
 ];
 
-type P = { s: AppSettings; set: (patch: Partial<AppSettings>) => void; inGame?: boolean };
+type P = { s: AppSettings; set: (patch: Partial<AppSettings>) => void; inGame?: boolean; applyLanguage?: (l: Lang) => void };
 
 const SPEED3 = [['langsam', 'Langsam'], ['normal', 'Normal'], ['schnell', 'Schnell']] as const;
 const secs = (ms: number) => `${(ms / 1000).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} s`;
 
-export function SettingsTabBody({ tab, s, set, inGame }: P & { tab: SettingsTab }) {
+export function SettingsTabBody({ tab, s, set, inGame, applyLanguage }: P & { tab: SettingsTab }) {
   if (tab === 'spiel') return <GameTab s={s} set={set} />;
   if (tab === 'fenster') return <ShowsTab s={s} set={set} inGame={inGame} />;
   if (tab === 'text') return <TextTab s={s} set={set} />;
-  return <DisplayTab s={s} set={set} />;
+  return <DisplayTab s={s} set={set} applyLanguage={applyLanguage} />;
 }
 
 function GameTab({ s, set }: P) {
@@ -159,7 +159,7 @@ function TextTab({ s, set }: P) {
   );
 }
 
-function DisplayTab({ s, set }: P) {
+function DisplayTab({ s, set, applyLanguage }: P) {
   const vol = s.clickVolume ?? 60;
   return (
     <>
@@ -204,8 +204,11 @@ function DisplayTab({ s, set }: P) {
       </SetGroup>
       <SetGroup title="Sprache">
         <SetRow title="Sprache" note="Sprache aller Texte im Spiel. Wechselt sofort.">
-          {/* Sprachnamen immer in der eigenen Sprache („Deutsch“, „English“), nie übersetzen. */}
-          <div translate="no"><Seg value={resolveLang(s.language)} options={LANGUAGES.map((l) => [l.id, l.label] as [Lang, string])} onChange={(v) => { set({ language: v }); void setLanguage(v); }} /></div>
+          {/* Auswahl per Liste (Wunsch Pascal 12.12.2026), damit weitere Sprachen Platz haben.
+              Sprachnamen immer in der eigenen Sprache („Deutsch“, „English“), nie übersetzen. */}
+          <Select value={resolveLang(s.language)} className="stw-select"
+            options={LANGUAGES.map((l) => ({ value: l.id, label: <span translate="no">{l.label}</span>, text: l.label }))}
+            onChange={(v) => { if (applyLanguage) applyLanguage(v as Lang); else set({ language: v as Lang }); void setLanguage(v as Lang); }} />
         </SetRow>
       </SetGroup>
       <SetGroup title="Ton">
