@@ -19,6 +19,7 @@
   --navy-line: rgba(255, 255, 255, 0.12); --navy-ink: #f2f5f9; --navy-ink-2: rgba(242, 245, 249, 0.72);
   --navy-fg: #a9bde0;                                   /* Navy als Schrift/Linie/Symbol auf Graphit */
   --navy-mark: #8fa6cf;                                 /* Balken, Punkte, Marken */
+  --adv-bg: color-mix(in srgb, var(--navy-mark) 16%, transparent);
   --navy-on: #355286;                                   /* gewählte kleine Knöpfe/Reiter */
   --tsym-from: oklch(0.80 0.11 232); --tsym-to: oklch(0.72 0.15 308); --tsym-frame: #55595f;   /* Taktik-Symbole je Stufe */
   --accent-fg: var(--club-accent-dark, #e0646f);        /* Vereinsfarbe als Schrift: aufgehellt */

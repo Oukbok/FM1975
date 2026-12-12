@@ -859,6 +859,18 @@
 [data-fs] .fx-riv-lvl { font-size: var(--fs-m); }
 [data-fs] .fx-hist-club b { font-size: 22px; }
 [data-fs] .fx-group-main .rl-dim { font-size: var(--fs-m); }
+[data-fs] .fo2-stage .pk-title { font-size: 52px; }
+[data-fs] .fo2-bar { font-size: 17.6px; }
+[data-fs] .fo2-bar b { font-size: 24px; }
+[data-fs] .fo2-mood { font-size: 17.6px; }
+[data-fs] .fo2-era { font-size: 17.6px; }
+[data-fs] .fo2-big { font-size: 32px; }
+[data-fs] .fo2-mem-k b { font-size: 56px; }
+[data-fs] .fo2-mem-k b.fo2-small { font-size: 34px; }
+[data-fs] .fo2-mem-k span { font-size: 17.6px; }
+[data-fs] .fo2-col-v { font-size: 17.6px; }
+[data-fs] .fo2-col-k { font-size: 17.6px; }
+[data-fs] .fo2-cards .pk-card-t b { font-size: 22px; }
 
 /* 28-draw.css */
 [data-fs] .dr-pill { font-size: var(--fs-l); }
@@ -1140,6 +1152,7 @@
 [data-fs] .ncx-final-team { font-size: var(--fs-2xl); }
 [data-fs] .ncx-final-score.vs { font-size: var(--fs-l); }
 [data-fs] .ncx-final-score { font-size: var(--fs-4xl); }
+[data-fs] .ncx-stage .pk-title { font-size: 44px; }
 
 /* 28-ranking.css */
 [data-fs] .wr-kpis b,
@@ -1345,6 +1358,7 @@
 [data-fs] .cmp-cupday-head { font-size: var(--fs-l); }
 [data-fs] .cmp-title-k { font-size: var(--fs-s); }
 [data-fs] .cmp-title-n { font-size: var(--fs-m); }
+[data-fs] .cmp-trophy .pk-title { font-size: 44px; }
 
 /* 28-worldcups.css */
 [data-fs] .wcx-team { font-size: var(--fs-m); }

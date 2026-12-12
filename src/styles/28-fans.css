@@ -27,3 +27,26 @@
 .fx-group-main .rl-dim { font-size: var(--fs-m); }
 .fx-mood { color: var(--text-2); text-align: right; }
 .fx-cares { color: var(--text-2); white-space: normal; text-align: right; }
+
+/* Überblick im Foto-Stil (fans/FansOverview.tsx, Wahl Pascal 12.12.2026 Mockup 05-fans-runde2/03) */
+.fo2-stage .pk-title { font-size: 52px; }
+.fo2-bar { display: grid; grid-template-columns: 160px minmax(0, 1fr) 64px; gap: 14px; align-items: center; font: 500 16px var(--font-ui); color: var(--pk-ink-2); }
+.fo2-bar b { text-align: right; font: 600 24px var(--font-display); color: var(--pk-ink); }
+.fo2-mood { font: 600 16px var(--font-ui); color: var(--pk-ink); }
+.fo2-era { font-size: 15px; }
+.fo2-cards { display: grid; gap: 10px; height: 100%; min-height: 0; grid-auto-rows: minmax(0, 1fr); }
+.fo2-big { display: flex; align-items: center; gap: 10px; font-size: 32px; }
+.fo2-none { height: 100%; border-radius: var(--r-l, 6px); overflow: hidden; }
+.fo2-mem { display: flex; flex-direction: column; height: 100%; min-height: 0; gap: 10px; }
+.fo2-mem-k { display: flex; gap: 40px; align-items: baseline; }
+.fo2-mem-k > div { display: flex; flex-direction: column; }
+.fo2-mem-k b { font: 600 56px/1 var(--font-display); color: var(--text); }
+.fo2-mem-k b.fo2-small { font-size: 34px; }
+.fo2-mem-k span { font: 500 13px var(--font-ui); color: var(--text-3); }
+.fo2-cols { flex: 1 1 auto; min-height: 0; display: flex; align-items: flex-end; gap: 16px; padding: 4px 6px 0; }
+.fo2-col { flex: 1 1 0; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 4px; min-width: 0; }
+.fo2-col i { display: block; width: 100%; max-width: 64px; background: var(--border); border-radius: 2px 2px 0 0; }
+.fo2-col.now i { background: var(--navy); }
+.fo2-col-v { font: 600 12.5px var(--font-ui); color: var(--text-2); }
+.fo2-col-k { font: 500 12px var(--font-ui); color: var(--text-3); }
+.fo2-cards .pk-card-t b { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 22px; }

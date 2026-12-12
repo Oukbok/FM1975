@@ -403,6 +403,9 @@
   --pk-bar-bg: rgba(255, 255, 255, 0.22);
   --pk-tag: rgba(10, 16, 28, 0.75);
   --pk-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  /* Weiterkommende im Turnierbaum und in Gruppentabellen (Wunsch Pascal 12.12.2026): dezent Navy */
+  --adv-bg: color-mix(in srgb, var(--navy) 13%, transparent);
+  --adv-bg-on: rgba(255, 255, 255, 0.16);
   --pk-drawn: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0 2px, transparent 2px 11px);
   /* Motiv (Pascal reicht eigene Fotos nach; Themes/Test können es tauschen) */
   /* Früher Stadion-/Büro-Foto; der Look „Akte“ (31-dossier.css) zeigt Papier. Die Fotos liegen weiter in

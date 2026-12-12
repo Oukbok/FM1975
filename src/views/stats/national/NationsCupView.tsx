@@ -24,6 +24,7 @@ import { NatFlag, NatName } from '../../../components/competition/CountryFlag';
 import { LinkedText } from '../../../ui/LinkedText';
 import { TournamentBox } from '../NationalView';
 import { QualificationBox, hasQualification } from './QualificationBox';
+import { PhotoStage, photoFor } from '../../../ui/photo/PhotoKit';
 
 const fmtD = (d: string) => `${d.slice(8, 10)}.${d.slice(5, 7)}.${d.slice(0, 4)}`;
 const Flags = ({ hosts }: { hosts: string[] }) => <>{hosts.map((h) => <NatFlag key={h} nat={h} />)}</>;
@@ -39,7 +40,7 @@ export function NationsCupView({ g, kind }: { g: Game; kind: TournamentKind }) {
   const idx = e ? eds.indexOf(e) : -1;
   const home = homeNat(g);
   const job = activeJob(g);
-  const [list, setList] = useState<'sieger' | 'titel'>('sieger');
+  const [list, setList] = useState<'tore' | 'sieger' | 'titel'>('tore');
   // Endrunde oder Qualifikation/Ligaphase (falls im Spielstand vorhanden).
   const [view, setView] = useState<'end' | 'qual'>('end');
   const hasQ = !!e && hasQualification(g, kind, e.year);
@@ -61,8 +62,25 @@ export function NationsCupView({ g, kind }: { g: Game; kind: TournamentKind }) {
     </span>
   );
 
+  // Kopf links (Wahl Pascal 12.12.2026, wie Turnierbäume 02): Foto mit Sieger bzw. Stand, darunter
+  // Torjäger/Sieger/Titel; rechts groß Gruppen und K.-o.-Runde. Turnier-Steckbrief steht im Foto.
+  const hostNames = e ? (e.hosts.length ? e.hosts.map((h) => natName(h)).join(', ') : e.place.replace(/^in /, '')) : '';
+  const stageTitle = !e ? label : e.winner ? <span className="kv-flag ncx-stage-w"><NatFlag nat={e.winner} height={34} /> {natName(e.winner)}</span>
+    : e.source === 'plan' && e.start ? `Anpfiff ${fmtD(e.start)}` : e.source === 'live' ? 'Das Turnier läuft' : 'Kein Ergebnis';
+  const stageLines = e ? [
+    e.winner ? `${CHAMP_LABEL[kind]}${e.score ? ` · Finale ${e.score}` : ''}${e.runnerUp ? ` gegen ${natName(e.runnerUp)}` : ''}` : null,
+    e.start && e.end ? `${fmtD(e.start)} – ${fmtD(e.end)}` : null,
+    modeText(e) || null,
+    e.home ? `${natName(home)}: ${e.home}` : null,
+  ].filter(Boolean) as string[] : [];
   return (
-    <DashPage className="ncx-page">
+    <DashPage className="ncx-page ncx-stagepage">
+      <DashBox title="Turnier" bare className="pk-box ncx-stagebox">
+        <PhotoStage src={photoFor(e?.year ?? parseInt(today.slice(0, 4), 10), { press: ['pokal', 'torjubel'] }, `ncx|${kind}|${e?.year ?? 0}`)}
+          cap={e ? `${e.name} ${e.year}${hostNames ? ` · ${hostNames}` : ''}` : label} title={stageTitle}
+          sub={stageLines.length ? <>{stageLines.map((l, i) => <span key={i} className="cmp-trophy-l">{l}</span>)}</> : undefined} className="ncx-stage" />
+      </DashBox>
+
       <DashBox span={2} rows={2} className="ncx-main" right={header} info="nationalteams"
         title={e ? <span className="kv-flag">{e.name} {e.year}{e.place ? <> <LinkedText g={g} text={e.place} /></> : ''}<Flags hosts={e.hosts} /></span> : label}>
         {!e ? <Empty icon="trophy">{kind === 'NL' ? 'Die Nationenliga beginnt im Herbst 2018.' : kind === 'NN' ? 'Die Nationenliga Nord- und Mittelamerikas beginnt im Herbst 2019.' : 'Noch kein Turnier bekannt.'}</Empty>
@@ -72,30 +90,16 @@ export function NationsCupView({ g, kind }: { g: Game; kind: TournamentKind }) {
               : <FinalOnly e={e} />}
       </DashBox>
 
-      <DashBox title="Turnier" className="ncx-side" right={e?.source === 'live' ? 'läuft' : undefined}>
-        {e && <>
-          <KV k="Gastgeber" v={e.hosts.length ? <span className="kv-flag">{e.hosts.map((h, i) => <Fragment key={h}>{i ? ', ' : ''}<NatName nat={h}>{natName(h)}</NatName> <NatFlag nat={h} /></Fragment>)}</span> : e.place.replace(/^in /, '')} />
-          {e.start && e.end && <KV k="Termine" v={`${fmtD(e.start)} – ${fmtD(e.end)}`} />}
-          {modeText(e) && <KV k="Modus" v={modeText(e)} />}
-          {e.winner && <KV k={CHAMP_LABEL[kind]} v={<span className="kv-flag"><NatFlag nat={e.winner} /> <NatName nat={e.winner}>{natName(e.winner)}</NatName></span>} strong />}
-          {e.runnerUp && <KV k={e.t && !e.t.matches.some((m) => m.stage === 'F') ? 'Zweiter' : 'Finalist'} v={<span className="kv-flag"><NatFlag nat={e.runnerUp} /> <NatName nat={e.runnerUp}>{natName(e.runnerUp)}</NatName></span>} />}
-          {e.score && <KV k="Finale" v={e.score} />}
-          {e.home && <KV k={<NatName nat={home}>{natName(home)}</NatName>} v={e.home} />}
-          {e.top.length > 0 && <>
-            <div className="dsec">{e.source === 'live' ? 'Torjäger bisher' : 'Torjäger'}</div>
-            {e.top.slice(0, 5).map(([n, nat, k], i) => (
+      <DashBox title={list === 'tore' ? (e?.source === 'live' ? 'Torjäger bisher' : 'Torjäger') : list === 'sieger' ? 'Siegerliste' : 'Titel je Land'} className="ncx-side" right={<span className="nt-tabs">{([['tore', 'Torjäger'], ['sieger', 'Sieger'], ['titel', 'Titel']] as const).map(([k, l]) => (
+        <button key={k} type="button" className={`rad ${list === k ? 'on' : ''}`} onClick={() => setList(k)}>{l}</button>))}</span>}>
+        {list === 'tore' ? (e?.top.length ? (
+          <div className="nt-list">
+            {e.top.slice(0, 12).map(([n, nat, k], i) => (
               <div key={n + i} className="ncx-scorer"><NatFlag nat={nat} /><span className="nt-pname">{n}</span><b>{k}</b></div>
             ))}
-          </>}
-          {e.source === 'history' && <div className="dnote mt8">Vor deinem Spielstart: nur das Endspiel ist bekannt.</div>}
-          {e.source === 'record' && <div className="dnote mt8">Aus einem älteren Spielstand: nur das Ergebnis ist gespeichert.</div>}
-        </>}
-        {!e && <Empty icon="trophy">Noch kein Turnier bekannt.</Empty>}
-      </DashBox>
-
-      <DashBox title={list === 'sieger' ? 'Siegerliste' : 'Titel je Land'} className="ncx-side" right={<span className="nt-tabs">{([['sieger', 'Sieger'], ['titel', 'Titel']] as const).map(([k, l]) => (
-        <button key={k} type="button" className={`rad ${list === k ? 'on' : ''}`} onClick={() => setList(k)}>{l}</button>))}</span>}>
-        {list === 'sieger' && !eds.some((x) => x.source !== 'plan') ? <Empty icon="trophy">Noch kein Sieger.</Empty>
+          </div>
+        ) : <Empty icon="dashBall">{e?.source === 'history' ? 'Vor deinem Spielstart: nur das Endspiel ist bekannt.' : e?.source === 'record' ? 'Aus einem älteren Spielstand: nur das Ergebnis ist gespeichert.' : 'Noch keine Tore.'}</Empty>)
+        : list === 'sieger' && !eds.some((x) => x.source !== 'plan') ? <Empty icon="trophy">Noch kein Sieger.</Empty>
         : list === 'sieger' ? (
           <div className="nt-list ncx-winners">
             {eds.filter((x) => x.source !== 'plan').map((x) => (

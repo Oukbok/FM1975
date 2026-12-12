@@ -21,6 +21,7 @@ import type { Game } from '../../../game/state';
 import { DashBox, DashPage, Empty } from '../../../ui/DashPage';
 import { CupRounds } from './CupRounds';
 import { InfoBox } from './InfoBox';
+import { CupStage } from './CupStage';
 import { LeagueTable } from './LeagueTable';
 import { StatsBox } from './StatsBox';
 import { EuropeBox } from '../EuropeBox';
@@ -230,6 +231,29 @@ export function CompetitionPage({ g, start, onWatch, onReplayDraw, season: seaso
   const crown = withMd && !euroMode && snap?.kind === 'league' && (snap.table?.length ?? 0) >= 10;
   const pageRef = useRef<HTMLDivElement>(null);
   useCrownLayout(pageRef, crown, `${country.cc}|${season}|${effKey}`);
+  // Pokale mit Runden (Wahl Pascal 12.12.2026, Mockup Turnierbäume 02): links oben die Trophäe,
+  // darunter die Bestenlisten, rechts groß Turnierbaum/Runden; „Dein Weg“ entfällt.
+  const cupStage = !!snap && snap.kind === 'cup' && !snap.winners && !!snap.rounds?.length;
+  const prevWinner = useMemo(() => {
+    const ps = cupStage ? seasons[sIdx - 1] : undefined;
+    return ps ? countrySnapshot(g, country, ps.season, ps.source, effKey)?.winner ?? null : null;
+  }, [g, country, cupStage, seasons[sIdx - 1]?.season, effKey]); // eslint-disable-line react-hooks/exhaustive-deps
+  if (cupStage && snap) {
+    return (
+      <TeamFlagCtx.Provider value={euro}>
+      <DashPage className="cmp-page cmp-tabbed cmp-cuppage">
+        <DashBox title="Trophäe" bare className="pk-box cmp-trophybox">
+          <CupStage g={g} snap={snap} country={euroMode ? undefined : country.name} prevWinner={prevWinner} />
+        </DashBox>
+        <DashBox title={snap.label} icon="trophy" span={2} rows={2} right={header} className="cmp-main" info={start === 'euro' ? undefined : 'ligaLand'}>
+          {fullName}
+          {main}
+        </DashBox>
+        <StatsBox key={`st-${country.cc}-${season}-${effKey}`} g={g} snap={prevSnap ?? snap} prevOf={prevSnap ? season : undefined} tabbed={statTabs} />
+      </DashPage>
+      </TeamFlagCtx.Provider>
+    );
+  }
   return (
     <TeamFlagCtx.Provider value={euro}>
     <DashPage pageRef={pageRef} className={`cmp-page${withMd ? ' cmp-mdpage' : ''}${statTabs ? ' cmp-tabbed' : ''}${crown ? ' cmp-crowned' : ''}`}>
