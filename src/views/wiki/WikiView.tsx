@@ -7,6 +7,7 @@ import type { Screen } from '../../shell/navigation';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { localMoneyText } from '../../engine/moneyText';
 import { _displayYear } from '../../ui/format';
+import { exactText } from '../../i18n';
 
 // =============================================================================
 // ENTWICKLER-WIKI (durchsuchbar, Kategorien)
@@ -162,7 +163,7 @@ export function WikiView({ g, openArticle, onGoto }: { g: Game; openArticle?: st
                   <ChronicleView g={g} embedded query={titleHit ? '' : query} related={(e) => relatedMap.get(e.id) ?? []}
                     onArticle={openRef} onOpenModal={onGoto ? () => onGoto('chronicle') : undefined} />
                 </div>
-              : <SheetColumns key={shown.id}><WikiBody text={localMoneyText(shown.body, _displayYear, { dmYear: 1975 })} /></SheetColumns>}
+              : <SheetColumns key={shown.id}><WikiBody text={shown.body} money={(t) => localMoneyText(t, _displayYear, { dmYear: 1975 })} /></SheetColumns>}
             <nav className="wk-pager">
               {prev ? <button type="button" className="wk-pg" onClick={() => setOpenId(prev.id)}><span>Zurück</span><b><Icon name="navPrev" size={18} /> {prev.title}</b></button> : <span />}
               {next ? <button type="button" className="wk-pg r" onClick={() => setOpenId(next.id)}><span>Weiter</span><b>{next.title} <Icon name="navNext" size={18} /></b></button> : <span />}
@@ -228,7 +229,9 @@ const ORDERED = /^(\d+)\.\s+/;
  * eine Leerzeile oder ein Satzende (. ! ?) am Zeilenende beginnt einen neuen. Eingerückte Zeilen
  * nach einem Listenpunkt gehören zu diesem Punkt. „- “ = Liste, „1. “ = nummerierte Liste.
  */
-export function WikiBody({ text }: { text: string }) {
+export function WikiBody({ text, money = (t) => t }: { text: string; money?: (t: string) => string }) {
+  // Jeder Block (Absatz, Listenpunkt, Überschrift, Zelle) ist im Wörterbuch ein Schlüssel; Beträge danach umrechnen.
+  const blk = (t: string) => inline(money(exactText(t) ?? t));
   const lines = text.split('\n');
   const blocks: JSX.Element[] = [];
   let para: string[] = [];
@@ -239,11 +242,11 @@ export function WikiBody({ text }: { text: string }) {
   let key = 0;
 
   const flushPara = () => {
-    if (para.length) { blocks.push(<p key={key++} className="wiki-p">{inline(para.join(' '))}</p>); para = []; }
+    if (para.length) { blocks.push(<p key={key++} className="wiki-p">{blk(para.join(' '))}</p>); para = []; }
   };
   const flushList = () => {
     if (!list) return;
-    const items = list.items.map((li, i) => <li key={i}>{inline(li)}</li>);
+    const items = list.items.map((li, i) => <li key={i}>{blk(li)}</li>);
     blocks.push(list.ordered
       ? <ol key={key++} className="wiki-ol" start={list.start}>{items}</ol>
       : <ul key={key++} className="wiki-ul">{items}</ul>);
@@ -254,8 +257,8 @@ export function WikiBody({ text }: { text: string }) {
       const [head, ...body] = tableRows;
       blocks.push(
         <div key={key++} className="table-scroll"><table className="wiki-table">
-          <thead><tr>{head.map((h, i) => <th key={i}>{inline(h)}</th>)}</tr></thead>
-          <tbody>{body.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{inline(c)}</td>)}</tr>)}</tbody>
+          <thead><tr>{head.map((h, i) => <th key={i}>{blk(h)}</th>)}</tr></thead>
+          <tbody>{body.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{blk(c)}</td>)}</tr>)}</tbody>
         </table></div>,
       );
       tableRows = [];
@@ -280,8 +283,8 @@ export function WikiBody({ text }: { text: string }) {
     if (inCode) { code.push(raw); continue; }
     if (!t) { flushAll(); continue; }
 
-    if (line.startsWith('### ')) { flushAll(); blocks.push(<h5 key={key++} className="wiki-h5">{inline(line.slice(4))}</h5>); continue; }
-    if (line.startsWith('## ')) { flushAll(); blocks.push(<h4 key={key++} className="wiki-h">{inline(line.slice(3))}</h4>); continue; }
+    if (line.startsWith('### ')) { flushAll(); blocks.push(<h5 key={key++} className="wiki-h5">{blk(line.slice(4))}</h5>); continue; }
+    if (line.startsWith('## ')) { flushAll(); blocks.push(<h4 key={key++} className="wiki-h">{blk(line.slice(3))}</h4>); continue; }
     if (t.startsWith('|')) {
       flushPara(); flushList();
       const cells = t.replace(/^\||\|$/g, '').split('|').map((c) => c.trim());
