@@ -5,6 +5,8 @@ import * as esbuild from 'esbuild';
 import { cpSync, mkdirSync, readFileSync, readdirSync, rmSync, writeFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { gzipSync } from 'node:zlib';
+import lz from 'lz-string';
 
 const serve = process.argv.includes('--serve');
 const out = 'dist';
@@ -48,6 +50,17 @@ function splitTestSaves() {
     let text;
     try { text = readFileSync(`${out}/saves/${b.file}`, 'utf8'); } catch { continue; }
     const base = b.file.replace(/\.[a-z]+$/i, '');
+    // Schnell ladbare Fassung (Leistung 12/2026): lz-string auszupacken kostete im Browser 3–4 s je Vorlage;
+    // gzip packt das Spiel mit dem eingebauten DecompressionStream in Sekundenbruchteilen aus. Die .txt-Dateien
+    // (Werkzeuge, Tests) bleiben unverändert; das Spiel nimmt die .gz, wenn index.json sie nennt.
+    try {
+      const json = text.startsWith('LZ1:') ? lz.decompressFromUTF16(text.slice(4)) : text;
+      if (json && json.startsWith('{')) {
+        const gz = `${base}.json.gz`;
+        writeFileSync(`${out}/saves/${gz}`, gzipSync(Buffer.from(json, 'utf8'), { level: 6 }));
+        b.gz = gz;
+      }
+    } catch { /* ohne gzip-Fassung: das Spiel nimmt die .txt bzw. die Stücke */ }
     b.parts = [];
     for (let i = 0, n = 1; i < text.length; i += PART_CHARS, n++) {
       const name = `parts/${base}.${n}.txt`;

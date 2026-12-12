@@ -20,12 +20,25 @@ import { moraleJolt } from './moraleJolt';
 const pById = (g: Game, id: unknown): Player | null => (typeof id === 'string' ? g.players[id] ?? g.youthPlayers[id] ?? null : null);
 const esc = (t: string) => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
+// Reguläre Ausdrücke je Nachname zwischenspeichern (Leistung: das Newscenter prüft jede Nachricht
+// gegen den ganzen Kader; vorher je Spieler und Nachricht neu übersetzt). Begrenzt, damit nichts wächst.
+const reCache = new Map<string, { bearer: RegExp; word: RegExp }>();
+function namePatterns(last: string): { bearer: RegExp; word: RegExp } {
+  let hit = reCache.get(last);
+  if (!hit) {
+    if (reCache.size > 4000) reCache.clear();
+    hit = { bearer: new RegExp(`(\\p{Lu}[\\p{Ll}-]+)\\s+${esc(last)}(?![\\p{L}])`, 'gu'), word: new RegExp(`(^|[^\\p{L}])${esc(last)}(?![\\p{L}])`, 'u') };
+    reCache.set(last, hit);
+  }
+  return hit;
+}
 /**
  * Steht der Nachname im Text bei einem anderen Vornamen („Christian Lorenz“ übernimmt –
  * der Manager, ein Verwandter, ein Trainer), ist nicht der Spieler gemeint.
  */
 function otherBearer(text: string, p: Player): boolean {
-  const re = new RegExp(`(\\p{Lu}[\\p{Ll}-]+)\\s+${esc(p.lastName)}(?![\\p{L}])`, 'gu');
+  const re = namePatterns(p.lastName).bearer;
+  re.lastIndex = 0;
   for (let mm = re.exec(text); mm; mm = re.exec(text)) if (mm[1] !== p.firstName) return true;
   return false;
 }
@@ -47,8 +60,9 @@ export function messagePlayers(g: Game, m: InboxMessage, max = 4): Player[] {
     const hits: [number, Player][] = [];
     for (const p of squad) {
       let at = p.fullName ? text.indexOf(p.fullName) : -1;
-      if (at < 0 && p.lastName.length >= 4 && lastCount.get(p.lastName) === 1 && !otherBearer(text, p)) {
-        const mm = new RegExp(`(^|[^\\p{L}])${esc(p.lastName)}(?![\\p{L}])`, 'u').exec(text);
+      // Nachname kommt im Text gar nicht vor → keine Prüfung nötig (gleiches Ergebnis, ohne Regex).
+      if (at < 0 && p.lastName.length >= 4 && lastCount.get(p.lastName) === 1 && text.includes(p.lastName) && !otherBearer(text, p)) {
+        const mm = namePatterns(p.lastName).word.exec(text);
         if (mm) at = mm.index;
       }
       if (at >= 0) hits.push([at, p]);
