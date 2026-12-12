@@ -1,4 +1,9 @@
-import { seasonLabelOf } from '../../data/world/countries';
+import { useEffect, useMemo, useState } from 'react';
+import { CountryFlag } from '../../components/competition/CountryFlag';
+import { repTargetAt } from '../../data/leagueReputation';
+import { COUNTRY_BY_CC, seasonLabelOf } from '../../data/world/countries';
+import { playableCountries } from '../../game/worldCompose';
+import Select from '../../ui/Select';
 import { MAX_START_YEAR, MIN_START_YEAR } from '../../game/startYear';
 import { InfoTip } from '../../ui/InfoTip';
 import { IRONMAN_TEXT } from '../../game/ironman';
@@ -7,7 +12,8 @@ import { comingUp, countryName, epochOf, epochText, eraRules } from './eraFacts'
 
 // Schritt 1: Epoche (Wunsch Pascal 8.12.2026: Startjahr zuerst, alles Weitere richtet sich danach) — Startjahr groß mit Bild der Epoche (Platzhalter: gezeichnete Jahreszahl), Regeln der
 // Saison im Heimatland als Kacheln, „Was dich erwartet“ aus der Chronik. Das Heimatland wählt man danach;
-// bis dahin gelten die Regeln des vorgewählten Landes (Standard Deutschland).
+// bis dahin gelten die Regeln des vorgewählten Landes (Standard Deutschland). Im Kopf der Regel-Box lässt sich
+// ein anderes Land nur zum Ansehen wählen (Wunsch Pascal 12.12.2026, mit Flagge); das Heimatland ändert das nicht.
 // Feste Plätze (Pascal 30.11.): beim Durchschalten der Jahre verschiebt sich nichts – Regeln immer in
 // RULE_SLOTS Kacheln (leere Plätze gedimmt), „Was dich erwartet“ immer COMING_ROWS Zeilen, Texte mit
 // fester Zeilenzahl (zu lange Texte gekürzt, voller Text als Tooltip).
@@ -18,8 +24,15 @@ const COMING_ROWS = 4;
 export function StepEpoch({ d, chooseYear, set }: { d: NewGameDraft; chooseYear: (y: number) => void; set: (p: Partial<NewGameDraft>) => void }) {
   const y = d.startYear;
   const ep = epochOf(y);
-  const rules = eraRules(y, d.country);
-  const next = comingUp(y, COMING_ROWS, d.country);
+  const [view, setView] = useState(d.country);
+  useEffect(() => setView(d.country), [d.country]);
+  const countries = useMemo(() => playableCountries(y)
+    .map((cc) => ({ cc, name: countryName(cc), rep: repTargetAt(COUNTRY_BY_CC[cc].key, y) }))
+    .sort((a, b) => b.rep - a.rep || a.name.localeCompare(b.name, 'de')), [y, d.datasetId]);
+  const cc = countries.some((c) => c.cc === view) ? view : d.country;
+  const rules = eraRules(y, cc);
+  const next = comingUp(y, COMING_ROWS, cc);
+  const flagLabel = (k: string) => <span className="ng-cc-opt"><CountryFlag country={k} height={14} noLink /><span>{countryName(k)}</span></span>;
   return (
     <div className="ng-epoch" data-era={eraKey(y)}>
       <section className="ng-panel ng-epoch-hero">
@@ -47,7 +60,9 @@ export function StepEpoch({ d, chooseYear, set }: { d: NewGameDraft; chooseYear:
       <section className="ng-panel ng-epoch-side">
         <div className="ng-h-row">
           <h3 className="ng-h">Regeln {seasonLabelOf(y)} <InfoTip k="startjahr" /></h3>
-          <span className="ng-h-side">{countryName(d.country)}</span>
+          <Select className="ng-rules-cc" size="s" align="right" popWidth={260} listHeight={420} aria-label="Regeln für Land" data-role="rules-country"
+            value={cc} onChange={setView}
+            options={countries.map((c) => ({ value: c.cc, label: flagLabel(c.cc), text: c.name, mine: c.cc === d.country }))} />
         </div>
         <div className="ng-rules">
           {Array.from({ length: RULE_SLOTS }, (_, i) => {
