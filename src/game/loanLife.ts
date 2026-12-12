@@ -27,6 +27,7 @@ import { homeCountryOf, type Game } from './state';
 import { repairSquadLists } from './squads';
 import { noteLoan } from './transferLog';
 import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 const seasonYearOf = (g: Game) => parseInt(g.season.slice(0, 4), 10);
 /** Leihregeln der laufenden Saison im Heimatland. */
@@ -117,7 +118,7 @@ export function returnLoan(g: Game, p: Player, today: string, why: string): void
   recordTransfer(p, holder?.name ?? '', parent.name, 0, today, 'back');
   if (parent.id === g.managedClubId || holder?.id === g.managedClubId) {
     const mine = parent.id === g.managedClubId;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'transfer', from: 'Sportdirektor', relatedId: p.id,
       subject: mine ? `${p.fullName} kehrt zurück` : `${p.fullName} verlässt uns`,
       shortText: `${why} ${nOf(st.apps, 'Einsatz', 'Einsätze')} für ${holder?.shortName ?? 'den Leihverein'}.`,
@@ -165,7 +166,7 @@ function settleOne(g: Game, p: Player, today: string): void {
     const nominal = Math.round(d.penalty * economyScale(yearOf(today)));
     book(holder.finances, today, -nominal, 'transfer_expense', `Leihe ${p.fullName}: Strafzahlung Einsatzgarantie`, mineIn);
     book(parent.finances, today, nominal, 'transfer_income', `Leihe ${p.fullName}: Strafzahlung Einsatzgarantie`, mineOut);
-    if (mineIn || mineOut) pushMessage(g.messages, makeMessage({
+    if (mineIn || mineOut) pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'transfer', from: 'Sportdirektor', relatedId: p.id,
       subject: `Einsatzgarantie verfehlt: ${p.fullName}`,
       shortText: `${st.apps} statt ${d.minApps} Pflichtspiele – ${fmtPrice(d.penalty)} Strafzahlung.`,
@@ -175,7 +176,7 @@ function settleOne(g: Game, p: Player, today: string): void {
   if (d.obligation && obligationMet(g, p, holder)) {
     const fee = d.obligation.fee;
     buyLoaned(g, p, fee, today, 'Kaufpflicht');
-    if (mineIn || mineOut) pushMessage(g.messages, makeMessage({
+    if (mineIn || mineOut) pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'transfer', from: 'Sportdirektor', relatedId: p.id,
       subject: `Kaufpflicht greift: ${p.fullName} bleibt bei ${holder.name}`,
       shortText: `Bedingung erfüllt – ${fmtPrice(fee)} Ablöse.`,

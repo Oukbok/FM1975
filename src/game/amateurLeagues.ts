@@ -36,6 +36,7 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { localClubId } from './youthComps/localClubs';
 import { nachwuchsOberligaIds } from './ddrReserves';
 import { clubTierNow, isReserveId, ownReserveId, parentOfReserve, reserveTierOk } from './reserveIds';
+import { personOf } from './person';
 
 /** Schlüssel der DDR-Nachwuchsoberliga in den Tabellen. */
 export const NOL_KEY = 'ddr-nol';
@@ -256,7 +257,7 @@ export function closeAmateurLeagues(g: Game, ownTable?: { key: string; order: st
     lines.push(line);
   }
   if (lines.length) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: g.calendar.currentDate, category: 'general', from: 'Fußball-Chronik',
       subject: `Amateurligen ${g.season}: die Meister`, shortText: `${lines.length} Staffeln entschieden.`,
       bodyText: `Die höchsten Amateurligen ${g.season} sind entschieden:\n\n${lines.map((l) => `• ${l}`).join('\n')}\n\nDie Meister haben beim Aufstieg in die ${lowestSimTier(g) <= 2 ? '2. Liga' : 'nächsthöhere Liga'} den Vorrang.`,

@@ -38,6 +38,7 @@ import type { Game } from './state';
 import { markCampGuess } from './knowledge';
 import { isHumanClub } from './humanData';
 import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 export interface CampKid { id: string; born: number; pos: Position; name: string; first: string; last: string; face: string; st: [number, number]; since: string; /** Stufe des Camps beim Eintreffen */ lv: number }
 export interface OwnCamp {
@@ -251,7 +252,7 @@ export function youthCampsDaily(g: Game, today: string): void {
     if (camp.building && camp.building.done <= today) {
       camp.level = camp.building.level;
       delete camp.building;
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'training', from: 'Leiter Jugendakademie',
         subject: `Jugendcamp ${site.name}: ${levelDef(camp.level).name} fertig`,
         shortText: `Ab dem nächsten 1. Juli kommen ${levelDef(camp.level).talents} Talent(e) je Jahrgang.`,
@@ -272,7 +273,7 @@ export function youthCampsDaily(g: Game, today: string): void {
     if (camp.kids.length > KIDS_MAX) camp.kids.splice(0, camp.kids.length - KIDS_MAX);
     const ready = camp.kids.filter((k) => !fresh.includes(k) && kidReady(g, site, k));
     const line = (k: CampKid) => `• ${k.name} (${k.pos}, ${kidAge(k, today)} Jahre)`;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'training', from: `Jugendcamp ${site.name}`,
       subject: `Neuer Jahrgang im Jugendcamp ${site.name}`,
       shortText: `${fresh.length} neue(s) Talent(e)${ready.length ? `, ${ready.length} dürfen jetzt wechseln` : ''}.`,

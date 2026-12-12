@@ -17,6 +17,7 @@ import { book, expectedAttendance, merchPotential } from '../engine/finances';
 import { clubTier, formatMoney, yearOf } from '../engine/economy';
 import { merchGlobalAnnual } from '../engine/sponsorship';
 import { makeMessage, pushMessage } from '../engine/messages';
+import { personOf } from './person';
 
 /** Heimspiele je Woche im Saisonmittel (Liga + Pokal, inkl. Sommer- und Winterpause). */
 export const HOME_PER_WEEK = 0.42;
@@ -173,7 +174,7 @@ function closeWeek(g: Game, club: Club, shop: MerchShop, today: string): void {
 }
 
 function msg(g: Game, date: string, subject: string, body: string) {
-  pushMessage(g.messages, makeMessage({ date, category: 'board', from: 'Fanshop', subject, shortText: body.slice(0, 120), bodyText: body }));
+  pushMessage(personOf(g).messages, makeMessage({ date, category: 'board', from: 'Fanshop', subject, shortText: body.slice(0, 120), bodyText: body }));
 }
 
 function noticeSellouts(g: Game, shop: MerchShop, today: string): void {

@@ -30,6 +30,7 @@ import { ensureWorldLive } from './worldLeagues';
 import { WP_FIELD as WP } from './worldPool';
 import { moraleJolt } from './moraleJolt';
 import type { Game } from './state';
+import { personOf } from './person';
 
 export interface GBEntry {
   p: string; n: string; nat: string; c: string; cn: string; pos: string; a: number; ov: number;
@@ -226,7 +227,7 @@ export function awardGoldenBall(g: Game, year: number, date: string, popup = tru
   const club = g.clubs[g.managedClubId];
   if (club && mine.some((x) => x.i === 0)) club.reputation = Math.min(100, club.reputation + 1); // Ansehen des Vereins
   const w = res.top[0];
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date, category: 'media', from: 'Sportredaktion',
     subject: `${res.title} ${year}: ${w.n}`,
     shortText: `Der Kristallstern geht an ${w.n} (${w.cn}).`,

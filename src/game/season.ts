@@ -90,6 +90,7 @@ export { advanceDivisionsTo, leagueClubs, simulateMatchday } from './seasonMatch
 export { applyTimelineEffect, fireTimelineForSeason } from './seasonTimeline';
 import { currentPlayerId, freezeRetired } from './formerPlayers';
 import { fireTimelineForSeason } from './seasonTimeline';
+import { personOf } from './person';
 
 /**
  * Startet die nächste Saison: Spielplan, Kalender, Tabelle und Landespokal werden
@@ -465,7 +466,7 @@ export function startNextSeason(g: Game): void {
   investorWorld(g, nextStartYear);
   ensureOverseas(g, nextStartYear, true);
   for (const note of worldRes.notes) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: calendar.currentDate, category: 'milestone', from: 'Fußball-Chronik',
       subject: 'Europas Fußball-Landkarte ändert sich', shortText: note, bodyText: note, actionRequired: false,
     }));
@@ -479,7 +480,7 @@ export function startNextSeason(g: Game): void {
     const ec = g.euroCups[comp];
     if (!ec) continue;
     const dmsg = euroDrawMessage(comp, ec, g.clubs, euroClubs, g.managedClubId, 0, calendar.currentDate);
-    if (dmsg) pushMessage(g.messages, dmsg);
+    if (dmsg) pushMessage(personOf(g).messages, dmsg);
   }
   // Rahmenterminkalender: Fr/So/Mo-Spiele an Pokal-/Europapokalwochen anpassen (game/fixtureWatch.ts).
   harmonizeSeason(g);
@@ -510,7 +511,7 @@ export function startNextSeason(g: Game): void {
   if (careerSw) {
     // Vereinswechsel: Willkommen kommt aus game/careerSwitch.ts, kein Auf-/Abstiegstext.
   } else if (newPlayerTier < oldPlayerTier) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: calendar.currentDate, category: 'board', from: 'Vereinsvorstand',
       subject: `Aufstieg! Willkommen in der ${playerDivName}`,
       shortText: 'Der Verein ist aufgestiegen – ein historischer Erfolg!',
@@ -519,7 +520,7 @@ export function startNextSeason(g: Game): void {
         + `Der Vorstand ist stolz auf die Mannschaft und das Trainerteam.`,
     }));
   } else if (newPlayerTier > oldPlayerTier) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: calendar.currentDate, category: 'board', from: 'Vereinsvorstand',
       subject: `Abstieg in die ${playerDivName}`,
       shortText: 'Der Verein ist abgestiegen – jetzt gilt der direkte Wiederaufstieg.',
@@ -533,7 +534,7 @@ export function startNextSeason(g: Game): void {
     ? `Aufstiegsregel: ${res.reform.qualificationRule}`
     : `Aufstiegsregel: Die Staffelmeister der unteren Ebene steigen auf, die Schlechtesten der oberen `
       + `Ebene ab; alle Staffelgrößen bleiben konstant.`;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: calendar.currentDate, category: 'media', from: 'Sportredaktion',
     subject: `Auf- und Abstieg ${oldSeason} → ${newSeason}`,
     shortText: `Aufsteiger in die ${l1} und Absteiger stehen fest.`,
@@ -543,7 +544,7 @@ export function startNextSeason(g: Game): void {
   }));
 
   const firstDraw = nextDrawDate(g.cup);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: calendar.currentDate, category: 'board', from: 'Vereinsvorstand',
     subject: `Die neue Saison ${newSeason} beginnt`,
     shortText: `Spielplan und Landespokal für ${newSeason} stehen fest.`,

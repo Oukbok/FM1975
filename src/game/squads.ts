@@ -16,6 +16,7 @@ import { FIXED_SHIRTS_FROM, numberClub, shirtSeasonOf } from '../engine/shirtNum
 import { freezeRetired } from './formerPlayers';
 import { aiForeignFull } from './aiForeign';
 import { clubSquadSize } from './squadSizeGame';
+import { personOf } from './person';
 
 const TEMPLATE: Position[] = ['TW', 'TW', 'LIB', 'IV', 'IV', 'RV', 'LV', 'DM', 'ZM', 'ZM', 'OM', 'RA', 'LA', 'MS', 'MS', 'HS', 'ZM', 'LV', 'IV', 'RM'];
 export const MIN_SQUAD = 20;
@@ -32,7 +33,7 @@ export function retireAnnouncedPlayer(game: Game, club: Club, p: Player, date: s
   archiveRetired(game, p, date);
   staffFromRetired(game, p, date);
   delete game.players[p.id];
-  pushMessage(game.messages, makeMessage({
+  pushMessage(personOf(game).messages, makeMessage({
     date, category: 'contract', from: 'Sportdirektor',
     subject: `${p.fullName} beendet seine Karriere`,
     shortText: `Wie angekündigt hört ${p.fullName} mit ${p.age} Jahren auf.`,
@@ -229,7 +230,7 @@ export function manageSquads(game: Game, date: string, autoManageMine = false): 
   }
 
   if (retiredMine.length) {
-    pushMessage(game.messages, makeMessage({
+    pushMessage(personOf(game).messages, makeMessage({
       date, category: 'training', from: 'Sportdirektor',
       subject: `${retiredMine.length} Spieler beenden ihre Karriere`,
       shortText: retiredMine.map((p) => p.fullName).join(', '),

@@ -20,12 +20,13 @@ import { planFor } from './budgetPlan';
 import { externalShare, maxExternalFor, ownershipOf } from './corporateGame';
 import { isHumanClub } from './humanData';
 import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const mine = (g: Game) => g.clubs[g.managedClubId];
 const year = (g: Game) => yearOf(g.calendar.currentDate);
 const msg = (g: Game, from: string, subject: string, shortText: string, bodyText: string) =>
-  pushMessage(g.messages, makeMessage({ date: g.calendar.currentDate, category: 'board', from, subject, shortText, bodyText }));
+  pushMessage(personOf(g).messages, makeMessage({ date: g.calendar.currentDate, category: 'board', from, subject, shortText, bodyText }));
 const shiftFans = (g: Game, d: number) => { if (clubMgmt(g).environment) clubMgmt(g).environment.fanMood = clamp(clubMgmt(g).environment.fanMood + d, 0, 100); };
 const shiftRep = (c: Club, d: number) => { c.reputation = Math.round(clamp(c.reputation + d, 1, 99) * 100) / 100; };
 
@@ -230,7 +231,7 @@ export function listedSeason(g: Game, date: string, lastResult: number): void {
     club.corporate!.dividendsPaid = (club.corporate!.dividendsPaid ?? 0) + div;
   } else club.boardConfidence = clamp((club.boardConfidence ?? 60) - 2, 0, 100);
   const k = shareIndex(g) ?? 1;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date, category: 'board', from: 'Finanzabteilung', subject: div > 0 ? `Dividende: ${formatMoney(div, y)}` : 'Keine Dividende für die Aktionäre',
     shortText: `Aktie bei ${Math.round(k * 100)} % des Ausgabepreises.`,
     bodyText: `${div > 0 ? `Die Hauptversammlung beschließt eine Dividende von ${formatMoney(div, y)}.` : 'Ohne Gewinn gibt es keine Dividende – die Aktionäre murren (Vorstandsvertrauen −2).'} `

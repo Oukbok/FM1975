@@ -10,6 +10,7 @@ import { book } from '../engine/finances';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { EventContext, resolveEvent, rollMonthlyEvents } from '../engine/randomEvents';
 import { agentFor, noteAgentOf } from './agents';
+import { personOf } from './person';
 
 function ctxFor(g: Game, date: string): EventContext | null {
   const club = g.clubs[g.managedClubId];
@@ -42,7 +43,7 @@ export function monthlyEvents(g: Game, today: string): void {
     ev.apply?.();
     const money = (ev as { money?: { amount: number; text: string } }).money;
     if (money) book(ctx.club.finances, today, money.amount, money.amount >= 0 ? 'other' : 'other', money.text, true);
-    pushMessage(g.messages, msg);
+    pushMessage(personOf(g).messages, msg);
   }
 }
 
@@ -75,7 +76,7 @@ export function chooseEventOption(g: Game, msg: InboxMessage, choiceId: string, 
 
 /** Nach Ablauf der Frist wird die vorsichtige Standardwahl getroffen. */
 export function autoResolveEvents(g: Game, today: string): void {
-  for (const m of g.messages) {
+  for (const m of personOf(g).messages) {
     const ref = m.eventRef;
     if (!ref || ref.resolved) continue;
     // Gehaltsforderung des Beraters: ein seit der Nachricht unterschriebener Vertrag erledigt sie

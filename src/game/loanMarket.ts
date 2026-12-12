@@ -29,6 +29,7 @@ import { loanLimitBlocker, loanRulesNow, makeLoan, seasonEndOf } from './loanLif
 import { repairSquadLists } from './squads';
 import type { Game } from './state';
 import { clubSquadSize } from './squadSizeGame';
+import { personOf } from './person';
 
 export const LOAN_ASK_TYPE = 'ai_loan_request';
 const ASK_DAYS = new Set(['07-25', '01-17']);
@@ -82,7 +83,7 @@ export function aiBidFor(g: Game, p: Player, to: Club, today: string, rnd: () =>
   });
 }
 
-const openFor = (g: Game, pid: string) => g.messages.some((m) => m.eventRef?.type === LOAN_ASK_TYPE && !m.eventRef.resolved && !m.resultText && m.eventRef.playerId === pid);
+const openFor = (g: Game, pid: string) => personOf(g).messages.some((m) => m.eventRef?.type === LOAN_ASK_TYPE && !m.eventRef.resolved && !m.resultText && m.eventRef.playerId === pid);
 
 /** Nachricht mit Leihangebot schreiben. */
 function postOffer(g: Game, p: Player, to: Club, t: LoanTerms, today: string, listed: boolean): void {
@@ -103,7 +104,7 @@ function postOffer(g: Game, p: Player, to: Club, t: LoanTerms, today: string, li
     { id: 'nein', label: 'Ablehnen' },
   ];
   msg.eventRef = { type: LOAN_ASK_TYPE, playerId: p.id, deadline: CalendarEngine.addDays(today, 5), defaultChoice: 'nein', data: { to: to.id, option: t.optionFee ?? 0, terms: JSON.stringify(t) } };
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
 }
 
 /** Täglich: Angebote für deine Leihliste und Anfragen nach jungen Ergänzungsspielern. */
@@ -115,7 +116,7 @@ export function loanMarketDaily(g: Game, today: string, rng: () => number = Math
   // Nur im Fenster und nicht in den letzten Tagen (die Frist muss im Fenster enden).
   if (!inTransferWindow(today) || md >= '08-26' || (md >= '01-26' && md <= '01-31')) return;
   const r = loanRulesNow(g);
-  const open = g.messages.filter((m) => m.eventRef?.type === LOAN_ASK_TYPE && !m.eventRef.resolved && !m.resultText).length;
+  const open = personOf(g).messages.filter((m) => m.eventRef?.type === LOAN_ASK_TYPE && !m.eventRef.resolved && !m.resultText).length;
   if (open >= 3) return;
   const dow = new Date(`${today}T00:00:00Z`).getUTCDay();
   if (dow === 1 || dow === 4) {

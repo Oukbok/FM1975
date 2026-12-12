@@ -32,6 +32,7 @@ import { ORIGINS } from '../data/origins';
 import { nameAndFace } from '../data/ethnicity';
 import { ageOn, legendStrengthAt } from './legendFactory';
 import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 const MONTHS = ['10', '11', '03', '04', '09'];
 
@@ -171,7 +172,7 @@ function flee(g: Game, f: Cand, year: number, today: string, r: () => number): v
     }
   }
   const landName = f.land === 'DDR' ? 'der DDR' : countryName(f.land);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'general', from: 'Sportpresse', relatedId,
     subject: `Flucht in den Westen: ${name} setzt sich ab`,
     shortText: `Der Spieler von ${club} kehrt von einer Auslandsreise nicht zurück und schließt sich ${toName} an.`,

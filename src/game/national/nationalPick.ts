@@ -19,6 +19,7 @@ import { activeJob, nextCycleDef, tKey, fmtDay, type NationalJob } from './natio
 import { makeMessage, pushMessage } from '../../engine/messages';
 import { CHOICE_HANDLERS, chooseEventOption } from '../eventsGame';
 import { moraleJolt } from '../moraleJolt';
+import { personOf } from '../person';
 
 export interface NjPick {
   /** `w:<erster Spieltag>` (Fenster) bzw. `t:EM 1976` (Turnier). */
@@ -93,7 +94,7 @@ const sizeFor = (key: string, year: number) => (key.startsWith('w:') ? Math.min(
 
 export function createPick(g: Game, job: NationalJob, o: { key: string; label: string; date: string; size: number; year: number }, today: string): void {
   if (job.pick?.key === o.key) return;
-  for (const m of g.messages) if (m.eventRef?.type === 'nt_nominate' && !m.eventRef.resolved) { m.eventRef.resolved = 'auto'; m.actionRequired = false; m.resultText = 'Erledigt.'; }
+  for (const m of personOf(g).messages) if (m.eventRef?.type === 'nt_nominate' && !m.eventRef.resolved) { m.eventRef.resolved = 'auto'; m.actionRequired = false; m.resultText = 'Erledigt.'; }
   const size = o.size || sizeFor(o.key, o.year);
   const ids = pickSquad(g, job.nat, today, size, available(g)).map((c) => c.id);
   job.pick = { key: o.key, label: o.label, date: o.date, size, ids, xi: null, formation: null, touched: false, confirmed: false };
@@ -108,7 +109,7 @@ export function createPick(g: Game, job: NationalJob, o: { key: string; label: s
     { id: 'auto', label: 'Co-Trainer nominieren lassen', hint: 'Er beruft am Stichtag die Besten – wie ohne Nationaltrainer.' },
   ];
   msg.eventRef = { type: 'nt_nominate', deadline: o.date, defaultChoice: 'confirm', data: { key: o.key } };
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
 }
 
 CHOICE_HANDLERS.nt_nominate = (g, ref, choice) => {
@@ -124,7 +125,7 @@ CHOICE_HANDLERS.nt_nominate = (g, ref, choice) => {
 export function confirmPick(g: Game): void {
   const job = activeJob(g);
   if (!job?.pick) return;
-  const m = g.messages.find((x) => x.eventRef?.type === 'nt_nominate' && !x.eventRef.resolved && x.eventRef.data?.key === job.pick!.key);
+  const m = personOf(g).messages.find((x) => x.eventRef?.type === 'nt_nominate' && !x.eventRef.resolved && x.eventRef.data?.key === job.pick!.key);
   if (m) chooseEventOption(g, m, 'confirm'); else job.pick.confirmed = true;
 }
 
@@ -219,7 +220,7 @@ function echo(g: Game, job: NationalJob, squad: Cand[], auto: Cand[], label: str
   const snub = left.map((c) => ({ c, gap: c.ov - worst(groupOf(c.pos)) })).filter((x) => x.gap >= 4).sort((a, b) => b.gap - a.gap)[0];
   if (!snub) return;
   job.trust = Math.max(0, job.trust - 2);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: g.calendar.currentDate, category: 'media', from: 'Pressestelle', subject: `Kritik am Aufgebot: Warum fehlt ${snub.c.name}?`,
     shortText: `${natName(job.nat)}: Die Zeitungen wundern sich über deine Nominierung.`,
     bodyText: `Für ${label} hast du ${snub.c.name} (Stärke ${snub.c.ov}) nicht berufen – dabei stehen schwächere Spieler auf seiner Position im Aufgebot. Die Presse fragt nach, der Verband hört mit (Vertrauen −2).`,

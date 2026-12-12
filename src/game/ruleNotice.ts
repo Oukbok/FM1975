@@ -21,7 +21,7 @@ export function announceUpcomingRules(g: Game, today: string): void {
   for (const r of LEAGUE_REFORMS) if (r.effectiveSeason === next && !applied.has(r.reformId)) items.push(`Ligareform: ${r.title} – ${r.qualificationRule}`);
   for (const s of SPECIAL_RULE_CHANGES) if (s.startYear === y + 1) items.push(`${s.title}: ${s.text}`);
   if (!items.length) return;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'milestone', from: 'Verband',
     subject: `Vorschau: Das ändert sich zur Saison ${next}`,
     shortText: items[0] + (items.length > 1 ? ` (+${items.length - 1} weitere)` : ''),

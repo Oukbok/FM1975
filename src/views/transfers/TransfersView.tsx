@@ -191,7 +191,7 @@ function NegotiationsLedger({ g, onChange }: { g: Game; onChange: () => void }) 
   const talk = useTalk(g, onChange);
   const talks = [...(personOf(g).transferTalks ?? [])].sort((a, b) => b.lastAction.localeCompare(a.lastAction));
   const PHASE: Record<string, string> = { club: 'Gespräch mit dem Verein', player: 'Gespräch mit dem Spieler', agreed: 'Einigung – Wechsel im nächsten Fenster', done: 'abgeschlossen', failed: 'gescheitert' };
-  const news = g.messages.filter((m) => m.category === 'transfer' || m.category === 'contract');
+  const news = personOf(g).messages.filter((m) => m.category === 'transfer' || m.category === 'contract');
   const moves = Object.values(g.players).flatMap((p) => (p.history?.transfers ?? [])
     .filter((t) => t.toClub === club.name || t.fromClub === club.name).map((t) => ({ p, t })))
     .sort((a, b) => b.t.date.localeCompare(a.t.date));

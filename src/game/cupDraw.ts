@@ -25,6 +25,7 @@ import { euroCompName, euroCompLabel } from '../data/euroFormats';
 import { ctClub, isContinentalId } from '../data/world/continents';
 import { continentalStrength } from './continents';
 import { cupName } from '../data/competitions/overrides';
+import { personOf } from './person';
 
 export const DRAW_COMPS: DrawComp[] = ['cup', 'ec', 'cwc', 'uefa'];
 
@@ -141,7 +142,7 @@ export function drawMessage(g: Game, comp: DrawComp, cup: CupState, rec: DrawRec
   const opp = my ? name(heim ? my.awayClubId : my.homeClubId) : '';
   const list = round.ties.map((t) => `• ${name(t.homeClubId)} – ${name(t.awayClubId)}`).join('\n');
   // Ohne eigenen Verein (schon ausgeschieden): nur noch in der Zeitung (game/newsWire.ts, Paket 8)
-  const post = (m: InboxMessage) => (my ? pushMessage(g.messages, m) : pushWire(g, m));
+  const post = (m: InboxMessage) => (my ? pushMessage(personOf(g).messages, m) : pushWire(g, m));
   post(makeMessage({
     date: rec.date, category: 'cup', from: comp === 'cup' ? 'Landespokal-Kommission' : 'Europapokal-Kommission',
     subject: `Auslosung ${round.name} — ${compName} ${cup.season}`,

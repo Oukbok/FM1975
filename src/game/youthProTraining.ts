@@ -26,6 +26,7 @@ import { addDaysISO } from '../engine/trainingPlan';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { calledUpYouth, youthCallMinAge } from './youthCall';
 import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 export interface ProTrainingEntry {
   /** Beginn (ISO). */
@@ -139,7 +140,7 @@ export function proTrainingDaily(g: Game, today: string): void {
     if (!mine) { delete map[id]; continue; }
     if (e.until && today >= e.until) {
       delete map[id];
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'training', from: 'Leiter Jugendakademie', relatedId: id,
         subject: `${p!.fullName} wieder im Jugendtraining`,
         shortText: 'Die vereinbarte Zeit im Profitraining ist um.',

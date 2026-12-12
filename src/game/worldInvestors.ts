@@ -31,6 +31,7 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { repTargetAt } from '../data/leagueReputation';
 import { hashStr, mulberry32 } from '../engine/leagues';
 import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 /** Platzierter Investor: Vereine (Spiel-IDs), erste/letzte Saison, Ligaprogramm im Heimatland aktiv. */
 export interface InvestorPlace { c: string[]; y: number; e?: number; h?: 1 }
@@ -166,7 +167,7 @@ function news(g: Game, label: string, where: string, mult: number, ids: string[]
   // Nur spürbare Geldschübe oder Übernahmen im eigenen Land melden (sonst zu viele Nachrichten).
   const home = homeCountryKey(g);
   if (mult < 1.3 && !ids.some((id) => keyOfClub(g, id) === home)) return;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: g.calendar.currentDate, category: 'milestone', from: 'Fußball-Chronik', subject: 'Neues Geld im Weltfußball',
     shortText: `${label}.${where}`,
     bodyText: `${label}.${where} ${mult >= 1.3 ? 'Mit dem neuen Geld kann der Verein deutlich höhere Gehälter und Ablösen zahlen – Stars wechseln eher dorthin.' : mult < 1 ? 'Die Übernahme ist fremdfinanziert – frisches Geld für Spieler gibt es kaum.' : 'Viel frisches Geld bringt der neue Eigentümer nicht mit, aber die Kasse wird etwas voller.'}`,

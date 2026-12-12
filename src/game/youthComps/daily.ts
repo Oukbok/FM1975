@@ -22,6 +22,7 @@ import { youthAgeClass } from '../../types';
 import { cityOf, hash32, lineupOf, pruneStats, recordSide, rng32, shootout, simGoals, tierOfClub } from './sim';
 import { leagueDone, leagueTable } from './table';
 import type { YcComp, YcRound, YcTie, YouthCompsState } from './types';
+import { personOf } from '../person';
 
 type GameYc = Game & { youthComps?: YouthCompsState };
 export const youthCompsOf = (g: Game): YouthCompsState | undefined => (g as GameYc).youthComps;
@@ -257,7 +258,7 @@ function drawRound(g: Game, comp: YcComp, ri: number, r: () => number, quiet: bo
   // Eigene Mannschaft erreicht die Endrunde der Meisterschaft.
   const mid = g.managedClubId;
   if (!quiet && ri === 0 && ['lv16', 'rl8', 'bl4', 'nwl'].includes(comp.fmt) && rd.ties.some((t) => t.h === mid || t.a === mid)) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: rd.dates[0], category: 'training', from: 'Leiter Jugendakademie',
       subject: `${comp.cls}-Jugend in der Endrunde`,
       shortText: `${comp.label}: Deine ${comp.cls}-Jugend spielt um die Deutsche Meisterschaft.`,
@@ -312,7 +313,7 @@ function finish(g: Game, st: YouthCompsState, comp: YcComp, winner: string | nul
   const mine = winner === mid || runnerUp === mid;
   if (!mine && !['u19', 'u17', 'ddr', 'uyl'].includes(comp.key)) return;
   if (comp.key === 'uyl' && !mine && !g.clubs[winner] && !g.simClubs[winner]) return;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: d, category: mine ? 'training' : 'general', from: mine ? 'Leiter Jugendakademie' : 'Jugend-Nachrichten',
     subject: winner === mid ? `${TITLE_OF[comp.key]} ${st.season}!` : `${comp.label}: ${name(winner)} gewinnt`,
     shortText: winner === mid ? `Deine ${comp.cls}-Jugend holt den Titel.` : runnerUp === mid ? `Deine ${comp.cls}-Jugend verliert das Endspiel.` : `${name(winner)} ist ${TITLE_OF[comp.key]} ${st.season}.`,
@@ -362,7 +363,7 @@ function finishLower(g: Game, st: YouthCompsState, comp: YcComp, winner: string,
     subject = `${cls} steigt ab`; text = `Deine ${cls} wird ${pos}. in der ${l.name} und muss absteigen.`;
   }
   if (quiet || !subject) return;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: d, category: 'training', from: 'Leiter Jugendakademie', subject, shortText: text,
     bodyText: `${text} Tabelle und Bestenlisten findest du unter Jugend › Jugendwettbewerbe.`,
   }));
@@ -381,7 +382,7 @@ function finishRegional(g: Game, st: YouthCompsState, comp: YcComp, winner: stri
   const text = winner === mid ? `Deine ${comp.cls}-Jugend gewinnt die ${comp.rg!.name}!`
     : inFinal ? `Deine ${comp.cls}-Jugend verliert das Endspiel der ${comp.rg!.name} gegen ${nm(winner)}.`
     : `Deine ${comp.cls}-Jugend scheidet in der ${comp.rg!.name} aus. Meister wird ${nm(winner)}.`;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: d, category: 'training', from: 'Leiter Jugendakademie', subject: winner === mid ? `${comp.rg!.title} ${st.season}` : comp.rg!.name,
     shortText: text, bodyText: `${text} Die Endrunde findest du unter Jugend › Jugendwettbewerbe.`,
   }));

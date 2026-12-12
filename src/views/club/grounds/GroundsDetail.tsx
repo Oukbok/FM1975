@@ -23,6 +23,7 @@ import { vColor } from '../../../ui/format';
 import Icon from '../../../components/Icon';
 import { InfoTip } from '../../../ui/InfoTip';
 import { LevelBoxes } from '../../../ui/StepBoxes';
+import { personOf } from '../../../game/person';
 
 const pct = (v: number) => `${v > 0 ? '+' : ''}${(v * 100).toFixed(1).replace('.', ',').replace(',0', '')} %`;
 const num = (v: number) => Math.round(v).toLocaleString('de-DE');
@@ -153,7 +154,7 @@ export function FacilityDetail({ g, club, gr, year, onChange, onClose, onPlot, k
     const res = upgradeFacility(club, k, g.calendar.currentDate, true);
     if (res.ok) {
       noteBudgetSpend(g, 'infra', res.cost);
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: g.calendar.currentDate, category: 'board', from: 'Vereinsvorstand',
         subject: `Ausbau abgeschlossen: ${def.name} (Stufe ${res.newLevel})`,
         shortText: `${def.name} wurde auf Stufe ${res.newLevel} ausgebaut.`,

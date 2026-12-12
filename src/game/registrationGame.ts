@@ -31,6 +31,7 @@ import { book } from '../engine/finances';
 import { formatMoney, yearOf } from '../engine/economy';
 import { lastRevenue } from '../engine/clubEconomy';
 import { makeMessage, pushMessage } from '../engine/messages';
+import { personOf } from './person';
 
 export interface RegistrationState {
   season: string;
@@ -297,7 +298,7 @@ export function registrationDaily(g: Game, today: string): void {
   const year = yearOf(today);
   const fine = Math.max(10000, Math.round((lastRevenue(club, year) * 0.004 * st.issues.length) / 10000) * 10000);
   book(club.finances, today, -fine, 'other', 'Geldstrafe: Kaderauflagen verletzt', true);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'board', from: 'Ligaverband', subject: 'Kaderauflagen verletzt – Geldstrafe',
     shortText: `${formatMoney(fine, year)} Strafe.`,
     bodyText: `Bei der Prüfung nach Ende des Transferfensters erfüllt dein Kader die Auflagen nicht:\n${st.issues.map((x) => `• ${x}`).join('\n')}\n\nDie Liga verhängt eine Geldstrafe von ${formatMoney(fine, year)}. Die nächste Prüfung folgt nach dem nächsten Transferfenster. Überblick: Kader › Kader, Box „Registrierung“.`,
