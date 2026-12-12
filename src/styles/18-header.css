@@ -62,7 +62,7 @@
    background/border explizit zuruecksetzen, um die globale Regel
    `button.active` (accent-soft-Glow, Zeile ~335) zu neutralisieren –
    das war die wiederkehrende Glow-Ursache im Header. */
-.hd-nav-item.active { color: var(--accent); background: transparent; border-color: transparent; }
+.hd-nav-item.active { color: var(--accent-fg); background: transparent; border-color: transparent; }
 .hd-nav-item.active::after {
   content: '';
   position: absolute;
@@ -86,7 +86,7 @@
 .hd-balance-ico { display: inline-flex; align-items: center; color: var(--text-2); flex: 0 0 auto; }
 .hd-balance-ico svg { width: 24px; height: 24px; }
 .hd-balance-lbl { font-size: var(--fs-l); color: var(--text-2); }
-.hd-balance-val { font-size: var(--fs-xl); font-weight: 800; color: var(--accent); }
+.hd-balance-val { font-size: var(--fs-xl); font-weight: 800; color: var(--accent-fg); }
 /* Feste Breite (Wunsch Pascal): reicht für „-999.999.999 Lire“, darüber zeigt fmtBalance „… Mrd.“ –
    der Kasten springt nie, wenn sich der Betrag ändert. */
 .hd-balance-val { display: inline-block; width: 9.6em; text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }

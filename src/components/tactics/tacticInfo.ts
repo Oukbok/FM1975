@@ -94,7 +94,7 @@ const NEEDS: Partial<Record<InstrKey, { from: number; upTo?: number; needs: Need
 const COSTS: Partial<Record<InstrKey, Record<number, string>>> = {
   pressing: { 3: 'Hinter der Mannschaft entsteht Raum', 4: 'Kostet sehr viel Kraft, hinten wird es luftig' },
   line: { 4: 'Ein Stellungsfehler und der Gegner ist frei durch' },
-  style: { 2: 'Offen für Konter des Gegners', 3: 'Wenig Ballbesitz, gegen tiefe Gegner fehlen die Räume' },
+  style: { 0: 'Wenig Ballbesitz, gegen tiefe Gegner fehlen die Räume', 3: 'Offen für Konter des Gegners', 4: 'Hinten offen und kraftraubend: ein Konter, und der Gegner ist frei durch' },
   dstyle: { 2: 'Nach vorn verteidigen öffnet Räume für Konter' },
   marking: { 1: 'Greift erst, wenn die Mannschaft eingespielt ist' },
   hard: { 4: 'Karten, Elfmeter und Platzverweise drohen' },
@@ -144,7 +144,7 @@ export function ideaAdvice(patch: InstrPatch, base: Tactics, year: number, pr: S
 /** Wirkung je Wahl: Beschriftung, Ausprägung −2 … +2 je Stufe, `bad` = mehr davon schadet dir. */
 export interface Effect { label: string; v: number[]; bad?: boolean }
 export const EFFECTS: Record<InstrKey, Effect[]> = {
-  style: [{ label: 'Eigene Angriffe', v: [-1, 0, 2, 0] }, { label: 'Eigene Konter', v: [0, 0, 0, 2] }, { label: 'Konter des Gegners', v: [-2, 0, 2, -1], bad: true }],
+  style: [{ label: 'Eigene Angriffe', v: [0, -1, 0, 1, 2] }, { label: 'Eigene Konter', v: [2, 0, 0, 0, -1] }, { label: 'Konter des Gegners', v: [-1, -2, 0, 1, 2], bad: true }],
   effort: [{ label: 'Gewonnene Zweikämpfe', v: [-2, -1, 0, 1, 2] }, { label: 'Kraftverbrauch', v: [-2, -1, 0, 1, 2], bad: true }, { label: 'Karten und Verletzungen', v: [-1, -1, 0, 1, 2], bad: true }],
   buildup: [{ label: 'Ballsicherheit', v: [2, 0, -1] }, { label: 'Schnell vor dem Tor', v: [-1, 0, 2] }, { label: 'Ballverluste im Aufbau', v: [-1, 0, 2], bad: true }],
   tempo: [{ label: 'Angriffe', v: [-2, -1, 0, 1, 2] }, { label: 'Fehlpässe', v: [-2, -1, 0, 1, 2], bad: true }, { label: 'Kraftverbrauch', v: [-1, 0, 0, 1, 2], bad: true }],
@@ -174,7 +174,7 @@ const THIRD: Record<'att' | 'mid' | 'def', [InstrKey, (string | null)[]][]> = {
     ['pressing', [null, null, null, 'Hohes Pressing: der Gegner wird früh gestört', 'Angriffspressing: die Abwehr des Gegners wird früh gestört']],
     ['width', ['Angriffe durch das Zentrum', 'Vorwiegend durch die Mitte', null, 'Öfter über die Flügel', 'Konsequent über die Flügel']],
     ['cross', ['Flanken flach in den Rückraum', 'Flanken gemischt', 'Flanken hoch auf den Kopf']],
-    ['style', ['Vorn mit wenigen Leuten', null, 'Viele Spieler gehen mit nach vorn', 'Vorn auf den schnellen Ball warten']],
+    ['style', ['Vorn auf den schnellen Ball warten', 'Vorn mit wenigen Leuten', null, 'Viele Spieler gehen mit nach vorn', 'Fast alle gehen mit nach vorn']],
   ],
   mid: [
     ['tempo', ['Sehr ruhiges Tempo, Ball laufen lassen', 'Ruhiges Tempo', 'Normales Tempo', 'Schnelles Tempo, kurze Wege', 'Mit jedem Ball nach vorn']],

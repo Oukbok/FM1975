@@ -19,7 +19,7 @@
 .wr-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: flex; align-items: center; gap: 7px; min-width: 0; }
 .wr-pts { text-align: right; font-weight: 600; color: var(--text); }
 .wr-row.me, .wr-trow.me { background: var(--rl-me-bg); }
-.wr-row.me .wr-name, .wr-trow.me .wr-name { color: var(--club-accent, var(--accent)); font-weight: 600; }
+.wr-row.me .wr-name, .wr-trow.me .wr-name { color: var(--accent-fg); font-weight: 600; }
 .wr-moves .wr-row { grid-template-columns: 26px 24px minmax(0, 1fr) 40px; }
 
 /* Veränderung in Plätzen / Punkten */

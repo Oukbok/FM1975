@@ -30,7 +30,7 @@ import { agentFor, agentTerms, relOf } from './agents';
 import { hash01 } from '../engine/transferMarket';
 import { clubSquadSize } from './squadSizeGame';
 import { isHumanClub } from './humanData';
-import { personOf } from './person';
+import { humanRepFor, personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -129,7 +129,8 @@ export function wishCtxFor(g: Game, p: Player, buyer: Club, o: WishOpts = {}): W
     abroad: !!o.abroad,
     yearsAtClub: yearsAtClub(p, today),
     freeAgent: !!o.freeAgent,
-    coachRep: buyer.coach?.reputation,
+    // Dein Ruf als Manager zählt bei deinem Verein als Trainer-Ruf (Wunsch Pascal 12.12.2026: Ruf wirkt in Verhandlungen).
+    coachRep: humanRepFor(g, buyer.id) ?? buyer.coach?.reputation,
   };
 }
 

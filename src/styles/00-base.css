@@ -707,7 +707,7 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; letter-spacing: -0.2px; }
   transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
 }
 .cal-sheet.clickable { cursor: pointer; }
-.cal-sheet.clickable:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(var(--shade-rgb), 0.45); }
+.cal-sheet.clickable:hover { box-shadow: 0 4px 12px rgba(var(--shade-rgb), 0.45); }
 
 /* Kopfstreifen (Monat / HEUTE) */
 .cal-sheet-head {
@@ -849,7 +849,6 @@ button.active {
 }
 .card.hoverable:hover {
   border-color: rgba(var(--accent-rgb), 0.4);
-  transform: translateY(-2px);
   box-shadow: var(--shadow-lg);
 }
 
@@ -864,7 +863,7 @@ button.active {
   color: var(--text-2);
   margin-bottom: 12px;
 }
-.card-title .ico { color: var(--accent); font-size: var(--fs-m); }
+.card-title .ico { color: var(--accent-fg); font-size: var(--fs-m); }
 
 .grid { display: grid; gap: 14px; }
 .dash-grid {
@@ -874,7 +873,7 @@ button.active {
 }
 
 .section-title { font-size: 20px; font-weight: 800; margin-bottom: 14px; letter-spacing: -0.4px; }
-.section-title .accent { color: var(--accent); }
+.section-title .accent { color: var(--accent-fg); }
 
 /* ---------------------------------------------------------------------------
    GEMEINSAMES SEITEN-SYSTEM (PageHead + .page)
@@ -899,7 +898,7 @@ button.active {
   margin-bottom: var(--page-head-mb);
   border-bottom: var(--page-head-border);
 }
-.page-head-ico { display: inline-flex; color: var(--accent); flex: 0 0 auto; }
+.page-head-ico { display: inline-flex; color: var(--accent-fg); flex: 0 0 auto; }
 .page-head-ico svg { width: var(--page-head-icon-size); height: var(--page-head-icon-size); }
 .page-head-ico img,
 .page-head-ico > svg.club-crest { width: var(--page-head-icon-size); height: var(--page-head-icon-size); }
@@ -910,7 +909,7 @@ button.active {
   color: var(--text);
   text-transform: uppercase;
 }
-.page-head-title .accent { color: var(--accent); }
+.page-head-title .accent { color: var(--accent-fg); }
 .page-head-right {
   margin-left: auto;
   display: inline-flex;
@@ -1053,7 +1052,7 @@ tr.me:hover { background: rgba(var(--accent-rgb), 0.16); }
 .dim2 { color: var(--text-3); }
 .green { color: var(--green); }
 .red { color: var(--red); }
-.accent-text { color: var(--accent); }
+.accent-text { color: var(--accent-fg); }
 .big-num { font-size: var(--fs-4xl); font-weight: 900; line-height: 1; letter-spacing: -1px; }
 .mini { font-size: var(--fs-xs); }
 .mt8 { margin-top: 8px; } .mt12 { margin-top: 12px; } .mt16 { margin-top: 16px; }
@@ -1070,7 +1069,7 @@ tr.me:hover { background: rgba(var(--accent-rgb), 0.16); }
   border: 1px solid var(--border);
 }
 .pill.home { color: var(--green); border-color: rgba(var(--green-rgb), 0.4); }
-.pill.away { color: var(--accent); border-color: rgba(var(--accent-rgb), 0.4); }
+.pill.away { color: var(--accent-fg); border-color: rgba(var(--accent-rgb), 0.4); }
 
 .crest {
   border-radius: var(--r-l);
@@ -1107,7 +1106,7 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
   line-height: 1.4;
 }
 .ticker-item:last-child { border-bottom: none; }
-.ticker-item .dot { color: var(--accent); margin-right: 6px; }
+.ticker-item .dot { color: var(--accent-fg); margin-right: 6px; }
 
 /* ---------------------------------------------------------------------------
    Modal
@@ -1156,12 +1155,12 @@ input[type="range"] { padding: 0; accent-color: var(--accent); }
   border-bottom: 2px solid transparent;
 }
 .tab:hover { color: var(--text-2); background: transparent; }
-.tab.active { color: var(--accent); border-bottom-color: var(--accent); background: transparent; }
+.tab.active { color: var(--accent-fg); border-bottom-color: var(--accent); background: transparent; }
 
 /* Setup */
 .setup-hero { text-align: center; padding: 30px 0 10px; }
 .setup-hero h1 { font-size: 34px; font-weight: 900; letter-spacing: -1px; }
-.setup-hero h1 .accent { color: var(--accent); }
+.setup-hero h1 .accent { color: var(--accent-fg); }
 .club-pick {
   cursor: pointer;
   display: flex; align-items: center; gap: 10px;

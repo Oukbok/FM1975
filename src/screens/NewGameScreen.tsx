@@ -45,7 +45,7 @@ function stepsFor(year: number, national: boolean, career: boolean, natOnly = fa
   const all: StepDef[] = [
     { id: 'epoch', label: 'Epoche', title: 'Wann beginnst du?', lead: 'Jede Zeit hat ihre Regeln. Wähle dein Startjahr.' },
     { id: 'character', label: 'Charakter', title: 'Wer bist du?', lead: 'Name, Herkunft, Gesicht und Werdegang – so kennt dich die Fußballwelt.' },
-    { id: 'skills', label: 'Fähigkeiten', title: 'Was kannst du?', lead: 'Verteile deine Startpunkte. Wie viele du hast, hängt vom Schwierigkeitsgrad ab.' },
+    { id: 'skills', label: 'Fähigkeiten', title: 'Was kannst du?', lead: 'Verteile deine Fähigkeitspunkte. Wie viele du hast, hängt von Schwierigkeit und Werdegang ab.' },
     { id: 'realism', label: 'Realismus', title: 'Wie viel Geschichte?', lead: 'Soll die Welt der echten Geschichte folgen – oder schreibst du sie neu?' },
     { id: 'country', label: 'Land', title: 'Wo beginnst du?', lead: `Dein Heimatland bekommt volle Kader. Alle anderen Länder spielen ${se} im Hintergrund mit.` },
     natOnly ? { id: 'club', label: 'Einstieg', title: 'Dein Einstieg', lead: 'Ein Verein, die Karriere von unten – oder nur die Nationalmannschaft.' } : { id: 'club', label: career ? 'Angebote' : 'Verein', title: career ? 'Deine Angebote' : 'Dein Verein', lead: career ? 'Noch kennt dich keiner. Drei Vereine trauen dir den Job zu.' : 'Bei welchem Verein schreibst du Geschichte?' },

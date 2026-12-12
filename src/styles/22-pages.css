@@ -33,7 +33,7 @@
 .dbox-body.flush { margin: 0 -15px -12px; }
 /* Box ohne Kopfbalken (DashBox `bare`): randloser Inhalt beginnt an der Oberkante */
 .dbox-bare > .dbox-body.flush { margin-top: -7px; }
-.dbox-link { margin-top: auto; padding-top: 10px; font-size: var(--fs-m); color: var(--accent); font-weight: 700; }
+.dbox-link { margin-top: auto; padding-top: 10px; font-size: var(--fs-m); color: var(--accent-fg); font-weight: 700; }
 .dbox-body > .dbox-link:last-child { position: sticky; bottom: 0; }
 
 /* Kennzahlen */
@@ -42,7 +42,7 @@
   background: rgba(var(--bg-rgb), 0.45); border: 1px solid var(--border-soft); border-radius: var(--r-l);
   padding: 10px 12px; text-align: center;
 }
-.dkpi-val { font-size: 30px; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.dkpi-val { font-size: 30px; font-weight: 900; color: var(--accent-fg); font-variant-numeric: tabular-nums; line-height: 1.1; }
 .dkpi-lbl { font-size: var(--fs-s); font-weight: 700; color: var(--text-2); margin-top: 4px; text-transform: uppercase; letter-spacing: 0.4px; }
 .dkpi-sub { font-size: var(--fs-s); color: var(--text-3); margin-top: 2px; }
 
@@ -75,7 +75,7 @@
   white-space: nowrap;
 }
 .dtable th.sortable { cursor: pointer; }
-.dtable th.sorted { color: var(--accent); }
+.dtable th.sorted { color: var(--accent-fg); }
 .dtable td { padding: 7px 8px; border-bottom: 1px solid var(--border-soft); font-variant-numeric: tabular-nums; }
 .dtable td.num, .dtable th.num { text-align: right; }
 .dtable td.ctr, .dtable th.ctr { text-align: center; }
@@ -106,7 +106,7 @@
 .dgrid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px 22px; }
 .dbtnrow { display: flex; flex-wrap: wrap; gap: 8px; }
 .dchip { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border-radius: var(--r-l); border: 1px solid var(--border); font-size: var(--fs-s); font-weight: 700; color: var(--text-2); background: transparent; cursor: pointer; }
-.dchip.on { color: var(--accent); border-color: var(--accent); }
+.dchip.on { color: var(--accent-fg); border-color: var(--accent); }
 .dsec { font-size: var(--fs-s); font-weight: 800; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.6px; margin: 12px 0 6px; }
 .dsec:first-child { margin-top: 0; }
 
@@ -131,7 +131,7 @@
 /* Bausteine der Seiten */
 .dvs { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; margin: 6px 0 12px; }
 .dvs-side { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; font-size: var(--fs-xl); }
-.dvs-mid { display: flex; flex-direction: column; align-items: center; font-size: 34px; font-weight: 900; color: var(--accent); }
+.dvs-mid { display: flex; flex-direction: column; align-items: center; font-size: 34px; font-weight: 900; color: var(--accent-fg); }
 .dvs-mid span { font-size: var(--fs-m); font-weight: 700; color: var(--text-2); margin-top: 4px; }
 .dform { display: inline-flex; gap: 4px; }
 .dform i { font-style: normal; width: 22px; height: 22px; border-radius: var(--r-m); display: inline-flex; align-items: center; justify-content: center; font-size: var(--fs-s); font-weight: 900; color: var(--bg); }
@@ -155,7 +155,7 @@
 .dmsg:hover { background: rgba(var(--accent-rgb), 0.05); }
 .dmsg.sel { background: rgba(var(--accent-rgb), 0.09); }
 .dmsg-ico { color: var(--text-3); padding-top: 2px; }
-.dmsg.unread .dmsg-ico { color: var(--accent); }
+.dmsg.unread .dmsg-ico { color: var(--accent-fg); }
 .dmsg-main { display: flex; flex-direction: column; min-width: 0; flex: 1; }
 .dmsg-top { display: flex; justify-content: space-between; gap: 8px; font-size: var(--fs-s); color: var(--text-3); }
 .dmsg-top b { color: var(--text-2); font-weight: 700; }
@@ -190,7 +190,7 @@
   display: flex; flex-direction: column; align-items: center;
   background: var(--panel); border: 2px solid var(--border); border-radius: var(--r-l); padding: 2px 8px; min-width: 64px;
 }
-.tac-dot b { font-size: var(--fs-s); color: var(--accent); }
+.tac-dot b { font-size: var(--fs-s); color: var(--accent-fg); }
 .tac-dot span { font-size: var(--fs-s); color: var(--text-2); white-space: nowrap; }
 
 /* --- Training im Seitenraster ------------------------------------------- */
@@ -240,9 +240,9 @@
 .dmkt-fx-bar { position: absolute; left: 0; right: 0; bottom: 3px; height: 5px; border-radius: var(--r-s); background: rgba(var(--ink-rgb), 0.08); overflow: hidden; }
 .dmkt-fx-bar b, .dmkt-fx-bar em { position: absolute; left: 0; top: 0; bottom: 0; border-radius: var(--r-s); }
 .dmkt-fx-bar b { background: rgba(var(--ink-rgb), 0.22); }
-.dmkt-fx-bar em { background: var(--navy); }
+.dmkt-fx-bar em { background: var(--navy-mark); }
 /* Pfeile von oben auf den Balken: jetzt (dunkel) und Ziel (hell, Rand) */
-.dmkt-fx-arrow { position: absolute; bottom: 9px; width: 0; height: 0; margin-left: -5px; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid var(--navy); }
+.dmkt-fx-arrow { position: absolute; bottom: 9px; width: 0; height: 0; margin-left: -5px; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid var(--navy-fg); }
 .dmkt-fx-arrow.goal { border-top-color: rgba(var(--ink-rgb), 0.38); }
 .dmkt-legend { display: flex; gap: 18px; margin-top: 6px; font-size: var(--fs-s); color: var(--text-3); }
 .dmkt-legend span { display: inline-flex; align-items: center; gap: 6px; }
@@ -255,7 +255,7 @@
 .dfac-fx { display: flex; flex-direction: column; gap: 2px; font-size: 15px; }
 .dfac-act { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; text-align: right; }
 .dchip:disabled { opacity: 0.4; cursor: not-allowed; }
-.dstaff-on b { color: var(--accent); }
+.dstaff-on b { color: var(--accent-fg); }
 
 /* --- Pokal-Baum im Seitenraster ----------------------------------------- */
 .dcup-bracket { margin: 0; height: 100%; }
@@ -291,7 +291,7 @@
 /* Transferverhandlung (views/transfers/TransferTalkModal.tsx) */
 .talk-log { align-items: flex-start; gap: 10px; }
 .talk-who { flex: 0 0 64px; font-size: var(--fs-s); font-weight: 800; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-3); padding-top: 2px; }
-.talk-who.talk-du { color: var(--accent); }
+.talk-who.talk-du { color: var(--accent-fg); }
 .talk-who.talk-verein { color: var(--yellow); }
 .talk-who.talk-spieler { color: var(--green); }
 .talk-log .grow { white-space: normal; overflow: visible; text-overflow: clip; line-height: 1.35; }

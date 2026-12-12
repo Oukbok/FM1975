@@ -84,8 +84,8 @@
 /* ---------------------------------------------------------------- Seitenspalte */
 .np-res { display: grid; grid-template-columns: minmax(0, 1fr) 40px minmax(0, 1fr); align-items: center; gap: 3px; padding: 3px 0; font-size: var(--fs-m); border-bottom: 1px solid var(--border-soft); }
 .np-res.clickable { cursor: pointer; }
-.np-res.clickable:hover .np-res-score b { color: var(--accent); }
-.np-res-team.me .np-res-name { color: var(--accent); }
+.np-res.clickable:hover .np-res-score b { color: var(--accent-fg); }
+.np-res-team.me .np-res-name { color: var(--accent-fg); }
 .np-res-team { display: flex; align-items: center; gap: 5px; min-width: 0; }
 .np-res-team.h { justify-content: flex-end; }
 .np-res-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--text-2); }

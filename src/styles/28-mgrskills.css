@@ -12,7 +12,7 @@
 .msk-lv { font: 600 20px var(--font-display); min-width: 2ch; text-align: right; color: var(--text); }
 .msk-plus { display: inline-flex; align-items: center; justify-content: center; width: 30px; height: 30px; border-radius: var(--r-s); border: 1px solid var(--border); background: transparent; color: var(--text-2); cursor: pointer; }
 .msk-plus:disabled { opacity: 0.3; cursor: default; }
-.msk-plus:not(:disabled):hover { border-color: var(--accent); color: var(--accent); }
+.msk-plus:not(:disabled):hover { border-color: var(--accent); color: var(--accent-fg); }
 .msk-xp { display: flex; flex-direction: column; gap: 6px; margin-bottom: 14px; font-size: 14px; color: var(--text-3); }
 .msk-xp-bar { height: 10px; border-radius: var(--r-s); border: 1px solid var(--border); overflow: hidden; }
 .msk-xp-bar i { display: block; height: 100%; background: var(--text-3); }
@@ -35,7 +35,7 @@
 /* Fenster „Neuer Fähigkeitspunkt“ (views/private/SkillPointModal.tsx, Wunsch Pascal 12.12.2026): feste Größe,
    links der Grund, rechts gleich verteilen. */
 .modal.modal-xl.skp-modal { max-width: 1320px; width: 92%; height: 80%; max-height: 92%; }
-.skp-head h2 { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--navy); }
+.skp-head h2 { font-family: var(--font-display); font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; color: var(--navy-fg); }
 .skp-body { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.6fr); gap: 32px; overflow: hidden; padding: 20px 28px 16px; }
 .skp-left, .skp-right { display: flex; flex-direction: column; gap: 14px; min-width: 0; min-height: 0; }
 .skp-reasons, .skp-skills { overflow-y: auto; min-height: 0; }

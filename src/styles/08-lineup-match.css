@@ -71,7 +71,7 @@
 .lu-sec-head td { display: table-cell; }
 .lu-sec-head span:first-child { margin-right: 10px; }
 .lu-sec-n { color: var(--text-3); font-variant-numeric: tabular-nums; }
-.lu-sec.over .lu-sec-head td { color: var(--accent); }
+.lu-sec.over .lu-sec-head td { color: var(--accent-fg); }
 .lu-row td { padding: 5px 6px; border-bottom: 1px solid var(--border-soft); text-align: right; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .lu-row { cursor: grab; }
 .lu-row:hover td { background: var(--panel-hover); }
@@ -122,7 +122,7 @@
 .lu-bslot > .lu-fit-badge { top: -7px; right: -3px; min-width: 20px; font-size: 10px; line-height: 14px; }
 .lu-live-pos {
   position: absolute; left: 50%; top: calc(100% + 4px); transform: translateX(-50%); white-space: nowrap;
-  font-size: var(--fs-s); font-weight: 700; color: var(--accent); background: var(--bg); padding: 1px 6px; border-radius: var(--r-m);
+  font-size: var(--fs-s); font-weight: 700; color: var(--accent-fg); background: var(--bg); padding: 1px 6px; border-radius: var(--r-m);
 }
 .lu-card {
   background: rgba(var(--bg-rgb), .86); border: 1px solid rgba(var(--ink-rgb), .10);
@@ -175,7 +175,7 @@
 .lu-drag-live .lu-dropzone.over { outline: 2px solid var(--accent); background: var(--accent-soft); }
 .lu-drag-live .lu-dropzone.full { outline: 2px solid var(--neg); background: color-mix(in srgb, var(--neg) 8%, transparent); }
 .lu-drag-live .lu-reserve-box { color: var(--text-2); border-color: var(--text-3); }
-.lu-drag-live .lu-dropzone.over .lu-reserve-box { color: var(--accent); border-color: var(--accent); }
+.lu-drag-live .lu-dropzone.over .lu-reserve-box { color: var(--accent-fg); border-color: var(--accent); }
 .lu-drag-live .lu-card.empty { border-color: var(--text-3); background: rgba(var(--bg-rgb), .6); }
 .lu-drag-live .lu-card.empty .lu-card-name { color: var(--text-2); }
 .lu-slot.lifted .lu-card, .lu-bslot.lifted .lu-card { opacity: .35; }
@@ -229,7 +229,7 @@
 .live-min { font-size: var(--fs-s); color: var(--text-3); margin-top: 2px; }
 .live-log { padding: 14px 20px; overflow-y: auto; flex: 1; display: flex; flex-direction: column; gap: 7px; }
 .live-line { display: flex; gap: 10px; font-size: var(--fs-m); line-height: 1.4; animation: fadeIn .25s ease; }
-.live-line-min { color: var(--accent); font-weight: 700; min-width: 30px; }
+.live-line-min { color: var(--accent-fg); font-weight: 700; min-width: 30px; }
 .live-line.goal { color: var(--green); font-weight: 700; }
 .live-line.chance { color: var(--yellow); }
 .live-line.card { color: var(--orange); }
@@ -247,7 +247,7 @@
 .live-watch { flex: 0 0 auto; width: 74px; display: flex; flex-direction: column; align-items: center; }
 .live-watch-svg { width: 66px; height: auto; color: var(--text-hi); display: block; }
 .live-watch-min { fill: var(--text-hi); font-size: 21px; font-weight: 800; letter-spacing: -0.5px; }
-.live-etlabel { font-size: 10px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--accent); margin-bottom: 3px; line-height: 1; }
+.live-etlabel { font-size: 10px; font-weight: 800; letter-spacing: .6px; text-transform: uppercase; color: var(--accent-fg); margin-bottom: 3px; line-height: 1; }
 .live-etlabel.hidden { visibility: hidden; }
 
 /* Unterboxen pro Chance/Tor */
@@ -271,9 +271,9 @@
 .live-box { background: var(--panel); border: 1px solid var(--border); border-radius: var(--r-l); padding: 12px 14px; }
 .live-box-head {
   display: flex; align-items: center; gap: 7px; font-size: var(--fs-s); font-weight: 800;
-  text-transform: uppercase; letter-spacing: .6px; color: var(--accent); margin-bottom: 9px;
+  text-transform: uppercase; letter-spacing: .6px; color: var(--accent-fg); margin-bottom: 9px;
 }
-.live-box-head .game-icon { color: var(--accent); }
+.live-box-head .game-icon { color: var(--accent-fg); }
 .live-info-row { display: flex; justify-content: space-between; gap: 10px; font-size: var(--fs-s); padding: 3px 0; }
 .live-info-row .dim { color: var(--text-3); }
 
@@ -281,7 +281,7 @@
 .live-squad td { padding: 3px 4px; border-bottom: 1px solid var(--border); white-space: nowrap; }
 .live-squad tr:last-child td { border-bottom: none; }
 .ls-num { color: var(--text-3); font-variant-numeric: tabular-nums; width: 22px; text-align: right; }
-.ls-pos { color: var(--accent); font-weight: 700; width: 34px; }
+.ls-pos { color: var(--accent-fg); font-weight: 700; width: 34px; }
 .ls-name { width: 100%; overflow: hidden; text-overflow: ellipsis; }
 .ls-ovr { font-weight: 700; text-align: right; font-variant-numeric: tabular-nums; }
 
@@ -290,7 +290,7 @@
   margin: auto; text-align: center; display: flex; flex-direction: column;
   align-items: center; gap: 10px; padding: 20px; max-width: 380px;
 }
-.live-prekick-icon { color: var(--accent); }
+.live-prekick-icon { color: var(--accent-fg); }
 .live-prekick-title { font-size: 17px; font-weight: 800; }
 .live-startbtn { display: inline-flex; align-items: center; gap: 9px; }
 .live-startbtn .game-icon { color: inherit; }

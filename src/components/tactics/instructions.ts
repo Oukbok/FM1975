@@ -33,7 +33,8 @@ const five = (key: 'tempo' | 'pressing' | 'defensiveLine' | 'widthFocus' | 'tack
   get: (t: Tactics) => stepOf(t[key]),
   set: (i: number) => ({ [key]: stepValue(i) }) as Partial<Tactics>,
 });
-const STYLES = ['defensive', 'balanced', 'attacking', 'counter'] as const;
+/** Mentalität mit Ball in der Reihenfolge der Wahl-Boxen (links tief, rechts voller Angriff; Wunsch Pascal 12.12.2026). */
+export const STYLES = ['counter', 'defensive', 'balanced', 'attacking', 'veryAttacking'] as const;
 const DSTYLES = ['defensive', 'balanced', 'attacking'] as const;
 const BUILDUPS = ['short', 'mixed', 'long'] as const;
 /** Aufbau, wie die Engine ihn rechnet (alte Spielstände ohne Angabe: kurz). */
@@ -43,12 +44,13 @@ export const INSTRUCTIONS: InstrDef[] = [
   {
     key: 'style', label: 'Mentalität', section: 'ball', about: 'Wie viel Risiko die Mannschaft mit Ball geht.',
     opts: [
+      { label: 'Konter', text: 'Tief stehen, Ball erobern und mit wenigen Pässen umschalten. Wenig Ballbesitz, aber gefährlich in die Tiefe.' },
       { label: 'Defensiv', text: 'Sicherheit zuerst: weniger eigene Angriffe, dafür kaum Räume für Konter.' },
       { label: 'Ausgewogen', text: 'Gleichgewicht zwischen Angriff und Abwehr.' },
       { label: 'Offensiv', text: 'Mehr Spieler vor dem Ball: mehr Chancen, aber offen für Konter.' },
-      { label: 'Konter', text: 'Tief stehen, Ball erobern und mit wenigen Pässen umschalten.' },
+      { label: 'Sehr offensiv', text: 'Alles nach vorn: viele Angriffe und Dauerdruck, aber hinten offen und anstrengend. Für Spiele, die man gewinnen muss.' },
     ],
-    get: (t) => Math.max(0, STYLES.indexOf(t.style as (typeof STYLES)[number])),
+    get: (t) => { const i = STYLES.indexOf(t.style as (typeof STYLES)[number]); return i < 0 ? 2 : i; },
     set: (i) => ({ style: STYLES[i] }),
   },
   {
@@ -200,7 +202,7 @@ export type InstrPatch = Pick<Tactics, 'style' | 'defStyle' | 'effort' | 'buildu
 export interface TacticPreset { id: string; name: string; text: string; from?: number; patch: InstrPatch }
 const P = (style: Tactics['style'], effort: number, buildup: 'short' | 'long', tempo: number, width: number, cross: 'low' | 'mixed' | 'high',
   marking: 'man' | 'zone', pressing: number, line: number, hard: number, trap: boolean, cp = false): InstrPatch => ({
-  style, defStyle: style === 'attacking' ? 'attacking' : style === 'balanced' ? 'balanced' : 'defensive', effort: stepValue(effort), buildup, tempo: stepValue(tempo), widthFocus: stepValue(width), crossStyle: cross, marking,
+  style, defStyle: style === 'attacking' || style === 'veryAttacking' ? 'attacking' : style === 'balanced' ? 'balanced' : 'defensive', effort: stepValue(effort), buildup, tempo: stepValue(tempo), widthFocus: stepValue(width), crossStyle: cross, marking,
   pressing: stepValue(pressing), defensiveLine: stepValue(line), tackleHardness: stepValue(hard), offsideTrap: trap, counterPress: cp,
 });
 export const PRESETS: TacticPreset[] = [
@@ -209,6 +211,7 @@ export const PRESETS: TacticPreset[] = [
   { id: 'konter', name: 'Konterfußball', text: 'Tief stehen, schnell umschalten, Steilpässe in die Spitze.', patch: P('counter', 2, 'long', 3, 2, 'mixed', 'man', 1, 1, 2, false) },
   { id: 'fluegel', name: 'Flügelspiel', text: 'Über außen und hoch in den Strafraum – für kopfballstarke Stürmer.', patch: P('balanced', 2, 'short', 2, 4, 'high', 'man', 2, 2, 2, false) },
   { id: 'rush', name: 'Lang und hoch', text: 'Lange Bälle, hohes Tempo, viel Einsatz: wenig Schönheit, viel Wucht.', patch: P('attacking', 3, 'long', 3, 3, 'high', 'man', 2, 2, 3, false) },
+  { id: 'sturmlauf', name: 'Sturmlauf', text: 'Sehr offensiv, schnell und mit vielen Leuten vorn: für Spiele, die man gewinnen muss. Hinten wird es luftig.', patch: P('veryAttacking', 3, 'short', 3, 3, 'mixed', 'man', 3, 3, 2, false) },
   { id: 'offensiv', name: 'Kontrollierte Offensive', text: 'Kurz aufbauen, hoch stehen, den Gegner in seiner Hälfte halten.', patch: P('attacking', 2, 'short', 2, 2, 'mixed', 'man', 3, 3, 2, false) },
   { id: 'falle', name: 'Raum und Falle', from: ZONE_FROM, text: 'Raumdeckung, hohe Linie, Abseitsfalle: der Stil der Vorreiter. Braucht eine eingespielte Mannschaft.', patch: P('balanced', 2, 'short', 2, 2, 'mixed', 'zone', 3, 3, 2, true) },
   { id: 'pressing', name: 'Pressingmaschine', from: HIGH_PRESS_FROM, text: 'Angriffspressing mit hoher Linie und Raumdeckung. Erdrückend, aber kostet viel Energie.', patch: P('attacking', 3, 'short', 3, 2, 'mixed', 'zone', 4, 3, 2, true) },

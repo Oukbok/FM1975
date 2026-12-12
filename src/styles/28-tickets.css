@@ -40,7 +40,7 @@
 .tk-ptab tbody tr { cursor: pointer; }
 .tk-ptab tbody tr:hover { background: var(--rl-hover, rgba(var(--ink-rgb), 0.03)); }
 .tk-ptab tbody tr.sel { background: var(--accent-soft); }
-.tk-ptab tbody tr.sel .tk-sname { color: var(--accent); }
+.tk-ptab tbody tr.sel .tk-sname { color: var(--accent-fg); }
 .tk-ptab tbody tr.none .tk-sname { color: var(--text-3); }
 .tk-ptab tr.tk-all { cursor: default; background: rgba(var(--ink-rgb), 0.02); }
 .tk-ptab tr.tk-gast { cursor: default; }
@@ -53,7 +53,7 @@
 .tk-step button { width: 22px; height: 22px; border-radius: var(--r-m); border: 1px solid var(--border); background: transparent; color: var(--text-2); font-size: var(--fs-m); line-height: 1; cursor: pointer; padding: 0; }
 .tk-step button:hover { border-color: var(--text-3); color: var(--text); }
 .tk-step b { min-width: 62px; text-align: center; font-weight: 600; color: var(--text); }
-.tk-step.own b { color: var(--accent); }
+.tk-step.own b { color: var(--accent-fg); }
 .tk-cell-sub { font-size: var(--fs-s); color: var(--text-3); white-space: nowrap; margin-top: 1px; }
 .tk-fc { color: var(--text-2); font-weight: 600; }
 

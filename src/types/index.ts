@@ -1280,7 +1280,8 @@ export interface ClubInfrastructure {
 export type TakerKind = 'captain' | 'penalty' | 'fkDirect' | 'fkCross' | 'cornerL' | 'cornerR';
 
 /** Grundausrichtung / Taktik eines Vereins. */
-export type TacticStyle = 'defensive' | 'balanced' | 'attacking' | 'counter';
+/** Mentalität mit Ball; im Spiel von links nach rechts: Konter, Defensiv, Ausgewogen, Offensiv, Sehr offensiv (`veryAttacking`, Wunsch Pascal 12.12.2026). */
+export type TacticStyle = 'defensive' | 'balanced' | 'attacking' | 'counter' | 'veryAttacking';
 
 /** Taktische Aufstellung (Formation im Libero-System). */
 export interface Tactics {

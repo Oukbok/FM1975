@@ -51,7 +51,7 @@
 .dr-gslot { display: flex; align-items: center; gap: 8px; height: 30px; font-size: 17px; min-width: 0; }
 .dr-gslot > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .dr-gslot.empty { color: var(--text-4); }
-.dr-gslot.me span { color: var(--accent); font-weight: 700; }
+.dr-gslot.me span { color: var(--accent-fg); font-weight: 700; }
 .dr-gslot.fresh { animation: ms-in 0.4s ease-out; }
 .dr-ov-groups { flex: 1 1 auto; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; padding: 16px 0; min-height: 0; overflow-y: auto; align-content: center; }
 .dr-ov-groups.g6 { grid-template-columns: repeat(3, minmax(0, 1fr)); }

@@ -585,6 +585,7 @@
 [data-fs] .ng-toggle-txt small,
 [data-fs] .ng-natswitch small { font-size: 17.6px; }
 [data-fs] .ng-wait b { font-size: 26px; }
+[data-fs] .ng-wait small { font-size: 17.6px; }
 
 /* 24-newgame-steps.css */
 [data-fs] .ng-face-name { font-size: 34px; }
@@ -642,10 +643,13 @@
 [data-fs] .ng-diff.ng-diff-s small { font-size: var(--fs-m); }
 [data-fs] .ng-skill-left b { font-size: 54px; }
 [data-fs] .ng-skill-left span { font-size: var(--fs-m); }
-[data-fs] .ng-skill-name b { font-size: 19px; }
-[data-fs] .ng-skill-name small,
-[data-fs] .ng-skill-fx { font-size: var(--fs-m); }
-[data-fs] .ng-skill-lv { font-size: 22px; }
+[data-fs] .ng-skill-area-lbl { font-size: 17.6px; }
+[data-fs] .ng-skill-name b { font-size: 23px; }
+[data-fs] .ng-skill-name small { font-size: var(--fs-l); }
+[data-fs] .ng-skill-big b { font-size: 64px; }
+[data-fs] .ng-skill-big span { font-size: var(--fs-m); }
+[data-fs] .ng-skill-fx { font-size: var(--fs-l); }
+[data-fs] .ng-skill-fx span { font-size: 17.6px; }
 [data-fs] .ng-root .rad.ng-indoor-opt { font-size: 19px; }
 [data-fs] .ng-indoor-txt b { font-size: 19px; }
 [data-fs] .ng-indoor-txt small { font-size: 17.6px; }

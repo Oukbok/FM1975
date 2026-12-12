@@ -92,6 +92,7 @@ import './28-textmode2.css';
 import './28-report.css'; // Spielbericht im Textmodus-Look (views/matchday/report/)
 import './28-awards.css';
 import './28-gala.css';
+import './28-gala-programme.css'; // Gala ab 1990 als Programmheft (Wahl Pascal 12.12.2026)
 import './28-promises.css';
 import './28-talk.css';
 import './28-trophies.css';
@@ -142,4 +143,5 @@ import './33-unified-screens.css'; // Neues Spiel, Saisonauftakt, Auslosung im S
 import './33-compact.css'; // kleine Flächen (Steam Deck, 1366×768) über [data-ui] am Spielrahmen
 import './33-hotseat.css'; // Hot Seat: Übergabe-Bildschirm + „Am Zug“ (shell/HotSeatHandoff.tsx)
 import './33-tables.css'; // Tabellen einpassen: enge Zellen, Kurzköpfe, Spalten nach data-pri (ui/stableTables.ts)
+import './35-dark.css'; // Dark Mode „Nachtholz“, nur mit data-theme="dark" an <html> (ui/theme.ts)
 import './34-compact-fonts.css'; // zuletzt, erzeugt: node scripts/compact-fonts.mjs (läuft im Build)

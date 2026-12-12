@@ -38,7 +38,7 @@ export function tacticKeys(T: TeamState, year: number, ball: boolean): string[] 
   const k: string[] = [];
   const v = (x: number | undefined) => x ?? 50;
   if (ball) {
-    if (t.style === 'attacking') k.push('tac_style_att'); else if (t.style === 'defensive') k.push('tac_style_def'); else if (t.style === 'counter') k.push('tac_style_counter');
+    if (t.style === 'attacking' || t.style === 'veryAttacking') k.push('tac_style_att'); else if (t.style === 'defensive') k.push('tac_style_def'); else if (t.style === 'counter') k.push('tac_style_counter');
     if (t.buildup === 'long') k.push('tac_long'); else if (t.buildup === 'short' && v(t.tempo) <= 50) k.push('tac_short');
     if (v(t.tempo) >= 75) k.push('tac_fast'); else if (v(t.tempo) <= 25) k.push('tac_slow');
     if (v(t.widthFocus) >= 75) k.push('tac_wide'); else if (v(t.widthFocus) <= 25) k.push('tac_narrow');

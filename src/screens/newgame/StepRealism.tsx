@@ -37,9 +37,11 @@ export function StepRealism({ d, set }: { d: NewGameDraft; set: (p: Partial<NewG
           const img = newGameImage(REALISM_IMAGE_FILES[r.id]);
           return (
             <button key={r.id} type="button" data-realism={r.id} className={`ng-rcard ${d.realism === r.id ? 'on' : ''}`} onClick={() => set({ realism: r.id })}>
-              <span className="ng-rcard-art" style={img ? { backgroundImage: `url(${img})` } : undefined}>{!img && <Curve id={r.id} />}</span>
-              <span className="ng-rcard-body">
+              <span className="ng-rcard-art" style={img ? { backgroundImage: `url(${img})` } : undefined}>
+                {!img && <Curve id={r.id} />}
                 {r.id === 'standard' && <span className="ng-tag">Empfohlen</span>}
+              </span>
+              <span className="ng-rcard-body">
                 <b>{r.label}</b>
                 <em>{r.short}</em>
                 <small>{r.desc}</small>

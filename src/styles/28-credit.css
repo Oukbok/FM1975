@@ -7,7 +7,7 @@
 .kr-range { flex: 1 1 140px; min-width: 100px; accent-color: var(--accent); }
 .kr-amt { min-width: 92px; text-align: right; font-family: var(--font-display); font-size: var(--fs-xl); color: var(--text); font-variant-numeric: tabular-nums; }
 .kr-warn { color: var(--orange); }
-.kr-msg { color: var(--accent); font-size: 15px; }
+.kr-msg { color: var(--accent-fg); font-size: 15px; }
 .kr-loan { margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-soft); }
 .kr-loan-h { display: flex; align-items: baseline; justify-content: space-between; gap: 8px; margin-bottom: 4px; }
 .kr-loan-h b { color: var(--text); font-size: var(--fs-l); }
@@ -45,7 +45,7 @@
 .kra-plan-h { display: flex; justify-content: space-between; align-items: center; font-size: var(--fs-s); font-weight: 800; color: var(--text-3); text-transform: uppercase; letter-spacing: 0.5px; }
 .kra-plan-key { display: inline-flex; align-items: center; gap: 5px; font-weight: 600; text-transform: none; letter-spacing: 0; }
 .kra-plan-key i { display: inline-block; width: 11px; height: 11px; border-radius: var(--r-s); margin-left: 8px; }
-.kra-plan-key i.t { background: var(--navy); }
+.kra-plan-key i.t { background: var(--navy-mark); }
 .kra-plan-key i.z { background: var(--red); }
 .kra-plan-key i.r { height: 0; border-top: 2px solid var(--text-2); border-radius: 0; }
 .kra-chart { position: relative; flex: 1 1 auto; min-height: 0; }
@@ -54,7 +54,7 @@
 .kra-grid { stroke: var(--border-soft); }
 .kra-base { stroke: var(--border-strong); }
 .kra-hit { fill: transparent; }
-.kra-bar-t { fill: var(--navy); }
+.kra-bar-t { fill: var(--navy-mark); }
 .kra-bar-z { fill: var(--red); opacity: 0.85; }
 .kra-bar-t.on, .kra-bar-z.on { opacity: 1; filter: brightness(1.15); }
 .kra-rest { fill: none; stroke: var(--text-2); stroke-width: 1.5; stroke-dasharray: 4 3; pointer-events: none; }
