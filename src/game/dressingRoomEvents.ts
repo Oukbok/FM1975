@@ -20,6 +20,7 @@ import { MessageChoice, MessageEventRef, Player } from '../types';
 import { CHOICE_HANDLERS } from './eventsGame';
 import { addBoost, addBoostJolt, logRoom, roomAnalysis, roomInputs, roomOf, setFlag, squadOf, teamEvent, eventState } from './dressingRoomGame';
 import { Game } from './state';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const days = (a: string, b: string) => (Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000;
@@ -184,7 +185,7 @@ function spawnPredigt(g: Game, score: string): Spawn {
 
 /** Täglich nach dem Kabinenlauf (eigener Verein). */
 export function dressingRoomIncidents(g: Game, today: string, a: DRAnalysis, rng: () => number = Math.random): void {
-  if (g.nationalOnly) return; // nur Nationaltrainer: keine Kabinen-Vorfälle des Platzhalter-Vereins im Postfach
+  if (personOf(g).nationalOnly) return; // nur Nationaltrainer: keine Kabinen-Vorfälle des Platzhalter-Vereins im Postfach
   const club = g.clubs[g.managedClubId];
   const dr = roomOf(club);
   const sq = squadOf(g, club);

@@ -27,6 +27,7 @@ import { aiRunsOwnStaff } from './staffWorld';
 import { freezeRetired } from './formerPlayers';
 import { memberMonthlySalary } from '../engine/staffPeople';
 import { isHumanClub, humanClubIds } from './humanData';
+import { clubMgmt } from './clubMgmt';
 
 /** Leistungswert 0..1 der Vorsaison je Verein (für die TV-Verteilung). */
 export type PerfMap = Record<string, number>;
@@ -186,6 +187,6 @@ export function bookEuroStartFees(g: Game, date: string): void {
 function withOwnStaff(g: Game, annual: Record<string, number>, year: number): Record<string, number> {
   if (!(g as Game & { simAutoManage?: boolean }).simAutoManage || aiRunsOwnStaff(g)) return annual;
   const scale = economyScale(year);
-  annual[g.managedClubId] = 12 * (g.staff ?? []).reduce((a, m) => a + memberMonthlySalary(m, scale), 0);
+  annual[g.managedClubId] = 12 * (clubMgmt(g).staff ?? []).reduce((a, m) => a + memberMonthlySalary(m, scale), 0);
   return annual;
 }

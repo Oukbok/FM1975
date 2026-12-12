@@ -31,6 +31,7 @@ import { Mood, Row, TalkLog } from './NegParts';
 import { Outcome, type OutcomeData } from './Outcome';
 import { PositionBar } from './PositionBar';
 import { TermsTable } from './TermsTable';
+import { personOf } from '../../game/person';
 
 export type PlayerReq = { kind: 'renew'; pid: string } | { kind: 'transfer'; talkId: string };
 
@@ -74,7 +75,7 @@ export function PlayerTalk({ g, req, onClose, onChange, steps }: { g: Game; req:
   const promiseOptions = pool.map((x) => [x, weights.get(x) ?? 0] as [PromiseType, number]).sort((a, b) => (v.known ? b[1] - a[1] : 0));
   const open = v.status === 'open' && !!v.d && !!v.ask && !!offer && !!v.ctx;
   const ended = v.status === 'agreed' || v.status === 'failed' ? v.status : null;
-  const talk = v.talkId ? (g.transferTalks ?? []).find((t) => t.id === v.talkId) : undefined;
+  const talk = v.talkId ? (personOf(g).transferTalks ?? []).find((t) => t.id === v.talkId) : undefined;
   const seller = talk ? sellerOf(g, talk.sellerId) : undefined;
 
   const send = () => {
@@ -117,7 +118,7 @@ export function PlayerTalk({ g, req, onClose, onChange, steps }: { g: Game; req:
     if (v.mode === 'renew') {
       const until = p.contract.talks?.blockedUntil;
       outcome = ok ? {
-        ok, stamp: p.isYouth ? 'Unterschrieben' : 'Einig', date: today, title: p.isYouth ? `${p.fullName} wird Profi` : `${p.fullName} verlängert`, parties: [g.manager?.name ?? 'Manager', p.fullName],
+        ok, stamp: p.isYouth ? 'Unterschrieben' : 'Einig', date: today, title: p.isYouth ? `${p.fullName} wird Profi` : `${p.fullName} verlängert`, parties: [personOf(g).manager?.name ?? 'Manager', p.fullName],
         text: `Der ${p.isYouth ? 'Profivertrag' : 'neue Vertrag'} läuft bis ${utcDate(p.contract.expiryDate)}.`,
         terms: deal ? termLines(v.d, deal) : [], recap,
         next: [p.isYouth ? 'Der Profivertrag gilt ab 1. Juli – bis dahin spielt er in der A-Jugend.' : 'Der neue Vertrag gilt ab sofort.', ...(deal?.role ? [roleNext(deal.role, year)] : []), ...(deal?.promises.length ? ['Deine Zusagen werden am Saisonende geprüft – gebrochene kosten Glaubwürdigkeit.'] : []), ...(deal && (deal.signing || deal.agent) ? [`Handgeld und Provision (${fmtPriceAuto(deal.signing + deal.agent)}) sind gebucht.`] : [])],
@@ -131,7 +132,7 @@ export function PlayerTalk({ g, req, onClose, onChange, steps }: { g: Game; req:
       const done = talk?.phase === 'done';
       const fee = talk?.freeAgent ? 'keine (ablösefrei)' : talk?.pkg ? packageLine(g, talk.pkg) : '–';
       outcome = ok ? {
-        ok, stamp: done ? 'Transfer perfekt' : 'Einig', date: today, parties: [g.manager?.name ?? 'Manager', p.fullName],
+        ok, stamp: done ? 'Transfer perfekt' : 'Einig', date: today, parties: [personOf(g).manager?.name ?? 'Manager', p.fullName],
         title: done ? `${p.fullName} ist dein Spieler` : `Einigung mit ${p.fullName}`,
         text: done ? `${p.fullName} wechselt von ${seller?.name ?? 'seinem Verein'} zu ${club.name}.` : `Verein und Spieler haben zugestimmt.`,
         terms: [{ k: talk?.pkg?.loan ? 'Leihe' : 'Ablöse', v: fee }, ...(deal ? termLines(v.d, deal) : [])], recap,

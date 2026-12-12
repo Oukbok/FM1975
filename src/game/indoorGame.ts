@@ -43,6 +43,7 @@ import {
   winterWindow,
 } from './winterShared';
 import { isHumanClub } from './humanData';
+import { clubMgmt } from './clubMgmt';
 
 type Rng = () => number;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -312,7 +313,7 @@ function prepareTournament(g: Game, cur: IndoorWinter, t: IndoorTournament, toda
     declinePenalty(g, t, today);
   } else if (t.own && t.own !== 'decline') {
     t.squads[mid] = t.own;
-    if (g.clubs[mid]?.city === t.city && g.environment) g.environment.fanMood = clamp(g.environment.fanMood + 0.8, 0, 100);
+    if (g.clubs[mid]?.city === t.city && clubMgmt(g).environment) clubMgmt(g).environment.fanMood = clamp(clubMgmt(g).environment.fanMood + 0.8, 0, 100);
   }
   // Mindestens 6 Teilnehmer = zwei Gruppen à 3 (Wunsch Pascal: eine Zweiergruppe ist sinnlos).
   // Erst Vereine in der Winterpause, notfalls jeder freie Verein aus dem Pool.
@@ -432,7 +433,7 @@ function applyTournament(g: Game, cur: IndoorWinter, t: IndoorTournament, res: I
     const games = res.matches.filter((m) => m.a === id || m.b === id).length;
     const sq = squads.get(id) ?? [];
     const top11 = new Set(candidatesOf(g, id).sort((a, b) => b.overall - a.overall).slice(0, 11).map((p) => p.id));
-    const fan0 = g.environment?.fanMood ?? 0;
+    const fan0 = clubMgmt(g).environment?.fanMood ?? 0;
     const fr0 = sq.reduce((s, p) => s + (p.frische ?? 100), 0);
     // Stammfünf (Show): die fünf stärksten Hallen-Feldspieler.
     const five = id === mid && ownBlock > 0
@@ -469,7 +470,7 @@ function applyTournament(g: Game, cur: IndoorWinter, t: IndoorTournament, res: I
       ownResultMessage(g, t, place, money, injured, today);
       const n = Math.max(1, sq.length);
       outcome = {
-        place, money, injured: [...injured], fan: (g.environment?.fanMood ?? 0) - fan0,
+        place, money, injured: [...injured], fan: (clubMgmt(g).environment?.fanMood ?? 0) - fan0,
         frische: [fr0 / n, sq.reduce((s, p) => s + (p.frische ?? 100), 0) / n], players: sq.length,
       };
     }
@@ -524,7 +525,7 @@ function mastersTitleEffects(g: Game, id: string, cur: IndoorWinter): void {
   club.reputation = clamp(club.reputation + 0.4, 0, 100);
   const b = ensureBrand(club);
   addBrand(b, { regional: 1, national: 1 });
-  if (id === g.managedClubId && g.environment) g.environment.fanMood = clamp(g.environment.fanMood + 3, 0, 100);
+  if (id === g.managedClubId && clubMgmt(g).environment) clubMgmt(g).environment.fanMood = clamp(clubMgmt(g).environment.fanMood + 3, 0, 100);
 }
 
 function finishWinter(g: Game, today: string): void {

@@ -2,6 +2,7 @@ import { ReactNode } from 'react';
 import Icon, { type IconName } from '../../components/Icon';
 import { TIMELINE, TIMELINE_TYPE_META, activeTimeline, seasonStartYear } from '../../data/timeline';
 import { Game } from '../../game/state';
+import { personOf } from '../../game/person';
 
 // =============================================================================
 // CHRONIK — Epochen & Meilensteine des Fußballs (1975 → 2040er), gefiltert nach Heimatland und Zukunftsregeln
@@ -27,7 +28,7 @@ export const chronEvents = (): TlEvent[] => activeTimeline().sort((a, b) => seas
 
 export function chronStateOf(g: Game): (e: TlEvent) => ChronState {
   const curYear = seasonStartYear(g.season);
-  const fired = new Set(g.firedMilestones);
+  const fired = new Set(personOf(g).firedMilestones);
   return (e) => {
     const y = seasonStartYear(e.season);
     return y === curYear ? 'current' : fired.has(e.id) || y < curYear ? 'past' : 'future';

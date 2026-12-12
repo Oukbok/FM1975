@@ -29,6 +29,7 @@ import { priceOf, refPrice } from '../engine/seating';
 import { stadiumComfort } from '../engine/stadiumStandard';
 import { retiredPlayer } from './formerProfile';
 import type { ClubEnvironment } from '../engine/environment';
+import { clubMgmt } from './clubMgmt';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -111,22 +112,22 @@ const nameOf = (g: Game, id: string) => g.clubs[id]?.name ?? g.simClubs?.[id]?.n
 
 /** Hitze der Rivalität mit einem Verein (0 = keine). */
 export function feudHeat(g: Game, clubId: string): number {
-  return g.environment?.feuds?.find((f) => f.clubId === clubId)?.heat ?? 0;
+  return clubMgmt(g).environment?.feuds?.find((f) => f.clubId === clubId)?.heat ?? 0;
 }
 
 /** Spiel gegen diesen Gegner zählt wie ein Derby (fester Rivale oder Rivalität ≥ 40). */
 export function isRivalOfMine(g: Game, oppId: string): boolean {
-  return !!g.environment?.rivals.includes(oppId) || feudHeat(g, oppId) >= FEUD_DERBY;
+  return !!clubMgmt(g).environment?.rivals.includes(oppId) || feudHeat(g, oppId) >= FEUD_DERBY;
 }
 
 /** Gewicht eines Spiels gegen den Gegner für die Fan-Stimmung (fester Rivale = 1). */
 export function rivalWeight(g: Game, oppId: string): number {
-  return Math.max(g.environment?.rivals.includes(oppId) ? 1 : 0, feudWeight(feudHeat(g, oppId)));
+  return Math.max(clubMgmt(g).environment?.rivals.includes(oppId) ? 1 : 0, feudWeight(feudHeat(g, oppId)));
 }
 
 /** Erzfeinde des eigenen Vereins (Hitze ≥ 70), heißeste zuerst. */
 export function archFoes(g: Game): string[] {
-  return (g.environment?.feuds ?? []).filter((f) => f.heat >= FEUD_ARCH).sort((a, b) => b.heat - a.heat).map((f) => f.clubId);
+  return (clubMgmt(g).environment?.feuds ?? []).filter((f) => f.heat >= FEUD_ARCH).sort((a, b) => b.heat - a.heat).map((f) => f.clubId);
 }
 
 // -----------------------------------------------------------------------------
@@ -260,7 +261,7 @@ function scanArrivals(g: Game, st: FanState, club: Club, from: string, today: st
 /** Täglich (day.ts): neue Anlässe seit dem letzten Lauf. */
 export function fansDaily(g: Game, today: string): void {
   const club = g.clubs[g.managedClubId];
-  const env = g.environment;
+  const env = clubMgmt(g).environment;
   if (!club || !env) return;
   const st = ensureFanState(g, env);
   const from = st.scan;
@@ -279,7 +280,7 @@ export interface FansMonthInput { today: string; ppg: number; games: number; riv
 
 /** Beitrag von Lieblingen und Fanszene zum Zielwert der Stimmung (vor `monthlyEnvironment`). */
 export function fansMoodBonus(g: Game): number {
-  const env = g.environment;
+  const env = clubMgmt(g).environment;
   if (!env) return 0;
   ensureFanState(g, env);
   return favMood(env.favs) + sceneMood(env.scene, env.fanMood);
@@ -288,7 +289,7 @@ export function fansMoodBonus(g: Game): number {
 /** Monatsschritt der Szene + seltene Ereignisse (nach `monthlyEnvironment`). */
 export function fansMonthly(g: Game, inp: FansMonthInput): void {
   const club = g.clubs[g.managedClubId];
-  const env = g.environment;
+  const env = clubMgmt(g).environment;
   if (!club || !env) return;
   const st = ensureFanState(g, env);
   const year = yearOf(inp.today);
@@ -351,7 +352,7 @@ function hash01(s: string): number {
 /** Vor dem Saisonwechsel (Tabelle der alten Saison liegt noch vor). */
 export function fansSeasonChange(g: Game, oldSeason: string, date: string): void {
   const club = g.clubs[g.managedClubId];
-  const env = g.environment;
+  const env = clubMgmt(g).environment;
   if (!club || !env) return;
   const st = ensureFanState(g, env);
   // Titel- bzw. Aufstiegsrennen: die beiden Ersten trennen höchstens drei Punkte.
@@ -409,7 +410,7 @@ function newGroupText(k: FanGroupKind, name: string): string {
 /** Rivalitäten zur Anzeige: feste Derbygegner und Rivalitäten aus der Geschichte, heißeste zuerst. */
 export interface RivalView { clubId: string; name: string; derby: boolean; feud?: Feud; heat: number }
 export function rivalViews(g: Game): RivalView[] {
-  const env = g.environment;
+  const env = clubMgmt(g).environment;
   if (!env) return [];
   const out = new Map<string, RivalView>();
   for (const id of env.rivals) out.set(id, { clubId: id, name: nameOf(g, id), derby: true, heat: 55 });

@@ -16,6 +16,7 @@ import {
 } from '../engine/trainingPlan';
 import { blockFactorFn, trainingInjuryReduction } from './trainerTeam';
 import { staffEffectsOf } from './staffGame';
+import { clubMgmt } from './clubMgmt';
 
 /** Eigene Pflichtspiele (Liga, Pokal, Europapokal) im Zeitraum [from, to]. */
 export function ownFixtures(g: Game, from: string, to: string): Map<string, OwnFixture> {
@@ -41,7 +42,7 @@ export function weekInfos(g: Game, monday: string): DayInfo[] {
 
 export function effectiveWeek(g: Game, monday: string): { infos: DayInfo[]; days: DaySlots[] } {
   const infos = weekInfos(g, monday);
-  return { infos, days: infos.map((inf, i) => effectiveDay(g.trainingPlan.days[i], inf)) };
+  return { infos, days: infos.map((inf, i) => effectiveDay(clubMgmt(g).trainingPlan.days[i], inf)) };
 }
 
 /** Wochenwirkung der laufenden Woche (inkl. Trainerteam). */
@@ -57,7 +58,7 @@ export function planDevFactor(g: Game): number {
 
 /** Alte Spielstände: Plan bereinigen (unbekannte/zu neue Bausteine ersetzen). */
 export function migrateTrainingPlan(g: Game): void {
-  g.trainingPlan = sanitizePlan(g.trainingPlan, yearOf(g.calendar.currentDate));
+  clubMgmt(g).trainingPlan = sanitizePlan(clubMgmt(g).trainingPlan, yearOf(g.calendar.currentDate));
 }
 
 /**
@@ -67,8 +68,8 @@ export function migrateTrainingPlan(g: Game): void {
 export function ownTrainingDay(g: Game, club: Club, today: string): void {
   const fx = ownFixtures(g, addDaysISO(today, -1), addDaysISO(today, 1));
   // Bausteine außerhalb ihrer Epoche (z. B. Hallentraining nach 2004) ersetzen.
-  g.trainingPlan = sanitizePlan(g.trainingPlan, yearOf(today));
-  const day = effectiveDay(g.trainingPlan.days[weekdayIdx(today)], locksFor(today, fx));
+  clubMgmt(g).trainingPlan = sanitizePlan(clubMgmt(g).trainingPlan, yearOf(today));
+  const day = effectiveDay(clubMgmt(g).trainingPlan.days[weekdayIdx(today)], locksFor(today, fx));
   // Folgetag (Konzept Entwicklung 12/2026): wer gestern unter 30 Minuten spielte,
   // trainiert Spielform + Kondition; alle anderen regenerieren (Tagessperre).
   const yesterday = addDaysISO(today, -1);

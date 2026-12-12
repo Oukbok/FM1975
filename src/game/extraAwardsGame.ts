@@ -27,6 +27,7 @@ import { type Game, homeCountryKey } from './state';
 import { homeTeamOfSeason, type TosSeason, MAX_XI_SEASONS } from './teamOfSeasonGame';
 import { WP_FIELD as W } from './worldPool';
 import { leanLines } from './worldScorers';
+import { personOf } from './person';
 
 /** Goldener Schuh: ein Platz (k = Länderschlüssel, h = Heimatliga). */
 export interface GSEntry { p: string; n: string; c: string; cn: string; k: string; h?: 1; pos: string; ap: number; gl: number; f: number; pts: number }
@@ -97,7 +98,7 @@ export function coachCandidates(g: Game): CoachCandidate[] {
     const club = g.clubs[r.clubId];
     const own = r.clubId === g.managedClubId;
     const hc = own ? headCoachNow(g) : undefined;
-    const coach = own ? hc?.name ?? g.manager?.name : club.coach?.name;
+    const coach = own ? hc?.name ?? personOf(g).manager?.name : club.coach?.name;
     if (!coach) return;
     const since = own ? hc?.hired : club.coach?.since;
     const from = since ? Math.max(start, Date.parse(since) || start) : start;

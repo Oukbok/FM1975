@@ -28,6 +28,7 @@ import { loanLimitBlocker, loanRulesNow, makeLoan, seasonEndOf } from './loanLif
 import { registrationBlocker } from './registrationGame';
 import type { Game } from './state';
 import { inTransferWindow } from './transferTalks';
+import { personOf } from './person';
 
 export interface LoanTalk {
   id: string;
@@ -56,7 +57,7 @@ export interface LoanTalk {
 
 const sq = (g: Game, c: Club) => c.playerIds.map((id) => g.players[id]).filter((x): x is Player => !!x);
 
-export const loanTalksOf = (g: Game): LoanTalk[] => (g.loanTalks ??= []);
+export const loanTalksOf = (g: Game): LoanTalk[] => (personOf(g).loanTalks ??= []);
 export const activeLoanTalks = (g: Game) => loanTalksOf(g).filter((t) => t.phase === 'club' || t.phase === 'agreed');
 export const loanTalkFor = (g: Game, pid: string) => activeLoanTalks(g).find((t) => t.playerId === pid);
 
@@ -254,13 +255,13 @@ export function completeLoanTalk(g: Game, t: LoanTalk): string {
 
 /** Täglich: Einigungen im Fenster vollziehen, eingeschlafene Gespräche schließen, alte entfernen. */
 export function loanTalksDaily(g: Game, today: string): void {
-  const talks = g.loanTalks;
+  const talks = personOf(g).loanTalks;
   if (!talks?.length) return;
   for (const t of talks) {
     if (t.phase === 'agreed' && inTransferWindow(today)) completeLoanTalk(g, t);
     else if (t.phase === 'club' && CalendarEngine.addDays(t.lastAction, 30) < today) { t.phase = 'failed'; t.endNote = 'Ohne neue Angebote ist die Verhandlung eingeschlafen.'; say(t, today, 'info', t.endNote); }
   }
-  g.loanTalks = talks.filter((t) => t.phase === 'club' || t.phase === 'agreed' || CalendarEngine.addDays(t.lastAction, 60) >= today);
+  personOf(g).loanTalks = talks.filter((t) => t.phase === 'club' || t.phase === 'agreed' || CalendarEngine.addDays(t.lastAction, 60) >= today);
 }
 
 /** Was deine Position stärkt (+) oder schwächt (−). */

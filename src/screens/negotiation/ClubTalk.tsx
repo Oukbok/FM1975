@@ -35,6 +35,7 @@ import { type TermRow, TermsTable } from './TermsTable';
 import { valueSpan } from '../../game/knownMoney';
 import { priceSpanText } from '../../components/EstMoney';
 import { StarRating } from '../../components/StarRating';
+import { personOf } from '../../game/person';
 
 const r5k = (x: number) => Math.max(5000, Math.round(x / 5000) * 5000);
 const pct = (x: number) => `${Math.round(x * 100)} %`;
@@ -189,7 +190,7 @@ export function ClubTalk({ g, talk: t, onClose, onChange, onNext, steps }: {
   if (agreed && t.pkg) {
     const v = packageValue(t.pkg, st ?? undefined);
     outcome = {
-      ok: true, stamp: 'Einig', date: today, title: `Einigung mit ${seller.name}`, parties: [g.manager?.name ?? 'Manager', seller.name],
+      ok: true, stamp: 'Einig', date: today, title: `Einigung mit ${seller.name}`, parties: [personOf(g).manager?.name ?? 'Manager', seller.name],
       text: `${seller.name} gibt ${p.fullName} frei.`, terms: packageTerms(g, t.pkg),
       recap: [
         { k: 'Runden', v: String(t.round) }, { k: 'Erste Forderung', v: fmtPrice(firstAsk) }, { k: 'Wert deines Pakets für den Verkäufer', v: fmtPrice(r5k(v)) },

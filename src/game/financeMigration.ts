@@ -12,6 +12,7 @@ import type { Game } from './state';
 import type { Club, Player } from '../types';
 import { fairTicketPrice, wageForOverallBase } from '../engine/economy';
 import { isLeagueClub } from '../engine/clubEconomy';
+import { personOf } from './person';
 
 /** Aktuelles Finanzniveau (Markierung am Spielstand). */
 export const FINANCE_LEVEL = 2;
@@ -104,7 +105,7 @@ export function migrateFinanceLevel(g: Game): boolean {
   // Jugendspieler: 25 → 8 DM je Stärkepunkt.
   for (const p of Object.values(g.youthPlayers ?? {})) p.contract.weeklyWage = Math.max(40, r(p.contract.weeklyWage, 0.32));
   // Laufende Gehaltsverhandlungen (Ablösen bleiben, nur Gehälter).
-  for (const t of g.transferTalks ?? []) {
+  for (const t of personOf(g).transferTalks ?? []) {
     const p = g.players[t.playerId];
     if (t.terms && p) t.terms.wage = Math.max(80, r(t.terms.wage, wageFactor(p.overall)));
   }

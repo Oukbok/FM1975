@@ -23,6 +23,7 @@ import { delegatedTo, taskSkill, whoLabel } from './delegation';
 import { chooseEventOption } from './eventsGame';
 import type { Game } from './state';
 import { FOLLOW_OFFER, withoutFollowUp } from './youthFollowUp';
+import { clubMgmt } from './clubMgmt';
 
 const dayMs = 86400000;
 const diff = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / dayMs);
@@ -72,7 +73,7 @@ export function planFriendlies(g: Game, today: string, co: StaffMember): number 
   const to = addDaysUTC(next, -4);
   if (from > to) return 0;
   const want = Math.max(1, Math.min(3, Math.floor(Math.min(gap, 35) / 9)));
-  const acts = (g.activities ?? []).filter((a) => a.type === 'friendly' && a.startDate > prev && a.startDate < next);
+  const acts = (clubMgmt(g).activities ?? []).filter((a) => a.type === 'friendly' && a.startDate > prev && a.startDate < next);
   let need = want - acts.length;
   if (need <= 0) return 0;
   // Termine: vom Spiel rückwärts, mindestens 5 Tage Abstand zu allem anderen Geplanten.
