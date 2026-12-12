@@ -8,6 +8,8 @@ import {
 import { datasetStats, fmtBytes, fmtStand, type DatasetStats } from '../library';
 import { Explain } from '../TableEditor';
 import { WorkshopBar } from './home/WorkshopBar';
+import { AreaDialog } from './home/AreaDialog';
+import { DATASET_AREAS, mergeAreas, type AreaKey } from '../../data/dataset/combine';
 
 // =============================================================================
 // DATENSÄTZE – Startseite des Editors (Wunsch Pascal: übersichtlich speichern,
@@ -32,6 +34,8 @@ export interface HomeProps {
   onSaveAs: (name: string) => Promise<boolean>;
   onNew: (name: string) => Promise<void>;
   onOpen: (d: Dataset, text: string) => void;
+  /** Geöffneten Datensatz durch eine geänderte Fassung ersetzen (gilt als ungespeichert). */
+  onMerge: (d: Dataset, text: string) => void;
   onExportWork: () => void;
   onWorkMeta: (name: string) => void;
   onWorkUnsaved: () => void;
@@ -50,6 +54,8 @@ export function HomeSection(p: HomeProps) {
   const [drop, setDrop] = useState(false);
   const [importErr, setImportErr] = useState<string[] | null>(null);
   const [flash, setFlash] = useState<string | null>(null);
+  const [areas, setAreas] = useState<{ source: Dataset; from: string } | null>(null);
+  const areaRef = useRef<HTMLInputElement>(null);
   const [ver, setVer] = useState(0);
   const fileRef = useRef<HTMLInputElement>(null);
   const std = useMemo(() => builtinDataset(), []);
@@ -161,6 +167,20 @@ export function HomeSection(p: HomeProps) {
       { label: 'Als Kopie importieren', primary: true, act: 'import-copy', run: asCopy },
     ] });
   };
+  // Nur gewählte Bereiche in den geöffneten Datensatz holen (mehrere Importe kombinieren).
+  const importAreas = async (f: File | undefined) => {
+    if (!f) return;
+    setImportErr(null);
+    const r = await readDatasetFile(f);
+    if (!r.data) { setImportErr(r.errors); onMsg({ kind: 'err', text: 'Import fehlgeschlagen – siehe Hinweis unter „Importieren“.' }); return; }
+    setAreas({ source: r.data, from: f.name });
+  };
+  const mergeFrom = (source: Dataset, from: string, keys: AreaKey[]) => {
+    const next = clone(ds);
+    const done = mergeAreas(next, source, keys);
+    const names = done.map((k) => DATASET_AREAS.find((a) => a.key === k)!.label);
+    p.onMerge(next, `Aus „${from}“ übernommen: ${names.join(', ')}. Noch nicht gespeichert.`);
+  };
   const onDrop = (e: DragEvent) => { e.preventDefault(); setDrop(false); void importFile(e.dataTransfer.files?.[0]); };
   const isFileDrag = (e: DragEvent) => Array.from(e.dataTransfer.types ?? []).includes('Files');
 
@@ -212,6 +232,8 @@ export function HomeSection(p: HomeProps) {
         <div className="ed-sec">Bibliothek{list ? ` · ${list.length + 1} Datensätze` : ''}</div>
         <button className="ed-btn" data-act="home-new" onClick={newFromStd}>Neu (vom Standard)</button>
         <button className="ed-btn" data-act="home-import" onClick={() => fileRef.current?.click()}>Importieren …</button>
+        <button className="ed-btn" data-act="home-import-areas" title="Aus einer Datei nur gewählte Bereiche in den geöffneten Datensatz übernehmen" onClick={() => areaRef.current?.click()}>Bereiche importieren …</button>
+        <input ref={areaRef} type="file" accept={DATASET_ACCEPT} style={{ display: 'none' }} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void importAreas(f); }} />
         <span className="ed-hint">oder Datei (.pitchside, ältere .fm1975 / .json) hierher ziehen</span>
         <input ref={fileRef} type="file" accept={DATASET_ACCEPT} style={{ display: 'none' }} onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void importFile(f); }} />
       </div>
@@ -232,6 +254,7 @@ export function HomeSection(p: HomeProps) {
             <td>{active === BUILTIN_ID && <span className="ed-badge good">Im Spiel aktiv</span>}</td>
             <td className="ed-lib-acts">
               <button className="ed-mini-btn" onClick={newFromStd}>Neu daraus</button>
+              <button className="ed-mini-btn" data-act="lib-merge" title="Gewählte Bereiche des geöffneten Datensatzes auf den Standard zurücksetzen" onClick={() => setAreas({ source: std, from: 'Standard' })}>Bereiche übernehmen …</button>
               {active !== BUILTIN_ID && <button className="ed-mini-btn" data-act="lib-use" onClick={() => use(BUILTIN_ID, 'Standard')}>Im Spiel verwenden</button>}
               <button className="ed-mini-btn" onClick={() => downloadDataset(std)}>Exportieren</button>
             </td>
@@ -252,6 +275,7 @@ export function HomeSection(p: HomeProps) {
                 </td>
                 <td className="ed-lib-acts">
                   <button className="ed-mini-btn" data-act="lib-load" onClick={() => load(d)}>Laden</button>
+                  {!open && <button className="ed-mini-btn" data-act="lib-merge" title="Gewählte Bereiche in den geöffneten Datensatz übernehmen" onClick={() => setAreas({ source: d, from: d.meta.name })}>Bereiche übernehmen …</button>}
                   {active !== d.meta.id && <button className="ed-mini-btn" data-act="lib-use" onClick={() => use(d.meta.id, d.meta.name)}>Im Spiel verwenden</button>}
                   <button className="ed-mini-btn" data-act="lib-rename" onClick={() => rename(d)}>Umbenennen</button>
                   <button className="ed-mini-btn" data-act="lib-dup" onClick={() => duplicate(d)}>Duplizieren</button>
@@ -266,6 +290,7 @@ export function HomeSection(p: HomeProps) {
       </table>
       {drop && <div className="ed-drop-hint">Datei loslassen, um sie zu importieren</div>}
       {dlg && <Dialog dlg={dlg} close={() => setDlg(null)} />}
+      {areas && <AreaDialog source={areas.source} target={ds} from={areas.from} close={() => setAreas(null)} onOk={(keys) => mergeFrom(areas.source, areas.from, keys)} />}
     </div>
   );
 }
