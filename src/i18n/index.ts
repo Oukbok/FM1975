@@ -57,6 +57,13 @@ export function tr(text: string): string {
   return translateWith(catalog, text) ?? text;
 }
 
+/** Doppeldeutiges Wort mit Zusammenhang: zuerst „Wort@ctx“, sonst wie t(). Beispiel:
+ *  tx('Abschluss', 'attr') = „Finishing“, ohne Zusammenhang „Wrap-up“ (Saisonende). */
+export function tx(de: string, ctx: string): string {
+  if (lang === 'de' || !catalog) return de;
+  return translateWith(catalog, `${de}@${ctx}`) ?? translateWith(catalog, de) ?? de;
+}
+
 /** Nur für die DOM-Automatik: Übersetzung oder null. */
 export function lookupText(text: string): string | null {
   return catalog ? translateWith(catalog, text) : null;

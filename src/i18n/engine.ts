@@ -84,8 +84,11 @@ const PARTICLE = new Set(['von', 'van', 'der', 'den', 'des', 'del', 'della', 'do
 const LOWER_WORD = /(^|[^A-Za-zÄÖÜäöüßÀ-ÿ])([a-zäöüß][a-zäöüßà-ÿ]{2,})/g;
 
 /** Unübersetzter eingesetzter Teil, der nach deutschem Fließtext aussieht (klein geschriebene Wörter)? */
+// Englische Füllwörter in schon übersetzten Teilen (z. B. „Finishing and Vision“) sind kein Deutsch.
+const EN_SMALL = new Set(['and', 'the', 'for', 'with', 'from', 'per', 'yrs', 'min', 'max', 'pts', 'not', 'now', 'all', 'one']);
+
 function looksLikeProse(v: string): boolean {
-  for (const m of v.matchAll(LOWER_WORD)) if (!PARTICLE.has(m[2])) return true;
+  for (const m of v.matchAll(LOWER_WORD)) if (!PARTICLE.has(m[2]) && !EN_SMALL.has(m[2])) return true;
   return false;
 }
 

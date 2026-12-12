@@ -1,7 +1,8 @@
 // Anzeige „wobei besser geworden“ (Bewertungsrunde, Entwicklungsprotokoll; engine/attrGrowth.ts).
 import type { AttrGain, GainWhy } from '../../engine/attrGrowth';
 import { POSITION_NAMES_DE } from '../../engine/positions';
-import { ATTR_DE, type AttrKey } from './shared';
+import { type AttrKey } from './shared';
+import { attrLabel } from '../../data/attrNames';
 
 const WHY: Record<GainWhy, string> = {
   training: 'Trainingsschwerpunkt',
@@ -21,6 +22,6 @@ export function gainGroups(gains: AttrGain[] | undefined): { why: string; items:
   for (const g of gains) { const w = whyText(g); by.set(w, [...(by.get(w) ?? []), g]); }
   return [...by.entries()]
     .sort((a, b) => sum(b[1]) - sum(a[1]))
-    .map(([why, list]) => ({ why, items: list.map((g) => `${ATTR_DE[g.k as AttrKey] ?? g.k} +${g.d}`).join(', ') }));
+    .map(([why, list]) => ({ why, items: list.map((g) => `${attrLabel(g.k as AttrKey) ?? g.k} +${g.d}`).join(', ') }));
 }
 const sum = (l: AttrGain[]) => l.reduce((a, g) => a + g.d, 0);
