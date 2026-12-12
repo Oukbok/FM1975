@@ -92,6 +92,7 @@ import './28-textmode2.css';
 import './28-report.css'; // Spielbericht im Textmodus-Look (views/matchday/report/)
 import './28-awards.css';
 import './28-gala.css';
+import './28-gala-programme.css'; // Gala ab 1990 als Programmheft (Wahl Pascal 12.12.2026)
 import './28-promises.css';
 import './28-talk.css';
 import './28-trophies.css';
