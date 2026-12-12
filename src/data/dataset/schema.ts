@@ -41,6 +41,8 @@ export interface DatasetMeta {
   updated?: string;
   /** Zeitpunkt des letzten Speicherns (ISO mit Uhrzeit, Editor › Datensätze). Optional. */
   savedAt?: string;
+  /** Sprache der Texte in den Feldern selbst (BCP 47). Fehlt = Deutsch (`de`). */
+  lang?: string;
 }
 
 /** Nur die serialisierbaren Felder einer Einrichtung (Effekte bleiben im Code). */
@@ -191,6 +193,12 @@ export interface Dataset {
    * Ergänzen neuer Spieldaten nicht zurückholt: `legend:<id>`, `club:<land>:<id>`, `season:<land>:<jahr>`, `pool:<land>:<ort>`, `press:<frage-id>` (Pressekonferenz-Frage abgeschaltet).
    */
   removed?: string[];
+  /**
+   * Texte des Datensatzes in weiteren Sprachen: Sprachcode (BCP 47, z. B. `en`, `fr`, `pt-BR`) → { Grundtext: Übersetzung }.
+   * Der Grundtext ist der Wert, der im Feld steht (Sprache `meta.lang`, Standard Deutsch). Das Spiel legt diese Texte über
+   * seine eigenen Wörterbücher (`setContentTexts` in src/i18n). Im Editor: Sprache der Inhalte oben in der Seitenleiste.
+   */
+  i18n?: Record<string, Record<string, string>>;
   /**
    * Amateur-Pool je Land (Ländercode → Orte), aus denen erfundene Vereine unterhalb der echten Vereine entstehen
    * (Nachrücker, tiefere Ligen). Deutschland mit `region` (north/west/south/northeast). Fehlt ein Land = eingebaut.

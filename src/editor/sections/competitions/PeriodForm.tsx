@@ -15,6 +15,7 @@ import { EuroFormatEditor, SlotsEditor } from './EuroParts';
 import { seasonLabel } from './model';
 import { TimesPart } from './TimesPart';
 import Select from '../../../ui/Select';
+import { LocInput } from '../../LocInput';
 
 type SetFn = <K extends keyof CompPeriod>(k: K, v: CompPeriod[K] | undefined) => void;
 const yn = (b: boolean | undefined) => (b ? 'ja' : 'nein');
@@ -46,9 +47,7 @@ function Pick<T extends string>({ label, value, std, opts, onSet, hint }: { labe
 function TextField({ label, value, std, onSet, hint, attr }: { label: string; value: string | undefined; std: string; onSet: (v: string | undefined) => void; hint?: string; attr?: string }) {
   return (
     <label className="ed-field"><span className="ed-label">{label}</span>
-      <input className="ed-in" data-field={attr} defaultValue={value ?? ''} placeholder={std}
-        onBlur={(e) => { const v = e.target.value.trim(); onSet(v && v !== std ? v : undefined); }}
-        onKeyDown={(e) => { if (e.key === 'Enter') (e.target as HTMLInputElement).blur(); }} />
+      <LocInput field={attr} value={value ?? ''} fallback={std} onBase={(v) => onSet(v || undefined)} onChange={() => onSet(value)} />
       <span className="ed-hint">{hint ?? `Leer = Standard „${std}“`}</span>
     </label>
   );

@@ -6,6 +6,7 @@
 // Werkzeuge `.ed-tools` (Prüfen, Exportieren, `[data-act=save]`), `[data-state=dirty]`.
 // =============================================================================
 import Icon from '../components/Icon';
+import { ContentLangPick } from './ContentLangPick';
 import { groupOf, NAV_GROUPS, SECTIONS, type Sec } from './nav';
 
 interface Props {
@@ -45,6 +46,7 @@ export function Sidebar({ sec, onPick, dsName, dsId, dirty, saved, nErr, nWarn, 
           <span className="ed-dsbox-id">{dsId}</span>
         </span>
       </button>
+      <ContentLangPick />
       <nav className="ed-nav">
         {NAV_GROUPS.map((g) => {
           const items = SECTIONS.filter((s) => s.group === g);

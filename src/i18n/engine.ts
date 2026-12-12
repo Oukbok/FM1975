@@ -207,7 +207,9 @@ function lookup(c: Catalog, n: string, depth: number): string | null {
       const m = p.re.exec(n);
       if (!m) continue;
       // Nur sinnvoll, wenn mindestens ein eingesetzter Teil übersetzt wird.
-      const out = fill(p, m, c, depth, true);
+      // … oder wenn alle eingesetzten Teile reine Zahlen/Zeichen sind („ab 2003“, „12 Sp.“): da gibt es nichts zu übersetzen.
+      const bare = m.slice(1).every((v) => !/\p{L}/u.test(v ?? ''));
+      const out = fill(p, m, c, depth, !bare);
       if (out != null) { res = out; break; }
     }
   }

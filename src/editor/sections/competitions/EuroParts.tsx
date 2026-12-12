@@ -7,6 +7,7 @@
 import type { CompPeriod } from '../../../data/competitions/overrides';
 import type { EuroFormat } from '../../../data/euroFormats';
 import Select from '../../../ui/Select';
+import { LocInput } from '../../LocInput';
 
 const TIEBREAK: Record<EuroFormat['tiebreak'], string> = { overall: 'Tordifferenz, Tore, Auswärtstore', h2h: 'direkter Vergleich, dann Tordifferenz', league: 'Ligaphase: Tordifferenz, Tore, Auswärtstore, Siege' };
 const KIND: Record<string, string> = { ko: 'K.-o.', groups: 'Gruppen', league: 'Ligaphase' };
@@ -69,7 +70,7 @@ export function EuroFormatEditor({ p, base, onSet }: {
   };
   const setName = (key: string, v: string, std: string) => {
     const n = { ...names };
-    if (!v.trim() || v.trim() === std) delete n[key]; else n[key] = v.trim();
+    if (!v.trim() || v === std) delete n[key]; else n[key] = v;
     onSet('stageNames', Object.keys(n).length ? n : undefined);
   };
   const adv = base.stages.flatMap((s) => (s.advance ?? []).map((a) => `${s.name}: Platz ${a.from}${a.to !== a.from ? `–${a.to}` : ''} → ${a.target}${a.comp ? ` (${a.comp})` : ''}`));
@@ -92,7 +93,7 @@ export function EuroFormatEditor({ p, base, onSet }: {
           {base.stages.map((s) => (
             <tr key={s.key} data-stage={s.key}>
               <td><code>{s.key}</code></td>
-              <td><input className="ed-in" defaultValue={names[s.key] ?? ''} placeholder={s.name} onBlur={(e) => setName(s.key, e.target.value, s.name)} /></td>
+              <td><LocInput value={names[s.key] ?? ''} fallback={s.name} onBase={(v) => setName(s.key, v, '')} onChange={() => onSet('stageNames', p.stageNames)} /></td>
               <td>{KIND[s.kind]}</td>
               <td>{s.kind === 'ko'
                 ? <Select className="ed-sel" value={legs[s.key] ?? ''} onChange={(v) => setLegs(s.key, v)}>

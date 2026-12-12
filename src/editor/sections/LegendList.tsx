@@ -72,7 +72,7 @@ export function LegendList({ ds, rows, rev, kind, sel, onSelect, startYear, filt
   // Einträge dieses Bereichs (Index in der ganzen Liste bleibt die Auswahl).
   // eslint-disable-next-line react-hooks/exhaustive-deps
   const mine = useMemo(() => { const out: { l: LegendDef; i: number }[] = []; rows.forEach((l, i) => { if ((kind === 'squad') === !!l.squad) out.push({ l, i }); }); return out; }, [rows, kind, rev]);
-  const countries = useMemo(() => [...new Set(mine.map(({ l }) => l.country))].sort((a, b) => legendCountry(a).localeCompare(legendCountry(b), 'de')), [mine]);
+  const countries = useMemo(() => [...new Set(mine.map(({ l }) => l.country))].sort((a, b) => legendCountry(a).localeCompare(legendCountry(b), undefined)), [mine]);
 
   const shown = useMemo(() => {
     const words = norm(filter.q).split(/\s+/).filter(Boolean);
