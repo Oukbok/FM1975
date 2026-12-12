@@ -1,7 +1,6 @@
 // =============================================================================
 // Seitenlinie im Textmodus: Aufwärmen (nur Ticker), Co-Trainer-Wechsel, Umstellung der
-// Formation, Einzelgespräche. Nur für vom Menschen gecoachte Teams – KI-Teams
-// und die Schnellsimulation nutzen nichts davon (Balance bleibt unverändert).
+// Formation, Einzelgespräche. Gespräche nutzt seit 12/2026 auch die KI zur Halbzeit (aiTalk.ts).
 // =============================================================================
 import type { FormationSlot } from '../../data/formations';
 import { getFormation } from '../../data/formations';

@@ -9,7 +9,7 @@ import { legendStandMood } from './standNames';
 import { Game, homeCountryOf } from './state';
 import { Club, Match } from '../types';
 import {
-  ClubEnvironment, attendanceNudge, expectedPosition, fanEra, identityScore, initEnvironment, monthlyEnvironment,
+  ClubEnvironment, attendanceStep, attendanceTarget, expectedPosition, fanEra, identityScore, initEnvironment, monthlyEnvironment,
   seasonExpectation,
 } from '../engine/environment';
 import { lastRevenue, isLeagueClub } from '../engine/clubEconomy';
@@ -77,7 +77,10 @@ export function monthlyEnvironmentUpdate(g: Game, today: string): void {
   fansMonthly(g, { today, ppg, games: last5.length, rivalry: derbies.reduce((a, b) => a + b, 0), priceRatio: club.stadium.ticketPrice / fair });
   boardSeatSwing(club, res.boardDelta); // Aufsichtsrat mit Sponsoren/Investor: stärkere Ausschläge
   club.members = env.members;
-  club.stadium.averageAttendanceRate = Math.max(0.3, Math.min(0.98, club.stadium.averageAttendanceRate + attendanceNudge(env.fanMood, year)));
+  // Zuspruch: Ziel aus Ruf, Platz und Liga wie bei der KI, Fanstimmung ±12 Punkte, Umfeld-Bonus bleibt (engine/environment.ts).
+  const perf = size > 1 ? 1 - (pos - 1) / (size - 1) : 0.5;
+  const target = attendanceTarget(club.reputation ?? 60, perf, playerLevel(g));
+  club.stadium.averageAttendanceRate = Math.max(0.3, Math.min(0.98, attendanceStep(club.stadium.averageAttendanceRate, target, env.fanMood, year, club.grounds?.attApplied ?? 0)));
 
   // Sicherheitskosten der Epoche (ab den Krawall-Jahren).
   const era = fanEra(year);
