@@ -8,6 +8,7 @@
 import { useMemo, useState } from 'react';
 import type { Game } from '../../game/state';
 import type { Player } from '../../types';
+import { tr } from '../../i18n';
 import { marketInfoFor, tileLabel, type DealButton, type InfoTile, type MarketInfoBox as Box, type ScoutPoint } from '../../game/marketInfoBox';
 import type { MarketInfo } from '../../game/marketView';
 import type { PoolRow } from '../../game/playerPool';
@@ -177,7 +178,7 @@ export function MarketInfoBox({ g, id, row, info, onChange }: { g: Game; id: str
       </div>
       <div className="mib-row">
         <button type="button" className={`mib-small ${b.watched ? 'on' : ''}`} aria-pressed={b.watched} onClick={watch}
-          title={b.watched ? `Steht in deiner Beobachtungsliste „${b.watchList}“ (Transfermarkt › Beobachtung). Klick beendet die Beobachtung.` : 'In die Beobachtungsliste „Beobachtet“ setzen (Transfermarkt › Beobachtung).'}>
+          title={b.watched ? `Steht in deiner Beobachtungsliste „${b.watchList === 'Beobachtet' ? tr(b.watchList) : b.watchList}“ (Transfermarkt › Beobachtung). Klick beendet die Beobachtung.` : 'In die Beobachtungsliste „Beobachtet“ setzen (Transfermarkt › Beobachtung).'}>
           <Icon name="eyeMono" size={20} />{b.watched ? 'Wird beobachtet' : 'Beobachten'}
         </button>
         <button type="button" className={`mib-small ${scoutBusy ? 'on' : ''}`} aria-pressed={scoutBusy} disabled={scoutBusy} title={sc.tip} onClick={scout}>
