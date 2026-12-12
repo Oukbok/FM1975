@@ -87,6 +87,7 @@ export function tacticPlan(t: Tactics | undefined, year: number, mods?: TacticMo
   if (t?.style === 'attacking') { r.dribbling *= 1.12; r.steil *= 1.1; }
   if (t?.style === 'defensive') { r.weit *= 1.25; r.kurz *= 0.92; }
   if (t?.style === 'counter') { r.steil *= 1.2; r.kurz *= 0.85; }
+  if (t?.style === 'veryAttacking') { r.dribbling *= 1.18; r.steil *= 1.14; r.flanke *= 1.06; }
   // Zuruf „Über die Flügel“
   if (mods) r.flanke *= mods.cross;
   let sum = 0;
@@ -112,7 +113,7 @@ export function tacticPlan(t: Tactics | undefined, year: number, mods?: TacticMo
   return {
     route: r,
     highCross,
-    longShot: eraLong * (1 - 0.15 * tempo) * (t?.style === 'defensive' ? 1.1 : 1),
+    longShot: eraLong * (1 - 0.15 * tempo) * (t?.style === 'defensive' ? 1.1 : t?.style === 'veryAttacking' ? 0.94 : 1),
     passBias: (long ? 0.02 : mixed ? 0.06 : 0.1) - 0.15 * Math.min(0, tempo) - risk * lossPer,
     // Mentalität gegen den Ball: nach vorn verteidigen erobert mehr Bälle hoch (dafür mehr Konter gegen, team.ts)
     pressBias: 0.3 * press * (press > 0 ? engineF : 1) + 0.1 * line + 0.09 * zone - 0.02 * zoneOn + (t ? DS_PRESS[defStyleOf(t)] : 0) + 0.025 * defShapeFx(t).front,
@@ -120,11 +121,11 @@ export function tacticPlan(t: Tactics | undefined, year: number, mods?: TacticMo
     workBias: 0.15 * eff,
     lineHigh: line,
     lineRisk, threat,
-    dribBias: Math.max(0, tempo) * 0.14 * fit.dribble + 0.04 * fit.dribble * (t?.style === 'attacking' ? 1 : 0),
+    dribBias: Math.max(0, tempo) * 0.14 * fit.dribble + 0.04 * fit.dribble * (t?.style === 'attacking' ? 1 : t?.style === 'veryAttacking' ? 1.5 : 0),
     crossBias: Math.max(0, width) * 0.2 * fit.cross + highCrossF * 0.15 * fit.aerial,
     trap: t?.offsideTrap ? trapF * (zoneOn ? 0.85 + 0.3 * zone : 1) : 0,
     zone, sweep,
-    counter: (t?.style === 'counter' ? 1.55 : t?.style === 'attacking' ? 0.95 : 1) * (1 + 0.25 * tempo) * (1 + 0.3 * press),
+    counter: (t?.style === 'counter' ? 1.55 : t?.style === 'attacking' ? 0.95 : t?.style === 'veryAttacking' ? 0.88 : 1) * (1 + 0.25 * tempo) * (1 + 0.3 * press),
     foul: (1 + 0.3 * hard + 0.15 * press) * (1 + 0.1 * eff) * (zoneOn ? 0.94 : 1),
     // Gegenpressing (ab 2008): laufstarke Elf holt den Ball öfter sofort zurück; Einsatz hilft.
     regain: t?.counterPress ? 0.06 * (1 + 0.5 * fit.engine) * (1 + 0.2 * eff) : 0,

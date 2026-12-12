@@ -53,7 +53,7 @@ export function coachHints({ phase, slots, players, map, st }: HintIn): Hint[] {
     const iv = worst(of(['IV', 'LIB']), (x) => a(x).passing);
     if (st.buildup === 0 && iv && a(iv).passing < 55) red.push({ tone: 'r', text: `Kurzer Aufbau, aber ${iv.p.lastName} ist am Ball unsicher: Passspiel ${a(iv).passing}.`, zone: around(iv.s.x, iv.s.y) });
     // Offensiv: Raum hinter dem aufrückenden Außenverteidiger
-    if (st.style === 2) {
+    if (st.style >= 3) {
       const fb = worst(of(['LV', 'RV']), (x) => {
         const side = x.s.x < 50 ? -1 : 1;
         const cover = worst(of(['IV', 'LIB']).filter((y) => Math.sign(y.s.x - 50) === side || Math.abs(y.s.x - 50) < 3), (y) => a(y).speed);

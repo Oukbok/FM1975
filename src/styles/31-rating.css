@@ -85,7 +85,7 @@
   border: 0; border-bottom: 1px solid var(--border-soft); background: transparent; color: var(--text); font: inherit; font-size: var(--fs-m); text-align: left; cursor: pointer; }
 .rs-li:nth-child(even) { background: var(--row-zebra); }
 .rs-li.cur { background: color-mix(in srgb, var(--accent) 9%, transparent) !important; }
-.rs-li.cur .rs-li-st { color: var(--accent); }
+.rs-li.cur .rs-li-st { color: var(--accent-fg); }
 .rs-li.open { color: var(--text-4); cursor: default; }
 .rs-li-st { display: grid; place-items: center; color: var(--text-4); }
 .rs-trend.up { color: var(--pos); } .rs-trend.down { color: var(--neg); } .rs-trend.flat { color: var(--text-4); }

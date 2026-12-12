@@ -386,7 +386,7 @@ export const INFO_TEXTS = {
   },
   mentalitaet: {
     title: 'Mentalität',
-    text: 'Grundhaltung deiner Elf. Offensiv bringt mehr Angriffe, öffnet aber Räume; defensiv steht sicherer, schafft weniger Chancen; Konter lauert auf Ballgewinne und schnelle Wege nach vorn.',
+    text: 'Grundhaltung deiner Elf. Offensiv bringt mehr Angriffe, öffnet aber Räume; defensiv steht sicherer, schafft weniger Chancen; Konter lauert auf Ballgewinne und schnelle Wege nach vorn; sehr offensiv wirft fast alle nach vorn, hinten wird es offen.',
     wiki: 'tactics',
   },
   abseitsfalle: {
@@ -624,7 +624,7 @@ export const INFO_TEXTS = {
   },
   mgrMilestones: {
     title: 'Meilensteine',
-    text: 'Jeder Meilenstein gibt einmal einen Punkt. Manche gelten nur für einen Bereich (Training, Mannschaft, Geschäft), Titel sind frei einsetzbar. Platin gibt es nur für große internationale Titel.',
+    text: 'Jeder Meilenstein gibt einmal einen Fähigkeitspunkt, den du frei auf eine Fähigkeit deiner Wahl setzt. Sein Rang bestimmt, bis zu welcher Stufe er reicht. Platin gibt es nur für große internationale Titel.',
     wiki: 'manager-skills',
   },
   privatfamilie: {
@@ -854,7 +854,7 @@ export const INFO_TEXTS = {
   },
   trainerAnsehen: {
     title: 'Dein Ansehen als Manager',
-    text: 'Wie angesehen du in der Branche bist (0–100). Es steigt, wenn du Saisonziele übertriffst, Titel holst oder aufsteigst, und sinkt bei Misserfolg. Je höher es schon ist, desto langsamer wächst es.',
+    text: 'Wie angesehen du in der Branche bist (0–100), im Hintergrund berechnet. Es steigt, wenn du Saisonziele übertriffst, Titel holst oder aufsteigst, und sinkt bei Misserfolg. Je höher es schon ist, desto langsamer wächst es. Ein hohes Ansehen hilft in Verhandlungen mit Spielern und Mitarbeitern, auf deine Fähigkeiten wirkt es nicht.',
     wiki: 'manager-career',
   },
   vereinsgroesse: {

@@ -61,10 +61,10 @@
   background: var(--akte-paper) left top / 627px 627px repeat, var(--paper-sheet); box-shadow: var(--desk-shadow); border-radius: 2px;
 }
 .wk-sheet-k {
-  flex: none; display: flex; justify-content: space-between; gap: 20px; padding-bottom: 12px; margin-bottom: 26px; border-bottom: 2px solid var(--navy);
+  flex: none; display: flex; justify-content: space-between; gap: 20px; padding-bottom: 12px; margin-bottom: 26px; border-bottom: 2px solid var(--navy-fg);
   font-size: 15px; font-weight: 700; letter-spacing: 1.4px; text-transform: uppercase; color: var(--text-3);
 }
-.wk-sheet-title { flex: none; margin: 2px 0 26px; font-family: var(--font-display); font-weight: 700; font-size: 46px; line-height: 1.05; color: var(--navy); }
+.wk-sheet-title { flex: none; margin: 2px 0 26px; font-family: var(--font-display); font-weight: 700; font-size: 46px; line-height: 1.05; color: var(--navy-fg); }
 .wk-sheet-body { flex: 1 1 auto; min-height: 0; overflow-y: auto; font-size: 18.5px; }
 .wk-sheet-body .wiki-body { max-width: none; }
 .wk-sheet-body[data-cols="2"] { overflow: hidden; }
@@ -77,9 +77,9 @@
   all: unset; box-sizing: border-box; display: flex; flex-direction: column; gap: 2px; max-width: 48%; cursor: pointer;
   font-size: 15px; color: var(--text-3);
 }
-.wk-pg b { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 21px; font-weight: 600; color: var(--navy); }
-.wk-pg:hover b { color: var(--accent); }
-.wk-pg:focus-visible { outline: 2px solid var(--navy); outline-offset: 3px; }
+.wk-pg b { display: flex; align-items: center; gap: 8px; font-family: var(--font-display); font-size: 21px; font-weight: 600; color: var(--navy-fg); }
+.wk-pg:hover b { color: var(--accent-fg); }
+.wk-pg:focus-visible { outline: 2px solid var(--navy-fg); outline-offset: 3px; }
 .wk-pg.r { align-items: flex-end; text-align: right; }
 
 /* --- Artikel --------------------------------------------------------------- */
@@ -96,7 +96,7 @@
   font-size: 1.1em;
   font-weight: 800;
   margin: 20px 0 8px;
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 .wiki-p { font-size: 1em; color: var(--text); line-height: 1.65; margin: 0 0 12px; }
 .wiki-ul, .wiki-ol { margin: 0 0 14px; padding-left: 24px; }
@@ -125,7 +125,7 @@
   padding: 12px 14px;
   font-family: var(--font-ui); font-variant-numeric: tabular-nums;
   font-size: 0.875em;
-  color: var(--accent);
+  color: var(--accent-fg);
   overflow-x: auto;
   margin: 0 0 12px;
   white-space: pre;
@@ -137,7 +137,7 @@
   padding: 1px 6px;
   font-family: var(--font-ui); font-variant-numeric: tabular-nums;
   font-size: 0.875em;
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 
 /* --- Utility --- */

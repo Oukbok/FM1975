@@ -24,6 +24,7 @@
 // KI-Vereine werben nicht (ihre Erlöse sind pauschal kalibriert).
 // =============================================================================
 import { GOAL_CAP, MARKETING_AREAS, MARKETING_GOALS, marketingAvailable, marketingMonthlyBase, marketingPriceFactor, marketingTargets, type MarketingGoal } from '../data/marketing';
+import { forEachHuman } from './humanData';
 import { brandFromReputation, brandIndex, ensureBrand } from '../engine/clubEconomy';
 import type { ClubBrand } from '../types';
 import { economyScale, yearOf } from '../engine/economy';
@@ -74,8 +75,9 @@ export function marketingFxOf(g: Game): MarketingFx {
 
 /** Wirkungen an die Engine melden (täglich, beim Laden, beim Spielstart). */
 export function bindMarketing(g: Game): void {
-  const fx = marketingFxOf(g);
-  setMarketingFx(g.managedClubId, { demand: fx.att, members: fx.members, merch: fx.merch });
+  const byClub: Record<string, { demand: number; members: number; merch: number }> = {};
+  forEachHuman(g, () => { const fx = marketingFxOf(g); byClub[g.managedClubId] = { demand: fx.att, members: fx.members, merch: fx.merch }; });
+  setMarketingFx(byClub);
 }
 
 /** Erlöse, auf die Werbung wirkt (Spieltag, Mitglieder, Fanartikel) in der letzten abgeschlossenen Saison. */

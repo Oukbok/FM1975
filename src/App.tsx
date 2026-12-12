@@ -21,6 +21,7 @@ import { installTitleTips } from './ui/titleTips';
 import { installStableTables } from './ui/stableTables';
 import { preloadUiTextures } from './ui/imagePreload';
 import { applyDesk } from './ui/desk';
+import { applyTheme } from './ui/theme';
 import { setCompetitionDate } from './data/competitions/overrides';
 import { isChunkLoadError, reloadAfterChunkError, takePendingLoad } from './ui/chunkReload';
 import { pressFreqOf, setPressFreq } from './game/pressConf/freq';
@@ -161,6 +162,7 @@ export default function App() {
   }, []);
 
   useEffect(() => { applyDesk(settings.desk); }, [settings.desk]); // Tischplatte (styles/31-desk.css)
+  useEffect(() => { applyTheme(settings.colorMode); }, [settings.colorMode]); // Hell/Dunkel (styles/35-dark.css)
   setWagePeriod(settings.wagePeriod); // Gehaltsanzeige pro Jahr/Woche (vor dem Rendern der Seiten)
   const content = !storeReady ? <div className="menu-bg" /> : (!inGame || !gameRef.current) ? (
     <MainMenu

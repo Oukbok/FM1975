@@ -32,7 +32,7 @@
 .pp-bar i:nth-child(3) { box-shadow: 2px 0 0 -1px var(--text-4); }
 .pp-left { display: flex; justify-content: space-between; align-items: baseline; padding: 4px 4px 0; font-size: 15px; color: var(--text-2); }
 .pp-left b { font-family: var(--font-display); font-size: 20px; font-weight: 500; color: var(--text); }
-.pp-left.open b { color: var(--accent); }
+.pp-left.open b { color: var(--accent-fg); }
 .pp-area-text { min-height: 36px; padding: 0 4px; font-size: var(--fs-s); line-height: 1.45; color: var(--text-3); }
 .pp-drills { display: grid; grid-template-columns: 1fr 1fr; gap: 2px 16px; }
 .pp-drill { display: flex; align-items: center; gap: 8px; padding: 2px 2px; font-size: var(--fs-m); color: var(--text-2); cursor: pointer; }

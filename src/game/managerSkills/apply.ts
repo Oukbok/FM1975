@@ -16,7 +16,7 @@ import type { MatchOutcome } from '../../engine/match/types';
 import { mgrYouthPotBonus } from './effects';
 import { dueMilestones, MS_BY_ID, promotionMilestones } from './milestones';
 import { ensureMgrSkills, grantPoint, mgrLog, mgrSkillsPeek, type MgrSkillState } from './state';
-import { RANK_CAP, RANK_LABEL } from './skills';
+import { bgPointsOf, RANK_CAP, RANK_LABEL } from './skills';
 import { personOf } from '../person';
 
 /** Erfahrung für den nächsten Punkt (wächst mit jedem Erfahrungspunkt). */
@@ -43,7 +43,8 @@ function addNews(st: MgrSkillState, src: string, n: number, date: string): void 
 }
 
 function addXp(g: Game, st: MgrSkillState, xp: number, date: string, quiet = false): void {
-  st.xp += xp;
+  // Werdegang Newcomer lernt schneller (BG_POINTS.xp, Wunsch Pascal 12.12.2026).
+  st.xp += Math.round(xp * (bgPointsOf(personOf(g).manager?.background).xp ?? 1));
   let got = 0;
   while (st.xp >= xpNeed(st)) {
     st.xp -= xpNeed(st);
@@ -82,11 +83,11 @@ function award(g: Game, st: MgrSkillState, id: string, date: string, quiet: bool
   const m = MS_BY_ID[id];
   if (!m || st.ms[id]) return;
   st.ms[id] = date;
-  grantPoint(st, { rank: m.rank, area: m.area, src: id, date });
+  grantPoint(st, { rank: m.rank, src: id, date });
   mgrLog(st, date, `Meilenstein „${m.label}“ (${RANK_LABEL[m.rank]})`);
   if (!quiet) addNews(st, id, 1, date);
   if (!quiet) {
-    const where = m.area ? { training: 'im Bereich Training', team: 'im Bereich Mannschaft', business: 'im Bereich Geschäft' }[m.area] : 'frei auf jede Fähigkeit';
+    const where = 'frei auf jede Fähigkeit';
     pushMessage(personOf(g).messages, makeMessage({
       date, category: 'milestone', from: 'Deine Laufbahn',
       subject: `Meilenstein: ${m.label}`,

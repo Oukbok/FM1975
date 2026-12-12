@@ -191,7 +191,7 @@ export function GalaStage({ g, y, step, era, mine, season }: P) {
     default: {
       const pod = (e: GBEntry | undefined, place: number, x: number, lift: number) => e && (
         <div className={`gl-pod ${e.c === mine ? 'mine' : ''} p${place}`} style={{ left: x, bottom: 300 + lift }}>
-          <div className="gl-pod-ph"><StageFace g={g} e={e} h={210} /></div>
+          <div className="gl-pod-ph"><StageFace g={g} e={e} h={182} /></div>
           <div className="gl-pod-pl">{place}</div>
           <div className="gl-pod-nm"><PlayerLink id={e.p}>{e.n}</PlayerLink></div>
           <div className="gl-pod-mt"><NatTag nat={e.nat} /><PosBadge pos={e.pos} /><span>{e.a} J.</span><TeamName g={g} id={e.c} season={season} size={18} short /></div>

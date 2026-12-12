@@ -14,7 +14,7 @@ body { font-variant-numeric: tabular-nums; }
 .dxh-ico { color: var(--text-3); }
 .dxh-ico svg { width: 22px; height: 22px; }
 .dbox-link { color: var(--text-2); font-weight: 600; }
-.dbox-link:hover { color: var(--accent); }
+.dbox-link:hover { color: var(--accent-fg); }
 
 /* Kennzahl-Kacheln: weiß statt Bernstein, flacher Rahmen */
 .dkpi { border-radius: var(--r-m); background: rgba(var(--ink-rgb), 0.025); border: 1px solid var(--border-soft); }
@@ -128,7 +128,7 @@ td.ctr > .posb { justify-content: flex-start; }
 .cns-meta-ico { color: var(--text-3); }
 .cnw-subj { color: var(--text-2); font-weight: 600; }
 .cnw-row.is-unread .cnw-subj { color: var(--text); font-weight: 700; }
-.dxt-row.me td.dxt-club { color: var(--accent); font-weight: 700; } /* wie Paarungsliste (28-rows.css) */
+.dxt-row.me td.dxt-club { color: var(--accent-fg); font-weight: 700; } /* wie Paarungsliste (28-rows.css) */
 .dxt-row.me { background: var(--rl-me-bg); }
 .dxt-row:hover td.dxt-club { color: var(--text); }
 .cns-cmp-v { color: var(--text-3); font-weight: 700; }
@@ -149,4 +149,4 @@ td.ctr > .posb { justify-content: flex-start; }
 .dxh-ico, .card-title > .ico, .bf-sec-title > .game-icon, .bf-sec-title > svg { display: none; }
 /* Sortierpfeil: Platz immer reserviert (ui/SortTh.tsx), sichtbar nur in der sortierten Spalte. */
 .dtable th .sdir { display: inline-block; width: 0.9em; margin-left: 3px; font-size: 0.8em; text-align: center; visibility: hidden; }
-.dtable th .sdir.on { visibility: visible; color: var(--accent); }
+.dtable th .sdir.on { visibility: visible; color: var(--accent-fg); }

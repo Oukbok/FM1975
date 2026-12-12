@@ -19,9 +19,14 @@ export function symbolSvg(key: InstrKey, lv: number): string {
   switch (key) {
     case 'style': { // Mentalität mit Ball
       s = frame;
-      if (lv === 3) { s += `<path d="M20 50 C 20 34, 44 38, 44 14" ${o} stroke-width="2.8"/>` + ah(44, 14, 90) + `<line x1="13" y1="44" x2="19" y2="40" ${o} stroke-width="1.8" ${faint}/><line x1="13" y1="36" x2="20" y2="33" ${o} stroke-width="1.8" ${faint}/>` + pdot(20, 52); break; }
-      if (lv === 0) { s += `<line x1="16" y1="34" x2="48" y2="34" ${o} stroke-width="3"/>`; [22, 32, 42].forEach(x => { s += pdot(x, 50, 2.8) + arrow(x, 47, x, 39, 2.4, '', 6); }); break; }
-      const n = [1, 2, 3][lv], len = [10, 18, 28][lv];
+      // Stufen: 0 Konter, 1 Defensiv, 2 Ausgewogen, 3 Offensiv, 4 Sehr offensiv (Wunsch Pascal 12.12.2026)
+      if (lv === 0) { s += `<path d="M20 50 C 20 34, 44 38, 44 14" ${o} stroke-width="2.8"/>` + ah(44, 14, 90) + `<line x1="13" y1="44" x2="19" y2="40" ${o} stroke-width="1.8" ${faint}/><line x1="13" y1="36" x2="20" y2="33" ${o} stroke-width="1.8" ${faint}/>` + pdot(20, 52); break; }
+      if (lv === 1) { s += `<line x1="16" y1="34" x2="48" y2="34" ${o} stroke-width="3"/>`; [22, 32, 42].forEach(x => { s += pdot(x, 50, 2.8) + arrow(x, 47, x, 39, 2.4, '', 6); }); break; }
+      if (lv === 4) { // fast alle nach vorn: fünf lange Pfeile bis an den Strafraum, die Mittellinie bleibt leer zurück
+        s += `<line x1="16" y1="40" x2="48" y2="40" ${o} stroke-width="1.6" stroke-dasharray="3 3" ${faint}/>`;
+        [[15, 46, 22], [23.5, 49, 30], [32, 51, 36], [40.5, 49, 30], [49, 46, 22]].forEach(([x, y0, len]) => { s += arrow(x, y0, x, y0 - len, 2.4, '', 6.5) + pdot(x, y0 + 3.6, 2.4); });
+        break; }
+      const n = lv, len = [18, 28][lv - 2];
       const xs = n === 1 ? [32] : n === 2 ? [25, 39] : [20, 32, 44];
       xs.forEach((x, i) => { const y0 = 48 - (n === 3 && i === 1 ? 4 : 0); s += arrow(x, y0, x, y0 - len) + pdot(x, y0 + 4, 2.6); });
       break; }
@@ -48,8 +53,9 @@ export function symbolSvg(key: InstrKey, lv: number): string {
       const lanes = [10, 18.8, 27.6, 36.4, 45.2];
       lanes.slice(1).forEach(x => { s += `<line x1="${x}" y1="9" x2="${x}" y2="55" ${o} stroke-width="1" stroke-dasharray="2 3" ${faint}/>`; });
       const spread = [4, 9, 14, 18, 21][lv];
-      s += arrow(32, 46, 32 - spread, 18) + arrow(32, 46, 32 + spread, 18) + pdot(32, 48, 3);
-      if (lv <= 1) s += arrow(32, 44, 32, 16);
+      // Wunsch Pascal 12.12.2026: „Mitte“ nur der mittlere Pfeil, „Eher Mitte“ nur die beiden schrägen.
+      if (lv === 0) s += arrow(32, 46, 32, 16) + pdot(32, 48, 3);
+      else s += arrow(32, 46, 32 - spread, 18) + arrow(32, 46, 32 + spread, 18) + pdot(32, 48, 3);
       break; }
     case 'cross': { // Flanken: Bahn in den Strafraum
       s = `<rect x="10" y="6" width="44" height="30" rx="2" ${o} stroke-width="1.6" ${faint}/><rect x="20" y="6" width="24" height="12" ${o} stroke-width="1.6" ${faint}/><path d="M27 6v-0M10 36h44" ${o} stroke-width="1.6" ${faint}/>`;
@@ -105,7 +111,24 @@ export function symbolSvg(key: InstrKey, lv: number): string {
   return s;
 }
 
-/** Symbol als SVG; Farbe über `color` des Elternelements. */
-export function TacticSymbol({ k, lv, size = 96, className = '' }: { k: InstrKey; lv: number; size?: number; className?: string }) {
-  return <svg className={`tsym ${className}`} viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" dangerouslySetInnerHTML={{ __html: symbolSvg(k, lv) }} />;
+/**
+ * Farbe der Stufe `i` von `n` (Wunsch Pascal 12.12.2026, Mockup D): ganz links Hellblau, ganz rechts
+ * Lila, dazwischen gleichmäßig verteilt. Töne über `--tsym-from`/`--tsym-to` (hell 31-dossier.css,
+ * Nachtholz 35-dark.css).
+ */
+export function stepColor(i: number, n: number): string {
+  const pct = n < 2 ? 0 : Math.round((Math.max(0, Math.min(i, n - 1)) / (n - 1)) * 100);
+  return `color-mix(in oklch, var(--tsym-to) ${pct}%, var(--tsym-from))`;
+}
+
+/** Feld/Hilfslinien (blasse Teile) grau statt in der Stufenfarbe. */
+const greyFrame = (svg: string) => svg.replace(/<[^>]*opacity="\.28"[^>]*>/g, (m) => m.replace(/currentColor/g, 'var(--tsym-frame)').replace(' opacity=".28"', ''));
+
+/**
+ * Symbol als SVG; Farbe über `color` des Elternelements. Mit `tone` (Stufe i von n) färbt es sich
+ * nach der Stufe (Hellblau → Lila), Feld und Hilfslinien bleiben grau.
+ */
+export function TacticSymbol({ k, lv, size = 96, className = '', tone }: { k: InstrKey; lv: number; size?: number; className?: string; tone?: number }) {
+  const svg = symbolSvg(k, lv);
+  return <svg className={`tsym ${className}`} viewBox="0 0 64 64" width={size} height={size} aria-hidden="true" style={tone != null ? { color: stepColor(lv, tone) } : undefined} dangerouslySetInnerHTML={{ __html: tone != null ? greyFrame(svg) : svg }} />;
 }

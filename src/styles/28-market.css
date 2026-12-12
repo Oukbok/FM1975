@@ -21,7 +21,7 @@
 .mk-sort-dir { margin-left: 4px; font-size: 9px; }
 .mk-c-check { width: 34px; }
 .mk-box { display: inline-block; width: 18px; height: 18px; border: 1.5px solid rgba(var(--ink-rgb), 0.4); border-radius: var(--r-s); vertical-align: middle; position: relative; }
-.mk-box.on { background: var(--club-accent, var(--accent)); border-color: var(--club-accent, var(--accent)); }
+.mk-box.on { background: var(--club-accent, var(--accent)); border-color: var(--accent-fg); }
 .mk-box.on::after { content: ''; position: absolute; left: 5px; top: 1px; width: 5px; height: 10px; border: solid var(--club-accent-ink, var(--bg)); border-width: 0 2px 2px 0; transform: rotate(45deg); }
 .mk-pname { font-weight: 600; }
 .mk-nat, .mk-club { display: inline-flex; align-items: center; gap: 8px; }

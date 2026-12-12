@@ -22,7 +22,7 @@
 .opx-strip-vs { font-family: var(--font-display); font-size: 32px; line-height: 1.1; font-weight: 600; color: var(--text); text-align: center; }
 .opx-strip-sep { flex: none; width: 1px; align-self: stretch; margin: 18px 0; background: var(--border); }
 .opx-strip-info { flex: none; display: inline-flex; align-items: center; gap: 10px; font-size: 20px; font-weight: 600; color: var(--text); white-space: nowrap; }
-.opx-strip-info svg { color: var(--club-accent, var(--accent)); }
+.opx-strip-info svg { color: var(--accent-fg); }
 .opx-strip-none { color: var(--text-3); font-size: var(--fs-xl); }
 
 /* Box Nächstes Spiel */

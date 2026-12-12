@@ -11,7 +11,7 @@
 .cp-sec b { color: var(--text); font-weight: 800; margin-left: 4px; }
 .cp-hint { font-size: var(--fs-s); color: var(--text-3); line-height: 1.4; margin-top: 6px; }
 .cp-pill { font-size: var(--fs-xs); font-weight: 800; letter-spacing: 0.6px; text-transform: uppercase; padding: 2px 8px; border-radius: var(--r-m); border: 1px solid var(--border); color: var(--text-3); }
-.cp-pill.live { border-color: var(--accent); color: var(--accent); }
+.cp-pill.live { border-color: var(--accent); color: var(--accent-fg); }
 
 /* ---------- Seite ---------- */
 .cp-cards { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; height: 100%; }
@@ -286,7 +286,7 @@
 .cr-root svg.game-icon { width: auto; height: auto; }
 .cr-pattern { background: radial-gradient(circle, color-mix(in srgb, var(--text) 7%, transparent) 1px, transparent 1.6px) 0 0 / 22px 22px; }
 .cr-top { position: relative; text-align: center; }
-.cr-kicker { font-family: var(--font-display); font-size: var(--fs-2xl); letter-spacing: 7px; text-transform: uppercase; color: var(--accent); animation: si-rise 0.6s 0.1s cubic-bezier(.2,.7,.2,1) both; }
+.cr-kicker { font-family: var(--font-display); font-size: var(--fs-2xl); letter-spacing: 7px; text-transform: uppercase; color: var(--accent-fg); animation: si-rise 0.6s 0.1s cubic-bezier(.2,.7,.2,1) both; }
 .cr-place { margin: 10px 0 4px; font-family: var(--font-display); font-weight: 500; font-size: 84px; letter-spacing: 3px; text-transform: uppercase; line-height: 1; animation: si-wipe 0.8s 0.35s cubic-bezier(.3,.7,.2,1) both; }
 .cr-sub { font-size: var(--fs-2xl); color: var(--text-3); animation: si-rise 0.6s 0.8s both; }
 .cr-mid { position: relative; display: flex; align-items: center; gap: 60px; margin-top: calc(4 * var(--vh, 1vh)); }

@@ -973,11 +973,11 @@ Kategorien: transfer, injury, match, board, contract, training, media, general.
 Beim Start erscheint ein Menü mit:
 - **Neues Spiel** – Spielstart in sieben Schritten: Epoche (zuerst das Startjahr mit Regeln der Zeit – danach richten sich Geburtsjahr und Vereinsauswahl), Charakter, Realismus, Land, Verein (mit Karrieremodus, optional Nationalteam oder nur Nationaltrainer ohne Verein), Feinschliff, Anpfiff. Das Spieltempo (800 ms je Tag) stellst du im Spiel unter Einstellungen ein.
 - **Spiel laden** – vorhandene Speicherstände mit Vorschau (Verein, Manager, Datum).
-- **Einstellungen** – ein Fenster mit vier Reitern: **Spielablauf** (Spieltempo, automatisch speichern, Zufallsereignisse, Gehälter, Hallen-Qualifikation), **Fenster & Shows** (Briefing, Vorschau, Spielbericht, Auslosung, Halle, Ehrungen, Bewertungsrunde samt Tempo), **Textmodus** (Lesetempo, Spannung, automatische Wechsel, wann das Spiel anhält) und **Anzeige & Ton** (Tischplatte, Auflösung, Skalierung, Schrift, Klickgeräusch). „Standardwerte“ setzt alles zurück, gespeichert wird erst mit „Speichern“.
+- **Einstellungen** – ein Fenster mit vier Reitern: **Spielablauf** (Spieltempo, automatisch speichern, Zufallsereignisse, Gehälter, Hallen-Qualifikation), **Fenster & Shows** (Briefing, Vorschau, Spielbericht, Auslosung, Halle, Ehrungen, Bewertungsrunde samt Tempo), **Textmodus** (Lesetempo, Spannung, automatische Wechsel, wann das Spiel anhält) und **Anzeige & Ton** (Darstellung Hell/Dunkel, Tischplatte, Auflösung, Skalierung, Schrift, Klickgeräusch). **Darstellung Dunkel** („Nachtholz“) schont abends die Augen: dieselbe Tischplatte stark abgedunkelt, Boxen in Graphit, Köpfe und markierte Zeilen in Navy; Papier-Gegenstände wie Kalender, Karriere-Mappe und Zeitungen bleiben Papier, nur gedimmt. Standard ist Hell; der Datensatz-Editor übernimmt die Wahl. „Standardwerte“ setzt alles zurück, gespeichert wird erst mit „Speichern“.
 - **Spiel verlassen** – schließt/entkoppelt die laufende Partie.
 
 ## Neues Spiel in sieben Schritten
-1. **Charakter:** Vor- und Nachname, Geburtsdatum (Alter am 1. Juli des Startjahres), Herkunft (Nationalität, optional eine zweite), **Aussehen** (Gesicht würfeln, mit Pfeilen zu früheren Gesichtern zurück – ein Charakter-Editor folgt), **Werdegang** mit deinem Ruf zu Beginn (Trainer-Legende +8, Ex-Profi +3, Taktik-Fuchs ±0, Newcomer −5) und deine Spielidee. **Herzensverein** und **„Niemals trainieren würde ich“** sind Profilangaben; den „Niemals“-Verein bietet dir im Karrieremodus keiner an.
+1. **Charakter:** Vor- und Nachname, Geburtsdatum (Alter am 1. Juli des Startjahres), Herkunft (Nationalität, optional eine zweite), **Aussehen** (Gesicht würfeln, mit Pfeilen zu früheren Gesichtern zurück – ein Charakter-Editor folgt), **Werdegang** mit deinen zusätzlichen Fähigkeitspunkten (Trainer-Legende, Ex-Profi und Taktik-Fuchs je 4, Newcomer 3 und mehr Erfahrung, alle frei verteilbar; Artikel Manager-Fähigkeiten) und deine Spielidee. **Herzensverein** und **„Niemals trainieren würde ich“** sind Profilangaben; den „Niemals“-Verein bietet dir im Karrieremodus keiner an.
 2. **Realismus:** Historisch, **Lebendige Geschichte** (Standard) oder Frei – und ob nur die Ligen oder Ligen und Vereine der Geschichte folgen (Artikel „Realismus: Historisch, Lebendige Geschichte, Frei“).
 3. **Epoche:** das Startjahr (1975–2027) mit Bild und Text der Epoche, den Regeln der Saison im Heimatland (Punkte je Sieg, Auswechslungen, Ausländerregel, Vertragsende mit/ohne Ablöse, Rückpassregel, Währung, geteiltes Deutschland) und „Was dich erwartet“ aus der Chronik. Unten wählst du den **Spielmodus**: Normal oder **Ironman** (ein Spielstand, kein Neuladen, Artikel „Ironman-Modus“).
 4. **Land:** alle spielbaren Länder des Startjahres nach Ligaruf; rechts das gewählte Land mit Ligaruf, Ligensystem, Währung und Regeln (bei mehreren Datensätzen auch die Wahl des Datensatzes). Eine Simulationstiefe gibt es nicht: Alle Länder spielen Spieltag für Spieltag, deine Liga Minute für Minute – das kostet auch auf schwachen Rechnern nur Millisekunden je Tag.
@@ -1705,7 +1705,7 @@ Oben, was deine Elf mitbringt: **Passspiel**, **Energie** vor dem Spiel und **Te
 Die Taktik entscheidet, **auf welchem Weg** deine Elf angreift (Kombination durch die Mitte, Flanke, Steilpass, Dribbling, langer Ball, Konter) und verschiebt die **Einzelduelle** (siehe *So rechnet die Match-Engine*).
 
 ### Vorlagen und eigene Taktiken
-Rechts oben auf der Seite: **Taktik speichern** legt die aktuellen Anweisungen, Rollen und Einzelanweisungen (siehe *Einzelanweisungen für Spieler*) unter einem Namen ab (höchstens 12, gleicher Name überschreibt); der *Gegenspieler im Fokus* gehört nicht dazu, er gilt nur für ein Spiel. **Taktik laden** zeigt deine eigenen Taktiken und die **Vorlagen** der Zeit (Ausgewogen, Abwehrriegel, Konterfußball, Flügelspiel, Lang und hoch, Kontrollierte Offensive – später Raum und Falle, Pressingmaschine, Ballbesitz, Gegenpressing). Rollen und Einzelanweisungen gehören zu einer Formation: Stammt eine gespeicherte Taktik aus einer anderen Formation, übernimmt das Laden nur die Anweisungen der Mannschaft. Die Aufstellung gehört nicht dazu – sie hat ihr eigenes Speichern auf der Aufstellungsseite.
+Rechts oben auf der Seite: **Taktik speichern** legt die aktuellen Anweisungen, Rollen und Einzelanweisungen (siehe *Einzelanweisungen für Spieler*) unter einem Namen ab (höchstens 12, gleicher Name überschreibt); der *Gegenspieler im Fokus* gehört nicht dazu, er gilt nur für ein Spiel. **Taktik laden** zeigt deine eigenen Taktiken und die **Vorlagen** der Zeit (Ausgewogen, Abwehrriegel, Konterfußball, Flügelspiel, Lang und hoch, Sturmlauf, Kontrollierte Offensive – später Raum und Falle, Pressingmaschine, Ballbesitz, Gegenpressing). Rollen und Einzelanweisungen gehören zu einer Formation: Stammt eine gespeicherte Taktik aus einer anderen Formation, übernimmt das Laden nur die Anweisungen der Mannschaft. Die Aufstellung gehört nicht dazu – sie hat ihr eigenes Speichern auf der Aufstellungsseite.
 
 ### Passt die Taktik zum Kader?
 Keine Taktik ist für jede Mannschaft die beste – es kommt auf die **Spielertypen deiner Startelf** an. Die Match-Engine vergleicht dafür sechs Eigenschaften der Elf mit ihrem eigenen Durchschnitt (es zählt vor allem das Profil, eine Spitzenelf ist nicht überall „stark“):
@@ -1718,8 +1718,8 @@ Keine Taktik ist für jede Mannschaft die beste – es kommt auf die **Spielerty
 Genaue Zahlen dazu gibt es nicht – was am besten funktioniert, findest du durch **Ausprobieren**.
 
 ### Zwei Mentalitäten
-- **Mentalität mit Ball** (oben unter *Mit Ball*): Offensiv = mehr Angriffe, Dribblings und Steilpässe. Defensiv = weniger Risiko, weniger Angriffe, mehr lange Bälle. Konter = weniger Ballbesitz, aber viel mehr Gegenstöße nach Ballgewinn.
-- **Mentalität gegen den Ball** (unten unter *Gegen den Ball*): Defensiv = hinten stabiler, kaum Räume für Konter. Offensiv = nach vorn verteidigen: mehr Ballgewinne in der Hälfte des Gegners, aber weniger stabil und offener für Konter. Ohne eigene Wahl richtet sie sich nach der Mentalität mit Ball (Konter = ausgewogen).
+- **Mentalität mit Ball** (oben unter *Mit Ball*, fünf Stufen von links nach rechts): Konter = tief stehen, weniger Ballbesitz, aber viel mehr Gegenstöße nach Ballgewinn. Defensiv = weniger Risiko, weniger Angriffe, mehr lange Bälle. Ausgewogen = Gleichgewicht. Offensiv = mehr Angriffe, Dribblings und Steilpässe. Sehr offensiv = fast alle gehen mit nach vorn: noch mehr Angriffe und Druck, aber hinten offen (mehr Konter gegen dich, etwas schwächere Abwehr) und mehr Kraftverbrauch – für Spiele, die man gewinnen muss. Ein Teil der offensiven KI-Trainer spielt so.
+- **Mentalität gegen den Ball** (unten unter *Gegen den Ball*): Defensiv = hinten stabiler, kaum Räume für Konter. Offensiv = nach vorn verteidigen: mehr Ballgewinne in der Hälfte des Gegners, aber weniger stabil und offener für Konter. Ohne eigene Wahl richtet sie sich nach der Mentalität mit Ball (Konter = ausgewogen, Sehr offensiv = offensiv).
 - Wie gut die Mannschaft deine Anweisungen eingeübt hat, zeigt die Kachel *Eingespielt* (siehe *Eingespieltheit*); beim Einsatz gibt es nichts einzuüben.
 - **Einsatz (5 Stufen):** mehr gewonnene Zweikämpfe und Laufduelle in beide Richtungen, aber mehr Energieverbrauch, Frischeverlust, Karten und Verletzungen.
 
@@ -2223,7 +2223,9 @@ Drei Reiter (früher unter Zentrale; Privat siehe Wiki „Privatleben, Junger Ma
 Alte Spielstände werden aus Vereins-Historie, Liga-Archiv, Spielerstationen und Finanzbilanzen nachgetragen, soweit das gespeichert ist.
 
 ### Ansehen (0–100)
-Startwert = Größe deines Vereins, dazu dein Hintergrund (Legende +8, Ex-Profi +3, Neuling −5). Am Saisonende zählt, wie weit du über oder unter dem Saisonziel gelandet bist; Meisterschaft, Pokal, Europapokal und Aufstieg geben zusätzlich Ansehen. Je höher es schon ist, desto langsamer wächst es.
+Dein Ansehen (Ruf) wählst du nicht, es wird im Hintergrund berechnet. Startwert = Größe deines Vereins (der Werdegang gibt Fähigkeitspunkte, keinen Ruf). Am Saisonende zählt, wie weit du über oder unter dem Saisonziel gelandet bist; Meisterschaft, Pokal, Europapokal und Aufstieg geben zusätzlich Ansehen. Je höher es schon ist, desto langsamer wächst es.
+
+**Wirkung in Verhandlungen:** Spieler wechseln lieber zu einem angesehenen Manager (wie bei einem renommierten Trainer, ab etwa 60 ein Plus, darunter ein Minus), das senkt ihre Forderungen. Mitarbeiter geben bei einem bekannten Namen eher nach. Auf deine Fähigkeiten wirkt das Ansehen nicht.
 
 ### Vorstandsdruck – gegen den Trainer, nicht gegen dich
 Läuft es sportlich klar schlechter als das Ziel, richtet sich der Druck gegen deinen **Cheftrainer** (\`game/boardPressure.ts\`). Der Vorstand prüft am 1. jedes Monats von Oktober bis April (ab 8 Ligaspielen) und nach der Saison am 5. Juni: Vertrauen unter 30 oder klar hinter dem Ziel bei Vertrauen unter 45 (am Saisonende: Ziel um mehr als zwei Plätze verfehlt, Vertrauen unter 35). Dann legt er dir per Nachricht einen Trainerwechsel nahe – „Weiter“ hält an, bis du entscheidest (Frist 5 Tage):
@@ -5238,8 +5240,13 @@ freigeschaltet, wie sie historisch aufkamen – und zunächst nur für Vereine, 
 | Fernreisen | VAE 1984 (nur Ansehen ≥ 85), Florida 1992, Katar 2011, USA-Tour 2014, Asien-Reise und Südafrika (Kapstadt/Johannesburg, Winter) 2015; Corona-Pausen 2020–2022 | 1984– |
 
 ## Planen
-Jedes Fenster hat seinen eigenen Knopf (**Sommerlager planen** bzw. **Winterlager planen** auf der Karte des Fensters; der
-große Knopf rechts plant das nächste freie Fenster). Im Planer selbst wechselst du nicht zwischen Sommer und Winter. Er führt
+Ist ein Fenster noch frei, zeigt die Seite oben links **Wohin im Winter?** bzw. **Wohin im Sommer?**: alle Ziele, die du für
+dieses Fenster buchen darfst, als **Fotokarten** (Ort, Anreise, Gegner vor Ort und ein Preis **ab** der günstigsten Unterkunft
+für sieben Tage im Sommer bzw. fünf im Winter). Ein Klick wählt ein Ziel, der Knopf rechts heißt dann **<Ziel> planen** und
+öffnet den Planer mit diesem Ziel; ein Doppelklick auf die Karte öffnet ihn direkt. Rechts stehen beide Fenster der Saison als
+Karten (vorbei, frei oder gebucht). Ist ein Lager schon gebucht, schaltet **Gebuchtes Lager zeigen** auf die Buchung um. Hat
+dein Verein noch nie ein Lager gemacht, erklärt die Seite unten, was ein Lager bringt. Jedes gebuchte Fenster hat weiter
+seinen eigenen Knopf auf seiner Karte; der große Knopf rechts plant das nächste freie Fenster. Im Planer selbst wechselst du nicht zwischen Sommer und Winter. Er führt
 in vier Schritten (Reiter oben); rechts zeigen **Wirkungsbalken** (wie in der Taktik) bei jeder Wahl, was das Lager bringt: Fitness,
 Taktik & Form, Teamgeist, Erholung, Verletzungsrisiko und Kosten im Verhältnis zur Kasse. Jeder Balken zeigt eine **Spanne**
 (heller Bereich) und den Erwartungswert (Strich): Fitness und Form schwanken mit dem Wetter (bei Ausfallrisiko r zwischen

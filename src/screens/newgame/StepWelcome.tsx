@@ -33,7 +33,7 @@ function Status({ title, value, text, invert, tip }: { title: string; value: num
 
 export function StepWelcome({ d, game }: { d: NewGameDraft; game: Game | null }) {
   if (!game) {
-    return <div className="ng-wait"><span className="ng-spinner" /><b>Die Spielwelt wird aufgebaut</b><small>Kader, Spielpläne und Ligen für {seasonLabelOf(d.startYear)} …</small></div>;
+    return <div className="ng-wait"><div className="ng-wait-card"><span className="ng-spinner" /><b>Die Spielwelt wird aufgebaut</b><small>Kader, Spielpläne und Ligen für {seasonLabelOf(d.startYear)} …</small></div></div>;
   }
   if (d.nationalOnly) return <WelcomeNation d={d} game={game} />;
   const club = game.clubs[game.managedClubId];

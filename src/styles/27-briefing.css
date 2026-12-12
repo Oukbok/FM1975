@@ -16,7 +16,7 @@
 .bf-foot-hint { margin-right: auto; color: var(--text-3); font-size: var(--fs-s); }
 .bf-continue { padding: 10px 34px; font-size: var(--fs-l); }
 
-.bf-kicker { font-family: var(--font-display); font-size: var(--fs-s); font-weight: 500; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent); }
+.bf-kicker { font-family: var(--font-display); font-size: var(--fs-s); font-weight: 500; letter-spacing: 1.2px; text-transform: uppercase; color: var(--accent-fg); }
 .bf-title { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 500; text-transform: uppercase; letter-spacing: 1px; margin: 0 0 14px; color: var(--text); }
 .bf-lead { color: var(--text-2); margin: 0 0 16px; font-size: var(--fs-l); }
 .bf-empty { color: var(--text-3); font-size: 15px; padding: 18px 0; margin: 0; }
@@ -34,7 +34,7 @@
 .bf-sit-row:last-child { border-bottom: none; }
 .bf-sit-row span { color: var(--text-3); white-space: nowrap; }
 .bf-sit-row b { text-align: right; color: var(--text); font-weight: 700; }
-.bf-sit-row.strong b { color: var(--accent); }
+.bf-sit-row.strong b { color: var(--accent-fg); }
 
 .bf-jump { display: flex; flex-direction: column; gap: 6px; }
 .bf-jump-btn { display: flex; align-items: center; gap: 10px; width: 100%; padding: 8px 10px; background: transparent; border: 1px solid var(--border-soft); border-radius: var(--radius-sm); color: var(--text-2); font-size: var(--fs-m); font-weight: 700; text-align: left; cursor: pointer; }
@@ -51,13 +51,13 @@
 .bf-item p { margin: 0; color: var(--text-2); font-size: var(--fs-l); }
 .bf-ingame { display: flex; gap: 8px; align-items: flex-start; margin-top: auto; padding-top: 10px; border-top: 1px solid var(--border-soft); color: var(--text-2); font-size: var(--fs-m); }
 .bf-ingame .game-icon { flex: 0 0 auto; margin-top: 2px; }
-.bf-ingame b { color: var(--accent); }
+.bf-ingame b { color: var(--accent-fg); }
 
 /* ---------- Damals & heute ---------- */
 .bf-diff { display: flex; flex-direction: column; }
 .bf-diff-head, .bf-diff-row { display: grid; grid-template-columns: minmax(180px, 0.8fr) 1fr 1fr; gap: 18px; }
 .bf-diff-head { position: sticky; top: -22px; z-index: 1; background: var(--panel); padding: 8px 0; border-bottom: 1px solid var(--border); font-family: var(--font-display); font-size: var(--fs-s); letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-3); }
-.bf-diff-head span:nth-child(2) { color: var(--accent); }
+.bf-diff-head span:nth-child(2) { color: var(--accent-fg); }
 .bf-diff-group h4 { display: flex; align-items: center; gap: 8px; margin: 18px 0 4px; font-family: var(--font-display); font-size: 15px; font-weight: 500; letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-2); }
 .bf-diff-row { padding: 9px 0; border-bottom: 1px solid var(--border-soft); font-size: 15px; }
 .bf-diff-title { font-weight: 800; color: var(--text); display: flex; flex-direction: column; }
@@ -86,7 +86,7 @@
 .bf-arch-item.sel { background: var(--panel-2); border-color: var(--border-soft); color: var(--text); }
 .bf-arch-season { font-family: var(--font-display); font-size: 17px; letter-spacing: 1px; color: var(--text); }
 .bf-arch-head { min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.bf-arch-tag { font-size: var(--fs-xs); font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--accent); border: 1px solid var(--accent); border-radius: var(--r-l); padding: 1px 8px; }
+.bf-arch-tag { font-size: var(--fs-xs); font-weight: 800; text-transform: uppercase; letter-spacing: 0.6px; color: var(--accent-fg); border: 1px solid var(--accent); border-radius: var(--r-l); padding: 1px 8px; }
 .bf-arch-title { font-family: var(--font-display); font-size: 17px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-2); margin-bottom: 10px; }
 .bf-arch-changes { display: flex; flex-direction: column; }
 .bf-arch-change { display: flex; gap: 10px; align-items: flex-start; padding: 6px 0; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-m); }

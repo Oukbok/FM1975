@@ -30,15 +30,15 @@ export interface MilestoneDef {
 
 export const MILESTONES: MilestoneDef[] = [
   // Mannschaft (Liga, Ziele, Treue)
-  { id: 'ziel1', label: 'Wort gehalten', text: 'Das Saisonziel des Vorstands erreichen.', rank: 'bronze', area: 'team' },
-  { id: 'ziel5', label: 'Verlässlich', text: 'Fünfmal das Saisonziel erreichen.', rank: 'silver', area: 'team' },
-  { id: 'aufstieg', label: 'Aufstieg', text: 'Mit deinem Verein aufsteigen.', rank: 'bronze', area: 'team', xp: 150 },
-  { id: 'erstliga', label: 'Oben angekommen', text: 'In die 1. Liga aufsteigen.', rank: 'silver', area: 'team', xp: 200 },
-  { id: 'europa', label: 'Europa ruft', text: 'Mit deinem Verein im Europapokal spielen.', rank: 'silver', area: 'team' },
-  { id: 'spiele100', label: '100 Spiele', text: '100 Pflichtspiele als Manager.', rank: 'bronze', area: 'team' },
-  { id: 'spiele300', label: '300 Spiele', text: '300 Pflichtspiele als Manager.', rank: 'silver', area: 'team' },
+  { id: 'ziel1', label: 'Wort gehalten', text: 'Das Saisonziel des Vorstands erreichen.', rank: 'bronze' },
+  { id: 'ziel5', label: 'Verlässlich', text: 'Fünfmal das Saisonziel erreichen.', rank: 'silver' },
+  { id: 'aufstieg', label: 'Aufstieg', text: 'Mit deinem Verein aufsteigen.', rank: 'bronze', xp: 150 },
+  { id: 'erstliga', label: 'Oben angekommen', text: 'In die 1. Liga aufsteigen.', rank: 'silver', xp: 200 },
+  { id: 'europa', label: 'Europa ruft', text: 'Mit deinem Verein im Europapokal spielen.', rank: 'silver' },
+  { id: 'spiele100', label: '100 Spiele', text: '100 Pflichtspiele als Manager.', rank: 'bronze' },
+  { id: 'spiele300', label: '300 Spiele', text: '300 Pflichtspiele als Manager.', rank: 'silver' },
   { id: 'spiele600', label: '600 Spiele', text: '600 Pflichtspiele als Manager.', rank: 'gold' },
-  { id: 'treue10', label: 'Vereinsikone', text: 'Zehn Jahre beim selben Verein.', rank: 'silver', area: 'team' },
+  { id: 'treue10', label: 'Vereinsikone', text: 'Zehn Jahre beim selben Verein.', rank: 'silver' },
   { id: 'ziel10', label: 'Fels in der Brandung', text: 'Zehnmal das Saisonziel erreichen.', rank: 'silver' },
   { id: 'europa5', label: 'Europäische Adresse', text: 'Fünf Spielzeiten im Europapokal.', rank: 'silver' },
   { id: 'europa10', label: 'Stammgast in Europa', text: 'Zehn Spielzeiten im Europapokal.', rank: 'gold' },
@@ -46,8 +46,8 @@ export const MILESTONES: MilestoneDef[] = [
   { id: 'treue20', label: 'Ein Leben für den Verein', text: 'Zwanzig Jahre beim selben Verein.', rank: 'gold' },
   { id: 'jahre30', label: 'Dreißig Jahre an der Linie', text: 'Dreißig Jahre als Manager.', rank: 'gold' },
   // Titel (frei bzw. Mannschaft)
-  { id: 'super1', label: 'Erster Pokal', text: 'Einen Gipfelpokal oder den Auftaktpokal gewinnen.', rank: 'silver', area: 'team', xp: 100 },
-  { id: 'jugend1', label: 'Nachwuchsmeister', text: 'Mit einer Jugendmannschaft einen Titel holen.', rank: 'silver', area: 'team', xp: 80 },
+  { id: 'super1', label: 'Erster Pokal', text: 'Einen Gipfelpokal oder den Auftaktpokal gewinnen.', rank: 'silver', xp: 100 },
+  { id: 'jugend1', label: 'Nachwuchsmeister', text: 'Mit einer Jugendmannschaft einen Titel holen.', rank: 'silver', xp: 80 },
   { id: 'pokal1', label: 'Pokalsieger', text: 'Den Landespokal gewinnen.', rank: 'gold', xp: 250 },
   { id: 'meister1', label: 'Meister', text: 'Die Meisterschaft der 1. Liga gewinnen.', rank: 'gold', xp: 400 },
   { id: 'double', label: 'Das Double', text: 'Meisterschaft und Landespokal in einer Saison.', rank: 'gold', xp: 200 },
@@ -70,18 +70,18 @@ export const MILESTONES: MilestoneDef[] = [
   { id: 'intl5', label: 'Weltmarke', text: 'Fünf internationale Titel gewinnen (Europapokale, Gipfelpokal, Weltspitze).', rank: 'platinum', xp: 600 },
   { id: 'welt2', label: 'Zweimal Weltspitze', text: 'Den interkontinentalen Vereinstitel zweimal gewinnen.', rank: 'platinum', xp: 600, hidden: true },
   // Training (Eigengewächse)
-  { id: 'eigen1', label: 'Aus der eigenen Jugend', text: 'Ein Eigengewächs macht 15 Spiele in einer Saison.', rank: 'bronze', area: 'training' },
-  { id: 'eigenNat', label: 'Nationalspieler aus dem Verein', text: 'Ein Eigengewächs spielt für die Nationalmannschaft.', rank: 'silver', area: 'training' },
-  { id: 'eigen3', label: 'Eigene Achse', text: 'Drei Eigengewächse mit je 15 Spielen in einer Saison.', rank: 'silver', area: 'training' },
-  { id: 'jugend3', label: 'Talentschmiede', text: 'Drei Titel mit Jugendmannschaften.', rank: 'silver', area: 'training' },
+  { id: 'eigen1', label: 'Aus der eigenen Jugend', text: 'Ein Eigengewächs macht 15 Spiele in einer Saison.', rank: 'bronze' },
+  { id: 'eigenNat', label: 'Nationalspieler aus dem Verein', text: 'Ein Eigengewächs spielt für die Nationalmannschaft.', rank: 'silver' },
+  { id: 'eigen3', label: 'Eigene Achse', text: 'Drei Eigengewächse mit je 15 Spielen in einer Saison.', rank: 'silver' },
+  { id: 'jugend3', label: 'Talentschmiede', text: 'Drei Titel mit Jugendmannschaften.', rank: 'silver' },
   { id: 'eigenNat3', label: 'Schule der Nation', text: 'Drei Eigengewächse im Kader sind Nationalspieler.', rank: 'gold' },
   { id: 'eigen5', label: 'Unsere Jungs', text: 'Fünf Eigengewächse mit je 15 Spielen in einer Saison.', rank: 'gold', hidden: true },
   // Geschäft
-  { id: 'schulden', label: 'Raus aus den Schulden', text: 'Das Konto aus dem Minus ins Plus bringen.', rank: 'bronze', area: 'business' },
-  { id: 'transferplus', label: 'Gutes Geschäft', text: 'In einer Saison ein Transferplus von einem Viertel des Umsatzes.', rank: 'bronze', area: 'business' },
-  { id: 'stadion', label: 'Größer bauen', text: 'Das Stadion um ein Viertel vergrößern.', rank: 'silver', area: 'business' },
-  { id: 'transfer3', label: 'Händchen am Markt', text: 'In drei Spielzeiten ein Transferplus von einem Viertel des Umsatzes.', rank: 'silver', area: 'business' },
-  { id: 'stadion2', label: 'Neue Heimat', text: 'Das Stadion auf die doppelte Größe bringen.', rank: 'gold', area: 'business' },
+  { id: 'schulden', label: 'Raus aus den Schulden', text: 'Das Konto aus dem Minus ins Plus bringen.', rank: 'bronze' },
+  { id: 'transferplus', label: 'Gutes Geschäft', text: 'In einer Saison ein Transferplus von einem Viertel des Umsatzes.', rank: 'bronze' },
+  { id: 'stadion', label: 'Größer bauen', text: 'Das Stadion um ein Viertel vergrößern.', rank: 'silver' },
+  { id: 'transfer3', label: 'Händchen am Markt', text: 'In drei Spielzeiten ein Transferplus von einem Viertel des Umsatzes.', rank: 'silver' },
+  { id: 'stadion2', label: 'Neue Heimat', text: 'Das Stadion auf die doppelte Größe bringen.', rank: 'gold' },
 ];
 
 export const MS_BY_ID: Record<string, MilestoneDef> = Object.fromEntries(MILESTONES.map((m) => [m.id, m]));

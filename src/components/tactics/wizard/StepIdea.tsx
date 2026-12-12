@@ -27,8 +27,8 @@ export function bothDots(t: Tactics, year: number): Dot[] {
   const f = getFormation(t.formation);
   const ag = againstSpots(t, year, f.slots);
   return [
-    ...ag.map((s) => { const o = f.slots.find((x) => x.id === s.id)!; return { id: s.id, x: s.x, y: s.y, kind: 'against' as const, from: { x: o.x, y: o.y } }; }),
-    ...f.slots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'with' as const })),
+    ...ag.map((s) => { const o = f.slots.find((x) => x.id === s.id)!; return { id: s.id, x: s.x, y: s.y, kind: 'against' as const, pos: s.position, label: false, from: { x: o.x, y: o.y } }; }),
+    ...f.slots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'with' as const, pos: s.position, label: false })),
   ];
 }
 
@@ -103,7 +103,7 @@ export function StepIdea({ c, onIdea, onFormation }: { c: WizCtx; onIdea: (id: s
           <div className="twz-fmini">
             {recF.map(({ f }) => (
               <button key={f.id} type="button" className={`twz-fm${getFormation(d.formation).id === f.id ? ' on' : ''}`} data-formation={f.id} title={`${f.label}: ${f.desc}`} onClick={() => onFormation(f.id)}>
-                <ShapePitch dots={f.slots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'with' }))} />
+                <ShapePitch dots={f.slots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'with', pos: s.position }))} />
                 <span>{f.label.split(' (')[0]}</span><small>{f.label.includes(' (') ? f.label.slice(f.label.indexOf(' (') + 2, -1) : '\u00a0'}</small>
               </button>
             ))}

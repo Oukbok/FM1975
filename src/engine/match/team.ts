@@ -346,6 +346,8 @@ export function tacticMods(t: Tactics | undefined, mentality: Mentality, shout: 
     case 'attacking': m.att *= 1.07; m.rate *= 1.1; break;
     case 'defensive': m.att *= 0.93; m.rate *= 0.88; break;
     case 'counter': m.ctrl *= 0.95; m.counter *= 1.45; m.exposed *= 0.95; m.rate *= 0.95; break;
+    // Sehr offensiv: noch mehr Spieler vor dem Ball – mehr Angriffe und Druck, aber hinten offen und mehr Laufarbeit.
+    case 'veryAttacking': m.att *= 1.12; m.rate *= 1.18; m.def *= 0.97; m.exposed *= 1.12; m.drain *= 1.05; break;
     default: break;
   }
   // Mentalität gegen den Ball (Wunsch Pascal: eigene Wahl; ohne Wahl wie bisher aus `style` abgeleitet).

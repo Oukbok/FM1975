@@ -70,7 +70,7 @@
 .svb-tag {
   flex: none; padding: 1px 6px; border: 1px solid var(--accent); border-radius: 3px;
   font-family: var(--font-ui); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.5px;
-  text-transform: uppercase; color: var(--accent);
+  text-transform: uppercase; color: var(--accent-fg);
 }
 .svb-meta {
   margin-top: 3px; font-size: var(--fs-l); color: var(--text-2);
@@ -101,7 +101,7 @@
   font-family: var(--font-ui); font-size: var(--fs-l);
 }
 .svb-input::placeholder { color: var(--text-4); }
-.svb-input:focus { outline: none; border-color: var(--navy); }
+.svb-input:focus { outline: none; border-color: var(--navy-fg); }
 .svb-btn-wide { min-width: 170px; }
 
 /* ---- Laden läuft: Knopf bleibt gesperrt, mit Ladekreis (ui/useBusy.ts) ----------- */

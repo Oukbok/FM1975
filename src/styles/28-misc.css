@@ -57,12 +57,12 @@
   font-size: var(--fs-xs); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px;
   border: 1px solid var(--border); border-radius: var(--r-m); padding: 1px 6px; color: var(--text-3);
 }
-.chm-state.current { border-color: var(--accent); color: var(--accent); }
+.chm-state.current { border-color: var(--accent); color: var(--accent-fg); }
 .chm-state.past { color: var(--text-2); }
 .chm-now { display: flex; align-items: center; gap: 10px; margin: 10px 0 4px; }
 .chm-now::before, .chm-now::after { content: ""; flex: 1; height: 1px; background: var(--accent); opacity: 0.6; }
 .chm-now::before { flex: 0 0 18px; }
-.chm-now-lbl { font-family: var(--font-display); font-weight: 500; font-size: var(--fs-s); letter-spacing: 1px; text-transform: uppercase; color: var(--accent); }
+.chm-now-lbl { font-family: var(--font-display); font-weight: 500; font-size: var(--fs-s); letter-spacing: 1px; text-transform: uppercase; color: var(--accent-fg); }
 .chm-empty { padding: 20px 4px; }
 
 /* Rechts: Saison, Ausblick, Bereiche, Meister */
@@ -102,7 +102,7 @@
 .pcm-subitem { padding: 7px 14px 7px 40px; font-size: var(--fs-m); }
 /* Jugendspieler bei den Profis (game/youthCall.ts): Marke in Kader/Aufstellung. */
 .ycall-tag { display: inline-flex; align-items: center; gap: 4px; margin-left: 8px; padding: 1px 6px; border-radius: var(--r-s); border: 1px solid var(--border); background: rgba(var(--ink-rgb), .05); color: var(--text-2); font-size: var(--fs-s); font-weight: 600; white-space: nowrap; vertical-align: middle; }
-.ycall-tag svg { color: var(--accent); }
+.ycall-tag svg { color: var(--accent-fg); }
 .ycall-tag.short { padding: 1px 4px; }
 .pcm-note { padding: 8px 14px 4px; color: var(--neg); font-size: var(--fs-s); }
 

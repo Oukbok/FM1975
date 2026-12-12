@@ -27,8 +27,8 @@
 .twz-rad { width: 18px; height: 18px; border-radius: 50%; border: 1.5px solid var(--opt-ring); flex: 0 0 auto; box-sizing: border-box; position: relative; }
 .twz-rad.on { border-color: var(--opt-on); }
 .twz-rad.on::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: var(--opt-on); }
-.twz-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 2px 7px; border-radius: 3px; border: 1px solid var(--navy); color: var(--navy); white-space: nowrap; align-self: flex-start; }
-.twz-tag.acc { border-color: var(--accent); color: var(--accent); }
+.twz-tag { display: inline-flex; align-items: center; gap: 4px; font-size: 11.5px; font-weight: 700; letter-spacing: .05em; text-transform: uppercase; padding: 2px 7px; border-radius: 3px; border: 1px solid var(--navy-fg); color: var(--navy-fg); white-space: nowrap; align-self: flex-start; }
+.twz-tag.acc { border-color: var(--accent); color: var(--accent-fg); }
 .twz-tag.soft { border-color: var(--border-strong); color: var(--text-3); }
 .twz-ul { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 2px; }
 .twz-ul li { position: relative; padding-left: 13px; font-size: 13.5px; line-height: 1.35; color: var(--text-2); }
@@ -37,7 +37,7 @@
 .twz-kv > span { color: var(--text-3); }
 .twz-kv > b { font-weight: 700; text-align: right; color: var(--text); }
 .twz-bar { display: block; height: 6px; border-radius: 2px; background: var(--border-soft); overflow: hidden; min-width: 40px; }
-.twz-bar i { display: block; height: 100%; background: var(--navy); }
+.twz-bar i { display: block; height: 100%; background: var(--navy-mark); }
 .twz-pm { display: flex; flex-direction: column; }
 .twz-pm > div { display: grid; grid-template-columns: 22px 1fr; gap: 8px; align-items: start; padding: 5px 0; border-bottom: 1px solid var(--border-soft); font-size: 14px; line-height: 1.35; color: var(--text-2); }
 .twz-pm .s { width: 20px; height: 20px; border-radius: 50%; display: grid; place-items: center; color: var(--navy-ink); }
@@ -49,16 +49,16 @@
 .twz-legend { display: flex; gap: 18px; justify-content: center; font-size: 12.5px; color: var(--text-3); }
 .twz-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .twz-legend i { width: 12px; height: 12px; border-radius: 50%; box-sizing: border-box; }
-.twz-legend i.w { background: var(--navy-ink); border: 2.5px solid var(--accent); }
-.twz-legend i.a { border: 1.5px dashed var(--text-2); }
+.twz-legend i.w { background: var(--pos-mid); }
+.twz-legend i.a { background: color-mix(in srgb, var(--pos-mid) 45%, transparent); border: 1.5px dashed var(--text-2); }
 
 /* Linke Spalte: Schritte + Kader */
 .twz-side { display: flex; flex-direction: column; gap: 12px; min-height: 0; overflow: hidden; border: 1px solid var(--border-soft); border-radius: 6px; padding: 10px 12px; background: rgba(var(--ink-rgb), .02); }
 .twz-steps { display: flex; flex-direction: column; }
 .twz-step { display: grid; grid-template-columns: 34px 1fr; gap: 2px 10px; align-items: center; padding: 10px 2px; border: 0; border-bottom: 1px solid var(--border-soft); background: none; text-align: left; cursor: pointer; font-family: var(--font-ui); color: var(--text); }
 .twz-step .no { grid-row: span 2; width: 32px; height: 32px; border-radius: 50%; border: 1.5px solid var(--border-strong); display: grid; place-items: center; font-family: var(--font-display); font-weight: 600; font-size: 17px; color: var(--text-3); box-sizing: border-box; }
-.twz-step.done .no { background: var(--navy); border-color: var(--navy); color: var(--navy-ink); }
-.twz-step.cur .no { border: 2px solid var(--accent); color: var(--accent); }
+.twz-step.done .no { background: var(--navy-on); border-color: var(--navy-fg); color: var(--navy-ink); }
+.twz-step.cur .no { border: 2px solid var(--accent); color: var(--accent-fg); }
 .twz-step .t { font-family: var(--font-display); font-weight: 600; font-size: 17px; text-transform: uppercase; letter-spacing: .03em; color: var(--text-3); }
 .twz-step.cur .t, .twz-step.done .t { color: var(--text); }
 .twz-step .v { font-size: 13px; color: var(--text-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
@@ -73,14 +73,14 @@
 .twz-ideas { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); grid-auto-rows: max-content; gap: 9px; overflow: auto; min-height: 0; align-content: start; padding-right: 2px; }
 .twz-idea { border: 1px solid var(--border); border-radius: 6px; background: var(--panel); padding: 10px 12px; display: flex; flex-direction: column; gap: 6px; text-align: left; cursor: pointer; font-family: var(--font-ui); color: var(--text); min-height: 112px; }
 .twz-idea:hover:not(:disabled) { border-color: var(--text-3); }
-.twz-idea.on { border-color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--navy); }
+.twz-idea.on { border-color: var(--navy-fg); box-shadow: inset 0 0 0 1.5px var(--navy-fg); }
 .twz-idea:disabled { opacity: .5; cursor: default; }
 .twz-idea.own { border-style: dashed; }
 .twz-idea .hd { display: flex; align-items: center; gap: 9px; min-width: 0; }
 .twz-idea .nm { font-family: var(--font-display); font-weight: 600; font-size: 19px; text-transform: uppercase; letter-spacing: .03em; line-height: 1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; flex: 1; min-width: 0; }
 .twz-idea .bd { display: flex; gap: 8px; align-items: center; padding-left: 27px; }
 .twz-idea .bd .twz-ul { flex: 1; min-width: 0; }
-.twz-idea .sy { display: flex; gap: 4px; color: var(--navy); flex: 0 0 auto; }
+.twz-idea .sy { display: flex; gap: 4px; color: var(--navy-fg); flex: 0 0 auto; }
 
 /* Rechts: Detail */
 .twz-detail-idea { flex-direction: row; gap: 14px; }
@@ -93,7 +93,7 @@
 .twz-two .twz-kv { font-size: 13px; gap: 3px 8px; }
 .twz-fmini { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 8px; }
 .twz-fm { border: 1px solid var(--border); border-radius: 5px; background: var(--panel); padding: 5px; display: flex; flex-direction: column; align-items: center; gap: 4px; cursor: pointer; font-family: var(--font-display); font-weight: 600; font-size: 14px; color: var(--text); }
-.twz-fm.on { border-color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--navy); }
+.twz-fm.on { border-color: var(--navy-fg); box-shadow: inset 0 0 0 1.5px var(--navy-fg); }
 .twz-fm .shp { width: 100%; height: 78px; }
 .twz-fm small { font-family: var(--font-ui); font-weight: 600; font-size: 11px; color: var(--text-3); margin-top: -3px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
 .twz-dpitch { width: 180px; flex: 0 0 auto; display: flex; flex-direction: column; gap: 8px; }
@@ -103,7 +103,7 @@
 .twz-shapes { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; overflow: auto; min-height: 0; align-content: start; padding-right: 2px; }
 .twz-shape { border: 1px solid var(--border); border-radius: 6px; background: var(--panel); padding: 8px; display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 10px; text-align: left; cursor: pointer; font-family: var(--font-ui); color: var(--text); height: 196px; }
 .twz-shape:hover { border-color: var(--text-3); }
-.twz-shape.on { border-color: var(--navy); box-shadow: inset 0 0 0 1.5px var(--navy); }
+.twz-shape.on { border-color: var(--navy-fg); box-shadow: inset 0 0 0 1.5px var(--navy-fg); }
 .twz-shape > .shp { width: 96px; height: 100%; }
 .twz-shape .tx { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
 .twz-shape .hd { display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -123,15 +123,28 @@
 .shp .shp-grass-a { fill: var(--pitch-grass-a); }
 .shp .shp-line { stroke: var(--pitch-line); stroke-width: .35; }
 .shp .shp-move { stroke: rgba(var(--navy-ink-rgb), .3); stroke-width: .35; }
-.shp-dot.with circle { fill: var(--navy-ink); stroke: var(--accent); stroke-width: .7; }
-.shp-dot.against circle { fill: var(--pitch-grass-b); stroke: var(--navy-ink); stroke-width: .45; stroke-dasharray: .9 .7; }
-.shp.mini .shp-dot.with circle { stroke-width: .9; }
-.shp.mini .shp-dot.against circle { stroke-width: .6; stroke-dasharray: 1.1 .8; }
+/* Spielermarker (Wahl Pascal 12.12.2026, Mockup player-marker-mockups/08): Scheibe in der Farbe der
+   Positionsgruppe wie PosBadge (Torwart lila, Abwehr grün, Mittelfeld blau, Angriff rot), weißes Kürzel,
+   feiner heller Rand; gegen den Ball blasser und gestrichelt; gewählt = Ring außen. */
+.shp-dot .shp-disc { stroke: var(--navy-ink); stroke-width: .3; filter: drop-shadow(0 .25px .35px rgba(var(--shade-rgb), .45)); }
+.shp-dot.g-gk .shp-disc { fill: var(--pos-gk); }
+.shp-dot.g-def .shp-disc { fill: var(--pos-def); }
+.shp-dot.g-mid .shp-disc { fill: var(--pos-mid); }
+.shp-dot.g-att .shp-disc { fill: var(--pos-att); }
+.shp-dot.against .shp-disc { fill-opacity: .55; stroke-dasharray: .8 .55; filter: none; }
+.shp.mini .shp-dot .shp-disc { stroke-width: .45; }
+.shp.mini .shp-dot.against .shp-disc { stroke-dasharray: 1.1 .8; }
 .shp-dot.pick { cursor: pointer; }
-.shp-dot.sel circle { stroke: var(--accent); stroke-width: 1; }
-.shp-pos { font-family: var(--font-ui); font-weight: 800; font-size: 1.55px; text-anchor: middle; dominant-baseline: middle; fill: var(--navy); }
-.shp-dot.against .shp-pos { fill: var(--navy-ink); }
-.shp-name { font-family: var(--font-ui); font-weight: 700; font-size: 2.1px; text-anchor: middle; dominant-baseline: hanging; fill: var(--navy-ink); }
+.shp-dot.pick:hover .shp-disc { stroke-width: .5; }
+.shp-dot.sel .shp-disc { stroke-width: .55; }
+.shp-dot .shp-halo { fill: none; stroke: var(--navy-ink); stroke-width: .3; }
+.shp-dot text { text-anchor: middle; dominant-baseline: middle; font-family: var(--font-ui); pointer-events: none; }
+.shp-pos { font-weight: 800; font-size: 1.75px; letter-spacing: .02em; fill: var(--navy-ink); }
+.shp-dot .shp-name { font-weight: 700; font-size: 2.05px; dominant-baseline: hanging; fill: var(--navy-ink); paint-order: stroke; stroke: var(--pitch-grass-b); stroke-width: .55px; stroke-linejoin: round; }
+.shp-cap circle { fill: var(--navy-ink); stroke: var(--navy); stroke-width: .25; }
+.shp-cap text { font-weight: 800; font-size: 1.25px; fill: var(--navy); }
+.shp-inj circle { fill: var(--neg); stroke: var(--navy-ink); stroke-width: .25; }
+.shp-inj path { stroke: var(--navy-ink); stroke-width: .35; stroke-linecap: round; }
 
 /* Grundidee rechts: feste Plätze (Wunsch Pascal 7.12.2026) – nichts verrutscht beim Wechsel */
 .twz-txt-fix { height: calc(2 * 1.45em); overflow: hidden; flex: 0 0 auto; }
@@ -140,5 +153,6 @@
 .twz-detail-idea .twz-fm small { white-space: normal; text-align: center; line-height: 1.2; height: calc(2 * 1.2em); display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
 
 /* Spielzug-Skizze je Grundidee (Wahl Pascal 7.12.2026): Skizze links, Stichpunkte rechts */
-.ips { color: var(--navy); flex: 0 0 auto; display: block; }
+.ips { color: var(--navy-fg); flex: 0 0 auto; display: block; }
 .twz-idea .bd.twz-idea-sk { padding-left: 0; gap: 14px; }
+

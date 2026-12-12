@@ -4,7 +4,7 @@
    ============================================================================= */
 .fx-rivals .fx-riv-row { grid-template-columns: 28px minmax(0, 1fr) auto; }
 .fx-rivals .fx-riv-row.on { background: var(--rl-me-bg); }
-.fx-rivals .fx-riv-row.on .rl-name { color: var(--accent); }
+.fx-rivals .fx-riv-row.on .rl-name { color: var(--accent-fg); }
 .fx-crest { display: inline-flex; width: 28px; height: 28px; align-items: center; justify-content: center; }
 .fx-riv-main { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .fx-riv-lvl { color: var(--text-2); font-size: var(--fs-m); white-space: nowrap; }

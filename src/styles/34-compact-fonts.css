@@ -585,6 +585,7 @@
 [data-fs] .ng-toggle-txt small,
 [data-fs] .ng-natswitch small { font-size: 17.6px; }
 [data-fs] .ng-wait b { font-size: 26px; }
+[data-fs] .ng-wait small { font-size: 17.6px; }
 
 /* 24-newgame-steps.css */
 [data-fs] .ng-face-name { font-size: 34px; }
@@ -642,10 +643,13 @@
 [data-fs] .ng-diff.ng-diff-s small { font-size: var(--fs-m); }
 [data-fs] .ng-skill-left b { font-size: 54px; }
 [data-fs] .ng-skill-left span { font-size: var(--fs-m); }
-[data-fs] .ng-skill-name b { font-size: 19px; }
-[data-fs] .ng-skill-name small,
-[data-fs] .ng-skill-fx { font-size: var(--fs-m); }
-[data-fs] .ng-skill-lv { font-size: 22px; }
+[data-fs] .ng-skill-area-lbl { font-size: 17.6px; }
+[data-fs] .ng-skill-name b { font-size: 23px; }
+[data-fs] .ng-skill-name small { font-size: var(--fs-l); }
+[data-fs] .ng-skill-big b { font-size: 64px; }
+[data-fs] .ng-skill-big span { font-size: var(--fs-m); }
+[data-fs] .ng-skill-fx { font-size: var(--fs-l); }
+[data-fs] .ng-skill-fx span { font-size: 17.6px; }
 [data-fs] .ng-root .rad.ng-indoor-opt { font-size: 19px; }
 [data-fs] .ng-indoor-txt b { font-size: 19px; }
 [data-fs] .ng-indoor-txt small { font-size: 17.6px; }
@@ -1678,6 +1682,14 @@
 [data-fs] .cp-sum-list { font-size: var(--fs-m); }
 [data-fs] .pp-step button { font-size: 19px; }
 [data-fs] .cp-pl .pb-more-n { font-size: 14.5px; }
+[data-fs] .cpd-text b { font-size: 26px; }
+[data-fs] .cpd-text span { font-size: 17.6px; }
+[data-fs] .cpd-price { font-size: 17.6px; }
+[data-fs] .cpw-head { font-size: 24px; }
+[data-fs] .cpw-sub { font-size: 17.6px; }
+[data-fs] .cpb-item b { font-size: 18px; }
+[data-fs] .cpb-item span { font-size: 17.6px; }
+[data-fs] .cpb-empty-head { font-size: 26px; }
 
 /* 28-youthcomp.css */
 [data-fs] .yc-card-name { font-size: 24px; }
@@ -1873,8 +1885,6 @@
 [data-fs] .twz-shape .sh { font-size: 17.6px; }
 [data-fs] .twz-shape .twz-ul li { font-size: 17.6px; }
 [data-fs] .twz-pair .twz-sec { font-size: 17.6px; }
-[data-fs] .shp-pos { font-size: 5.6px; }
-[data-fs] .shp-name { font-size: 6.1px; }
 
 /* 28-tactics-r4.css */
 [data-fs] .tsp-hint { font-size: 17.6px; }
@@ -3421,6 +3431,9 @@
 [data-fs] .prof-talkbar-t { font-size: 23px; }
 [data-fs] .prof-talkbar-s { font-size: 18px; }
 [data-fs] .prof-talkbar .prof-talkbar-btn { font-size: 18px; }
+
+/* 33-unified-screens.css */
+[data-fs] .dg-head .dr-comp { font-size: 38px; }
 
 /* 33-compact.css */
 [data-fs][data-ui] .hd-nav-item { font-size: var(--fs-l); }

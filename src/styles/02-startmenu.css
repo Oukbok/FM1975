@@ -54,7 +54,7 @@
   letter-spacing: -1.5px;
   line-height: 1.05;
 }
-.menu-hero h1 .accent { color: var(--accent); }
+.menu-hero h1 .accent { color: var(--accent-fg); }
 .menu-hero p {
   color: var(--text-2);
   font-size: var(--fs-s);
@@ -65,7 +65,7 @@
   font-weight: 900;
   letter-spacing: -3px;
   line-height: 0.95;
-  color: var(--accent);
+  color: var(--accent-fg);
 }
 .menu-hero p.menu-slogan {
   color: var(--text);
@@ -117,7 +117,6 @@
 .menu-btn:hover:not(:disabled) {
   background: var(--panel-hover);
   border-color: var(--accent);
-  transform: translateY(-1px);
 }
 .menu-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .menu-btn.primary {

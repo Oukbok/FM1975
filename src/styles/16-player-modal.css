@@ -25,7 +25,7 @@
 .pm-head-id { min-width: 0; }
 .pm-head-club { font-size: var(--fs-s); color: var(--text-3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
 .pm-head-name-row { display: flex; align-items: baseline; gap: 10px; margin: 2px 0; }
-.pm-head-no { font-size: 19px; font-weight: 900; color: var(--accent); font-variant-numeric: tabular-nums; }
+.pm-head-no { font-size: 19px; font-weight: 900; color: var(--accent-fg); font-variant-numeric: tabular-nums; }
 .pm-head-name { font-size: 24px; font-weight: 900; letter-spacing: -0.5px; margin: 0; }
 .pm-head-sub { font-size: var(--fs-s); color: var(--text-2); }
 .pm-head-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
@@ -57,7 +57,7 @@
 .pm-col-title {
   display: flex; align-items: center; gap: 7px;
   font-size: var(--fs-s); font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px;
-  color: var(--accent); margin-bottom: 8px;
+  color: var(--accent-fg); margin-bottom: 8px;
 }
 .pm-col-title .game-icon { color: var(--text-3); }
 .pm-col-sub { color: var(--text-3); font-weight: 600; letter-spacing: 0; text-transform: none; }
@@ -120,7 +120,7 @@
 
 .pm-general { display: flex; flex-direction: column; gap: 16px; }
 .pm-gen-block {}
-.pm-gen-title { font-size: var(--fs-s); font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: var(--accent); margin-bottom: 8px; }
+.pm-gen-title { font-size: var(--fs-s); font-weight: 800; text-transform: uppercase; letter-spacing: 0.8px; color: var(--accent-fg); margin-bottom: 8px; }
 .pm-tiles { display: flex; flex-wrap: wrap; gap: 10px; }
 .pm-tile {
   flex: 1 1 120px;
@@ -139,7 +139,7 @@
 
 .pm-stat-boxes { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 10px; margin-bottom: 8px; }
 .pm-statbox { text-align: center; padding: 14px 8px; }
-.pm-statbox-num { font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--accent); }
+.pm-statbox-num { font-size: 24px; font-weight: 900; font-variant-numeric: tabular-nums; color: var(--accent-fg); }
 
 .pm-empty { text-align: center; padding: 40px 20px; color: var(--text-2); }
 .pm-empty .game-icon { color: var(--text-3); }

@@ -17,7 +17,7 @@ import { migrateManagerSkills, xpForResult } from '../src/game/managerSkills/app
 import { mgrFeeFactor, mgrIncomeFactor, mgrTrainFactor, mgrYouthPotBonus } from '../src/game/managerSkills/effects';
 import { MGR_BASE, MGR_MAX, MGR_SKILLS, RANK_CAP, START_POINTS } from '../src/game/managerSkills/skills';
 import { MILESTONES } from '../src/game/managerSkills/milestones';
-import { ensureMgrSkills, mgrSkillsPeek, sanitizeStart, spendPoint, spentOf } from '../src/game/managerSkills/state';
+import { ensureMgrSkills, mgrSkillsPeek, sanitizeStart, spendPoint, spentOf, startBonusFor, startBudget, startCanRaise } from '../src/game/managerSkills/state';
 import { Game } from '../src/game/state';
 import { personOf } from '../src/game/person';
 
@@ -35,7 +35,15 @@ const want = { angriff: 9, abwehr: 6, athletik: 6, marketing: 5 };
 const lv = sanitizeStart(want, START_POINTS.normal);
 ok(lv.angriff === RANK_CAP.start, `Start höchstens Stufe ${RANK_CAP.start} (angriff ${lv.angriff})`);
 ok(spentOf(lv) <= START_POINTS.normal, `Startpunkte eingehalten (${spentOf(lv)} von ${START_POINTS.normal})`);
-ok(spentOf(sanitizeStart({ angriff: 6, abwehr: 6, athletik: 6, taktik: 6, fuehrung: 6 }, START_POINTS.hard)) === START_POINTS.hard, 'Schwer: Verteilung wird bei 10 Punkten gekappt');
+ok(spentOf(sanitizeStart({ angriff: 6, abwehr: 6, athletik: 6, taktik: 6, fuehrung: 6 }, START_POINTS.hard)) === START_POINTS.hard, `Schwer: Verteilung wird bei ${START_POINTS.hard} Punkten gekappt`);
+ok(MGR_BASE === 1 && Object.values(sanitizeStart({}, 20)).every((v) => v === 1), 'Grundstufe 1 (Wunsch Pascal 12.12.2026)');
+// Werdegang (seit 12.12.2026 alle frei): Legende/Ex-Profi/Taktik-Fuchs 4, Newcomer 3.
+const exb = startBonusFor('ex_pro');
+ok(exb.n === 4 && exb.area === undefined, 'Ex-Profi: 4 freie Fähigkeitspunkte');
+const b2 = startBudget({ marketing: 6 }, 2, exb);
+ok(b2.lv.marketing === 6 && b2.free + b2.bonus === 1, `Werdegang-Punkte frei verteilbar (${JSON.stringify(b2)})`);
+ok(startCanRaise(b2, 'abwehr', exb) && !startCanRaise(b2, 'marketing', exb), 'Plus bis zur Startgrenze');
+ok(startBonusFor('legend').n === 4 && startBonusFor('rookie').n === 3, 'Legende 4, Newcomer 3 Punkte');
 
 seed = 1975;
 const g: Game = createNewGame({
@@ -44,16 +52,17 @@ const g: Game = createNewGame({
   difficulty: 'normal' as any, realisticSquads: true, injuriesEnabled: true, speedMs: 300,
 } as any);
 const st = ensureMgrSkills(g);
-ok(st.lv.angriff === 6 && st.lv.taktik === 5 && st.lv.marketing === 4 && st.lv.abwehr === 2, 'Verteilung aus dem Spielstart übernommen');
-ok(st.bank.length === START_POINTS.normal - 9 && st.bank.every((p) => p.rank === 'start'), `Rest als Startpunkte auf dem Konto (${st.bank.length})`);
+ok(st.lv.angriff === 6 && st.lv.taktik === 5 && st.lv.marketing === 4 && st.lv.abwehr === 1, 'Verteilung aus dem Spielstart übernommen');
+// Ex-Profi: 4 Werdegang-Punkte + 20 freie, verteilt 5 + 4 + 3 = 12 → 12 auf dem Konto.
+ok(st.bank.length === START_POINTS.normal + 4 - 12 && st.bank.every((p) => p.rank === 'start' && !p.area), `Rest als Startpunkte auf dem Konto (${st.bank.length})`);
 ok(!!(g as any).humans?.h1?.skills, 'Ablage je Manager unter humans.h1.skills');
 
 // --- Wirkung je Stufe -----------------------------------------------------------------------------
 ok(Math.abs(mgrTrainFactor(g, 'shooting') - (1 + 0.15 * 0.22)) < 1e-9, `Angriff 6: Abschlusstraining ×${mgrTrainFactor(g, 'shooting').toFixed(3)}`);
-ok(mgrTrainFactor(g, 'defending') < 1, `Abwehr 2: Abwehrtraining ×${mgrTrainFactor(g, 'defending').toFixed(3)} (Nachteil)`);
+ok(mgrTrainFactor(g, 'defending') < 1, `Abwehr 1: Abwehrtraining ×${mgrTrainFactor(g, 'defending').toFixed(3)} (Nachteil)`);
 ok(mgrTrainFactor(g, 'recovery') === 1, 'Regeneration unberührt');
 ok(mgrIncomeFactor(g) === 1, 'Marketing 4 neutral');
-ok(mgrFeeFactor(g) > 1 && mgrYouthPotBonus(g) < 0, 'Verhandlung/Jugend 2: kleine Nachteile');
+ok(mgrFeeFactor(g) > 1 && mgrYouthPotBonus(g) < 0, 'Verhandlung/Jugend 1: Nachteile');
 st.lv.marketing = 10;
 bindGameIds(g);
 const own = g.clubs[g.managedClubId];
@@ -93,9 +102,11 @@ for (const id of Object.keys(s2.ms)) ok(s2.bank.filter((p) => p.src === id).leng
 s2.bank = [{ rank: 'xp', src: 'xp', date: g.calendar.currentDate }, { rank: 'bronze', area: 'business', src: 't', date: g.calendar.currentDate }];
 s2.lv.angriff = 6;
 ok(!spendPoint(g, 'angriff'), 'Erfahrungspunkt reicht nicht über Stufe 6');
-ok(!spendPoint(g, 'taktik') || s2.lv.taktik === 6, 'Bronze „Geschäft“ nicht auf Taktik');
+s2.lv.taktik = 4;
+ok(spendPoint(g, 'taktik') && s2.lv.taktik === 5, 'Alter Bronze-Punkt mit Bereich „Geschäft“ jetzt frei (auch auf Taktik)');
 s2.bank = [{ rank: 'bronze', area: 'business', src: 't', date: g.calendar.currentDate }];
-ok(spendPoint(g, 'verhandlung') && s2.bank.length === 0, 'Bronze „Geschäft“ auf Verhandlung');
+ensureMgrSkills(g);
+ok(s2.bank.every((p) => !p.area), 'Bereichsbindung alter Stände entfernt');
 s2.bank = [{ rank: 'platinum', src: 'ec1', date: g.calendar.currentDate }];
 s2.lv.angriff = 9;
 ok(spendPoint(g, 'angriff') && s2.lv.angriff === 10, 'Platin hebt bis Stufe 10');

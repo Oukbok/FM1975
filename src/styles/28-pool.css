@@ -28,7 +28,7 @@
 .reg-era { display: grid; grid-template-columns: 110px 1fr; gap: 8px; padding: 5px 0; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-s); color: var(--text-3); }
 .reg-era b { color: var(--text-2); font-weight: 600; }
 .reg-era.on { color: var(--text); }
-.reg-era.on b { color: var(--club-accent, var(--accent)); }
+.reg-era.on b { color: var(--accent-fg); }
 .reg-flag { width: 28px; flex: none; display: inline-flex; }
 .reg-st { margin-left: auto; font-size: var(--fs-s); color: var(--text-3); white-space: nowrap; }
 .reg-st.counts { color: var(--text); font-weight: 600; }
