@@ -27,27 +27,29 @@ import { bindCoaching, ownCoaching } from './coachingGame';
 import { closeHeadCoach } from './headCoaches';
 import { planDevFactor } from './trainingWeek';
 import { youthCrowdFactor } from './youthProTraining';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 export const MAX_FOERDER = 3;
 
 /** Alte Spielstände: Rollen-Liste in Personen umwandeln; Rollen-Spiegel aktuell halten. */
 export function ensureStaff(g: Game): StaffMember[] {
-  if (!g.staff) g.staff = migrateStaff(g.hiredStaff ?? [], yearOf(g.calendar.currentDate), Math.random);
-  for (const m of g.staff) {
+  if (!clubMgmt(g).staff) clubMgmt(g).staff = migrateStaff(clubMgmt(g).hiredStaff ?? [], yearOf(g.calendar.currentDate), Math.random);
+  for (const m of clubMgmt(g).staff) {
     if (!m.skills || m.skills.organisation == null) skillsFromQuality(m, Math.random);
     if (!m.contractEnd) m.contractEnd = `${yearOf(g.calendar.currentDate) + (Number(g.calendar.currentDate.slice(5, 7)) >= 7 ? 2 : 1)}-06-30`;
   }
-  g.hiredStaff = g.staff.map((m) => m.roleId);
-  return g.staff;
+  clubMgmt(g).hiredStaff = clubMgmt(g).staff.map((m) => m.roleId);
+  return clubMgmt(g).staff;
 }
 
 export function staffEffectsOf(g: Game): StaffEffects {
-  if (!g.staff) return computeStaffEffects(g.hiredStaff ?? []);
-  return staffEffectsFromMembers(g.staff, yearOf(g.calendar.currentDate));
+  if (!clubMgmt(g).staff) return computeStaffEffects(clubMgmt(g).hiredStaff ?? []);
+  return staffEffectsFromMembers(clubMgmt(g).staff, yearOf(g.calendar.currentDate));
 }
 
 export function currentFocus(g: Game, date: string): TrainingFocus {
-  return g.trainingFocus?.[phaseOf(date)] ?? 'balance';
+  return clubMgmt(g).trainingFocus?.[phaseOf(date)] ?? 'balance';
 }
 
 /** Entwicklungs-Kontext je Verein (für weeklyDevelopment). */
@@ -55,7 +57,7 @@ export function devContextFor(g: Game, date: string): (club: Club) => ClubDevCon
   const year = yearOf(date);
   const staff = ensureStaff(g);
   const focus = currentFocus(g, date);
-  const foerder = new Set(g.foerderSpieler ?? []);
+  const foerder = new Set(clubMgmt(g).foerderSpieler ?? []);
   const aiExtra = aiStaffExtras(g);
   const plan = planDevFactor(g);
   const crowd = youthCrowdFactor(g); // Jugendspieler im Profitraining (game/youthProTraining.ts)
@@ -97,7 +99,7 @@ export function devContextFor(g: Game, date: string): (club: Club) => ClubDevCon
 }
 
 export function setFoerder(g: Game, ids: string[]): void {
-  g.foerderSpieler = ids.slice(0, MAX_FOERDER);
+  clubMgmt(g).foerderSpieler = ids.slice(0, MAX_FOERDER);
 }
 
 // -----------------------------------------------------------------------------
@@ -111,18 +113,18 @@ export function monthlyTrainingReport(g: Game, today: string): void {
   const club = g.clubs[g.managedClubId];
   if (!club) return;
   // Kein Bericht in diesem Monat: Basis nur beim allerersten Mal setzen (sonst zählt das Quartal)
-  if (!REPORT_MONTHS.has(today.slice(5, 7)) && g.devReportSnapshot && Object.keys(g.devReportSnapshot).length) return;
+  if (!REPORT_MONTHS.has(today.slice(5, 7)) && clubMgmt(g).devReportSnapshot && Object.keys(clubMgmt(g).devReportSnapshot).length) return;
   const staff = ensureStaff(g);
   const year = yearOf(today);
   const players = club.playerIds.map((id) => g.players[id]).filter(Boolean) as Player[];
-  const snap = g.devReportSnapshot ?? {};
+  const snap = clubMgmt(g).devReportSnapshot ?? {};
   const deltas = players.map((p) => {
     // Fortschritt seit dem letzten Bericht (Werte + Trainingskonto, engine/attrTraining.ts).
     const now = devProgress(p);
     const before = snap[p.id];
     return { p, d: before == null || before < 30 ? 0 : now - before };
   });
-  g.devReportSnapshot = Object.fromEntries(players.map((p) => [p.id, devProgress(p)]));
+  clubMgmt(g).devReportSnapshot = Object.fromEntries(players.map((p) => [p.id, devProgress(p)]));
   if (!Object.keys(snap).length || !REPORT_MONTHS.has(today.slice(5, 7))) return; // erster Monat: nur Basis setzen
 
   const head = staff.find((m) => m.roleId === 'cotrainer') ?? staff.find((m) => m.roleId === 'cheftrainer');
@@ -135,7 +137,7 @@ export function monthlyTrainingReport(g: Game, today: string): void {
   const team = ownCoaching(g);
   const focus = currentFocus(g, today);
   const outdated = staff.filter((m) => methodFactor(m, year) < 0.9);
-  const foerder = (g.foerderSpieler ?? []).map((id) => g.players[id]).filter(Boolean) as Player[];
+  const foerder = (clubMgmt(g).foerderSpieler ?? []).map((id) => g.players[id]).filter(Boolean) as Player[];
 
   const lines: string[] = [];
   lines.push(`Schwerpunkt dieser Phase: ${FOCUS_LABEL[focus]}.`);
@@ -157,7 +159,7 @@ export function monthlyTrainingReport(g: Game, today: string): void {
   if (outdated.length) lines.push('', `Veraltete Methoden: ${outdated.map((m) => m.name).join(', ')} – eine Fortbildung lohnt sich.`);
   if (!head) lines.push('', 'Ohne Co- oder Cheftrainer sind diese Eindrücke nur grob.');
 
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'training', from: head ? `${head.name} (Trainerstab)` : 'Trainerstab',
     subject: `Trainingsbericht ${today.slice(5, 7)}/${today.slice(0, 4)}`,
     shortText: up.length ? `Stark: ${up.map((x) => x.p.lastName).join(', ')}` : 'Ruhige Wochen im Training.',
@@ -182,12 +184,12 @@ export function staffSeasonChange(g: Game, date: string): void {
     // Abgeworbene arbeiten beim neuen Verein weiter (und lassen sich von dort zurückholen).
     if (!retired) { const to = picked.shift(); if (to) staffMovedTo(g, l.m, to.id, date); }
   }
-  g.hiredStaff = staff.map((m) => m.roleId);
+  clubMgmt(g).hiredStaff = staff.map((m) => m.roleId);
   // Trainerteam: Lernen/Vertragsenden des eigenen Stabs, dann der ganze Arbeitsmarkt.
   ownStaffSeason(g, date);
   staffWorldSeason(g, date);
   if (res.left.length) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date, category: 'board', from: 'Geschäftsstelle',
       subject: `Personal: ${res.left.length} ${res.left.length > 1 ? 'Abgänge' : 'Abgang'}`,
       shortText: res.left.map((l) => l.m.name).join(', '),
@@ -266,7 +268,7 @@ export function staffStrengthFor(members: StaffMember[], year: number): { covera
 export function staffStrengthOf(g: Game, clubId = g.managedClubId): { coverage: number; factor: number } {
   const year = yearOf(g.calendar.currentDate);
   const sim = aiRunsOwnStaff(g);
-  if (clubId === g.managedClubId && !sim) return staffStrengthFor(g.staff ?? [], year);
+  if (clubId === g.managedClubId && !sim) return staffStrengthFor(clubMgmt(g).staff ?? [], year);
   return staffStrengthFor((g.staffWorld?.people ?? []).filter((m) => m.clubId === clubId), year);
 }
 
@@ -287,7 +289,7 @@ export function bindStaffFactor(g: Game): void {
     // Auslandsvereine mit vollem Kader (Europapokal): Stab wie ein Verein ihrer Größe.
     for (const c of Object.values(g.clubs)) if (!isLeagueClub(c)) t[c.id] = expectedStaffFactor(c.reputation ?? 60, year);
   }
-  if (!sim && g.clubs[g.managedClubId]) t[g.managedClubId] = staffStrengthFor(g.staff ?? [], year).factor;
+  if (!sim && g.clubs[g.managedClubId]) t[g.managedClubId] = staffStrengthFor(clubMgmt(g).staff ?? [], year).factor;
   setStaffFactor(t);
 }
 

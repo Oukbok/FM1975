@@ -17,6 +17,7 @@ import { inTransferWindow } from './transferTalks';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { assocTrained, clubTrained, domesticStatus, euroRegistered, foreignLabel, ownInEurope, regState, seasonYear, squadOf } from './registrationGame';
 import { compConfirmed, compDeadline, leagueRegistered, type CompKey } from './registrationComps';
+import { personOf } from './person';
 
 export interface RegHint { topic: string; key: string; text: string }
 
@@ -100,7 +101,7 @@ export function registrationHintsDaily(g: Game, d: string): void {
   if (!fresh.length) return;
   for (const h of fresh) seen[h.topic] = h.key;
   const body = `Trainer, zur Meldung des Kaders:\n${fresh.map((h) => `• ${h.text}`).join('\n')}\n\nÜberblick und Meldung: Kader › Kader, Box „Registrierung“.`;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: d, category: 'general', from: 'Co-Trainer', subject: fresh.length > 1 ? `Meldung: ${fresh.length} Hinweise des Trainerteams` : 'Hinweis zur Meldung',
     shortText: fresh[0].text, bodyText: body,
   }));

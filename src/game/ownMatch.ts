@@ -3,6 +3,7 @@
 // Textmodus) und das Ergebnis für den regulären Spieltagsablauf hinterlegen.
 // Der Spieltag (Liga/Pokal/Europapokal) verbucht danach alles wie gewohnt.
 // =============================================================================
+import { prepBonusOf } from './oppReport';
 import { mgrAfterOwnMatch } from './managerSkills/apply';
 import { CalendarEngine } from '../engine/calendar';
 import { createMatchSim, hasPreparedMatch, registerPreparedMatch, type MatchSim } from '../engine/match';
@@ -245,6 +246,8 @@ export function createOwnMatchSim(g: Game, info: OwnMatchInfo, live = true): Mat
     date: info.date, knockout: info.knockout, humanSides: live ? [info.side] : [],
     humanClubIds: [g.managedClubId], live, competition: info.competition, ko: info.knockout ? info.ko : undefined,
     weather: forecastWeather(info.date, info.homeId),
+    // Gegnerbericht gelesen und Taktik passend (game/oppReport.ts): kleiner Bonus für die eigene Seite.
+    prep: { [info.side]: prepBonusOf(g, info.matchId, info.side === 'home' ? info.awayId : info.homeId) },
   });
 }
 

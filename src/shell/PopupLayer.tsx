@@ -8,12 +8,14 @@ import type { Game } from '../game/state';
 import { SaveLoadModal, SettingsModal } from '../views/modals/SaveLoadModal';
 import { CalendarOverlay } from './CalendarOverlay';
 import { PlanResultModal } from '../views/office/calendar/PlanResultModal';
+import { SkillPointModal } from '../views/private/SkillPointModal';
 import { LazyWin } from './LazyFallback';
 import * as P from './lazyParts';
 import type { Screen } from './navigation';
 import { ChainFlags, markShownRead, PopupQueue } from './usePopupQueue';
 import type { ContractOpenReq } from '../screens/contract/contractOpen';
 import type { PressConference } from '../game/pressConf';
+import { markReport } from '../game/oppReport';
 
 export interface MenuWindows {
   chronicleOpen: boolean; closeChronicle: () => void;
@@ -30,7 +32,7 @@ export interface MenuWindows {
 
 export function PopupLayer({ g, settings, onSettings, rerender, q, f, due, calLive, setRunning, quickSim, startText, finishText, setScreen, w, canContinue }: {
   g: Game; settings: AppSettings; onSettings: (s: AppSettings) => void; rerender: () => void;
-  q: PopupQueue; f: ChainFlags & { pcConf?: PressConference | null; closePc?: () => void }; due: OwnMatchInfo | null; calLive: boolean; setRunning: (r: boolean) => void;
+  q: PopupQueue; f: ChainFlags & { showOppReport?: boolean; pcConf?: PressConference | null; closePc?: () => void }; due: OwnMatchInfo | null; calLive: boolean; setRunning: (r: boolean) => void;
   quickSim: () => void; startText: () => void; finishText: () => void; setScreen: (s: Screen) => void; w: MenuWindows;
   /** Weiter-Knopf im Spielbericht: nur wenn die Kopfleiste „Weiter“ zeigt (keine offene Entscheidung, Saison läuft). */
   canContinue?: boolean;
@@ -57,6 +59,15 @@ export function PopupLayer({ g, settings, onSettings, rerender, q, f, due, calLi
       {/* Pressekonferenz (game/pressConf/): vor der Vorschau bzw. nach dem Spielbericht. */}
       {f.pcConf && (
         <LazyWin><P.PressConfScreen key={f.pcConf.id} g={g} c={f.pcConf} onClose={() => { f.closePc?.(); rerender(); }} /></LazyWin>
+      )}
+
+      {/* Gegnerbericht vor dem Spiel: danach zur Aufstellung (gelesen) bzw. zur Vorschau (übersprungen). */}
+      {f.showOppReport && due && (
+        <LazyWin>
+          <P.OppReportWindow g={g} info={due}
+            onLineup={() => { markReport(g, due.matchId, true); q.setPrematchClosed(due.matchId); setScreen('lineup'); rerender(); }}
+            onSkip={() => { markReport(g, due.matchId, false); rerender(); }} />
+        </LazyWin>
       )}
 
       {f.showPrematch && due && (
@@ -112,6 +123,7 @@ export function PopupLayer({ g, settings, onSettings, rerender, q, f, due, calLi
         <LazyWin><P.AwardsModal g={g} s={q.awardsDue} onClose={q.closeAwards} onArchive={() => { q.closeAwards(); setScreen('auszeichnungen'); }} /></LazyWin>
       )}
       {f.planOn && q.planDue && <PlanResultModal key={q.planDue.id} g={g} r={q.planDue} onClose={q.closePlan} />}
+      {f.skillsOn && q.skillNews && <SkillPointModal g={g} news={q.skillNews} onClose={q.closeSkills} />}
 
       {q.liveMatchId && <LazyWin><P.MatchModal g={g} matchId={q.liveMatchId} onClose={() => { q.setLiveMatchId(null); rerender(); }}
         onContinue={canContinue ? () => setRunning(true) : undefined} /></LazyWin>}

@@ -60,20 +60,43 @@ function ownDepth(g: Game): OwnDepth {
   return out;
 }
 
+// Gleiche Empfehlungen, Sternspannen und Etiketten teilen sich ein Objekt (Leistung 12/2026: der Spielerpool
+// hält Marktdaten für ≈ 150 000 Spieler – vorher je Zeile eigene, inhaltsgleiche Kleinobjekte). Nur lesen.
+const REC = {
+  scout: { grade: '–', text: 'Scouting erforderlich', tone: 0 },
+  key: { grade: '1+', text: 'Schlüsselspieler', tone: 5 },
+  now: { grade: '1', text: 'Sofort Leistungsträger', tone: 5 },
+  reg: { grade: '2+', text: 'Stammspieler', tone: 4 },
+  xi: { grade: '2', text: 'Kandidat für die Startelf', tone: 4 },
+  talent: { grade: '2-', text: 'Großes Talent', tone: 4 },
+  depth: { grade: '3', text: 'Ergänzung für die Breite', tone: 3 },
+  later: { grade: '3-', text: 'Talent für später', tone: 3 },
+  none: { grade: '4', text: 'Keine Verstärkung', tone: 1 },
+} satisfies Record<string, Recommendation>;
+const STAR_RANGES = new Map<number, StarRange>();
+const starRange = (lo: number, hi: number): StarRange => {
+  const key = lo * 1000 + hi;
+  let r = STAR_RANGES.get(key);
+  if (!r) { r = { lo, hi }; STAR_RANGES.set(key, r); }
+  return r;
+};
+const NO_TAGS: string[] = [];
+const YOUTH_TAGS: string[] = ['Jugend'];
+
 function recommend(depth: OwnDepth, p: { pos: Player['naturalPosition']; age: number }, est: Estimate | null, k: number): Recommendation {
-  if (!est || k < 0.22) return { grade: '–', text: 'Scouting erforderlich', tone: 0 };
+  if (!est || k < 0.22) return REC.scout;
   const d = depth.get(positionGroup(p.pos)) ?? { best: 0, last: 0 };
   const best = d.best, lastStarter = d.last;
   const ov = est.ov;
   const young = p.age <= 21 && est.st >= 3.75;
-  if (ov >= best + 3) return { grade: '1+', text: 'Schlüsselspieler', tone: 5 };
-  if (ov >= best) return { grade: '1', text: 'Sofort Leistungsträger', tone: 5 };
-  if (ov >= lastStarter + 3) return { grade: '2+', text: 'Stammspieler', tone: 4 };
-  if (ov >= lastStarter) return { grade: '2', text: 'Kandidat für die Startelf', tone: 4 };
-  if (young) return { grade: '2-', text: 'Großes Talent', tone: 4 };
-  if (ov >= lastStarter - 5) return { grade: '3', text: 'Ergänzung für die Breite', tone: 3 };
-  if (p.age <= 23 && est.st >= 3.25) return { grade: '3-', text: 'Talent für später', tone: 3 };
-  return { grade: '4', text: 'Keine Verstärkung', tone: 1 };
+  if (ov >= best + 3) return REC.key;
+  if (ov >= best) return REC.now;
+  if (ov >= lastStarter + 3) return REC.reg;
+  if (ov >= lastStarter) return REC.xi;
+  if (young) return REC.talent;
+  if (ov >= lastStarter - 5) return REC.depth;
+  if (p.age <= 23 && est.st >= 3.25) return REC.later;
+  return REC.none;
 }
 
 /** Marktdaten je Zeile des Spielerpools (volle Spieler und Weltspieler). */
@@ -88,16 +111,17 @@ export function marketInfoRows(g: Game, rows: PoolRow[]): Map<string, MarketInfo
     // Ein Wissenssystem (game/knowledge.ts): dieselbe Kenntnis und Spanne wie Profil, Infokarte, Kader.
     const k = p && isOwn(g, p) ? 1 : knowledgeOfRow(ctx, r);
     const est = viewOfRow(r, k);
-    const ability = { lo: starsOf(est.ovLo), hi: starsOf(est.ovHi) };
+    const ability = starRange(starsOf(est.ovLo), starsOf(est.ovHi));
     const [potLo, potHi] = starSpan(est);
-    const potential = { lo: potLo, hi: potHi };
+    const potential = starRange(potLo, potHi);
     // Marktwert/Gehalt (Wunsch Pascal): Spanne um den wahren Wert, eigene Liga und Topspieler sehr
     // genau – dieselbe Rechnung wie Profil/Infokarte/Vereinsprofil (game/knownMoney.ts).
     const money = moneyOfRow(g, r, k, ctx);
     const value: [number, number] = [money.value.lo, money.value.hi];
     const wage: [number, number] = [money.wage.lo, money.wage.hi];
-    const tags: string[] = [];
+    let tags: string[] = NO_TAGS;
     if (p) {
+      tags = [];
       const m = months(today, p.contract.expiryDate);
       if (m <= 6) tags.push('Ablösefrei bald');
       else if (m <= 12) tags.push('Vertrag endet');
@@ -107,7 +131,8 @@ export function marketInfoRows(g: Game, rows: PoolRow[]): Map<string, MarketInfo
       if ((p.intl?.caps ?? 0) >= 5) tags.push('Nationalspieler');
       if (p.loan) tags.push('Leihe');
     }
-    if (r.youth) tags.push('Jugend');
+    if (r.youth) { if (tags === NO_TAGS) tags = YOUTH_TAGS; else tags.push('Jugend'); }
+    else if (tags.length === 0) tags = NO_TAGS;
     out.set(r.id, { k, est, ability, potential, value, wage, cur: money.wage.mid, rec: recommend(depth, { pos: r.pos, age: r.age }, est, k), tags, scouted: k >= 0.7 || scoutReport(g, r.id) != null });
   }
   return out;

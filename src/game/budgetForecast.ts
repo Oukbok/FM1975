@@ -20,6 +20,7 @@ import { fanEra } from '../engine/environment';
 import { PRIZE_BY_ROUND } from '../engine/cup';
 import { attendanceRestriction } from '../data/history';
 import { Game } from './state';
+import { clubMgmt } from './clubMgmt';
 
 /** Einnahme-Bereiche des Saisonbudgets (Spalte „Erwartete Einnahmen“). */
 export type IncomeArea = 'tv' | 'sponsor' | 'tickets' | 'merch' | 'members' | 'prizes' | 'other';
@@ -145,7 +146,7 @@ export function forecastSeason(g: Game, club: Club = g.clubs[g.managedClubId]): 
     for (const it of matchdayItems(club, gr, hm.attendance, year)) { if (it.amount > 0) grMatch += it.amount; else grMatchCost -= it.amount; }
     for (const it of monthlyItems(club, gr, year)) { if (it.amount > 0) grMonth += it.amount; else grMonthCost -= it.amount; }
   }
-  const mkt = g.marketing ?? {};
+  const mkt = clubMgmt(g).marketing ?? {};
   const mktInc = { merch: 0, sponsor: 0 }; // Werbung wirkt seit 2.0 über Nachfrage und Marke, nicht mehr als eigene Buchung
   const md = tierScale(revenueScale('matchday', year), tier, 'matchday');
   // Sponsor-Leistungsprämien je Sieg/Remis (engine/finances.ts bookHomeMatch) + Platzierungsbonus.
@@ -173,7 +174,7 @@ export function forecastSeason(g: Game, club: Club = g.clubs[g.managedClubId]): 
   // --- Kosten ---------------------------------------------------------------------------
   const weekly = weeklyWageBill(club, g.players);
   const staffMonthly = club.id === g.managedClubId
-    ? (g.staff ? g.staff.reduce((a, s) => a + memberMonthlySalary(s, scale), 0) : staffMonthlyTotal(g.hiredStaff ?? [], scale)) : 0;
+    ? (clubMgmt(g).staff ? clubMgmt(g).staff.reduce((a, s) => a + memberMonthlySalary(s, scale), 0) : staffMonthlyTotal(clubMgmt(g).hiredStaff ?? [], scale)) : 0;
   const squadBonus = weekly * scale * (winsLeft * PLAYER_WIN_BONUS + drawsLeft * PLAYER_DRAW_BONUS);
   const personnel = personnelSoFar(fin) + (m.wages + m.staffWages + staffMonthly) * months + squadBonus;
   const revenue = sumIncome(income);

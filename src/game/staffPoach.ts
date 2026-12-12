@@ -30,6 +30,8 @@ import { anyClubName, anyClubRep, leanClubs } from './staffLean';
 import { staffMovedTo } from './staffWorld';
 import type { Game } from './state';
 import { simAiOnly } from './simHuman';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const KEY = new Set(['cheftrainer', 'cotrainer', 'torwarttrainer', 'mannschaftsarzt', 'physio_haupt', 'sportdirektor', 'sportl_leiter', 'head_performance']);
@@ -149,14 +151,14 @@ const OFFER_DAYS = new Set(['05-20', '06-08', '12-12', '01-08']);
 
 /** An den Stichtagen: höchstens ein Angebot eines KI-Vereins für einen deiner Mitarbeiter. */
 export function aiStaffOffers(g: Game, today: string, rng: () => number = Math.random): void {
-  if (simAiOnly(g) || !OFFER_DAYS.has(today.slice(5)) || !g.staff?.length || !g.staffWorld?.ai) return;
+  if (simAiOnly(g) || !OFFER_DAYS.has(today.slice(5)) || !clubMgmt(g).staff?.length || !g.staffWorld?.ai) return;
   if (rng() > 0.55) return;
   const mine = g.clubs[g.managedClubId];
   if (!mine) return;
   const year = yearOf(today);
   const myRep = mine.reputation ?? 60;
-  const open = new Set(g.messages.filter((x) => x.eventRef?.type === STAFF_OFFER_TYPE && !x.eventRef.resolved).map((x) => x.eventRef!.playerId));
-  const cands = g.staff.filter((m) => m.quality >= 79 && !open.has(m.id) && !hasTrait(m, 'treu') && !(m.deal?.protect && m.contractEnd && m.contractEnd > today)
+  const open = new Set(personOf(g).messages.filter((x) => x.eventRef?.type === STAFF_OFFER_TYPE && !x.eventRef.resolved).map((x) => x.eventRef!.playerId));
+  const cands = clubMgmt(g).staff.filter((m) => m.quality >= 79 && !open.has(m.id) && !hasTrait(m, 'treu') && !(m.deal?.protect && m.contractEnd && m.contractEnd > today)
     && !(m.hired && CalendarEngine.addDays(m.hired, 300) > today)).sort((a, b) => b.quality - a.quality);
   const people = g.staffWorld.people;
   for (const m of cands.slice(0, 4)) {
@@ -195,14 +197,14 @@ export function aiStaffOffers(g: Game, today: string, rng: () => number = Math.r
     ];
     const ref: MessageEventRef = { type: STAFF_OFFER_TYPE, playerId: m.id, deadline: CalendarEngine.addDays(today, 5), defaultChoice: 'ablehnen', data: { buyer: b.id, buyerName: bName, fee, wish: wish.score } };
     msg.eventRef = ref;
-    pushMessage(g.messages, msg);
+    pushMessage(personOf(g).messages, msg);
     return;
   }
 }
 
 /** Antwort auf ein Abwerbe-Angebot (auch für Tests). */
 export function answerStaffOffer(g: Game, ref: MessageEventRef, choice: string): { text: string } {
-  const m = (g.staff ?? []).find((x) => x.id === ref.playerId);
+  const m = (clubMgmt(g).staff ?? []).find((x) => x.id === ref.playerId);
   const mine = g.clubs[g.managedClubId];
   const buyerId = String(ref.data?.buyer ?? '');
   const bName = String(ref.data?.buyerName ?? anyClubName(g, buyerId));
@@ -215,8 +217,8 @@ export function answerStaffOffer(g: Game, ref: MessageEventRef, choice: string):
     const buyer = g.clubs[buyerId];
     if (buyer) book(buyer.finances, today, -fee, 'staff_wages', `Ablöse ${m.name}`, false);
     closeHeadCoach(g, m.id, 'abgeworben', today);
-    g.staff!.splice(g.staff!.indexOf(m), 1);
-    g.hiredStaff = g.staff!.map((x) => x.roleId);
+    clubMgmt(g).staff!.splice(clubMgmt(g).staff!.indexOf(m), 1);
+    clubMgmt(g).hiredStaff = clubMgmt(g).staff!.map((x) => x.roleId);
     staffMovedTo(g, m, buyerId, today);
     syncHeadCoach(g);
     return { text: `${m.name} wechselt für ${fmtDM(fee)} zu ${bName}. Die Stelle ist frei.` };

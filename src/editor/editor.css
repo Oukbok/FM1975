@@ -378,3 +378,13 @@ button.ed-issue:hover .ed-issue-go { color: var(--accent); }
 .ed-backstory { border: 1px solid var(--border-soft); border-radius: var(--r-m); padding: 6px 10px; background: var(--panel); }
 .ed-backstory > summary { cursor: pointer; font-weight: 600; font-size: 13px; color: var(--text-2); }
 .ed-backstory[open] { display: flex; flex-direction: column; gap: 8px; }
+
+/* Mehrfachauswahl (TableEditor `multi`): Kästchen je Option oder Marken + Auswahlliste. */
+.ed-field-multi { grid-column: 1 / -1; }
+.ed-multi { display: flex; flex-wrap: wrap; gap: 4px 6px; align-items: center; min-height: 34px; }
+.ed-multi .chk { flex: 0 0 auto; }
+.ed-chip { display: inline-flex; align-items: center; gap: 4px; height: 26px; padding: 0 4px 0 9px; border: 1px solid var(--ed-line); border-radius: var(--r-s); background: var(--elevated); color: var(--text); font-size: var(--fs-s); font-weight: 600; }
+.ed-chip > button { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; padding: 0; border: 0; background: none; color: var(--text-3); cursor: pointer; }
+.ed-chip > button:hover { color: var(--text); }
+.ed-chip.bad { border-color: var(--neg); color: var(--neg); }
+.ed-multi-add { min-width: 190px; }

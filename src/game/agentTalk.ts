@@ -23,6 +23,7 @@ import { activeAgents, Agent, agentFor, agentPower, deskOf, ensureAgents, manage
 import { addBoostJolt, logRoom, roomOf, talkState, talkWeek } from './dressingRoomGame';
 import type { TalkOutcome } from './playerTalk';
 import type { Game } from './state';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -43,7 +44,7 @@ export function switchChance(g: Game, pid: string): number {
   if (!p || !a) return 0;
   const pe = personaOf(p);
   const prof = p.development.professionalism ?? 50;
-  const trust = g.promiseTrust ?? 70;
+  const trust = personOf(g).promiseTrust ?? 70;
   const pow = agentPower(a, yearOf(g.calendar.currentDate));
   return clamp(0.12 + (a.gier - 45) / 110 + (prof - 50) / 220 + (pe.loyalitaet - 50) / 250 - (pe.geld - 50) / 220
     + (100 - a.serioes) / 400 + (trust - 60) / 400 - pow * 0.18, 0.05, 0.85);

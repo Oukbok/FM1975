@@ -8,6 +8,7 @@ import type { PlayerInstr, Tactics } from '../../types';
 import type { Game } from '../../game/state';
 import { getFormation } from '../../data/formations';
 import { instrPatchOf, type InstrPatch } from './instructions';
+import { personOf } from '../../game/person';
 
 export interface SavedTactic {
   id: string;
@@ -24,7 +25,7 @@ export interface SavedTactic {
 }
 export const MAX_SAVED_TACTICS = 12;
 
-export const savedTactics = (g: Game): SavedTactic[] => (g.savedTactics ??= []);
+export const savedTactics = (g: Game): SavedTactic[] => (personOf(g).savedTactics ??= []);
 
 export function saveTactic(g: Game, t: Tactics, year: number, name: string): SavedTactic | null {
   const list = savedTactics(g);
@@ -62,5 +63,5 @@ export function applySaved(t: Tactics, s: SavedTactic): Partial<Tactics> {
 }
 
 export function deleteTactic(g: Game, id: string): void {
-  g.savedTactics = savedTactics(g).filter((x) => x.id !== id);
+  personOf(g).savedTactics = savedTactics(g).filter((x) => x.id !== id);
 }

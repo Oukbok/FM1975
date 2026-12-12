@@ -21,6 +21,7 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { PRODUCT_BY_ID, SCOUT_PRODUCTS, productOnSale, type ScoutProduct, type ScoutRegion } from '../data/scoutingProducts';
 import { cpi, scoutingOf } from './scoutingGame';
 import type { Game } from './state';
+import { personOf } from './person';
 
 export interface SoftBuy { id: string; region: ScoutRegion; date: string }
 export interface SoftSub { id: string; since: string; /** gekündigt zum (erster Tag ohne Abo) */ end?: string }
@@ -56,7 +57,7 @@ export interface SoftItem { region: ScoutRegion; maxLevel: number; youth: number
 
 /** Alle wirkenden Käufe/Abos als flache Liste (je Region ein Eintrag). */
 export function softProfile(g: Game): SoftItem[] {
-  const s = g.scouting;
+  const s = personOf(g).scouting;
   if (!s) return [];
   const today = g.calendar.currentDate;
   const out: SoftItem[] = [];
@@ -85,11 +86,11 @@ export function softBoostFor(items: SoftItem[], region: ScoutRegion, level: numb
 }
 
 export function activeSub(g: Game, id: string): SoftSub | undefined {
-  return g.scouting?.subs?.find((x) => x.id === id && (!x.end || x.end > g.calendar.currentDate));
+  return personOf(g).scouting?.subs?.find((x) => x.id === id && (!x.end || x.end > g.calendar.currentDate));
 }
 
 export function boughtEdition(g: Game, id: string, region: ScoutRegion): SoftBuy | undefined {
-  return g.scouting?.buys?.find((b) => b.id === id && b.region === region);
+  return personOf(g).scouting?.buys?.find((b) => b.id === id && b.region === region);
 }
 
 /** Datenträger kaufen (Neuauflage ersetzt die alte). Rückgabe: Fehlertext oder null. */
@@ -117,7 +118,7 @@ export function subscribe(g: Game, id: string): string | null {
   const today = g.calendar.currentDate, year = yearOf(today);
   if (!p || p.kind !== 'sub') return 'Unbekanntes Abo.';
   if (!productOnSale(p, year)) return `${p.name} gibt es erst ab ${p.from}.`;
-  const cur = g.scouting?.subs?.find((x) => x.id === id);
+  const cur = personOf(g).scouting?.subs?.find((x) => x.id === id);
   if (cur && !cur.end) return 'Das Abo läuft bereits.';
   const own = g.clubs[g.managedClubId];
   const { nominal } = productPrice(p, year);
@@ -139,13 +140,13 @@ function nextMonth(d: string): string {
 
 /** Abo kündigen: läuft bis Monatsende, danach keine Wirkung. */
 export function cancelSub(g: Game, id: string): void {
-  const x = g.scouting?.subs?.find((s) => s.id === id && !s.end);
+  const x = personOf(g).scouting?.subs?.find((s) => s.id === id && !s.end);
   if (x) x.end = nextMonth(g.calendar.currentDate);
 }
 
 /** Monatsabschluss (1. des Monats): Abos abbuchen, gekündigte entfernen. */
 export function softwareMonthly(g: Game, today: string): void {
-  const s = g.scouting;
+  const s = personOf(g).scouting;
   if (!s?.subs?.length || today.slice(8) !== '01') return;
   const own = g.clubs[g.managedClubId];
   const year = yearOf(today);
@@ -153,7 +154,7 @@ export function softwareMonthly(g: Game, today: string): void {
   for (const x of s.subs) {
     const p = PRODUCT_BY_ID[x.id];
     if (!p || (x.end && x.end <= today)) {
-      if (p) pushMessage(g.messages, makeMessage({
+      if (p) pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'transfer', from: 'Scouting',
         subject: `Abo beendet: ${p.name}`,
         shortText: 'Die Kündigung ist wirksam.',
@@ -172,7 +173,7 @@ export function softwareMonthly(g: Game, today: string): void {
 /** Monatliche Gesamtkosten aller laufenden Abos (Preisschild). */
 export function subsMonthlyTag(g: Game): number {
   const year = yearOf(g.calendar.currentDate);
-  return (g.scouting?.subs ?? []).filter((x) => !x.end).reduce((a, x) => {
+  return (personOf(g).scouting?.subs ?? []).filter((x) => !x.end).reduce((a, x) => {
     const p = PRODUCT_BY_ID[x.id];
     return a + (p ? productPrice(p, year).tag : 0);
   }, 0);
@@ -182,13 +183,13 @@ export function subsMonthlyTag(g: Game): number {
 export function productList(g: Game): { p: ScoutProduct; onSale: boolean }[] {
   const year = yearOf(g.calendar.currentDate);
   return SCOUT_PRODUCTS
-    .filter((p) => productOnSale(p, year) || year < p.from || g.scouting?.buys?.some((b) => b.id === p.id) || g.scouting?.subs?.some((x) => x.id === p.id))
+    .filter((p) => productOnSale(p, year) || year < p.from || personOf(g).scouting?.buys?.some((b) => b.id === p.id) || personOf(g).scouting?.subs?.some((x) => x.id === p.id))
     .map((p) => ({ p, onSale: productOnSale(p, year) }));
 }
 
 /** Alte/fehlerhafte Spielstände absichern (loadMigrations): unbekannte Produkte entfernen. */
 export function migrateScoutExtras(g: Game): void {
-  const s = g.scouting;
+  const s = personOf(g).scouting;
   if (!s) return;
   if (s.buys) s.buys = s.buys.filter((b) => b && PRODUCT_BY_ID[b.id]);
   if (s.subs) s.subs = s.subs.filter((x) => x && PRODUCT_BY_ID[x.id]);

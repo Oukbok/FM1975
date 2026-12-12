@@ -6,7 +6,8 @@ import { skillOf, skillTier, TIER_DE } from '../../engine/positionSkill';
 import { attrSpan, famSpan, isEstimated, spanText, suitSpan } from '../../game/knowledge';
 import { famStyle, famView } from '../player/famView';
 import { EstValue } from '../EstValue';
-import { ATTR_DE, GK_GROUP, GROUPS, sortedKeys, type AttrKey } from '../player/shared';
+import { GK_GROUP, GROUPS, sortedKeys, type AttrKey } from '../player/shared';
+import { attrLabel } from '../../data/attrNames';
 
 const G = Object.fromEntries(GROUPS.map((g) => [g.title, g])) as Record<string, (typeof GROUPS)[number]>;
 
@@ -29,7 +30,7 @@ export function CardAttributes({ p }: { p: Player }) {
               {sortedKeys(grp.keys).map((k: AttrKey) => {
                 return (
                   <div key={k} className="pc-arow">
-                    <span>{ATTR_DE[k]}</span><b><EstValue s={attrSpan(p, k)} /></b>
+                    <span>{attrLabel(k)}</span><b><EstValue s={attrSpan(p, k)} /></b>
                   </div>
                 );
               })}

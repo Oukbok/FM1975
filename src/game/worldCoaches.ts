@@ -33,6 +33,7 @@ import { ctClub } from '../data/world/continents';
 import { leanTable } from './worldLeagues';
 import { hashSeed, homeCountryOf, type Game } from './state';
 import type { StaffWorld } from './staffWorld';
+import { isHumanClub } from './humanData';
 
 /** Cheftrainer eines Vereins: [id, Name, Nation, Geburtsjahr, Ansehen, Stil·3 + Philosophie, im Amt seit, Druck 0–100]. */
 export type WHead = [string, string, string, number, number, number, string, number];
@@ -97,7 +98,7 @@ const nextId = (hs: WorldHeads) => `wc${(++hs.n).toString(36)}`;
 
 /** Cheftrainer eines beliebigen Vereins (voll: `Club.coach`; sonst aus dem Pool der Welt). Eigener Verein: keiner. */
 export function coachOfClub(g: Game, id: string): ClubCoach | undefined {
-  if (id === g.managedClubId) return undefined;
+  if (isHumanClub(g, id)) return undefined;
   const c = g.clubs[id]?.coach;
   if (c) return c;
   const h = worldHeads(g)?.c[id];
@@ -203,7 +204,7 @@ function successor(g: Game, hs: WorldHeads, t: Target, date: string, rng: () => 
 function setHead(g: Game, hs: WorldHeads, id: string, h: WHead): void {
   hs.c[id] = h;
   const club = g.clubs[id];
-  if (club && !isLeagueClub(club) && id !== g.managedClubId) club.coach = headView(h, yearOf(g.calendar.currentDate));
+  if (club && !isLeagueClub(club) && !isHumanClub(g, id)) club.coach = headView(h, yearOf(g.calendar.currentDate));
 }
 
 /** Trainer verlässt einen Verein: in den Kreis der freien Trainer (Ruhestand: weg). */
@@ -245,7 +246,7 @@ export function ensureWorldHeads(g: Game, initial = false): void {
     if (targets.has(id)) continue;
     const club = g.clubs[id];
     if (club && !isLeagueClub(club)) continue; // gerade als Gast angelegt – bleibt bis zum Saisonwechsel
-    if (club && isLeagueClub(club) && !club.coach && id !== g.managedClubId) adoptHead(g, club);
+    if (club && isLeagueClub(club) && !club.coach && !isHumanClub(g, id)) adoptHead(g, club);
     else release(g, hs, hs.c[id], year, false, false, toHome, rng);
     delete hs.c[id];
   }
@@ -257,7 +258,7 @@ export function ensureWorldHeads(g: Game, initial = false): void {
     setHead(g, hs, id, h);
   }
   // Schon angelegte Gastvereine/Europapokal-Gegner ohne Trainer (ältere Spielstände): nur den Namen setzen.
-  for (const c of Object.values(g.clubs)) if (!isLeagueClub(c) && !c.coach && c.id !== g.managedClubId) attachHead(g, c, false);
+  for (const c of Object.values(g.clubs)) if (!isLeagueClub(c) && !c.coach && !isHumanClub(g, c.id)) attachHead(g, c, false);
   trimFree(hs, year);
 }
 
@@ -282,7 +283,7 @@ function migrateLeanHeads(g: Game, hs: WorldHeads): void {
  * Cheftrainer – notfalls neu, fest aus Verein + Saison – steht am Verein, die Taktik folgt seinem Stil.
  */
 export function attachHead(g: Game, club: Club, tactics = true): void {
-  if (club.id === g.managedClubId || isLeagueClub(club)) return;
+  if (isHumanClub(g, club.id) || isLeagueClub(club)) return;
   const hs = heads(g);
   if (!hs) return;
   const year = yearOf(g.calendar.currentDate);
@@ -300,7 +301,7 @@ export function attachHead(g: Game, club: Club, tactics = true): void {
 export function adoptHead(g: Game, club: Club): void {
   const hs = worldHeads(g);
   const h = hs?.c[club.id];
-  if (!hs || !h || club.id === g.managedClubId) return;
+  if (!hs || !h || isHumanClub(g, club.id)) return;
   delete hs.c[club.id];
   if (!club.coach) club.coach = headView(h, yearOf(g.calendar.currentDate));
 }
@@ -308,7 +309,7 @@ export function adoptHead(g: Game, club: Club): void {
 /** Absteiger aus der Spielerliga (season.ts 5b): sein Trainer bleibt beim Verein, jetzt im Pool der Welt. */
 export function stashHead(g: Game, club: Club): void {
   const hs = heads(g);
-  if (!hs || !club.coach || club.id === g.managedClubId || hs.c[club.id] || !isLeagueClub(club)) return;
+  if (!hs || !club.coach || isHumanClub(g, club.id) || hs.c[club.id] || !isLeagueClub(club)) return;
   const c = club.coach;
   hs.c[club.id] = toHead(c, yearOf(g.calendar.currentDate), c.since, c.id);
   hs.c[club.id][7] = Math.round(c.pressure * 0.4 + 10);

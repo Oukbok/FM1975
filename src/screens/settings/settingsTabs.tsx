@@ -5,6 +5,7 @@ import { previewClick } from '../../ui/clickSound';
 import { DESK_DEFAULT, DESK_WOODS, deskThumb } from '../../ui/desk';
 import { pressFreqOf } from '../../game/pressConf/freq';
 import { SetGroup, SetRow, Seg, Slider, Switch } from './settingsParts';
+import { LANGUAGES, resolveLang, setLanguage, type Lang } from '../../i18n';
 
 // =============================================================================
 // EINSTELLUNGEN – Inhalt der vier Reiter
@@ -73,6 +74,9 @@ function ShowsTab({ s, set, inGame }: P) {
         <SetRow title="Vorschau „Nächstes Spiel“" note="Vor jedem eigenen Pflichtspiel. Aus: Knöpfe oben rechts in der Kopfleiste.">
           <Switch on={s.prematchScreen !== false} onChange={(v) => set({ prematchScreen: v })} />
         </SetRow>
+        <SetRow title="Gegnerbericht vor dem Spiel" note="Kommt vor der Vorschau, danach geht es zur Aufstellung. Gelesen und umgesetzt bringt er einen kleinen Vorteil im Spiel.">
+          <Switch on={s.oppReportFirst !== false} onChange={(v) => set({ oppReportFirst: v })} />
+        </SetRow>
         <SetRow title="Spielbericht nach dem Spiel" note="Nach „Simulieren“ und nach dem Textmodus. Bleibt immer unter Aufstellung › Spielplan abrufbar.">
           <Seg value={s.matchReport ?? 'immer'} options={[['immer', 'Immer'], ['pokal', 'Nur Pokale'], ['nie', 'Nie']]} onChange={(v) => set({ matchReport: v })} />
         </SetRow>
@@ -80,6 +84,11 @@ function ShowsTab({ s, set, inGame }: P) {
           ? 'Wie oft dich die Presse vor und nach Spielen befragt. Gilt für diesen Spielstand.'
           : 'Wie oft dich die Presse vor und nach Spielen befragt. Vorgabe für neue Spiele, im Spiel jederzeit änderbar.'}>
           <Seg value={pressFreqOf(s.pressConf)} options={[['off', 'Aus'], ['occasional', 'Gelegentlich'], ['frequent', 'Häufig']]} onChange={(v) => set({ pressConf: v })} />
+        </SetRow>
+        <SetRow title="Co-Trainer-Hinweise" note={inGame
+          ? 'Kurze Hinweise unten rechts, was gerade wichtig ist. Laufen bis zum Saisonende, gelten für diesen Spielstand.'
+          : 'Begleitete erste Saison: kurze Hinweise des Co-Trainers. Vorgabe für neue Spiele, im Spiel jederzeit änderbar.'}>
+          <Switch on={s.coachGuide !== false} onChange={(v) => set({ coachGuide: v })} />
         </SetRow>
         <SetRow title="Transferfenster-Rückblick" note="Top-Transfers und eigene Transferbilanz nach jedem Fensterschluss.">
           <Switch on={s.transferWindowShow !== false} onChange={(v) => set({ transferWindowShow: v })} />
@@ -185,6 +194,11 @@ function DisplayTab({ s, set }: P) {
         </SetRow>
         <SetRow title="Schrift vergrößern" note="Für Laptop und Steam Deck. Spalten werden dann enger.">
           <Switch on={!!s.fontLift} onChange={(v) => set({ fontLift: v })} />
+        </SetRow>
+      </SetGroup>
+      <SetGroup title="Sprache">
+        <SetRow title="Sprache" note="Sprache aller Texte im Spiel. Wechselt sofort.">
+          <Seg value={resolveLang(s.language)} options={LANGUAGES.map((l) => [l.id, l.label] as [Lang, string])} onChange={(v) => { set({ language: v }); void setLanguage(v); }} />
         </SetRow>
       </SetGroup>
       <SetGroup title="Ton">

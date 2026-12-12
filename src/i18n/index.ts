@@ -1,0 +1,110 @@
+// =============================================================================
+// SPRACHSCHICHT – öffentliche Schnittstelle
+// =============================================================================
+// • `initI18n()` einmal vor dem ersten Rendern (main.tsx, editor/main.tsx): liest die
+//   Sprache aus den Einstellungen (fehlt sie: Systemsprache, Wahl Pascal 11.12.2026),
+//   lädt das Wörterbuch und schaltet die Übersetzung der Oberfläche ein (dom.ts).
+// • `t('Deutscher Text', …werte)` für Texte außerhalb des DOM (Fenstertitel, Canvas,
+//   Bestätigungsfragen) und für Wörter, die die Automatik bewusst auslässt (AMBIGUOUS).
+// • `setLanguage('en')` wechselt sofort, ohne Neuladen.
+// Deutsch ist die Quellsprache: Bei 'de' läuft nichts davon, das Spiel bleibt unverändert.
+// Neue Sprache: Ordner src/i18n/locales/<code>/ + Eintrag in LANGUAGES + loader in catalog.ts.
+// Ablauf für Übersetzer: docs/systems/i18n.md.
+// =============================================================================
+import { buildCatalog, format, translateWith, type Catalog } from './engine';
+import { loadDicts } from './catalog';
+import { installDomTranslation, refreshDom, uninstallDomTranslation } from './dom';
+import { installLocalePatch } from './locale';
+
+export type Lang = 'de' | 'en';
+export const LANGUAGES: { id: Lang; label: string }[] = [
+  { id: 'de', label: 'Deutsch' },
+  { id: 'en', label: 'English' },
+];
+
+let lang: Lang = 'de';
+let catalog: Catalog | null = null;
+const listeners = new Set<(l: Lang) => void>();
+
+export const getLang = (): Lang => lang;
+export const isGerman = () => lang === 'de';
+/** Gebietsschema für Zahlen/Daten der aktuellen Sprache. */
+export const numLocale = () => (lang === 'de' ? 'de-DE' : 'en-GB');
+
+/** Systemsprache (Browser/Electron): Deutsch bei deutschem System, sonst Englisch. */
+export function systemLang(): Lang {
+  // Automatisierte Tests (Playwright, navigator.webdriver) starten auf Deutsch: sie suchen deutsche
+  // Knopftexte. Englisch testen: Einstellung `language: 'en'` vorher in localStorage setzen.
+  if (typeof navigator !== 'undefined' && navigator.webdriver) return 'de';
+  const langs = typeof navigator !== 'undefined' ? (navigator.languages?.length ? navigator.languages : [navigator.language]) : [];
+  return (langs[0] ?? '').toLowerCase().startsWith('de') ? 'de' : 'en';
+}
+
+export function resolveLang(setting: string | undefined | null): Lang {
+  return setting === 'de' || setting === 'en' ? setting : systemLang();
+}
+
+/** Übersetzt einen Text (ohne Treffer: Original); Werte für {0}, {1} … */
+export function t(de: string, ...args: unknown[]): string {
+  if (lang === 'de' || !catalog) return format(de, args);
+  const hit = translateWith(catalog, de);
+  return format(hit ?? de, args);
+}
+
+/** Übersetzt beliebigen fertigen Text, falls bekannt (sonst unverändert). */
+export function tr(text: string): string {
+  if (lang === 'de' || !catalog) return text;
+  return translateWith(catalog, text) ?? text;
+}
+
+/** Doppeldeutiges Wort mit Zusammenhang: zuerst „Wort@ctx“, sonst wie t(). Beispiel:
+ *  tx('Abschluss', 'attr') = „Finishing“, ohne Zusammenhang „Wrap-up“ (Saisonende). */
+export function tx(de: string, ctx: string): string {
+  if (lang === 'de' || !catalog) return de;
+  return translateWith(catalog, `${de}@${ctx}`) ?? translateWith(catalog, de) ?? de;
+}
+
+/** Nur für die DOM-Automatik: Übersetzung oder null. */
+export function lookupText(text: string): string | null {
+  return catalog ? translateWith(catalog, text) : null;
+}
+
+async function activate(l: Lang) {
+  if (l === 'de') {
+    catalog = null;
+    lang = 'de';
+    uninstallDomTranslation();
+    return;
+  }
+  const dicts = await loadDicts(l);
+  catalog = buildCatalog(dicts);
+  lang = l;
+  installLocalePatch(numLocale);
+  installDomTranslation();
+}
+
+export async function initI18n(setting: string | undefined | null): Promise<void> {
+  try {
+    await activate(resolveLang(setting));
+    if (typeof document !== 'undefined') document.documentElement.lang = lang;
+  } catch (e) {
+    console.error('Sprachdateien konnten nicht geladen werden', e);
+    lang = 'de';
+  }
+}
+
+export async function setLanguage(l: Lang): Promise<void> {
+  if (l === lang) return;
+  await activate(l);
+  if (typeof document !== 'undefined') document.documentElement.lang = lang;
+  refreshDom();
+  listeners.forEach((f) => f(lang));
+}
+
+export function onLanguageChange(f: (l: Lang) => void): () => void {
+  listeners.add(f);
+  return () => listeners.delete(f);
+}
+
+// Für Tests (tests/i18n-coverage.mjs): Sprache von außen umschalten.
+if (typeof window !== 'undefined') (window as unknown as { __setLang?: (l: Lang) => Promise<void> }).__setLang = setLanguage;

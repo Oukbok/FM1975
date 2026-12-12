@@ -28,6 +28,7 @@ import { Amount, Balance, Mood, Row, TalkLog } from './NegParts';
 import { Outcome, type OutcomeData } from './Outcome';
 import { PositionBar } from './PositionBar';
 import { type TermRow, TermsTable } from './TermsTable';
+import { personOf } from '../../game/person';
 
 const COACHING = new Set(['cheftrainer', 'cotrainer', 'torwarttrainer', 'konditionstrainer', 'athletiktrainer', 'sportpsychologe', 'fussballpsychologe']);
 const SEV_LABEL: Record<SeveranceRule, string> = { cap: 'höchstens 3 Monate', standard: 'halbe Restlaufzeit', full: 'volle Restlaufzeit' };
@@ -75,7 +76,7 @@ export function StaffTalk({ g, req, onClose, onChange }: { g: Game; req: StaffRe
     const r = submitStaffOffer(g, req.id, offer, locks, req.replaceId);
     if (r.done) {
       // Den Gesprächsstand vor dem Wechsel der Lage einfrieren (Verlauf steht im gespeicherten Zustand).
-      setFrozen({ ...snap, st: g.staffTalks?.[req.id] ?? snap.st, hist: (g.staffTalks?.[req.id]?.hist ?? []).map(([o, a]) => [o / Math.max(0.01, snap.st?.open0 ?? 1), a / Math.max(0.01, snap.st?.open0 ?? 1)] as [number, number]) });
+      setFrozen({ ...snap, st: personOf(g).staffTalks?.[req.id] ?? snap.st, hist: (personOf(g).staffTalks?.[req.id]?.hist ?? []).map(([o, a]) => [o / Math.max(0.01, snap.st?.open0 ?? 1), a / Math.max(0.01, snap.st?.open0 ?? 1)] as [number, number]) });
       setResult({ ok: r.ok, text: r.text });
       setNotice(null);
     } else setNotice(`${m.name} lehnt ab – der Gegenvorschlag steht in der Spalte „Forderung“.`);
@@ -154,7 +155,7 @@ export function StaffTalk({ g, req, onClose, onChange }: { g: Game; req: StaffRe
     const recap = [{ k: 'Runden', v: String(st.round) }, ...(v.d ? [{ k: 'Erste Forderung', v: wageText(v.d.ask.factor) }] : []),
       ...(deal ? [{ k: 'Abschluss', v: wageText(deal.factor) }] : hist.length ? [{ k: 'Dein letztes Angebot', v: `${pctText(hist[hist.length - 1][0])} der ersten Forderung` }] : [])];
     outcome = ended === 'agreed' ? {
-      ok: true, stamp: v.own ? 'Verlängert' : 'Eingestellt', date: today, parties: [g.manager?.name ?? 'Manager', m.name],
+      ok: true, stamp: v.own ? 'Verlängert' : 'Eingestellt', date: today, parties: [personOf(g).manager?.name ?? 'Manager', m.name],
       title: v.own ? `${m.name} bleibt` : `${m.name} kommt als ${roleName(role)}`, text: result?.text ?? st.endNote ?? '', terms: deal ? terms(deal) : [], recap,
       next: [v.own ? 'Der neue Vertrag gilt ab sofort.' : `${m.name} fängt sofort an.`,
         ...(COACHING.has(role) && !v.own ? [`Niveau des Trainerteams ${Math.round(now.level)} – die Wirkung auf die Entwicklung siehst du unter Training › Trainerteam.`] : [])],

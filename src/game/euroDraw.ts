@@ -21,6 +21,7 @@ import type { DrawRecord } from '../types/draw';
 import type { CupLeg } from '../types/euro2';
 import { cupStartYear } from './euroSetup';
 import { hashSeed, homeCountryKey, type Game } from './state';
+import { personOf } from './person';
 
 const emptyLeg = (home: string, away: string, date: string): CupLeg =>
   ({ home, away, date, played: false, homeGoals: null, awayGoals: null, decision: null, penalties: null, match: null });
@@ -202,7 +203,7 @@ export function drawMessageV2(g: Game, comp: EuroCompId, cup: CupState, rec: Dra
     body = `${round.kind === 'league' ? 'Deine Gegner in der Ligaphase' : `Gruppe ${myGroup!.name}`}:\n`
       + ms.map((m) => `• ${CalendarEngine.formatDate(m.date)}: ${m.home === mid ? `gegen ${nm(m.away)} (Heim)` : `bei ${nm(m.home)} (Auswärts)`}`).join('\n');
   }
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: rec.date, category: 'cup', from: 'Europapokal-Kommission',
     subject: `Auslosung ${round.name} — ${name} ${cup.season}`, shortText: short,
     bodyText: `${body}\n\nDie Ziehung (${rec.venue}) kannst du unter Wettbewerbe › International noch einmal ansehen.`,

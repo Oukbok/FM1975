@@ -30,6 +30,8 @@ import { playerLevel } from './state';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { repTargetAt } from '../data/leagueReputation';
 import { hashStr, mulberry32 } from '../engine/leagues';
+import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 /** Platzierter Investor: Vereine (Spiel-IDs), erste/letzte Saison, Ligaprogramm im Heimatland aktiv. */
 export interface InvestorPlace { c: string[]; y: number; e?: number; h?: 1 }
@@ -116,12 +118,12 @@ function candidates(g: Game, taken: Set<string>, onlyKey?: string): Cand[] {
     const t1 = c.tiers[0];
     const order = c.lastTable.length ? c.lastTable : t1;
     for (const id of t1) {
-      if (taken.has(id) || id === g.managedClubId) continue;
+      if (taken.has(id) || isHumanClub(g, id)) continue;
       out.push({ id, key: c.name, size: g.world!.meta[id]?.size ?? 0.4, top: order.indexOf(id) >= 0 && order.indexOf(id) < 2 });
     }
   }
   if (!onlyKey || onlyKey === home) {
-    const league = Object.values(g.clubs).filter((c) => isLeagueClub(c) && !c.guest && c.id !== g.managedClubId && !taken.has(c.id));
+    const league = Object.values(g.clubs).filter((c) => isLeagueClub(c) && !c.guest && !isHumanClub(g, c.id) && !taken.has(c.id));
     const ranked = [...league].sort((a, b) => (b.reputation ?? 0) - (a.reputation ?? 0));
     for (const c of league) out.push({ id: c.id, key: home, size: clamp((c.reputation ?? 50) / 100, 0.1, 0.95), top: ranked.indexOf(c) < 2 });
   }
@@ -165,7 +167,7 @@ function news(g: Game, label: string, where: string, mult: number, ids: string[]
   // Nur spürbare Geldschübe oder Übernahmen im eigenen Land melden (sonst zu viele Nachrichten).
   const home = homeCountryKey(g);
   if (mult < 1.3 && !ids.some((id) => keyOfClub(g, id) === home)) return;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: g.calendar.currentDate, category: 'milestone', from: 'Fußball-Chronik', subject: 'Neues Geld im Weltfußball',
     shortText: `${label}.${where}`,
     bodyText: `${label}.${where} ${mult >= 1.3 ? 'Mit dem neuen Geld kann der Verein deutlich höhere Gehälter und Ablösen zahlen – Stars wechseln eher dorthin.' : mult < 1 ? 'Die Übernahme ist fremdfinanziert – frisches Geld für Spieler gibt es kaum.' : 'Viel frisches Geld bringt der neue Eigentümer nicht mit, aber die Kasse wird etwas voller.'}`,
@@ -180,7 +182,7 @@ function place(g: Game, d: InvestorDef, year: number, start: boolean): InvestorP
   const mode = start ? 'historic' : realismOf(g);
   const span = d.to != null ? d.to - d.year : undefined;
   // Mehrere Eigentümer nacheinander/zugleich am selben Verein sind historisch – hier zählt „belegt“ nicht.
-  const hist = d.clubs.map((rid) => gameIdOf(g, rid)).filter((id): id is string => !!id && id !== g.managedClubId);
+  const hist = d.clubs.map((rid) => gameIdOf(g, rid)).filter((id): id is string => !!id && !isHumanClub(g, id));
   let c: string[] = [];
   let h: 1 | undefined;
   const stay = d.homeStay != null && r() < d.homeStay;
@@ -318,7 +320,7 @@ export function investorWorld(g: Game, year: number): void {
       e.strength = Math.round(clamp(e.strength + k * 0.8, 40, 86));
     }
     const s = g.simClubs?.[id];
-    if (s && id !== g.managedClubId) s.strength = Math.round(clamp(s.strength + k * 1.2, 38, 90));
+    if (s && !isHumanClub(g, id)) s.strength = Math.round(clamp(s.strength + k * 1.2, 38, 90));
   }
 }
 
@@ -327,7 +329,7 @@ export function investorHomeMoney(g: Game, year: number, date: string): void {
   const act = activeClubs(g, year);
   if (!act.size) return;
   const league = Object.values(g.clubs).filter(isLeagueClub);
-  const mine = league.filter((c) => act.has(c.id) && c.id !== g.managedClubId);
+  const mine = league.filter((c) => act.has(c.id) && !isHumanClub(g, c.id));
   if (!mine.length) return;
   const tier = playerLevel(g);
   const revs = league.map((c) => lastRevenue(c, year, tier)).sort((a, b) => a - b);

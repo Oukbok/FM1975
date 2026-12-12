@@ -42,6 +42,8 @@ import { LineupLink, linkKey, lineupLinks } from '../engine/lineupLinks';
 import { personaOf } from '../engine/persona';
 import { homeNat } from './registrationGame';
 import type { Game } from './state';
+import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 /** Höchstens so viele Harmonie-Nachrichten je Saison (eigener Verein). */
 export const MAX_MESSAGES = 4;
@@ -119,7 +121,7 @@ export function lineupHarmony(g: Game, clubId: string, tactics?: Tactics): Lineu
   const club = g.clubs[clubId];
   const empty: LineupHarmony = { pairs: [], mean: 0, grade: 'fremd', boosts: {}, effectPct: 0 };
   if (!club) return empty;
-  const spots = lineupSpots(g, club, tactics ?? club.tactics, !!tactics || clubId === g.managedClubId);
+  const spots = lineupSpots(g, club, tactics ?? club.tactics, !!tactics || isHumanClub(g, clubId));
   if (spots.length < 2) return empty;
   const slotOf = new Map(spots.map((s) => [s.id, s.slot]));
   const links: LineupLink[] = lineupLinks(spots.map((s) => ({ id: s.id, x: s.x, y: s.y })), spots.find((s) => s.gk)?.id);
@@ -154,7 +156,7 @@ export function ensureHarmony(g: Game, club: Club, today = g.calendar.currentDat
   if (validHarmony(club.harmony)) return club.harmony;
   const s = (club.harmony = emptyHarmony(today));
   const day = s.t0;
-  const lu = resolveLineup(club, g.players, club.id === g.managedClubId, 5, { year: seasonYearOf(today) });
+  const lu = resolveLineup(club, g.players, isHumanClub(g, club.id), 5, { year: seasonYearOf(today) });
   const by = new Map((lu.slots ?? []).map((x) => [x.id, x]));
   const spots = lu.xi.filter((x) => x.slot && by.has(x.slot)).map((x) => ({ id: x.p.id, x: by.get(x.slot!)!.x, y: by.get(x.slot!)!.y }));
   const linked = new Set(lineupLinks(spots, lu.xi.find((x) => x.pos === 'TW')?.p.id).map((l) => linkKey(l.a, l.b)));
@@ -227,7 +229,7 @@ export function addHarmonyEvent(g: Game, club: Club, a: Player, b: Player, kind:
     if (reg.has(a.id) && reg.has(b.id)) {
       n[1]++;
       const text = (kind === 's' ? FEUD_NEWS : FRIEND_NEWS)[cause](a, b);
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'general', from: 'Co-Trainer', relatedId: a.id,
         subject: kind === 's' ? `Streit: ${a.lastName} und ${b.lastName}` : `Freundschaft: ${a.lastName} und ${b.lastName}`,
         shortText: kind === 's' ? 'Zwischen zwei Spielern knirscht es.' : 'Zwei Spieler verstehen sich besonders gut.',

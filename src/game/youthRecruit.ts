@@ -23,6 +23,7 @@ import { fmtPrice } from '../ui/format';
 import { CHOICE_HANDLERS } from './eventsGame';
 import { Game } from './state';
 import { simAiOnly } from './simHuman';
+import { personOf } from './person';
 
 const TYPE = 'youth_recruit';
 const FREQ: Record<string, number> = { wenige: 0.5, normal: 1, viele: 1.8 };
@@ -102,7 +103,7 @@ export function monthlyYouthRecruit(g: Game, today: string): void {
     { id: 'ablehnen', label: 'Absagen' },
   ];
   msg.eventRef = { type: TYPE, deadline: CalendarEngine.addDays(today, 7), defaultChoice: cost ? 'ablehnen' : 'aufnehmen', data: { ids: players.map((p) => p.id).join(','), cost } };
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
 }
 
 CHOICE_HANDLERS[TYPE] = (g, ref, choice) => {

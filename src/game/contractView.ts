@@ -34,6 +34,7 @@ import { ROLE_DEF, roleIdx } from '../engine/squadRoles';
 import { youthOptionFor } from './youthContract';
 import { agentFor, agentRef, relOf } from './agents';
 import { agentRelationWord, agentTraitWords } from '../data/agents';
+import { personOf } from './person';
 
 export type LogWho = 'du' | 'spieler' | 'berater' | 'info' | 'verein';
 
@@ -190,7 +191,7 @@ export function transferCtx(g: Game, t: TransferTalk, p: Player): NegCtx {
 }
 
 export function transferViewOf(g: Game, talkId: string): NegView | null {
-  const t = (g.transferTalks ?? []).find((x) => x.id === talkId);
+  const t = (personOf(g).transferTalks ?? []).find((x) => x.id === talkId);
   const p = t ? g.players[t.playerId] : undefined;
   if (!t || !p) return null;
   const year = yearOf(g.calendar.currentDate);

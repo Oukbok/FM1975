@@ -25,6 +25,7 @@ import { DashBox, DashPage, Empty, KV } from '../../../ui/DashPage';
 import Select from '../../../ui/Select';
 import { fmtPrice } from '../../../ui/format';
 import { ClubCell, Face, OvEst, StarEst } from './poolParts';
+import { personOf } from '../../../game/person';
 
 interface ClubOpt { id: string; name: string; country: string; level: number; n: number }
 
@@ -52,7 +53,7 @@ export function YouthScoutTab({ g, onChange }: { g: Game; onChange: () => void }
   const cur = list.some((c) => c.id === club) ? club : list[0]?.id ?? '';
   const staff = scoutStaff(g);
   const [who, setWho] = useState(staff.find((m) => !m.busy)?.id ?? '');
-  const s = g.scouting;
+  const s = personOf(g).scouting;
   const trips = s?.youthTrips ?? [];
   const log = s?.youthLog ?? [];
   const [weeks, setWeeks] = useState<number | null>(null);

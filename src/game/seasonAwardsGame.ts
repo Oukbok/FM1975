@@ -16,6 +16,7 @@ import { POSITION_GROUPS } from '../types';
 import { moraleJolt } from './moraleJolt';
 import type { Game } from './state';
 import type { WorldAwardsStore } from './worldAwardsStore';
+import { personOf } from './person';
 
 /** Ein geehrter Spieler (kompakt, überdauert Wechsel und Karriereende). */
 export interface AwardEntry {
@@ -144,7 +145,7 @@ export function awardSeasonEnd(g: Game, date: string, popup = true): AwardSeason
   if (st.seasons.length > MAX_AWARD_SEASONS) st.seasons.splice(0, st.seasons.length - MAX_AWARD_SEASONS);
   if (popup) st.pending = res.season;
   honourOwnPlayers(g, res, date);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date, category: 'media', from: 'Sportredaktion',
     subject: `Die Besten der Saison ${res.season}`,
     shortText: `Ehrungen der ${res.divName}: ${AWARD_CATS.map((c) => res.cats[c][0]?.n).filter(Boolean).join(', ')}.`,

@@ -25,6 +25,8 @@ import type { Game } from './state';
 import { addDaysISO } from '../engine/trainingPlan';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { calledUpYouth, youthCallMinAge } from './youthCall';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 export interface ProTrainingEntry {
   /** Beginn (ISO). */
@@ -52,7 +54,7 @@ const ownClub = (g: Game) => g.clubs[g.managedClubId];
 
 /** Eigene Jugendspieler, die gerade nur mittrainieren (im Jugend-Topf). */
 export function proTrainees(g: Game): Player[] {
-  const map = g.youthProTraining;
+  const map = clubMgmt(g).youthProTraining;
   const club = ownClub(g);
   if (!map || !club) return [];
   const out: Player[] = [];
@@ -79,7 +81,7 @@ export function youthCrowdFactor(g: Game): number {
 
 /** Ende als Text: „dauerhaft“, „noch 9 Tage“. */
 export function proTrainingLeft(g: Game, id: string): string {
-  const e = g.youthProTraining?.[id];
+  const e = clubMgmt(g).youthProTraining?.[id];
   if (!e) return '';
   if (!e.until) return 'dauerhaft';
   const d = Math.round((Date.parse(e.until + 'T00:00:00Z') - Date.parse(g.calendar.currentDate + 'T00:00:00Z')) / 86400000);
@@ -95,7 +97,7 @@ export function proTrainingEligible(g: Game, p: Player): boolean {
 export function proTrainingBlocker(g: Game, p: Player | undefined): string | null {
   const club = ownClub(g);
   if (!p || !club || p.clubId !== club.id || !p.isYouth) return 'Nur Spieler deiner Jugend.';
-  if (g.youthProTraining?.[p.id]) return null;
+  if (clubMgmt(g).youthProTraining?.[p.id]) return null;
   if (!club.youthPlayerIds.includes(p.id) && !p.youthCall) return 'Spieler nicht in der Jugend gefunden.';
   if (p.age < PRO_TRAINING_MIN_AGE) return `Mittraining bei den Profis erst ab ${PRO_TRAINING_MIN_AGE} Jahren.`;
   if (p.injury) return 'Er ist verletzt.';
@@ -110,7 +112,7 @@ export function startProTraining(g: Game, id: string, weeks?: 1 | 2 | 4): string
   const block = proTrainingBlocker(g, p);
   if (block) return block;
   const today = g.calendar.currentDate;
-  const map = (g.youthProTraining ??= {});
+  const map = (clubMgmt(g).youthProTraining ??= {});
   const until = weeks ? addDaysISO(today, weeks * 7) : undefined;
   const cur = map[id];
   map[id] = until ? { since: cur?.since ?? today, until } : { since: cur?.since ?? today };
@@ -119,9 +121,9 @@ export function startProTraining(g: Game, id: string, weeks?: 1 | 2 | 4): string
 
 /** Mittraining beenden. */
 export function endProTraining(g: Game, id: string): void {
-  if (!g.youthProTraining?.[id]) return;
-  delete g.youthProTraining[id];
-  if (!Object.keys(g.youthProTraining).length) delete g.youthProTraining;
+  if (!clubMgmt(g).youthProTraining?.[id]) return;
+  delete clubMgmt(g).youthProTraining[id];
+  if (!Object.keys(clubMgmt(g).youthProTraining).length) delete clubMgmt(g).youthProTraining;
 }
 
 /**
@@ -129,7 +131,7 @@ export function endProTraining(g: Game, id: string): void {
  * in der eigenen Jugend entfernen (hochgezogen, verkauft, zu alt, Vereinswechsel).
  */
 export function proTrainingDaily(g: Game, today: string): void {
-  const map = g.youthProTraining;
+  const map = clubMgmt(g).youthProTraining;
   if (!map) return;
   const club = ownClub(g);
   for (const [id, e] of Object.entries(map)) {
@@ -138,7 +140,7 @@ export function proTrainingDaily(g: Game, today: string): void {
     if (!mine) { delete map[id]; continue; }
     if (e.until && today >= e.until) {
       delete map[id];
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'training', from: 'Leiter Jugendakademie', relatedId: id,
         subject: `${p!.fullName} wieder im Jugendtraining`,
         shortText: 'Die vereinbarte Zeit im Profitraining ist um.',
@@ -147,7 +149,7 @@ export function proTrainingDaily(g: Game, today: string): void {
       }));
     }
   }
-  if (!Object.keys(map).length) delete g.youthProTraining;
+  if (!Object.keys(map).length) delete clubMgmt(g).youthProTraining;
 }
 
 /** Stärke der Profis (Ø der besten 16) als Bezug für den Lernreiz. */
@@ -172,7 +174,7 @@ export function proTrainingGrowth(p: Player, squadAvg: number): number {
 /** Zuschläge je Spieler für die Jugendentwicklung des eigenen Vereins (Sonntag, day.ts). */
 export function ownProTrainingBonus(g: Game): ((p: Player) => number) | undefined {
   const club = ownClub(g);
-  const map = g.youthProTraining;
+  const map = clubMgmt(g).youthProTraining;
   if (!club || !map || !Object.keys(map).length) return undefined;
   const avg = proSquadLevel(g, club);
   return (p) => (map[p.id] ? proTrainingGrowth(p, avg) : 0);

@@ -20,12 +20,13 @@ import { CalendarEngine } from '../../../engine/calendar';
 import { DashBox, DashPage, Empty, KV } from '../../../ui/DashPage';
 import { fmtPrice } from '../../../ui/format';
 import { ClubCell, Face, KnowBar, OvEst, StarEst, ValueEst } from './poolParts';
+import { personOf } from '../../../game/person';
 
 type ScoutTab = 'auftraege' | 'software' | 'ausland' | 'jugend';
 
 export function ScoutingView({ g, onChange = () => {} }: { g: Game; onChange?: () => void }) {
   const [tab, setTab] = useSubTab<ScoutTab>('scouting', 'auftraege');
-  const s = g.scouting;
+  const s = personOf(g).scouting;
   const tabs = [
     { id: 'auftraege' as const, label: 'Aufträge', count: (s?.jobs.length ?? 0) + (s?.queue?.length ?? 0) || undefined },
     { id: 'software' as const, label: 'Software & Abos', count: ((s?.subs ?? []).filter((x) => !x.end).length + (s?.buys?.length ?? 0)) || undefined },

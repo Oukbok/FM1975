@@ -27,6 +27,7 @@ await page.addInitScript((rep) => {
   window.__FM_PROMISES__ = true;
   try {
     localStorage.setItem('fmTestMail', '1');
+    localStorage.setItem('fmTestReport', '1'); // Gegnerbericht vor dem Spiel wie beim echten Spieler
     // REPORT=pokal|nie: Einstellung „Spielbericht nach dem Simulieren“ (Vergleich der Pflicht-Klicks)
     if (rep) { const s = JSON.parse(localStorage.getItem('fm1980_settings') || '{}'); s.matchReport = rep; localStorage.setItem('fm1980_settings', JSON.stringify(s)); }
   } catch { /* egal */ }
@@ -135,6 +136,7 @@ for (let step = 0; step < 4000; step++) {
     if (await has('.tw-panel')) { await act('Transferbilanz', '.tw-panel', '.tw-foot button:has-text("Schließen")'); continue; }
     if (await has('.cpl-result')) { await act('Termin-Ergebnis', '.cpl-result', '.cpl-result .cpl-foot .b3-primary'); continue; }
     if (await has('.cr-root')) { await note('Trainingslager-Bilanz'); await shotOnce('Trainingslager-Bilanz'); for (let k = 0; k < 4 && await has('.cr-root'); k++) { await page.locator('.cr-root').click({ position: { x: 20, y: 20 } }); tap('Trainingslager-Bilanz'); await page.waitForTimeout(500); } continue; }
+    if (await has('.opr-root')) { await act('Gegnerbericht', '.opr-root', '.opr-root .opr-next', { wait: 500 }); continue; }
     if (await has('.pm-root')) { await act('Vorschau Nächstes Spiel', '.pm-root', '.pm-go-btn:has-text("Simulieren")', { wait: 700 }); continue; }
     if (await has('.mrs')) { await act('Spielbericht', '.mrs', '.mrs-close'); continue; }
     if (await has('.reveal-overlay')) {

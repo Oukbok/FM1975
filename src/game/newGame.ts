@@ -1,4 +1,5 @@
 import { NEUTRAL_NAMES_V } from './neutralNamesMigration';
+import { worldPoolBusy } from './worldPool';
 import { settleWorldStart } from './worldStartSettle';
 import { bookEuroStartFees } from './seasonFinance';
 import { cateringSeasonStart } from './cateringGame';
@@ -108,7 +109,9 @@ import { setCompetitionDate } from '../data/competitions/overrides';
 import { GRADE_SCALE } from './gradesMigration';
 import { STAFF_SCALE } from './staffScaleMigration';
 
-export function createNewGame(opts: NewGameOptions): Game {
+/** Neues Spiel (Weltpool-Abgleich bei jeder Abfrage wie bisher, game/worldPool.ts `worldPoolBusy`). */
+export function createNewGame(opts: NewGameOptions): Game { return worldPoolBusy(() => createNewGameInner(opts)); }
+function createNewGameInner(opts: NewGameOptions): Game {
   // Modul-Zustand des vorigen Spiels verwerfen: ein zweites neues Spiel startet wie nach dem Neuladen.
   resetModuleState();
   // IDs aus dem Spielstand (engine/idSeq.ts): Zähler gleich binden, er kommt unten in den Spielstand.
@@ -391,7 +394,7 @@ export function createNewGame(opts: NewGameOptions): Game {
   settleWorldStart(g0, year); // später Start: Welt im Gleichgewicht, bevor die Weltkader entstehen (game/worldStartSettle.ts)
   ensureOverseas(g0, year); // Stärke-Zuschlag der Investoren
   ensureWorldPool(g0); // Weltspieler aller Vereine ohne vollen Kader (Spielerpool)
-  initLegends(g0, opts.legends !== false); // Starspieler weltweit (still, game/legendsGame.ts) – braucht Weltpool/Weltjugend
+  initLegends(g0, opts.legends !== false, opts.starAmount); // Starspieler weltweit (still, game/legendsGame.ts) – braucht Weltpool/Weltjugend
   trimStartSquads(g0); // Kadergröße der Epoche je Verein, echte Spieler bleiben (game/squadSizeGame.ts)
   ensureRoles(g0); // Rollen im Kader des eigenen Vereins (game/squadRolesGame.ts)
   initIndoorMode(g0, opts.indoorMode); // Hallenturniere: historisch / halb historisch / durchgängig (game/indoorMode.ts)

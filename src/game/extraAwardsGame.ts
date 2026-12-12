@@ -27,6 +27,7 @@ import { type Game, homeCountryKey } from './state';
 import { homeTeamOfSeason, type TosSeason, MAX_XI_SEASONS } from './teamOfSeasonGame';
 import { WP_FIELD as W } from './worldPool';
 import { leanLines } from './worldScorers';
+import { personOf } from './person';
 
 /** Goldener Schuh: ein Platz (k = Länderschlüssel, h = Heimatliga). */
 export interface GSEntry { p: string; n: string; c: string; cn: string; k: string; h?: 1; pos: string; ap: number; gl: number; f: number; pts: number }
@@ -97,7 +98,7 @@ export function coachCandidates(g: Game): CoachCandidate[] {
     const club = g.clubs[r.clubId];
     const own = r.clubId === g.managedClubId;
     const hc = own ? headCoachNow(g) : undefined;
-    const coach = own ? hc?.name ?? g.manager?.name : club.coach?.name;
+    const coach = own ? hc?.name ?? personOf(g).manager?.name : club.coach?.name;
     if (!coach) return;
     const since = own ? hc?.hired : club.coach?.since;
     const from = since ? Math.max(start, Date.parse(since) || start) : start;
@@ -129,7 +130,7 @@ function awardCoach(g: Game, date: string): CoachSeason | null {
   cap(st.coach, MAX_EXTRA_SEASONS);
   const w = res.top[0];
   const mineAt = res.top.findIndex((e) => e.me);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date, category: 'media', from: 'Sportredaktion',
     subject: `Trainer des Jahres ${res.s}: ${w.n}`,
     shortText: `${w.n} (${w.cn}) ist Trainer des Jahres der ${res.dn}.`,
@@ -197,7 +198,7 @@ function awardShoe(g: Game, season: string, divs: Record<string, (LeanDiv | null
   const w = res.top[0];
   const land = (e: GSEntry) => COUNTRY_BY_KEY[e.k]?.name ?? e.k;
   const mine = res.top.filter((e) => e.c === g.managedClubId);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date, category: 'media', from: 'Sportredaktion',
     subject: `Torjägerstern ${season}: ${w.n}`,
     shortText: `Europas bester Torjäger: ${w.n} (${w.cn}) mit ${w.gl} Toren.`,

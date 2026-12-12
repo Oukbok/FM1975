@@ -16,6 +16,8 @@ import { bookAiStaffPayroll, staffedClubs, staffIndex } from './staffAi';
 import { aiRunsOwnStaff } from './staffWorld';
 import { fmtDM } from '../ui/format';
 import { finishPlan } from './calendarPlanFinish';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 /** MONATSABSCHLUSS (am 1.): Buchungen aller Vereine, dann Mitarbeiter & Werbung (nur eigener Verein). */
 export function monthlyFinanceClose(g: Game, today: string, curMonth: string): void {
@@ -43,7 +45,7 @@ export function monthlyFinanceClose(g: Game, today: string, curMonth: string): v
       const prev = hist.length >= 2 ? hist[hist.length - 2].balance : undefined;
       const bal = club.finances.balance;
       const notable = prev != null && prev > 0 && bal >= 0 && bal <= prev * 0.9;
-      if (notable) pushMessage(g.messages, makeMessage({
+      if (notable) pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'board', from: 'Finanzabteilung',
         subject: `Monatsabschluss – Kontostand ${fmtDM(club.finances.balance)}`,
         shortText: `${net >= 0 ? 'Überschuss' : 'Fehlbetrag'}: ${fmtDM(Math.abs(net))} im Monat.`,
@@ -67,7 +69,7 @@ export function monthlyFinanceClose(g: Game, today: string, curMonth: string): v
           + `Details findest du im Bereich Finanzen.`,
       }));
       if (club.finances.balance < 0) {
-        pushMessage(g.messages, makeMessage({
+        pushMessage(personOf(g).messages, makeMessage({
           date: today, category: 'board', from: 'Vereinsvorstand',
           subject: 'Konto im Minus!',
           shortText: 'Der Verein steckt in den roten Zahlen.',
@@ -86,9 +88,9 @@ export function monthlyFinanceClose(g: Game, today: string, curMonth: string): v
     const scale = economyScale(yearOf(today));
     const mine = g.clubs[g.managedClubId];
     // 1) Mitarbeitergehälter → Ausgabe-Kategorie 'staff_wages'.
-    const staffCost = g.staff
-      ? g.staff.reduce((a, m) => a + memberMonthlySalary(m, scale), 0)
-      : staffMonthlyTotal(g.hiredStaff ?? [], scale);
+    const staffCost = clubMgmt(g).staff
+      ? clubMgmt(g).staff.reduce((a, m) => a + memberMonthlySalary(m, scale), 0)
+      : staffMonthlyTotal(clubMgmt(g).hiredStaff ?? [], scale);
     if (staffCost > 0 && mine && !aiRunsOwnStaff(g)) {
       book(mine.finances, today, -staffCost, 'staff_wages', 'Gehälter Mitarbeiterstab (Monat)', true);
     }
@@ -104,9 +106,9 @@ export function monthlyFinanceClose(g: Game, today: string, curMonth: string): v
  */
 export function finishActivities(g: Game, today: string): boolean {
   let popup = false;
-  if (Array.isArray(g.activities) && g.activities.length > 0) {
+  if (Array.isArray(clubMgmt(g).activities) && clubMgmt(g).activities.length > 0) {
     const mine = g.clubs[g.managedClubId];
-    for (const act of g.activities) {
+    for (const act of clubMgmt(g).activities) {
       if (act.applied || act.endDate > today) continue;
       act.applied = true;
       // Kalender › Planen mit Details (game/calendarPlanFinish.ts): eigene Wirkung, Nachricht bzw. Ergebnis-Fenster.
@@ -127,7 +129,7 @@ export function finishActivities(g: Game, today: string): boolean {
           book(mine.finances, today, inc, 'other', `Einnahmen ${def.name}`, true);
         }
       }
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'board', from: 'Trainerstab',
         subject: `${act.label} abgeschlossen`,
         shortText: `${def.name} beendet – die Mannschaft profitiert.`,

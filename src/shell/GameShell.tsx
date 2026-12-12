@@ -35,16 +35,20 @@ import { setViewMode, useViewMode } from './viewMode';
 import { activeJob, nationalJob } from '../game/national/nationalJob';
 import { isNationalOnly } from '../game/national/nationalOnly';
 import { natName } from '../game/national/nationalGame';
+import { reportSeen } from '../game/oppReport';
 import { nationAccent } from '../views/national/natColors';
 import { PopupLayer } from './PopupLayer';
 import { ScreenRouter } from './ScreenRouter';
 import { chainFlags, usePopupQueue } from './usePopupQueue';
 import { usePressConf } from './usePressConf';
 import { useScreenHistory } from './useScreenHistory';
+import { CoachGuideCard } from './CoachGuideCard';
 import { CONTRACT_SCREEN_EVENT, ContractOpenReq } from '../screens/contract/contractOpen';
 import { setCompetitionDate } from '../data/competitions/overrides';
 import { AchievementToast } from './AchievementToast';
 import { AchievementsScreen } from '../screens/AchievementsScreen';
+import { clubMgmt } from '../game/clubMgmt';
+import { personOf } from '../game/person';
 
 /**
  * Automatisierte Oberflächentests (Playwright setzt navigator.webdriver): die Sperre „Weiter“
@@ -53,6 +57,11 @@ import { AchievementsScreen } from '../screens/AchievementsScreen';
  */
 function automatedRun(): boolean {
   try { return typeof navigator !== 'undefined' && !!navigator.webdriver && localStorage.getItem('fmTestMail') !== '1'; } catch { return false; }
+}
+
+/** Gegnerbericht vor dem Spiel auch in automatisierten Tests? Nur mit `localStorage.fmTestReport = '1'` (tests/season-walk.mjs). */
+function reportInTests(): boolean {
+  try { return typeof navigator === 'undefined' || !navigator.webdriver || localStorage.getItem('fmTestReport') === '1'; } catch { return true; }
 }
 
 export function GameShell({ game, rerender, currentSlot, setCurrentSlot, settings, onExit, onLoad, onUpdateSettings }: {
@@ -136,7 +145,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
     const clubLabel = natOnly ? `Nationaltrainer ${natName(nationalJob(g)?.nat ?? '')}` : myClub.name;
     return saveGame(useSlot, {
       name: !iron && name && name.trim() ? name.trim() : `${clubLabel} · ${g.season}`,
-      managerName: g.manager.name, clubName: clubLabel, clubId: g.managedClubId,
+      managerName: personOf(g).manager.name, clubName: clubLabel, clubId: g.managedClubId,
       season: g.season, gameDate: g.calendar.currentDate, ...(iron ? { ironman: true } : {}),
     }, g).then((ok) => {
       if (ok) setCurrentSlot(useSlot);
@@ -173,7 +182,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
   const jumpToDecision = () => { setScreen('dashboard'); setTimeout(() => window.dispatchEvent(new Event(JUMP_DECISION_EVENT)), 0); };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === 'Space' && !q.liveMatchId && !q.textMatch && !g.briefing?.pending && !g.budget?.pending && !drawOpenRef.current && !document.querySelector('.vt-root')) {
+      if (e.code === 'Space' && !q.liveMatchId && !q.textMatch && !g.briefing?.pending && !clubMgmt(g).budget?.pending && !drawOpenRef.current && !document.querySelector('.vt-root')) {
         const tag = (e.target as HTMLElement)?.tagName;
         if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
         e.preventDefault();
@@ -181,8 +190,8 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
         // nicht „Weiter“ setzen – processGameDay hält am Spieltag sofort an, es passierte nichts.
         if (!runningRef.current && spaceDueRef.current) { spaceDueRef.current(); return; }
         // Offene Entscheidung: Leertaste springt wie der rote Brief zur Nachricht (Wunsch Pascal).
-        if (!runningRef.current && !automatedRun() && pendingDecisions(g.messages ?? []).length > 0) { jumpToDecision(); return; }
-        setRunning((r) => (r ? false : automatedRun() || pendingDecisions(g.messages ?? []).length === 0));
+        if (!runningRef.current && !automatedRun() && pendingDecisions(personOf(g).messages ?? []).length > 0) { jumpToDecision(); return; }
+        setRunning((r) => (r ? false : automatedRun() || pendingDecisions(personOf(g).messages ?? []).length === 0));
       }
     };
     window.addEventListener('keydown', onKey);
@@ -233,20 +242,24 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
   // Vorschau „Nächstes Spiel“ (screens/prematch/): ersetzt die zwei Knöpfe, solange sie eingeschaltet ist.
   const prematchOn = settings.prematchScreen !== false;
   const flags0 = chainFlags(q, due, prematchOn);
+  // Gegnerbericht vor dem Spiel (screens/prematch/OppReportWindow.tsx): kommt vor der Vorschau, einmal je Spiel.
+  // Automatisierte Tests sehen ihn nur mit localStorage.fmTestReport = '1' (sonst warten sie auf die Vorschau).
+  const reportFirst = !!due && settings.oppReportFirst !== false && !reportSeen(g, due.matchId) && reportInTests()
+    && chainFlags(q, due, true).showPrematch && q.prematchClosed !== due.matchId;
   // Pressekonferenz (shell/usePressConf.ts): nach allen anderen Pausen-Fenstern, vor der Vorschau.
   const pcFree = flags0.chainBase && !flags0.drawOn && !flags0.campOn && !q.indoorDue && !q.twKey && !q.promisesDue
     && !(q.galaDue && q.showAwards) && !(q.awardsDue && q.showAwards) && !q.planDue && !running;
   const pc = usePressConf(g, settings, due, pcFree, setRunning);
-  const flags = { ...flags0, showPrematch: flags0.showPrematch && !pc.conf, pcConf: pc.conf, closePc: pc.close };
+  const flags = { ...flags0, showPrematch: flags0.showPrematch && !pc.conf && !reportFirst, showOppReport: reportFirst && !pc.conf, pcConf: pc.conf, closePc: pc.close };
   // Leertaste am Spieltag: geschlossene Vorschau wieder öffnen (die Vorschau selbst startet dann per
   // Leertaste); ohne Vorschau gleich in der zuletzt gewählten Spielart anpfeifen. Offene Vorschau
   // bzw. offene Pausen-Fenster behandeln die Taste selbst.
   spaceDueRef.current = !due ? null
-    : flags.showPrematch || !flags.chainBase || pc.conf ? () => {}
+    : flags.showPrematch || flags.showOppReport || !flags.chainBase || pc.conf ? () => {}
     : prematchOn ? () => q.setPrematchClosed(null)
     : () => { if ((settings.lastMatchMode ?? 'text') === 'sim') quickSim(); else startText(); };
   // Wichtige Nachrichten (offene Entscheidungen): „Weiter“ gesperrt, Knopf verweist auf die Nachrichten.
-  const mustRead = !running && !seasonOver && !automatedRun() && pendingDecisions(g.messages ?? []).length > 0;
+  const mustRead = !running && !seasonOver && !automatedRun() && pendingDecisions(personOf(g).messages ?? []).length > 0;
 
   // Szenen-Seiten (gezeichnetes Bild füllt alles unter der Menüleiste): ohne Footer und Hintergrundfoto.
   const isScene = screen === 'stadium';
@@ -308,6 +321,8 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
         }} />
       {/* Spielergespräch von überall (Spielerprofil, Rechtsklick-Menü): views/squad/talk/talkOpen.ts */}
       <PlayerTalkHost g={g} onChange={rerender} />
+      {/* Begleitete erste Saison: Hinweise des Co-Trainers unten rechts (game/coachGuide.ts). */}
+      <CoachGuideCard g={g} screen={screen} running={running || view !== 'club'} setScreen={(s) => setScreen(s as Screen)} />
       {/* Erfolge: Prüfung nach jedem Tag + Hinweis beim Freischalten, Liste über Menü › Erfolge. */}
       <AchievementToast g={g} slot={currentSlot} onOpen={() => setAchOpen(true)} />
       {achOpen && <div className="modal-overlay stw-overlay" onClick={() => setAchOpen(false)}><AchievementsScreen g={g} onBack={() => setAchOpen(false)} /></div>}

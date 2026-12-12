@@ -21,6 +21,7 @@ import { PROMISES } from '../engine/transferMarket';
 import { Contract, Player } from '../types';
 import { fmtPriceAuto, fmtWage } from '../ui/format';
 import { Game } from './state';
+import { personOf } from './person';
 
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 
@@ -172,7 +173,7 @@ export function contractSeasonEndDaily(g: Game, today: string): void {
     if (p.contract.stayBonus) st.stayPending.push({ name: p.fullName, amount: p.contract.stayBonus });
   }
   if (paid.length) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'contract', from: 'Sportdirektor', subject: `Titelprämien ausgezahlt (${paid.length})`,
       shortText: 'Vertraglich vereinbarte Prämien für den Titel.', bodyText: `Ausgezahlt:\n\n${paid.join('\n')}`,
     }));
@@ -216,7 +217,7 @@ export function contractSeasonStart(g: Game): void {
     }
   }
   if (notes.length) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'contract', from: 'Sportdirektor', subject: relegated ? 'Abstieg: Vertragsklauseln greifen' : 'Vertragsklauseln zum Saisonstart',
       shortText: notes[0], bodyText: notes.join('\n'),
     }));
@@ -243,7 +244,7 @@ export function exerciseClubOption(g: Game, pid: string): string {
   p.contract.talks = undefined;
   const sat = p.contract.satisfaction ?? 60;
   p.contract.satisfaction = Math.max(0, sat - 4);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: g.calendar.currentDate, category: 'contract', from: 'Sportdirektor', relatedId: p.id,
     subject: `Option gezogen: ${p.fullName} bleibt bis ${p.contract.expiryDate.slice(0, 4)}`,
     shortText: 'Ein weiteres Jahr zu den bisherigen Bedingungen.',

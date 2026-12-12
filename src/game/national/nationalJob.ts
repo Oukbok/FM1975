@@ -30,6 +30,7 @@ import { createPick, ownCampaignStrength } from './nationalPick';
 import type { NjPick } from './nationalPick';
 import { natTournamentName } from '../../data/competitions/overrides';
 import { CHAMP_LABEL, isChampionResult } from '../../data/continentalCups';
+import { personOf } from '../person';
 
 export type { NjPick } from './nationalPick';
 
@@ -172,10 +173,10 @@ export function startNationalJob(g: Game, nat: string, date = g.calendar.current
   };
   job.history.push({ key: tKey(def), date, what: 'start', goal: goal.label, result: 'Amtsantritt', delta: 0, trust: job.trust, text: `Vertrag bis zum Ende der ${tLong(def)}.` });
   (g as G).nationalJob = job;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date, category: 'general', from: 'Verband', subject: `Du bist Nationaltrainer: ${natName(nat)}`,
     shortText: `Vertrag bis zum Ende der ${tLong(def)} · Ziel: ${goal.label}`,
-    bodyText: `${g.nationalOnly ? 'Ab heute' : 'Neben deinem Verein'} betreust du ${g.nationalOnly ? '' : 'ab heute '}die Nationalmannschaft ${natName(nat)}.\n\nDein Vertrag läuft bis zum Ende der ${tLong(def)} ${def.place || ''}.\nZiel des Verbandes: ${goal.label} (Rang ${goal.rank} von ${goal.of} nach Stärke).\n\nVor jedem Länderspielfenster und vor dem Turnier nominierst du dein Aufgebot unter Nationalteam › Aufgebot – dein Co-Trainer macht einen Vorschlag. ${g.nationalOnly ? '' : 'Zwischen Verein und Nationalteam schaltest du oben in der Kopfleiste um (Wappen bzw. Flagge). '}Erreichst du das Ziel, bietet dir der Verband eine Verlängerung an; sinkt sein Vertrauen zu stark, ist die Zeit vorbei.`,
+    bodyText: `${personOf(g).nationalOnly ? 'Ab heute' : 'Neben deinem Verein'} betreust du ${personOf(g).nationalOnly ? '' : 'ab heute '}die Nationalmannschaft ${natName(nat)}.\n\nDein Vertrag läuft bis zum Ende der ${tLong(def)} ${def.place || ''}.\nZiel des Verbandes: ${goal.label} (Rang ${goal.rank} von ${goal.of} nach Stärke).\n\nVor jedem Länderspielfenster und vor dem Turnier nominierst du dein Aufgebot unter Nationalteam › Aufgebot – dein Co-Trainer macht einen Vorschlag. ${personOf(g).nationalOnly ? '' : 'Zwischen Verein und Nationalteam schaltest du oben in der Kopfleiste um (Wappen bzw. Flagge). '}Erreichst du das Ziel, bietet dir der Verband eine Verlängerung an; sinkt sein Vertrauen zu stark, ist die Zeit vorbei.`,
   }));
   return true;
 }
@@ -187,7 +188,7 @@ export function endNationalJob(g: Game, reason: 'sacked' | 'expired' | 'declined
   job.ended = { date, reason, text };
   job.history.push({ key: job.untilKey, date, what: 'end', result: reason === 'sacked' ? 'Entlassen' : reason === 'declined' ? 'Verlängerung abgelehnt' : reason === 'resigned' ? 'Rücktritt' : 'Vertrag ausgelaufen', delta: 0, trust: job.trust, text });
   delete job.pick; delete job.offer; delete job.camp;
-  for (const m of g.messages) {
+  for (const m of personOf(g).messages) {
     if ((m.eventRef?.type === 'nt_nominate' || m.eventRef?.type === 'nt_contract') && !m.eventRef.resolved) {
       m.eventRef.resolved = 'ende'; m.actionRequired = false; m.resultText = 'Erledigt: Deine Amtszeit als Nationaltrainer ist beendet.';
     }
@@ -242,7 +243,7 @@ function evalDelta(def: TournamentDef, goalLvl: number, lvl: number): number {
 function sack(g: Game, job: NationalJob, why: string): void {
   const text = `Der Verband trennt sich von dir. ${why} Deine Bilanz: ${job.record.total.w} Siege, ${job.record.total.d} Remis, ${job.record.total.l} Niederlagen.`;
   endNationalJob(g, 'sacked', text);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: g.calendar.currentDate, category: 'board', from: 'Verband', subject: `Entlassen: Aus als Nationaltrainer ${natName(job.nat)}`,
     shortText: why, bodyText: `${text}\n\nDein Verein bleibt dir – die Amtszeit steht weiter in Privat › Karriere › Nationalteam.`,
   }));
@@ -272,7 +273,7 @@ export function decideQualification(g: Game, today: string): void {
   const recTxt = rec ? ` (${rec.w} S · ${rec.d} U · ${rec.l} N, ${rec.gf}:${rec.ga} Tore)` : '';
   const text = ok ? (host ? `Als Gastgeber gesetzt.` : `Qualifiziert${recTxt}.`) : `Qualifikation verpasst${recTxt}.`;
   job.history.push({ key, date: today, what: 'qual', goal: goal.label, result: ok ? 'qualifiziert' : 'nicht qualifiziert', delta: qualDelta, trust: job.trust, text });
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'general', from: 'Verband',
     subject: ok ? `${natName(job.nat)} fährt zur ${tLong(def)}!` : `${tLong(def)}: ${natName(job.nat)} ist nicht dabei`,
     shortText: ok ? 'Jetzt das Turnieraufgebot nominieren.' : `Ziel war: ${goal.label}.`,
@@ -315,7 +316,7 @@ function cycleEnd(g: Game, job: NationalJob, def: TournamentDef, lvl: number, re
     const title = lvl === 7;
     const text = title ? `${natName(job.nat)} gewinnt die ${tLong(def)}!` : res === 'Dritter' || res === 'Vierter' ? `${natName(job.nat)} wird ${res}.` : `${natName(job.nat)} scheidet ${res === 'Vorrunde' ? 'in der Vorrunde' : res === 'Zwischenrunde' ? 'in der Zwischenrunde' : res === 'Finale' ? 'erst im Finale' : `im ${res}`} aus.`;
     job.history.push({ key, date: today, what: 'tourn', goal: goal.label, result: title ? CHAMP_LABEL[def.kind] : res, delta, trust: job.trust, text });
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'general', from: 'Verband', subject: `${tKey(def)}: ${success ? 'Ziel erreicht' : 'Ziel verfehlt'} (${title ? 'Titel' : res})`,
       shortText: `Ziel war: ${goal.label}. Vertrauen ${delta >= 0 ? '+' : ''}${delta}.`,
       bodyText: `${text}\nZiel des Verbandes war: ${goal.label}.\n\n${success ? 'Der Verband ist mit deiner Arbeit zufrieden.' : 'Der Verband hatte mehr erwartet.'} Vertrauen ${delta >= 0 ? '+' : ''}${delta} (jetzt ${job.trust}).`,
@@ -334,11 +335,11 @@ function cycleEnd(g: Game, job: NationalJob, def: TournamentDef, lvl: number, re
     });
     msg.choices = [{ id: 'accept', label: 'Verlängern', hint: `Weiter Nationaltrainer bis zur ${tLong(next)}.` }, { id: 'decline', label: 'Ablehnen', hint: 'Du konzentrierst dich ganz auf deinen Verein.' }];
     msg.eventRef = { type: 'nt_contract', deadline: addDaysISO(today, 10), defaultChoice: 'accept', data: { key: tKey(next) } };
-    pushMessage(g.messages, msg);
+    pushMessage(personOf(g).messages, msg);
   } else {
     const text = success ? 'Für die Nation steht kein weiteres Turnier an.' : `Der Verband verlängert deinen Vertrag nach der ${tLong(def)} nicht.`;
     endNationalJob(g, 'expired', text);
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'board', from: 'Verband', subject: `Vertrag als Nationaltrainer ${natName(job.nat)} endet`,
       shortText: text, bodyText: `${text}\nDeine Bilanz: ${job.record.total.p} Länderspiele, ${job.record.total.w} Siege, ${job.record.total.d} Remis, ${job.record.total.l} Niederlagen.\n\nDie Amtszeit steht in Privat › Karriere › Nationalteam.`,
     }));
@@ -388,10 +389,10 @@ export function resignNationalJob(g: Game): void {
   const job = activeJob(g);
   if (!job) return;
   const cost = resignCost(g);
-  if (cost && g.career) g.career.rep = Math.max(20, g.career.rep - cost);
+  if (cost && personOf(g).career) personOf(g).career.rep = Math.max(20, personOf(g).career.rep - cost);
   const text = cost ? `Du trittst mitten im Turnierzyklus zurück (Ansehen −${cost}).` : 'Du trittst nach dem Turnier zurück.';
   endNationalJob(g, 'resigned', text);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: g.calendar.currentDate, category: 'general', from: 'Verband', subject: `Rücktritt als Nationaltrainer ${natName(job.nat)}`,
     shortText: text, bodyText: `${text}\nDer Verband dankt dir und sucht einen Nachfolger. Deine Bilanz: ${job.record.total.p} Länderspiele, ${job.record.total.w} Siege, ${job.record.total.d} Remis, ${job.record.total.l} Niederlagen.`,
   }));
@@ -406,12 +407,12 @@ export const repNeeded = (r: number) => Math.round(42 + Math.max(0, 30 - r) * 1.
 /** Nach einem Turnier: Verbände mit verfehltem Ziel suchen einen Nachfolger; passt dein Ansehen, fragen sie dich. */
 export function nationalVacancies(g: Game, t: Tournament, today: string): void {
   const gg = g as G;
-  if (activeJob(g) || gg.nationalOffer || !g.career) return;
+  if (activeJob(g) || gg.nationalOffer || !personOf(g).career) return;
   const def = defOfKey(tKey(t));
   if (!def) return;
   const strength = allStrengths(g, today);
   const ranked = [...strength.entries()].sort((a, b) => b[1] - a[1]).map(([c]) => c);
-  const rep = g.career.rep;
+  const rep = personOf(g).career.rep;
   const vacant: string[] = [];
   for (const nat of ranked) {
     if (!eligibleFor(nat, def) || !nextCycleDef(nat, today)) continue;
@@ -436,7 +437,7 @@ export function nationalVacancies(g: Game, t: Tournament, today: string): void {
   });
   msg.choices = [{ id: 'accept', label: 'Annehmen', hint: `Nationaltrainer von ${natName(pick)} bis zur ${tLong(next)}.` }, { id: 'decline', label: 'Ablehnen', hint: 'Du bleibst nur bei deinem Verein.' }];
   msg.eventRef = { type: 'nt_offer', deadline: addDaysISO(today, 10), defaultChoice: 'decline', data: { nat: pick } };
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
 }
 
 CHOICE_HANDLERS.nt_offer = (g, ref, choice) => {

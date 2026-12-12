@@ -19,6 +19,7 @@ import { condBar, fmtDateShort, fmtStaffWage } from '../../ui/format';
 import { squadOf } from '../shared';
 import { fitLevel, Level, LevelBar, topSkillsText } from '../staff/staffUi';
 import { blockKind } from './plan/model';
+import { clubMgmt } from '../../game/clubMgmt';
 
 // =============================================================================
 // TRAINING — Kategorie-Übersicht (Woche, Wirkung, Belastung, Team, Markt, Saisonplan)
@@ -60,7 +61,7 @@ export function TrainingDashboard({ g, onGoto }: { g: Game; onGoto: (s: Screen) 
           ))}
         </div>
         <KV k="Fitness je Trainingstag" v={`${fx.fitnessPerDay > 0 ? '+' : ''}${fx.fitnessPerDay}`} />
-        <KV k={`Philosophie (${PHASE_LABEL[phase]})`} v={FOCUS_LABEL[g.trainingFocus?.[phase] ?? 'balance']} />
+        <KV k={`Philosophie (${PHASE_LABEL[phase]})`} v={FOCUS_LABEL[clubMgmt(g).trainingFocus?.[phase] ?? 'balance']} />
       </DashBox>
 
       <DashBox title="Wochenwirkung" icon="stats" onClick={() => onGoto('training')}>
@@ -98,9 +99,9 @@ export function TrainingDashboard({ g, onGoto }: { g: Game; onGoto: (s: Screen) 
       {/* Saisonplan statt Trainingslager (Paket 3: das Lager hat eine eigene Seite, keine doppelte Box). */}
       <DashBox title="Saisonplan" icon="calendar" info="philosophie" onClick={() => onGoto('training')} right={PHASE_LABEL[phase].split(' ')[0]}>
         {PHASES.map((ph) => (
-          <KV key={ph} k={PHASE_LABEL[ph]} v={FOCUS_LABEL[g.trainingFocus?.[ph] ?? 'balance']} strong={ph === phase} />
+          <KV key={ph} k={PHASE_LABEL[ph]} v={FOCUS_LABEL[clubMgmt(g).trainingFocus?.[ph] ?? 'balance']} strong={ph === phase} />
         ))}
-        <KV k="Förderspieler" info="foerderspieler" v={`${(g.foerderSpieler ?? []).length} / ${MAX_FOERDER}`} />
+        <KV k="Förderspieler" info="foerderspieler" v={`${(clubMgmt(g).foerderSpieler ?? []).length} / ${MAX_FOERDER}`} />
         {camps[0] && <KV k="Nächstes Trainingslager" v={`${fmtDateShort(camps[0].start).dmy} · ${campDestination(camps[0].destId)?.name ?? camps[0].destId}`} />}
         <div className="dnote mt8">Philosophie je Phase und Förderspieler stellst du im Trainingsplan ein (Reiter Langfristig und Spieler).</div>
       </DashBox>

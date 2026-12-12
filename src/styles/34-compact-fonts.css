@@ -2353,6 +2353,8 @@
 [data-fs] .pmr-chip { font-size: 17.6px; }
 [data-fs] .pmr-xi-l { font-size: 17.6px; }
 [data-fs] .pmr-xi-line li { font-size: 17.6px; }
+[data-fs] .pmr-prep { font-size: 17.6px; }
+[data-fs] .opr-hint { font-size: 17.6px; }
 
 /* 28-pressconf.css */
 [data-fs] .pcf-chip { font-size: 17.6px; }
@@ -3066,6 +3068,12 @@
 [data-fs] .msk-ms-txt b { font-size: 17.6px; }
 [data-fs] .msk-ms-txt small { font-size: 17.6px; }
 [data-fs] .msk-ms-date { font-size: 17.6px; }
+[data-fs] .skp-rank { font-size: 17.6px; }
+[data-fs] .skp-reason b { font-size: 24px; }
+[data-fs] .skp-reason p { font-size: 17.6px; }
+[data-fs] .skp-reason small { font-size: 17.6px; }
+[data-fs] .skp-area h5 { font-size: 17.6px; }
+[data-fs] .skp-left-n { font-size: 18px; }
 
 /* 28-leadermark.css */
 [data-fs] .pp2-name .ldm,
@@ -3351,6 +3359,12 @@
 [data-fs] .ach-club { font-size: var(--fs-m); }
 [data-fs] .ach-toast-l { font-size: var(--fs-m); }
 [data-fs] .ach-toast-t { font-size: var(--fs-xl); }
+
+/* 31-coachguide.css */
+[data-fs] .cgd-role { font-size: var(--fs-m); }
+[data-fs] .cgd-name { font-size: var(--fs-l); }
+[data-fs] .cgd-text { font-size: var(--fs-l); }
+[data-fs] .cgd-off { font-size: var(--fs-m); }
 
 /* 31-rating.css */
 [data-fs] .rv-title { font-size: var(--fs-3xl); }

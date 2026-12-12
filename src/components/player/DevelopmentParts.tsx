@@ -3,14 +3,15 @@ import { useRef, useState } from 'react';
 import Icon from '../Icon';
 import { gainGroups } from './gainText';
 import { isBrake } from '../../engine/ratingReasons';
-import { ATTRIBUTE_LABELS_DE, type Player } from '../../types';
+import { type Player } from '../../types';
 import { CAUSE_LABEL, type AttrChange } from '../../engine/attrTraining';
 import type { Game } from '../../game/state';
-import { utcDate, ATTR_DE, GK_GROUP, GROUPS, type AttrKey } from './shared';
+import { utcDate,  GK_GROUP, GROUPS, type AttrKey } from './shared';
 import { useClubProfile } from '../club/ClubLink';
 import { profileWeeksOf } from '../../game/profileWeeks';
 import { dayNo, isoOfDay, joinedDay } from '../../engine/harmony';
 import Seg from '../../ui/Seg';
+import { attrLabel } from '../../data/attrNames';
 
 export type SinceMode = 'join' | 'season' | 'date';
 
@@ -57,7 +58,7 @@ export function AttributeChanges({ p }: { p: Player }) {
     .filter((k) => typeof p.attributes[k] === 'number')
     .map((k) => ({ k, from: valOf(k), to: Math.round(p.attributes[k]) }))
     .filter((c): c is { k: AttrKey; from: number; to: number } => c.from != null && c.to !== c.from)
-    .sort((a, b) => Math.abs(b.to - b.from) - Math.abs(a.to - a.from) || ATTR_DE[a.k].localeCompare(ATTR_DE[b.k], 'de'));
+    .sort((a, b) => Math.abs(b.to - b.from) - Math.abs(a.to - a.from) || attrLabel(a.k).localeCompare(attrLabel(b.k), 'de'));
   const sum = changes.reduce((n, c) => n + (c.to - c.from), 0);
   return (
     <div className="pp3-since">
@@ -81,7 +82,7 @@ export function AttributeChanges({ p }: { p: Player }) {
         <div className="pp-changes">
           {changes.map((c) => (
             <div key={c.k} className="pp-change">
-              <span className="pp-line-lbl">{ATTR_DE[c.k]}</span>
+              <span className="pp-line-lbl">{attrLabel(c.k)}</span>
               <span>{c.from} → <b>{c.to}</b> <b className={c.to > c.from ? 'pp3-up' : 'pp3-down'}>{c.to > c.from ? '+' : '−'}{Math.abs(c.to - c.from)}</b></span>
             </div>
           ))}
@@ -130,7 +131,7 @@ export function TrainingLog({ p }: { p: Player }) {
           <div className="pp-rating-head"><span>Woche bis {utcDate(d)}</span></div>
           <ul className="pp-rating-why">
             {cs.map((c, i) => (
-              <li key={c.k + i} className={c.v > 0 ? 'plus' : 'minus'}><span>{c.v > 0 ? '+' : '−'}</span> {ATTRIBUTE_LABELS_DE[c.k]} {c.to - c.v} → {c.to} <span className="dim">({CAUSE_LABEL[c.c]})</span></li>
+              <li key={c.k + i} className={c.v > 0 ? 'plus' : 'minus'}><span>{c.v > 0 ? '+' : '−'}</span> {attrLabel(c.k)} {c.to - c.v} → {c.to} <span className="dim">({CAUSE_LABEL[c.c]})</span></li>
             ))}
           </ul>
         </div>

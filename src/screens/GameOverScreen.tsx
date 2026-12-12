@@ -12,6 +12,7 @@ import type { Game } from '../game/state';
 import { fmtDateFull } from '../ui/format';
 import { nOf } from '../engine/textNum';
 import { useBusy } from '../ui/useBusy';
+import { personOf } from '../game/person';
 
 function Stat({ label, value, sub }: { label: string; value: string; sub?: string }) {
   return (
@@ -45,7 +46,7 @@ export function GameOverScreen({ g, onExit, onLoad, ironman = false }: { g: Game
           <div className="go-story-txt">
             <p className="go-lead">{o.clubName} steigt als {o.pos}. von {o.size} aus der {o.league} in den Amateurbereich ab.</p>
             <p className="go-text">
-              Der Vorstand trennt sich von {o.manager}. {g.career?.releg && g.manager?.startMode === 'career'
+              Der Vorstand trennt sich von {o.manager}. {personOf(g).career?.releg && personOf(g).manager?.startMode === 'career'
                 ? 'Kein Verein, der zu deinem Ansehen passt, hat dir ein Angebot gemacht – deine Laufbahn als Manager ist vorbei.'
                 : 'Du hast dich für diesen einen Verein entschieden – mit dem Abstieg aus der untersten Liga ist das Spiel zu Ende.'}
             </p>

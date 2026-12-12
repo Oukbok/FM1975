@@ -24,12 +24,15 @@ import { aiForeignRoom } from './aiForeign';
 import { borrowedBy, loanCandidates, maxBorrowed } from './aiLoans';
 import { noteSquad } from './aiSquadLog';
 import { CHOICE_HANDLERS } from './eventsGame';
-import { inTransferWindow } from './transferTalks';
+import { inTransferWindow, sellerOf } from './transferTalks';
 import { loanLimitBlocker, loanRulesNow, makeLoan, seasonEndOf } from './loanLife';
 import { repairSquadLists } from './squads';
+import { lendToWorld, pickDest, worldLoanCtx, worldLoanName, worldLoanTaker, type LoanDest } from './aiLoansWorld';
+import { worldClubs, type WorldClubInfo } from './worldPool';
 import type { Game } from './state';
 import { clubSquadSize } from './squadSizeGame';
 import { simAiOnly } from './simHuman';
+import { personOf } from './person';
 
 export const LOAN_ASK_TYPE = 'ai_loan_request';
 const ASK_DAYS = new Set(['07-25', '01-17']);
@@ -67,6 +70,33 @@ export function loanTakerFor(g: Game, p: Player, lender: Club, relaxed: boolean,
   return opts[Math.min(opts.length - 1, Math.floor(rnd() * Math.min(3, opts.length)))].c;
 }
 
+/**
+ * Zielverein für einen deiner Spieler wie bei der KI (game/aiLoansWorld.ts `loanDestMix`): Spielerliga
+ * oder ein Weltverein eine/zwei Klassen tiefer bzw. im Ausland. Rückgabe: Ligaverein oder Weltverein.
+ */
+function offerTaker(g: Game, p: Player, own: Club, relaxed: boolean, today: string, rng: () => number): { to: Club; world?: WorldClubInfo } | null {
+  const year = yearOf(today);
+  const dest = pickDest(year, rng);
+  const league = () => { const c = loanTakerFor(g, p, own, relaxed, rng); return c ? { to: c } : null; };
+  const world = () => {
+    const ctx = worldLoanCtx(g, today);
+    const w = worldLoanTaker(g, ctx, p, own, dest === 'liga' ? pickDest(year, rng, true) as Exclude<LoanDest, 'liga'> : dest, rng);
+    const c = w ? sellerOf(g, w.id) : undefined;
+    return w && c ? { to: c, world: w } : null;
+  };
+  return dest === 'liga' ? league() ?? world() : world() ?? league();
+}
+
+/** Bedingungen eines Weltvereins (Laufzeit bis Saisonende, volles Gehalt; Gebühr, Kaufoption bzw. Kaufpflicht je Epoche). */
+function worldBidFor(g: Game, p: Player, today: string, rnd: () => number): LoanTerms {
+  const r = loanRulesNow(g);
+  const t = aiLoanBid(p, {
+    year: r.year, until: seasonEndOf(today), months: loanMonths(today, seasonEndOf(today)), rich: 0.5, need: 0.6, rnd,
+    clauses: { ...r.clauses, minApps: false, recall: false }, feeCommon: r.feeCommon, noParent: false, noSublet: false,
+  });
+  return { ...t, share: 1 };
+}
+
 /** Angebot eines KI-Vereins für einen deiner Spieler (Bedingungen nach Epoche und Lage). */
 export function aiBidFor(g: Game, p: Player, to: Club, today: string, rnd: () => number = Math.random): LoanTerms {
   const r = loanRulesNow(g);
@@ -83,17 +113,18 @@ export function aiBidFor(g: Game, p: Player, to: Club, today: string, rnd: () =>
   });
 }
 
-const openFor = (g: Game, pid: string) => g.messages.some((m) => m.eventRef?.type === LOAN_ASK_TYPE && !m.eventRef.resolved && !m.resultText && m.eventRef.playerId === pid);
+const openFor = (g: Game, pid: string) => personOf(g).messages.some((m) => m.eventRef?.type === LOAN_ASK_TYPE && !m.eventRef.resolved && !m.resultText && m.eventRef.playerId === pid);
 
 /** Nachricht mit Leihangebot schreiben. */
-function postOffer(g: Game, p: Player, to: Club, t: LoanTerms, today: string, listed: boolean): void {
-  const role = expectedRole(p, squadOf(g, to));
+function postOffer(g: Game, p: Player, to: Club, t: LoanTerms, today: string, listed: boolean, world?: WorldClubInfo): void {
+  const role = world ? (p.overall >= world.strength ? 'start' : 'rotation') : expectedRole(p, squadOf(g, to));
+  const name = world ? worldLoanName(g, world) : to.name;
   const lines = termsLines(t, fmtPrice, dateDe, fmtWage(p.contract.weeklyWage * t.share));
   const msg = makeMessage({
     date: today, category: 'transfer', from: 'Sportdirektor', relatedId: p.id,
-    subject: `${to.name} möchte ${p.fullName} ausleihen`,
+    subject: `${name} möchte ${p.fullName} ausleihen`,
     shortText: `Bis ${dateDe(t.until)}, ${Math.round(t.share * 100)} % Gehalt${t.fee ? `, ${fmtPrice(t.fee)} Leihgebühr` : ''}${t.optionFee ? `, Kaufoption ${fmtPrice(t.optionFee)}` : ''}${t.obligation ? `, Kaufpflicht ${fmtPrice(t.obligation.fee)}` : ''}.`,
-    bodyText: `${listed ? `Auf deine Leihliste hin meldet sich ${to.name}.` : `${to.name} fragt an, ob wir ${p.fullName} ausleihen.`} ${p.fullName} (${p.naturalPosition}, ${p.age} J., Stärke ${Math.round(p.overall)}) wäre dort ${ROLE_DE[role]}.\n\n`
+    bodyText: `${listed ? `Auf deine Leihliste hin meldet sich ${name}.` : `${name} fragt an, ob wir ${p.fullName} ausleihen.`} ${p.fullName} (${p.naturalPosition}, ${p.age} J., Stärke ${Math.round(p.overall)}) wäre dort ${ROLE_DE[role]}.\n\n`
       + `Die Bedingungen:\n${lines.map((l) => `• ${l.k}: ${l.v}`).join('\n')}\n\n`
       + `Spielpraxis beschleunigt seine Entwicklung; sein Vertrag bei uns läuft weiter. Du kannst annehmen, bessere Bedingungen fordern (volles Gehalt und eine Leihgebühr – ${to.shortName ?? to.name} kann dann abspringen) oder ablehnen.\n\nOhne Antwort lehnen wir nach fünf Tagen ab.`,
     actionRequired: true,
@@ -103,8 +134,8 @@ function postOffer(g: Game, p: Player, to: Club, t: LoanTerms, today: string, li
     ...(t.share < 1 || !t.fee ? [{ id: 'mehr', label: 'Bessere Bedingungen fordern', hint: 'volles Gehalt + Leihgebühr' }] : []),
     { id: 'nein', label: 'Ablehnen' },
   ];
-  msg.eventRef = { type: LOAN_ASK_TYPE, playerId: p.id, deadline: CalendarEngine.addDays(today, 5), defaultChoice: 'nein', data: { to: to.id, option: t.optionFee ?? 0, terms: JSON.stringify(t) } };
-  pushMessage(g.messages, msg);
+  msg.eventRef = { type: LOAN_ASK_TYPE, playerId: p.id, deadline: CalendarEngine.addDays(today, 5), defaultChoice: 'nein', data: { to: to.id, option: t.optionFee ?? 0, terms: JSON.stringify(t), ...(world ? { world: 1, toName: name } : {}) } };
+  pushMessage(personOf(g).messages, msg);
 }
 
 /** Täglich: Angebote für deine Leihliste und Anfragen nach jungen Ergänzungsspielern. */
@@ -116,15 +147,15 @@ export function loanMarketDaily(g: Game, today: string, rng: () => number = Math
   // Nur im Fenster und nicht in den letzten Tagen (die Frist muss im Fenster enden).
   if (!inTransferWindow(today) || md >= '08-26' || (md >= '01-26' && md <= '01-31')) return;
   const r = loanRulesNow(g);
-  const open = g.messages.filter((m) => m.eventRef?.type === LOAN_ASK_TYPE && !m.eventRef.resolved && !m.resultText).length;
+  const open = personOf(g).messages.filter((m) => m.eventRef?.type === LOAN_ASK_TYPE && !m.eventRef.resolved && !m.resultText).length;
   if (open >= 3) return;
   const dow = new Date(`${today}T00:00:00Z`).getUTCDay();
   if (dow === 1 || dow === 4) {
     for (const p of squadOf(g, own).filter((x) => x.loanListed && !x.loan && !openFor(g, x.id))) {
       if (rng() > 0.25 + 0.4 * r.frequency) continue;
-      const to = loanTakerFor(g, p, own, true, rng);
-      if (!to) continue;
-      postOffer(g, p, to, aiBidFor(g, p, to, today, rng), today, true);
+      const o = offerTaker(g, p, own, true, today, rng);
+      if (!o) continue;
+      postOffer(g, p, o.to, o.world ? worldBidFor(g, p, today, rng) : aiBidFor(g, p, o.to, today, rng), today, true, o.world);
       return;
     }
   }
@@ -132,9 +163,9 @@ export function loanMarketDaily(g: Game, today: string, rng: () => number = Math
   if (rng() > 0.35 + 0.4 * r.frequency) return;
   for (const p of loanCandidates(g, own, today)) {
     if (openFor(g, p.id)) continue;
-    const to = loanTakerFor(g, p, own, false, rng);
-    if (!to) continue;
-    postOffer(g, p, to, aiBidFor(g, p, to, today, rng), today, false);
+    const o = offerTaker(g, p, own, false, today, rng);
+    if (!o) continue;
+    postOffer(g, p, o.to, o.world ? worldBidFor(g, p, today, rng) : aiBidFor(g, p, o.to, today, rng), today, false, o.world);
     return;
   }
 }
@@ -149,13 +180,26 @@ export function offerTerms(g: Game, data: Record<string, number | string> | unde
 CHOICE_HANDLERS[LOAN_ASK_TYPE] = (g, ref, choice) => {
   const p = ref.playerId ? g.players[ref.playerId] : undefined;
   const own = g.clubs[g.managedClubId];
-  const to = g.clubs[String(ref.data?.to ?? '')];
+  const world = Number(ref.data?.world ?? 0) === 1 ? worldClubs(g).get(String(ref.data?.to ?? '')) : undefined;
+  const to = g.clubs[String(ref.data?.to ?? '')] ?? (world ? sellerOf(g, world.id) : undefined);
   if (choice === 'nein') return { text: `${to?.shortName ?? 'Der Verein'} sucht sich eine andere Lösung.` };
   if (!p || !own || !to || p.clubId !== own.id || p.loan) return { text: 'Die Leihe ist nicht mehr möglich.' };
   const today = g.calendar.currentDate;
   let t = offerTerms(g, ref.data, today);
   if (choice === 'option') t = { ...t, optionFee: Number(ref.data?.option ?? 0) || t.optionFee }; // alte Nachrichten
   else if (choice === 'leihen' && !ref.data?.terms) t = { ...t, optionFee: undefined };
+  if (world) {
+    // Weltverein (2. Liga abwärts, Ausland): Leihe wie bei der KI, game/aiLoansWorld.ts.
+    if (choice === 'mehr') {
+      const fee = r5k(Math.max(t.fee * 1.5, p.contract.transferValue * 0.05, 5000));
+      if (Math.random() >= 0.45) return { text: `${worldLoanName(g, world)} ist das zu teuer – die Anfrage ist vom Tisch.` };
+      t = { ...t, share: 1, fee };
+    }
+    lendToWorld(g, p, own, world, today, t.until, { fee: t.fee, optionFee: t.optionFee, obligation: t.obligation });
+    noteSquad(g, 'loansFromYou');
+    repairSquadLists(g);
+    return { text: `${p.fullName} spielt bis ${dateDe(t.until)} für ${worldLoanName(g, world)} (volles Gehalt${t.fee ? `, ${fmtPrice(t.fee)} Leihgebühr` : ''}${t.optionFee ? `, Kaufoption ${fmtPrice(t.optionFee)}` : ''}${t.obligation ? `, Kaufpflicht ${fmtPrice(t.obligation.fee)}` : ''}).` };
+  }
   const block = loanLimitBlocker(g, p, own, to);
   if (block) return { text: `Die Leihe ist nicht möglich: ${block}` };
   if (choice === 'mehr') {

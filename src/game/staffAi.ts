@@ -30,6 +30,7 @@ import { aiClubs, clubStaffTarget, ensureStaffWorld, freeUp, hireInto, refillFre
 import { poachFee } from './staffPoach';
 import { leanSeason } from './staffLean';
 import type { Game } from './state';
+import { isHumanClub } from './humanData';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -183,7 +184,7 @@ function poachFromSmaller(g: Game, w: StaffWorld, c: Club, role: string, minFit:
   let best: StaffMember | null = null, bf = minFit;
   for (const m of w.people) {
     const from = m.clubId ? g.clubs[m.clubId] : undefined;
-    if (!from || from.id === c.id || from.id === g.managedClubId || (from.reputation ?? 60) > rep - 6) continue;
+    if (!from || from.id === c.id || isHumanClub(g, from.id) || (from.reputation ?? 60) > rep - 6) continue;
     if (m.traits?.includes('treu') || (m.hired && yearOf(m.hired) >= year) || m.age >= 60) continue;
     const fit = roleFit(m.skills, role, 1);
     if (fit > bf) { bf = fit; best = m; }

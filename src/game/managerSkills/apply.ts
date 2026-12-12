@@ -17,6 +17,7 @@ import { mgrYouthPotBonus } from './effects';
 import { dueMilestones, MS_BY_ID, promotionMilestones } from './milestones';
 import { ensureMgrSkills, grantPoint, mgrLog, mgrSkillsPeek, type MgrSkillState } from './state';
 import { RANK_CAP, RANK_LABEL } from './skills';
+import { personOf } from '../person';
 
 /** Erfahrung für den nächsten Punkt (wächst mit jedem Erfahrungspunkt). */
 export function xpNeed(st: Pick<MgrSkillState, 'xpPts'>): number {
@@ -34,6 +35,13 @@ export function xpForResult(info: Pick<OwnMatchInfo, 'kind' | 'euroComp' | 'labe
   return win ? base : Math.round(base / 3);
 }
 
+/** Für das Fenster „Neuer Fähigkeitspunkt“ vormerken (Erfahrung desselben Fensters zusammengefasst). */
+function addNews(st: MgrSkillState, src: string, n: number, date: string): void {
+  const list = (st.news ??= []);
+  const same = src === 'xp' ? list.find((x) => x.src === 'xp') : undefined;
+  if (same) { same.n += n; same.date = date; } else list.push({ src, n, date });
+}
+
 function addXp(g: Game, st: MgrSkillState, xp: number, date: string, quiet = false): void {
   st.xp += xp;
   let got = 0;
@@ -45,7 +53,8 @@ function addXp(g: Game, st: MgrSkillState, xp: number, date: string, quiet = fal
   }
   if (!got) return;
   mgrLog(st, date, got > 1 ? `${got} Erfahrungspunkte erhalten` : 'Erfahrungspunkt erhalten');
-  if (!quiet) pushMessage(g.messages, makeMessage({
+  if (!quiet) addNews(st, 'xp', got, date);
+  if (!quiet) pushMessage(personOf(g).messages, makeMessage({
     date, category: 'milestone', from: 'Deine Laufbahn',
     subject: got > 1 ? `${got} neue Fähigkeitspunkte` : 'Neuer Fähigkeitspunkt',
     shortText: 'Deine Erfahrung bringt dir einen Punkt für deine Fähigkeiten.',
@@ -55,7 +64,7 @@ function addXp(g: Game, st: MgrSkillState, xp: number, date: string, quiet = fal
 
 /** Nach jedem eigenen Pflichtspiel. */
 export function mgrAfterOwnMatch(g: Game, info: OwnMatchInfo, o: MatchOutcome): void {
-  if (g.nationalOnly) return;
+  if (personOf(g).nationalOnly) return;
   const st = ensureMgrSkills(g);
   st.games += 1;
   const hg = o.result.homeGoals, ag = o.result.awayGoals;
@@ -75,9 +84,10 @@ function award(g: Game, st: MgrSkillState, id: string, date: string, quiet: bool
   st.ms[id] = date;
   grantPoint(st, { rank: m.rank, area: m.area, src: id, date });
   mgrLog(st, date, `Meilenstein „${m.label}“ (${RANK_LABEL[m.rank]})`);
+  if (!quiet) addNews(st, id, 1, date);
   if (!quiet) {
     const where = m.area ? { training: 'im Bereich Training', team: 'im Bereich Mannschaft', business: 'im Bereich Geschäft' }[m.area] : 'frei auf jede Fähigkeit';
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date, category: 'milestone', from: 'Deine Laufbahn',
       subject: `Meilenstein: ${m.label}`,
       shortText: `${m.text} Dafür gibt es einen Punkt (${RANK_LABEL[m.rank]}).`,
@@ -89,7 +99,7 @@ function award(g: Game, st: MgrSkillState, id: string, date: string, quiet: bool
 
 /** Meilensteine prüfen und vergeben (montags, beim Laden still). */
 export function checkMilestones(g: Game, quiet = false): void {
-  if (g.nationalOnly) return;
+  if (personOf(g).nationalOnly) return;
   const st = ensureMgrSkills(g);
   const own = g.clubs[g.managedClubId];
   const date = g.calendar.currentDate;
@@ -122,7 +132,7 @@ export function youthPotBonus(g: Game, cohort: Player[]): void {
 
 /** Alter Spielstand: Zustand anlegen, schon gewonnene Titel und Ziele still als Meilensteine nachtragen. Idempotent. */
 export function migrateManagerSkills(g: Game): void {
-  if (g.nationalOnly || mgrSkillsPeek(g)) return;
+  if (personOf(g).nationalOnly || mgrSkillsPeek(g)) return;
   const st = ensureMgrSkills(g);
   st.tier = playerLevel(g);
   checkMilestones(g, true);

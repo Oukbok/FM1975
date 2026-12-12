@@ -22,6 +22,8 @@ import {
 import type { Club, SeatCat } from '../types';
 import type { Game } from './state';
 import { effectShare } from '../engine/staffPeople';
+import { isHumanClub } from './humanData';
+import { clubMgmt } from './clubMgmt';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -83,7 +85,7 @@ export function seatingNewSeason(g: Game, date: string): void {
     if (!isLeagueClub(c)) continue;
     carryPrices(c, year);
     seasonDrift(c, year);
-    if (c.id !== g.managedClubId || auto) aiSeatingSeason(c, year);
+    if (!isHumanClub(g, c.id) || auto) aiSeatingSeason(c, year);
     else syncTicketPrice(c, year);
   }
 }
@@ -114,7 +116,7 @@ const STAFF_WEIGHT: Record<string, number> = { kaufm_leiter: 0.12, marketingmana
 export function forecastStaff(g: Game): { share: number; names: string[] } {
   let share = 0;
   const names: string[] = [];
-  for (const m of g.staff ?? []) {
+  for (const m of clubMgmt(g).staff ?? []) {
     const w = STAFF_WEIGHT[m.roleId];
     if (!w) continue;
     share += w * clamp(effectShare(m.quality) * 0.7, 0, 1);

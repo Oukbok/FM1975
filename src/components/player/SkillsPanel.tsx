@@ -11,8 +11,9 @@ import { EstValue } from '../EstValue';
 import Icon from '../Icon';
 import { RestTip } from '../../ui/RestTip';
 import { ATTR_TIP } from '../../data/profileTips';
-import { ATTR_DE, GK_GROUP, GROUPS, attrTiers, sortedKeys, type AttrKey } from './shared';
+import { GK_GROUP, GROUPS, attrTiers, sortedKeys, type AttrKey } from './shared';
 import { attrChanges } from './profileData';
+import { attrLabel } from '../../data/attrNames';
 
 const G = Object.fromEntries(GROUPS.map((g) => [g.title, g])) as Record<string, (typeof GROUPS)[number]>;
 
@@ -92,8 +93,8 @@ function SkillRow({ k, v, tier, trend, prog, on, onClick }: {
     // Erklärung nach 1 s Stillstand über der Zeile (Wunsch Pascal 12/2026, statt „i“);
     // Klick zeigt den Verlauf im Reiter Entwicklung.
     <RestTip className={`pp2-srow pp-tier-${tier ?? 'none'}${onClick ? ' click' : ''}${on ? ' on' : ''}`} onClick={onClick}
-      tip={{ title: ATTR_DE[k], text: onClick ? <>{ATTR_TIP[k]}<br /><span className="dim">Klick: Verlauf im Reiter Entwicklung.</span></> : ATTR_TIP[k] }}>
-      <span className="pp-attr-lbl">{ATTR_DE[k]}</span>
+      tip={{ title: attrLabel(k), text: onClick ? <>{ATTR_TIP[k]}<br /><span className="dim">Klick: Verlauf im Reiter Entwicklung.</span></> : ATTR_TIP[k] }}>
+      <span className="pp-attr-lbl">{attrLabel(k)}</span>
       <span className="pp2-smark">
         {prog === undefined && trend !== undefined && trend !== 0 && (
           <Icon name="trendUp" size={13} className={`pp2-trend ${trend > 0 ? 'up' : 'down'}`} title={`${trend > 0 ? '+' : '−'}${Math.abs(trend)} seit der vorletzten Bewertung`} />

@@ -39,6 +39,8 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { staffEffectsOf } from './staffGame';
 import { MERCH_CPI } from '../data/merchCatalog';
 import type { Game } from './state';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 export interface ScoutJob {
   /** Spieler-ID (voller Kader, Jugend oder Weltspieler). */
@@ -101,7 +103,7 @@ export const SCOUT_ROLE_IDS = SCOUT_ROLES;
 
 /** belegte Plätze: Einzelaufträge + Scouts im Ausland + Jugend-Sichtungen */
 export function busySlots(g: Game): number {
-  const s = g.scouting;
+  const s = personOf(g).scouting;
   return s ? jobSlots(s.jobs) + (s.abroad?.length ?? 0) + (s.youthTrips?.length ?? 0) : 0;
 }
 
@@ -111,19 +113,19 @@ export function jobSlots(jobs: ScoutJob[]): number {
 }
 
 export function scoutingOf(g: Game): ScoutingState {
-  return (g.scouting ??= { v: 1, jobs: [], reports: {} });
+  return (personOf(g).scouting ??= { v: 1, jobs: [], reports: {} });
 }
 
 /** Gleichzeitige Aufträge. */
 export function scoutSlots(g: Game): number {
-  const staff = g.hiredStaff ?? [];
+  const staff = clubMgmt(g).hiredStaff ?? [];
   return Math.min(8, 1 + staff.filter((r) => SCOUT_ROLES.includes(r)).length);
 }
 
 /** Dauer (Tage) und Kosten (1975-Basis) eines Auftrags. */
 export function jobTerms(g: Game, abroad: boolean, youth: boolean): { days: number; cost: number } {
   const year = yearOf(g.calendar.currentDate);
-  const staff = g.hiredStaff ?? [];
+  const staff = clubMgmt(g).hiredStaff ?? [];
   const fx = staffEffectsOf(g).scouting ?? 0;
   const intl = staff.includes('intl_scout');
   let days = abroad ? (intl ? 18 : 28) : 10;
@@ -164,7 +166,7 @@ export function scoutTerms(g: Game, a: Pick<ScoutArgs, 'id' | 'abroad' | 'youth'
   let days = base.days, cost = base.cost, k = k0;
   if (weeks) {
     days = weeks * 7;
-    const travel = a.abroad ? ((g.hiredStaff ?? []).includes('intl_scout') ? 2 : 4) : 0.5;
+    const travel = a.abroad ? ((clubMgmt(g).hiredStaff ?? []).includes('intl_scout') ? 2 : 4) : 0.5;
     const cover = Math.max(0.5, days - travel) / Math.max(1, base.days - travel);
     k = Math.min(a.youth ? 0.93 : 0.97, Math.max(0.45, 0.45 + (k0 - 0.45) * Math.min(1, cover) + 0.08 * (1 - Math.exp(-Math.max(0, cover - 1) / 1.5))));
     cost = Math.max(50, Math.round((base.cost * (0.55 + 0.45 * days / base.days)) / 50) * 50);
@@ -181,7 +183,7 @@ export function suggestedScoutWeeks(g: Game, abroad: boolean, youth: boolean): n
 
 /** Bekanntheit aus einem (veraltenden) Bericht, null ohne Bericht. */
 export function scoutReport(g: Game, id: string): number | null {
-  const r = g.scouting?.reports[id];
+  const r = personOf(g).scouting?.reports[id];
   if (!r) return null;
   const years = (Date.parse(g.calendar.currentDate) - Date.parse(r.date)) / (365.25 * 864e5);
   const k = r.k - Math.max(0, years) * 0.12;
@@ -199,7 +201,7 @@ const EFF_CAP = 1.08, PRIOR = 0.3, SAME_CLUB = 0.6, MIN_OBS = 1.5;
 const effort = (k: number) => -Math.log(1 - Math.max(0, Math.min(1, k)) / EFF_CAP);
 /** Kenntnis eines Berichts mit Ziel t (100 % = 0,97, ab dort „genau“). */
 export const targetK = (t: number) => (t >= 0.995 ? 0.97 : Math.round(t * 100) / 100);
-const travelOf = (g: Game, abroad: boolean) => (abroad ? ((g.hiredStaff ?? []).includes('intl_scout') ? 2 : 4) : 0.5);
+const travelOf = (g: Game, abroad: boolean) => (abroad ? ((clubMgmt(g).hiredStaff ?? []).includes('intl_scout') ? 2 : 4) : 0.5);
 
 export interface PlanRow {
   a: ScoutArgs; now: number; k: number; after: number;
@@ -289,11 +291,11 @@ export function orderScouting(g: Game, list: ScoutArgs[], target: number, nowOf?
 }
 
 export function activeJob(g: Game, id: string): ScoutJob | undefined {
-  return g.scouting?.jobs.find((j) => j.id === id);
+  return personOf(g).scouting?.jobs.find((j) => j.id === id);
 }
 
 export function queuedJob(g: Game, id: string): number {
-  return (g.scouting?.queue ?? []).findIndex((q) => q.id === id);
+  return (personOf(g).scouting?.queue ?? []).findIndex((q) => q.id === id);
 }
 
 export function jobProgress(g: Game, j: ScoutJob): number {
@@ -333,7 +335,7 @@ export function queueScouting(g: Game, job: ScoutArgs): 'started' | 'queued' | s
 }
 
 export function cancelScouting(g: Game, id: string): void {
-  const s = g.scouting;
+  const s = personOf(g).scouting;
   if (!s) return;
   const j = s.jobs.find((x) => x.id === id);
   // Gruppe: die Späteren rücken um den Anteil des Abgebrochenen vor.
@@ -345,7 +347,7 @@ export function cancelScouting(g: Game, id: string): void {
 
 /** Vorgemerkte Aufträge starten, solange Scouts frei sind und Geld da ist. */
 function startQueued(g: Game, nowOf?: (id: string) => number): void {
-  const s = g.scouting;
+  const s = personOf(g).scouting;
   if (!s?.queue?.length) return;
   while (s.queue.length && busySlots(g) < scoutSlots(g)) {
     const next = s.queue[0];
@@ -366,7 +368,7 @@ function startQueued(g: Game, nowOf?: (id: string) => number): void {
 
 /** Täglich: fertige Aufträge abschließen. */
 export function scoutingDaily(g: Game, today: string, nowOf?: (id: string) => number): void {
-  const s = g.scouting;
+  const s = personOf(g).scouting;
   if (!s) return;
   if (!s.jobs.length) { startQueued(g, nowOf); return; }
   const done = s.jobs.filter((j) => CalendarEngine.addDays(j.start, j.days) <= today);
@@ -383,7 +385,7 @@ export function scoutingDaily(g: Game, today: string, nowOf?: (id: string) => nu
       if (s.jobs.some((o) => o.grp === j.grp) || done.slice(done.indexOf(j) + 1).some((o) => o.grp === j.grp)) continue;
       delete s.grpDone[j.grp];
       if (!Object.keys(s.grpDone).length) delete s.grpDone;
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'transfer', from: 'Scouting', relatedId: j.id,
         subject: `Scoutingberichte: ${names.length} Spieler`,
         shortText: `Dein Scout ist zurück und hat ${names.length} Spieler beobachtet.`,
@@ -391,7 +393,7 @@ export function scoutingDaily(g: Game, today: string, nowOf?: (id: string) => nu
       }));
       continue;
     }
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'transfer', from: 'Scouting', relatedId: j.id,
       subject: `Scoutingbericht: ${j.name}`,
       shortText: `Dein Scout hat ${j.name} (${j.clubName}) beobachtet.`,
