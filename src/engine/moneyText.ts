@@ -17,6 +17,7 @@
 // =============================================================================
 import { CURRENCIES } from '../data/currencies';
 import { currencyAt, DM_PER_EUR, homeCurrencyCc } from './economy';
+import { exactText, isGerman } from '../i18n';
 
 const WORDS: Record<string, number> = { eine: 1, einer: 1, zwei: 2, drei: 3, vier: 4, fünf: 5, sechs: 6, sieben: 7, acht: 8, neun: 9, zehn: 10, hundert: 100 };
 const NUM = String.raw`\d{1,3}(?:\.\d{3})+(?:,\d+)?|\d+(?:,\d+)?|${Object.keys(WORDS).join('|')}`;
@@ -58,7 +59,8 @@ export interface MoneyTextOpts {
 
 /** Beträge in D-Mark/Euro in die Heimatwährung des genannten Jahres umrechnen (Deutschland: unverändert). */
 export function localMoneyText(text: string, year: number, opts: MoneyTextOpts = {}): string {
-  if (homeCurrencyCc() === 'ger' || !/DM|D-Mark|€|Euro|EUR/.test(text)) return text;
+  if (homeCurrencyCc() === 'ger' || !/DM|D-Mark|€|Euro|EUR|euro/.test(text)) return text;
+  if (!isGerman()) return localMoneyTextEn(text, year, opts);
   const vague = (line: string) => line.replace(VAGUE, (all: string, q: string, scale: string, cur: string) => {
     const isDm = cur !== 'Euro';
     const c = currencyAt(year, `${year}-07-01`);
@@ -89,12 +91,54 @@ export function localMoneyText(text: string, year: number, opts: MoneyTextOpts =
  * Währung handeln und im Heimatland nicht stimmen. `null` = nichts bleibt übrig.
  */
 export function localCurrencyText(text: string, year: number, opts: MoneyTextOpts = {}): string | null {
+  // Englisch u. a.: erst übersetzen (deutscher Text = Schlüssel), dann Beträge im englischen Format umrechnen.
+  if (!isGerman()) text = exactText(text) ?? text;
   const cc = homeCurrencyCc();
   if (cc === 'ger') return text;
   const t = localMoneyText(text, year, opts);
-  const mark = cc === 'gdr' || currencyAt(year, `${year}-07-01`).code === 'DEM' ? null : /\bD-Mark\b|\b(?:die|der|eine|jede|zwei|in|zur) Mark\b/;
-  const euro = homeHasEuro(year) ? null : /\bEuro\b|€|\bEuro-Bargeld\b/;
+  const mark = cc === 'gdr' || currencyAt(year, `${year}-07-01`).code === 'DEM' ? null : /\bD-Mark\b|\b(?:die|der|eine|jede|zwei|in|zur) Mark\b|\bDeutschmarks?\b|\bthe mark\b/;
+  const euro = homeHasEuro(year) ? null : /\bEuro\b|€|\bEuro-Bargeld\b|\beuros?\b/;
   if (!(mark?.test(t) || euro?.test(t))) return t;
   const keep = t.split(/(?<=[.!?])(?<!\b(?:Mio|Tsd|Mrd|Bio|ca|bzw|Nr|St|z|B)\.)\s+/).filter((s) => !(mark?.test(s) || euro?.test(s)));
   return keep.length ? keep.join(' ') : null;
+}
+
+// -----------------------------------------------------------------------------
+// Englische Schreibweise: „4.5m DM“, „75,000 DM“, „€20–30m“, „2 million euros“
+// -----------------------------------------------------------------------------
+const NUM_EN = String.raw`\d{1,3}(?:,\d{3})+(?:\.\d+)?|\d+(?:\.\d+)?`;
+const SCALE_EN: Record<string, number> = { k: 1e3, m: 1e6, bn: 1e9, ' thousand': 1e3, ' million': 1e6, ' billion': 1e9 };
+const SC_EN = String.raw`k|m|bn| thousand| million| billion`;
+const MONEY_EN_SUFFIX = new RegExp(String.raw`(?<![\w.,€])(${NUM_EN})(?:(\s?[–-]\s?)(${NUM_EN}))?(${SC_EN})?[  ]?(DM|D-Mark|Deutschmarks?|€|euros?|EUR)(?![\w-])`, 'g');
+const MONEY_EN_PREFIX = new RegExp(String.raw`(?:€|EUR\s?|DM\s?)(${NUM_EN})(?:(\s?[–-]\s?)(${NUM_EN}))?(${SC_EN})?(?![\w])`, 'g');
+const parseEn = (s: string) => Number(s.replace(/,/g, ''));
+function stepEn(v: number, scaled: boolean): [number, string] {
+  const a = Math.abs(v);
+  if (a >= 1e9) return [1e9, 'bn'];
+  if (a >= 1e6) return [1e6, 'm'];
+  if (a >= 1e4 && scaled) return [1e3, 'k'];
+  return [1, ''];
+}
+function showEn(v: number, div: number): string {
+  const x = sig3(v) / div;
+  return x.toLocaleString('en-GB', { maximumFractionDigits: div > 1 ? (Math.abs(x) >= 100 ? 0 : Math.abs(x) >= 10 ? 1 : 2) : Math.abs(x) >= 100 ? 0 : 2 });
+}
+function localMoneyTextEn(text: string, year: number, opts: MoneyTextOpts): string {
+  const conv = (line: string, at: number, all: string, a: string, dash: string | undefined, b: string | undefined, scale: string | undefined, isDm: boolean) => {
+    let y = isDm ? opts.dmYear ?? year : year;
+    for (const m of line.slice(Math.max(0, at - 70), at).matchAll(YEAR)) y = Number(m[1]);
+    if (isDm && y > 2001) y = 2001;
+    if (!isDm && y < 1999) y = year;
+    const c = currencyAt(y, `${y}-07-01`);
+    if (c.code === (isDm ? 'DEM' : 'EUR')) return all;
+    const f = (SCALE_EN[scale ?? ''] ?? 1) * (isDm ? 1 : DM_PER_EUR) * c.perDM;
+    const lo = parseEn(a) * f, hi = b != null ? parseEn(b) * f : null;
+    const [div, word] = stepEn(hi ?? lo, !!scale);
+    return `${showEn(lo, div)}${hi != null ? `${dash!.trim()}${showEn(hi, div)}` : ''}${word} ${c.unit}`;
+  };
+  return text.split('\n').map((line) => line
+    .replace(MONEY_EN_PREFIX, (all: string, a: string, dash: string | undefined, b: string | undefined, scale: string | undefined, at: number) =>
+      conv(line, at, all, a, dash, b, scale, all.startsWith('DM')))
+    .replace(MONEY_EN_SUFFIX, (all: string, a: string, dash: string | undefined, b: string | undefined, scale: string | undefined, cur: string, at: number) =>
+      conv(line, at, all, a, dash, b, scale, cur === 'DM' || cur === 'D-Mark' || cur.startsWith('Deutschmark')))).join('\n');
 }

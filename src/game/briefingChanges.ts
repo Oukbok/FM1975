@@ -23,6 +23,11 @@ import { LED_YEAR, SPONSOR_SLOTS } from '../data/sponsorCatalog';
 import { FACILITIES } from '../engine/infrastructure';
 import { YOUTH_BLOCKS, nlzDutyYear } from '../engine/youthAcademy';
 import { nationalChanges } from './briefingNational';
+import { isGerman, numLocale, t as tt, tr } from '../i18n';
+
+/** Fertigen deutschen Datentext in die Spielsprache (Deutsch: unverändert). */
+const L = (s: string) => (isGerman() ? s : tr(s));
+const num = (n: number) => n.toLocaleString(numLocale());
 
 export type GameChangeKind = 'regel' | 'liga' | 'wettbewerb' | 'geld' | 'technik' | 'training' | 'halle' | 'jugend' | 'umfeld' | 'einrichtung';
 
@@ -74,17 +79,18 @@ function campSeasonRep(d: CampDestination, startYear: number): number | null {
   const reps = d.seasons.map((s) => campMinRep(d, s === 'summer' ? startYear : startYear + 1)).filter((r): r is number => r != null);
   return reps.length ? Math.min(...reps) : null;
 }
-const campWhen = (d: CampDestination) => d.seasons.length === 2 ? 'Sommer & Winter' : d.seasons[0] === 'summer' ? 'Sommer' : 'Winter';
+const campWhen = (d: CampDestination) => tt(d.seasons.length === 2 ? 'Sommer & Winter' : d.seasons[0] === 'summer' ? 'Sommer' : 'Winter');
+const campAt = (d: CampDestination) => `${L(d.place)} (${L(d.country)})`;
 
 function campChanges(y: number, first: boolean): GameChange[] {
   const out: GameChange[] = [];
   const base = { kind: 'training' as const, icon: 'weather', source: 'Trainingslager', where: 'Training › Trainingslager' };
   if (first) {
     const open = CAMP_DESTINATIONS.filter((d) => campSeasonRep(d, y) != null);
-    const regions = CAMP_REGION_ORDER.filter((r) => open.some((d) => d.region === r)).map((r) => CAMP_REGION_LABEL[r]);
+    const regions = CAMP_REGION_ORDER.filter((r) => open.some((d) => d.region === r)).map((r) => L(CAMP_REGION_LABEL[r]));
     out.push({
-      ...base, title: `${open.length} Trainingslager-Ziele buchbar`,
-      text: `${regions.join(', ')} – je Ziel mehrere Unterkünfte und ein frei wählbarer Schwerpunkt. Der Süden kommt mit den Jahren dazu, Fernreisen erst viel später.`,
+      ...base, title: tt('{0} Trainingslager-Ziele buchbar', open.length),
+      text: tt('{0} – je Ziel mehrere Unterkünfte und ein frei wählbarer Schwerpunkt. Der Süden kommt mit den Jahren dazu, Fernreisen erst viel später.', regions.join(', ')),
     });
     return out;
   }
@@ -106,21 +112,21 @@ function campChanges(y: number, first: boolean): GameChange[] {
     if (!list) continue;
     if (list.length === 1) {
       const { d, rep, again } = list[0];
-      out.push({ ...base, title: again ? `Wieder buchbar: ${d.name}` : `Neues Ziel: ${d.name}`,
-        text: `${d.place} (${d.country}), ${campWhen(d)}.${rep > 0 ? ` Zunächst nur für Vereine ab Ansehen ${rep}.` : ''}` });
+      out.push({ ...base, title: tt(again ? 'Wieder buchbar: {0}' : 'Neues Ziel: {0}', L(d.name)),
+        text: `${campAt(d)}, ${campWhen(d)}.${rep > 0 ? ' ' + tt('Zunächst nur für Vereine ab Ansehen {0}.', rep) : ''}` });
     } else {
       const again = list.every((x) => x.again);
-      out.push({ ...base, title: `${again ? 'Wieder buchbar' : 'Neue Ziele'} (${CAMP_REGION_LABEL[r]}): ${list.map((x) => x.d.name).join(', ')}`,
-        text: list.map((x) => `${x.d.place} (${x.d.country})${x.rep > 0 ? `, ab Ansehen ${x.rep}` : ''}`).join(' · ') + '.' });
+      out.push({ ...base, title: `${tt(again ? 'Wieder buchbar' : 'Neue Ziele')} (${L(CAMP_REGION_LABEL[r])}): ${list.map((x) => L(x.d.name)).join(', ')}`,
+        text: list.map((x) => `${campAt(x.d)}${x.rep > 0 ? ', ' + tt('ab Ansehen {0}', x.rep) : ''}`).join(' · ') + '.' });
     }
   }
   if (wider.length) {
-    out.push({ ...base, title: wider.length === 1 ? `${wider[0].d.name} für mehr Vereine` : `Mehr Vereine können reisen: ${wider.map((x) => x.d.name).join(', ')}`,
-      text: wider.map((x) => x.now > 0 ? `${x.d.place} jetzt ab Ansehen ${x.now} (bisher ${x.prev})` : `${x.d.place} steht jetzt allen Vereinen offen`).join(' · ') + '.' });
+    out.push({ ...base, title: wider.length === 1 ? tt('{0} für mehr Vereine', L(wider[0].d.name)) : tt('Mehr Vereine können reisen: {0}', wider.map((x) => L(x.d.name)).join(', ')),
+      text: wider.map((x) => x.now > 0 ? tt('{0} jetzt ab Ansehen {1} (bisher {2})', L(x.d.place), x.now, x.prev) : tt('{0} steht jetzt allen Vereinen offen', L(x.d.place))).join(' · ') + '.' });
   }
   if (shut.length) {
-    out.push({ ...base, title: `Nicht buchbar: ${shut.map((d) => d.name).join(', ')}`,
-      text: `${shut.map((d) => d.place).join(', ')} – in dieser Saison nicht verfügbar (Reisebeschränkungen).` });
+    out.push({ ...base, title: tt('Nicht buchbar: {0}', shut.map((d) => L(d.name)).join(', ')),
+      text: tt('{0} – in dieser Saison nicht verfügbar (Reisebeschränkungen).', shut.map((d) => L(d.place)).join(', ')) });
   }
   return out;
 }
@@ -150,14 +156,14 @@ const YOUTH_GAIN: Record<string, string> = {
   scouting: 'Du entdeckst mehr Talente, wenn um sie geworben wird.',
   reserve: 'Bringt Spielpraxis für Eigengewächse bis 23.',
 };
-const sentence = (t: string) => (/[.!?…]$/.test(t.trim()) ? t.trim() : `${t.trim()}.`);
+const sentence = (t: string) => { const s = L(t.trim()); return /[.!?…]$/.test(s) ? s : `${s}.`; };
 
 /** Wirkungen einer Stufe des Stadionumfelds in Worten. */
 function groundsGain(lv: GroundsLevelDef): string {
   const p: string[] = [];
-  if (lv.lux) p.push(`${lv.lux.toLocaleString('de-DE')} Lux für Abend- und TV-Spiele`);
-  if (lv.spaces) p.push(`${lv.spaces.toLocaleString('de-DE')} Parkplätze`);
-  if (lv.transitCap) p.push(`schnellere Anreise für ${lv.transitCap.toLocaleString('de-DE')} Fans`);
+  if (lv.lux) p.push(tt('{0} Lux für Abend- und TV-Spiele', num(lv.lux)));
+  if (lv.spaces) p.push(tt('{0} Parkplätze', num(lv.spaces)));
+  if (lv.transitCap) p.push(tt('schnellere Anreise für {0} Fans', num(lv.transitCap)));
   if (lv.att) p.push('mehr Zuschauer');
   if (lv.vipMult) p.push('mehr und zahlungskräftigere Gäste in Business-Seats und Logen');
   if ((lv.perHead ?? 0) > 0 || (lv.perMatch ?? 0) > 0) p.push('mehr Umsatz am Spieltag');
@@ -166,7 +172,7 @@ function groundsGain(lv: GroundsLevelDef): string {
   if (lv.risk) p.push('weniger Ausschreitungen und Strafen');
   if ((lv.mood ?? 0) < 0) p.push('aber etwas Unmut in der Kurve');
   if (lv.brand) p.push('eine stärkere Marke');
-  return p.length ? `Bringt ${p.slice(0, 3).join(', ')}.` : '';
+  return p.length ? tt('Bringt {0}.', p.slice(0, 3).map((x) => L(x)).join(', ')) : '';
 }
 
 function youthChanges(y: number, tier: number): GameChange[] {
@@ -174,9 +180,9 @@ function youthChanges(y: number, tier: number): GameChange[] {
   for (const b of YOUTH_BLOCKS) {
     for (const lv of b.levels) {
       if (lv.from !== y || y <= 1975) continue;
-      const title = /^[a-zäöü]/.test(lv.name) ? `${b.name} ${lv.name}` : lv.name;
+      const title = /^[a-zäöü]/.test(lv.name) ? (isGerman() ? `${b.name} ${lv.name}` : L(`${b.name} ${lv.name}`)) : L(lv.name);
       out.push({ kind: 'jugend', icon: 'youth', source: 'Nachwuchs', where: 'Jugend › Akademie', title,
-        text: `Neu in der Akademie: ${sentence(lv.desc)} ${YOUTH_GAIN[b.key] ?? ''}`.trim() });
+        text: tt('Neu in der Akademie: {0} {1}', sentence(lv.desc), L(YOUTH_GAIN[b.key] ?? '')).trim() });
     }
   }
   const duty = nlzDutyYear(tier);
@@ -199,8 +205,8 @@ function groundsChanges(y: number, tier: number): GameChange[] {
         const short = lv.name.toLowerCase().includes(m.name.split(/[ &]/)[0].toLowerCase());
         const firstLv = lv === m.levels[0];
         const gain = groundsGain(lv);
-        out.push({ kind: 'umfeld', icon: 'facilities', source: 'Stadionumfeld', where: 'Verein › Vereinsgelände', title: short ? lv.name : `${m.name}: ${lv.name}`,
-          text: firstLv ? `Neu auf dem Vereinsgelände baubar: ${m.desc}` : `Neue Ausbaustufe für ${m.name} auf dem Vereinsgelände. ${gain || m.desc}` });
+        out.push({ kind: 'umfeld', icon: 'facilities', source: 'Stadionumfeld', where: 'Verein › Vereinsgelände', title: short ? L(lv.name) : `${L(m.name)}: ${L(lv.name)}`,
+          text: firstLv ? tt('Neu auf dem Vereinsgelände baubar: {0}', L(m.desc)) : tt('Neue Ausbaustufe für {0} auf dem Vereinsgelände. {1}', L(m.name), gain || L(m.desc)) });
       }
     }
   }
@@ -211,7 +217,7 @@ function groundsChanges(y: number, tier: number): GameChange[] {
     const mod = GROUNDS_BY_KEY[key];
     out.push({
       kind: 'umfeld', icon: 'facilities', source: 'Lizenzauflage', where: 'Verein › Vereinsgelände',
-      title: `Lizenz: ${mod.name} „${mod.levels[now - 1]?.name ?? `Stufe ${now}`}“`,
+      title: tt('Lizenz: {0} „{1}“', L(mod.name), mod.levels[now - 1] ? L(mod.levels[now - 1].name) : tt('Stufe {0}', now)),
       text: 'Für die Lizenz musst du mindestens diese Stufe haben (Verein › Vereinsgelände). Sonst droht jede Saison eine Geldstrafe.',
     });
   }
@@ -221,8 +227,8 @@ function groundsChanges(y: number, tier: number): GameChange[] {
 function facilityChanges(y: number): GameChange[] {
   const out: GameChange[] = [];
   for (const f of FACILITIES) {
-    if (f.unlockYear === y) out.push({ kind: 'einrichtung', icon: f.iconName ?? 'facilities', source: 'Einrichtungen', where: 'Verein › Vereinsgelände', title: `Neu baubar: ${f.name}`, text: f.desc });
-    if (f.obsoleteYear === y) out.push({ kind: 'einrichtung', icon: 'facilities', source: 'Einrichtungen', where: 'Verein › Vereinsgelände', title: `Veraltet: ${f.name}`, text: 'Nicht mehr bau- oder ausbaubar.' });
+    if (f.unlockYear === y) out.push({ kind: 'einrichtung', icon: f.iconName ?? 'facilities', source: 'Einrichtungen', where: 'Verein › Vereinsgelände', title: tt('Neu baubar: {0}', L(f.name)), text: L(f.desc) });
+    if (f.obsoleteYear === y) out.push({ kind: 'einrichtung', icon: 'facilities', source: 'Einrichtungen', where: 'Verein › Vereinsgelände', title: tt('Veraltet: {0}', L(f.name)), text: 'Nicht mehr bau- oder ausbaubar.' });
   }
   return out;
 }
@@ -234,8 +240,8 @@ function sponsorChanges(y: number, tier: number, first: boolean): GameChange[] {
   const add = (title: string, text: string, major = false) => out.push({ kind: 'geld', icon: 'sponsoring', source: 'Sponsoring', where, title, text, major });
   if (first) { add('Werbeflächen 1975: Brust, Ausrüster, Banden, Regionalpartner', 'Trikotwerbung ist seit 1973 erlaubt. Angebote liegen unter Finanzen › Sponsoring – annehmen oder nachverhandeln.'); return out; }
   for (const sl of SPONSOR_SLOTS) {
-    if (sl.unlock === y && sl.count(y, tier) > 0) add(`Neue Werbefläche: ${sl.name}`, `Ab jetzt verkaufst du eine weitere Werbefläche (Finanzen › Sponsoring): ${sentence(sl.desc)}`);
-    if (sl.until != null && sl.until + 1 === y) add(`Vorbei: ${sl.name}`, 'Diese Werbefläche gibt es nicht mehr – laufende Verträge enden, neue Angebote kommen nicht.');
+    if (sl.unlock === y && sl.count(y, tier) > 0) add(tt('Neue Werbefläche: {0}', L(sl.name)), tt('Ab jetzt verkaufst du eine weitere Werbefläche (Finanzen › Sponsoring): {0}', sentence(sl.desc)));
+    if (sl.until != null && sl.until + 1 === y) add(tt('Vorbei: {0}', L(sl.name)), 'Diese Werbefläche gibt es nicht mehr – laufende Verträge enden, neue Angebote kommen nicht.');
   }
   if (y === LED_YEAR) add('LED-Banden', 'Wechselnde Motive auf LED-Banden: Die Bandenwerbung ist rund 20 % mehr wert.');
   if (y === 2000) add('Keine Spirituosen mehr auf dem Trikot', 'Werbung für Hochprozentiges verschwindet von der Spielkleidung (Banden bleiben).');
@@ -247,7 +253,7 @@ function sponsorChanges(y: number, tier: number, first: boolean): GameChange[] {
 }
 
 /** Währungsname ohne den Datenzusatz „(alt)“. */
-const plain = (name: string) => name.replace(' (alt)', '');
+const plain = (name: string) => L(name.replace(' (alt)', ''));
 function currencyChanges(y: number, first: boolean): GameChange[] {
   // Heimatwährung (data/currencies.ts): Umstellungen in dieser Saison (1.7.y – 30.6.y+1) taggenau.
   const cc = homeCurrencyCc();
@@ -255,19 +261,21 @@ function currencyChanges(y: number, first: boolean): GameChange[] {
   const cur = currencyAt(y, `${y}-07-01`);
   const fmtD = (iso: string) => `${Number(iso.slice(8, 10))}.${Number(iso.slice(5, 7))}.${iso.slice(0, 4)}`;
   const out: GameChange[] = [];
-  if (first) out.push({ kind: 'geld', icon: 'finances', source: 'Währung', title: `Gerechnet wird in ${plain(cur.name)}`, text: 'Alle Preise, Gehälter und Ablösen erscheinen in der Währung deines Landes und ihrer Zeit – mit den Wechselkursen des jeweiligen Jahres.' });
+  if (first) out.push({ kind: 'geld', icon: 'finances', source: 'Währung', title: tt('Gerechnet wird in {0}', plain(cur.name)), text: 'Alle Preise, Gehälter und Ablösen erscheinen in der Währung deines Landes und ihrer Zeit – mit den Wechselkursen des jeweiligen Jahres.' });
   for (const [i, e] of eras.entries()) {
     if (i > 0 && eras[i - 1].code === e.code && !e.note) continue; // dieselbe Währung läuft weiter (Rubelzone 1992)
     if (e.from > `${y}-07-01` && e.from <= `${y + 1}-06-30`) {
       out.push({
-        kind: 'geld', icon: 'finances', source: 'Währung', major: true, title: e.code === 'EUR' ? 'Der Euro kommt' : `Neue Währung: ${plain(e.name)}`,
-        text: `Zum ${fmtD(e.from)} stellt ${cc === 'ger' ? 'das Spiel' : 'dein Land'} auf ${plain(e.name)} um${e.note ? ` (${e.note})` : ''}. Kontostand und Preise werden umgerechnet.`,
+        kind: 'geld', icon: 'finances', source: 'Währung', major: true, title: e.code === 'EUR' ? 'Der Euro kommt' : tt('Neue Währung: {0}', plain(e.name)),
+        text: tt(cc === 'ger' ? 'Zum {0} stellt das Spiel auf {1} um{2}. Kontostand und Preise werden umgerechnet.' : 'Zum {0} stellt dein Land auf {1} um{2}. Kontostand und Preise werden umgerechnet.',
+          isGerman() ? fmtD(e.from) : new Date(`${e.from}T00:00:00Z`).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }),
+          plain(e.name), e.note ? ` (${L(e.note)})` : ''),
       });
     }
   }
   if (!first && !out.length) {
     const prev = currencyAt(y - 1, `${y - 1}-07-01`);
-    if (prev.code !== cur.code) out.push({ kind: 'geld', icon: 'finances', source: 'Währung', major: true, title: `Erste ganze Saison in ${plain(cur.name)}`, text: `Alle Beträge – Gehälter, Ablösen, Eintritt – laufen jetzt in ${plain(cur.name)}.` });
+    if (prev.code !== cur.code) out.push({ kind: 'geld', icon: 'finances', source: 'Währung', major: true, title: tt('Erste ganze Saison in {0}', plain(cur.name)), text: tt('Alle Beträge – Gehälter, Ablösen, Eintritt – laufen jetzt in {0}.', plain(cur.name)) });
   }
   return out;
 }
@@ -288,7 +296,7 @@ export function gameChangesFor(y: number, opts: { first?: boolean; tier?: number
   }
   for (const r of LEAGUE_REFORMS) {
     if (seasonStartYear(r.effectiveSeason) !== y) continue;
-    out.push({ kind: 'liga', icon: 'dashTabelle', source: 'Ligareform', where: 'Wettbewerbe › Liga', title: r.title, text: `${r.description} ${r.qualificationRule}`.trim(), major: true });
+    out.push({ kind: 'liga', icon: 'dashTabelle', source: 'Ligareform', where: 'Wettbewerbe › Liga', title: r.title, text: `${L(r.description)} ${L(r.qualificationRule)}`.trim(), major: true });
   }
   for (const s of SPECIAL_RULE_CHANGES) if (s.startYear === y) out.push({ kind: 'regel', icon: 'whistle', source: 'Reglement', title: s.title, text: s.text, major: true });
   out.push(...nationalChanges(y, first));
@@ -299,7 +307,9 @@ export function gameChangesFor(y: number, opts: { first?: boolean; tier?: number
   out.push(...groundsChanges(y, tier));
   out.push(...facilityChanges(y));
   out.push(...sponsorChanges(y, tier, first));
-  return out;
+  // Fertige Einzeltexte (Chronik, Reformen, Turniere, Sponsoren …) in die Spielsprache;
+  // zusammengesetzte Texte sind oben schon aus übersetzten Teilen gebaut.
+  return isGerman() ? out : out.map((c) => ({ ...c, title: L(c.title), text: L(c.text), source: L(c.source), where: c.where && L(c.where) }));
 }
 
 export { seasonOf as briefingSeasonLabel };
