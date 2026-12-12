@@ -15,6 +15,10 @@
   --navy-2: #12203a;
   --navy-line: rgba(255, 255, 255, 0.14);
   --navy-hover: #263a5c;     /* Box-Kopf als Link beim Zeigen (DashBox onTitle) */
+  /* Dunkelblau bzw. Vereinsfarbe als Schrift/Linie auf Papier (hell = gleich --navy/--accent; Dark Mode 35-dark.css hellt sie auf) */
+  --navy-fg: var(--navy);
+  --navy-mark: var(--navy);   /* Balken, Punkte, Marken ohne Schrift */
+  --navy-on: var(--navy);     /* gewählte kleine Knöpfe/Reiter mit heller Schrift */
   --navy-ink: #ffffff;
   --navy-ink-2: rgba(255, 255, 255, 0.72);
   --navy-ink-3: rgba(255, 255, 255, 0.45);   /* gedimmt auf Dunkelblau (offene Schritte) */
@@ -80,6 +84,7 @@
   --accent-rgb: var(--club-accent-rgb, 200, 32, 42);
   --accent-glow: rgba(var(--accent-rgb), 0.22);
   --accent-soft: rgba(var(--accent-rgb), 0.10);
+  --accent-fg: var(--accent);
   --primary: var(--accent);
   --primary-2: var(--accent-dim);
   --primary-hover: var(--accent-dim);
@@ -269,7 +274,7 @@ body { background: var(--paper-page); }
 .dz-wr { color: var(--navy-ink-2); }
 .dz-wgo, .dz-w:hover .dz-wgo { color: var(--navy-ink); }
 .dz-wh .itip, .dz-wh .info-tip { color: var(--navy-ink-2); }
-.dz-w:hover, .dz-w:focus-visible { border-color: var(--navy); }
+.dz-w:hover, .dz-w:focus-visible { border-color: var(--navy-fg); }
 /* rechte Spalte: Köpfe dunkelblau wie links (Wunsch Pascal 2.12.2026 – Vereinsfarbe nur als Akzent, nicht als Boxkopf) */
 .dz-right .dz-fn-head { background: var(--navy); }
 .dz-right .dz-fn-title { color: var(--navy-ink); }
@@ -433,7 +438,7 @@ body { background: var(--paper-page); }
   --border: #303339; --border-soft: #24272d; --border-strong: #45484e;
   --flag-edge: rgba(255, 255, 255, 0.3);
   --ink-rgb: 255, 255, 255; --shade-rgb: 0, 0, 0; --bg-rgb: 5, 7, 10; --panel-rgb: 12, 15, 20;
-  --accent: var(--club-accent-dark, #e0646f); --accent-dim: var(--club-accent, #c8202a);
+  --accent: var(--club-accent-dark, #e0646f); --accent-fg: var(--club-accent-dark, #e0646f); --accent-dim: var(--club-accent, #c8202a);
   --accent-ink: var(--club-accent-dark-ink, #141a24); --accent-rgb: var(--club-accent-dark-rgb, 224, 100, 111);
   --accent-glow: rgba(var(--accent-rgb), 0.18); --accent-soft: rgba(var(--accent-rgb), 0.10);
   --primary: var(--club-accent, #c8202a); --primary-hover: var(--club-accent-hover, #a81a23); --primary-ink: var(--club-accent-ink, #ffffff);

@@ -294,7 +294,7 @@ button.sp3-inc-row:hover { background: var(--panel-hover); }
 .sp3-mini-name { display: flex; flex-direction: column; align-items: flex-start; min-width: 0; border: 0; background: transparent; color: var(--text); font: inherit; text-align: left; padding: 0; cursor: pointer; }
 .sp3-mini-name b { font-size: 15px; }
 .sp3-mini-name span { font-size: var(--fs-s); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 100%; }
-.sp3-mini-name:hover b { color: var(--accent); }
+.sp3-mini-name:hover b { color: var(--accent-fg); }
 .sp3-mini-val { white-space: nowrap; font-weight: 600; }
 .sp3-menu .pcm-item:disabled { opacity: 0.45; cursor: default; }
 .sp3-tile-cap span.v { color: var(--text-2); }

@@ -113,7 +113,7 @@
 .ptk-topic { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 14px; min-height: 40px; padding: 0 10px 0 12px; border: 0; border-bottom: 1px solid var(--border-soft); background: transparent; color: var(--text); font: inherit; font-size: 17px; text-align: left; cursor: pointer; }
 .ptk-topic:hover:not(:disabled) { background: var(--panel-hover); }
 .ptk-topic.on { background: var(--accent-soft); }
-.ptk-topic.on .ptk-say { color: var(--accent); }
+.ptk-topic.on .ptk-say { color: var(--accent-fg); }
 .ptk-topic:disabled { cursor: default; color: var(--text-4); }
 .ptk-say { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .ptk-hint { flex: 0 0 auto; font-size: var(--fs-m); color: var(--text-3); }

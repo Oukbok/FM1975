@@ -32,7 +32,7 @@
   font-family: var(--font-display); font-size: var(--fs-l); letter-spacing: .6px; text-transform: uppercase;
 }
 .tr3-weekseg button:last-child { border-right: none; }
-.tr3-weekseg button.on { background: var(--navy); color: var(--navy-ink); }
+.tr3-weekseg button.on { background: var(--navy-on); color: var(--navy-ink); }
 .tr3-weekseg small { font-family: var(--font-ui); font-size: var(--fs-s); letter-spacing: 0; text-transform: none; opacity: .75; }
 .tr3-legend { display: flex; gap: 18px; font-size: var(--fs-s); color: var(--text-3); }
 .tr3-legend span { display: flex; align-items: center; gap: 7px; }
@@ -48,7 +48,7 @@
 .tr3-dh b { font-family: var(--font-display); font-size: var(--fs-2xl); font-weight: 500; letter-spacing: .6px; text-transform: uppercase; color: var(--text); }
 .tr3-dh span { font-size: var(--fs-m); color: var(--text-3); }
 .tr3-dh.today { border-bottom-color: var(--accent); }
-.tr3-dh.today b { color: var(--accent); }
+.tr3-dh.today b { color: var(--accent-fg); }
 .tr3-rh { display: flex; align-items: center; font-family: var(--font-display); font-size: var(--fs-l); letter-spacing: .8px; text-transform: uppercase; color: var(--text-3); }
 .tr3-rh-load { align-self: stretch; align-items: flex-start; gap: 4px; padding-top: 12px; border-top: 2px solid var(--border); }
 
@@ -91,7 +91,7 @@
 .tr3-load { display: flex; flex-direction: column; align-items: center; gap: 8px; min-height: 0; padding-top: 12px; border-top: 2px solid var(--border); }
 .tr3-load-bar { flex: 1 1 auto; width: 46px; display: flex; align-items: flex-end; background: var(--bar-track); border-radius: var(--r-s) var(--r-s) 0 0; }
 .tr3-load-bar i { display: block; width: 100%; background: var(--bar-fill); border-radius: var(--r-s) var(--r-s) 0 0; }
-.tr3-load.match .tr3-load-bar i { background: var(--navy); }
+.tr3-load.match .tr3-load-bar i { background: var(--navy-mark); }
 .tr3-load em { font-style: normal; font-size: var(--fs-s); color: var(--text-3); }
 
 /* unter dem Raster */
@@ -99,7 +99,7 @@
 .tr3-kv { display: flex; align-items: center; gap: 12px; font-size: 15px; color: var(--text-3); }
 .tr3-kv b { font-family: var(--font-display); font-weight: 500; font-size: var(--fs-2xl); color: var(--text); }
 .tr3-int { display: block; width: 160px; height: 6px; border-radius: var(--r-s); background: var(--bar-track); overflow: hidden; }
-.tr3-int i { display: block; height: 100%; background: var(--navy); }
+.tr3-int i { display: block; height: 100%; background: var(--navy-mark); }
 .tr3-int.hot i { background: var(--neg); opacity: .8; }
 .tr3-under-r { margin-left: auto; display: flex; gap: 10px; }
 
@@ -156,14 +156,14 @@
 .tr3-tablewrap .c { text-align: center; }
 .tr3-ptable td { white-space: nowrap; }
 .tr3-namebtn { background: none; border: none; padding: 0; color: inherit; font: inherit; font-weight: 600; cursor: pointer; }
-.tr3-namebtn:hover { color: var(--accent); }
+.tr3-namebtn:hover { color: var(--accent-fg); }
 .tr3-target { min-width: 250px; }
 .tr3-star {
   display: inline-flex; align-items: center; gap: 6px; padding: 3px 9px; border: 1px solid var(--border-soft); border-radius: var(--r-m);
   background: transparent; color: var(--text-4); font: inherit; font-size: var(--fs-s); cursor: pointer;
 }
 .tr3-star .game-icon { width: 16px; height: 16px; }
-.tr3-star.on { border-color: var(--accent); color: var(--accent); }
+.tr3-star.on { border-color: var(--accent); color: var(--accent-fg); }
 .tr3-star:disabled { opacity: .4; cursor: default; }
 .tr3-prog { display: inline-flex; align-items: center; gap: 10px; min-width: 260px; }
 .tr3-prog-bar { position: relative; width: 150px; height: 16px; border-radius: var(--r-s); background: var(--bar-track); overflow: hidden; }
@@ -216,7 +216,7 @@
 .tr3-youth .dbox-body.flush { display: flex; flex-direction: column; min-height: 0; }
 .tr3-youth .tr3-hallnote:first-of-type { margin-top: 12px; }
 .tr3-ok { color: var(--green); font-weight: 600; }
-.tr3-link { background: none; border: none; padding: 0; color: var(--accent); font: inherit; font-weight: 600; cursor: pointer; }
+.tr3-link { background: none; border: none; padding: 0; color: var(--accent-fg); font: inherit; font-weight: 600; cursor: pointer; }
 .tr3-link:hover { text-decoration: underline; }
 .tr3-glead.neg { color: var(--neg); }
 .ycall-tag.ptrain svg { color: var(--text-2); }

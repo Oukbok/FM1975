@@ -211,7 +211,7 @@ span.pl-money { font-weight: 400; }
   font-family: var(--font-ui); font-size: calc(17.33px * var(--s)); font-weight: 700; letter-spacing: calc(0.8px * var(--s)); text-transform: uppercase; color: var(--text-2);
 }
 .lu-pl table.pl-table tr.lu-row-empty td { font-weight: 400; text-transform: none; letter-spacing: 0; color: var(--text-3); }
-.lu-pl .lu-sec.over .lu-sec-head td { color: var(--accent); }
+.lu-pl .lu-sec.over .lu-sec-head td { color: var(--accent-fg); }
 .lu-pl .lu-sec.full .lu-sec-head td { color: var(--neg); }
 .lu-pl .lu-nr { font-weight: 700; color: var(--text-2); margin-right: calc(8px * var(--s)); }
 .lu-pl .pl-name .lu-cap { margin-left: 0; }

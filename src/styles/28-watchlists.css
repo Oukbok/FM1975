@@ -14,7 +14,7 @@
 .wl-row.edit { grid-template-columns: minmax(0, 1fr) auto auto; padding-right: 0; }
 .wl-name { all: unset; cursor: pointer; display: flex; align-items: baseline; gap: 8px; min-width: 0; font-size: var(--fs-l); font-weight: 600; color: var(--text); }
 .wl-name > span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-.wl-row.on .wl-name { color: var(--accent); }
+.wl-row.on .wl-name { color: var(--accent-fg); }
 .wl-name:focus-visible { box-shadow: var(--focus-ring); border-radius: var(--r-m); }
 .wl-name small { flex: none; font-size: var(--fs-s); font-weight: 600; color: var(--text-3); }
 .wl-n { min-width: 2.2em; text-align: right; font-variant-numeric: tabular-nums; color: var(--text-2); }

@@ -10,7 +10,7 @@
   color: var(--pick-on-ink);
   --text: var(--pick-on-ink); --text-hi: var(--pick-on-ink);
   --text-2: var(--pick-on-ink-2); --text-3: var(--pick-on-ink-3); --text-4: var(--pick-on-ink-3);
-  --accent: var(--pick-on-ink);
+  --accent: var(--pick-on-ink); --accent-fg: var(--pick-on-ink); --navy-fg: var(--pick-on-ink);
   --icon-base: var(--pick-on-ink);
   --pos: var(--pick-on-pos); --neg: var(--pick-on-neg);
   --q-1: var(--pick-on-ink); --q-2: var(--pick-on-ink-2); --q-3: var(--pick-on-ink-3); --q-4: var(--pick-on-ink-3);

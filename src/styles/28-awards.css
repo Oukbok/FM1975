@@ -30,7 +30,7 @@
 .aw-face-none { color: var(--text-3); font-family: var(--font-display); font-weight: 500; }
 .aw-who { display: flex; flex-direction: column; gap: 5px; min-width: 0; }
 .aw-name { font-family: var(--font-display); font-size: 24px; font-weight: 500; line-height: 1.3; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
-.aw-card.mine .aw-name { color: var(--accent); }
+.aw-card.mine .aw-name { color: var(--accent-fg); }
 .aw-link { background: none; border: 0; padding: 0; cursor: pointer; font: inherit; color: inherit; max-width: 100%; }
 button.aw-name { font-family: var(--font-display); font-size: 24px; font-weight: 500; }
 .aw-link:hover, .aw-link:focus-visible { text-decoration: underline; text-underline-offset: 3px; outline: none; }
@@ -51,7 +51,7 @@ button.aw-name { font-family: var(--font-display); font-size: 24px; font-weight:
 .aw-rest-club { color: var(--text-3); font-size: var(--fs-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; max-width: 130px; }
 .aw-rest-val { text-align: right; color: var(--text-2); }
 .aw-rest li.mine { padding-left: 6px; background: var(--rl-me-bg); }
-.aw-rest li.mine .aw-rest-name { color: var(--accent); }
+.aw-rest li.mine .aw-rest-name { color: var(--accent-fg); }
 
 /* Ehrenzeile: Spieler der Saison + Newcomer */
 .aw-honours { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; }
@@ -65,7 +65,7 @@ button.aw-name { font-family: var(--font-display); font-size: 24px; font-weight:
 .aw-honour-title { font-family: var(--font-display); font-size: var(--fs-s); letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
 .aw-honour-name { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .aw-honour-n { font-size: var(--fs-xl); color: var(--text); font-weight: 600; }
-.aw-honour.mine .aw-honour-n { color: var(--accent); }
+.aw-honour.mine .aw-honour-n { color: var(--accent-fg); }
 .aw-honour-club { color: var(--text-3); font-size: var(--fs-m); }
 .aw-honour-sub { color: var(--text-2); font-size: var(--fs-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
@@ -91,7 +91,7 @@ button.aw-name { font-family: var(--font-display); font-size: 24px; font-weight:
 .aw-pick .dselect { font-size: var(--fs-m); padding: 3px 8px; }
 .aw-years tbody tr { cursor: pointer; }
 .aw-years tbody tr.sel td { background: var(--panel-hover); }
-.aw-years td.aw-mine { color: var(--accent); }
+.aw-years td.aw-mine { color: var(--accent-fg); }
 .aw-years td.aw-best { font-weight: 600; }
 .aw-years td .muted { font-size: var(--fs-s); }
 
@@ -103,7 +103,7 @@ button.aw-name { font-family: var(--font-display); font-size: 24px; font-weight:
 .gb-archive .rl-rank { flex: 0 0 44px; }
 .gb-archive .rl-name { flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .gb-archive .rl-row.me { background: var(--rl-me-bg); }
-.gb-archive .rl-row.me .rl-name { color: var(--accent); }
+.gb-archive .rl-row.me .rl-name { color: var(--accent-fg); }
 .gb-archive .rl-row:hover { background: var(--panel-hover); }
 .aw-dsec { padding: 0 12px; margin-top: 14px; }
 
@@ -133,7 +133,7 @@ button.aw-name { font-family: var(--font-display); font-size: 24px; font-weight:
 .gs-land { display: flex; align-items: center; gap: 6px; color: var(--text-2); }
 .gs-pts { font-weight: 700; }
 .gs-table tr.me td { box-shadow: inset 0 -1px 0 var(--border-soft); }
-.gs-table tr.me .gs-name { color: var(--accent); }
+.gs-table tr.me .gs-name { color: var(--accent-fg); }
 
 /* Trainer des Jahres */
 .tdj-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
@@ -158,7 +158,7 @@ button.aw-name { font-family: var(--font-display); font-size: 24px; font-weight:
 }
 .tos-chip.mine { border-color: var(--accent); }
 .tos-chip-n { max-width: 98px; font-size: var(--fs-s); font-weight: 600; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.tos-chip.mine .tos-chip-n { color: var(--accent); }
+.tos-chip.mine .tos-chip-n { color: var(--accent-fg); }
 .tos-chip-g { font-size: var(--fs-s); color: var(--text-3); line-height: 1.1; }
 .tos-list { flex: 1 1 auto; min-width: 0; list-style: none; margin: 0; padding: 0; overflow-y: auto; display: flex; flex-direction: column; }
 .tos-list li { display: grid; grid-template-columns: 50px minmax(0, 1fr) minmax(0, 0.9fr) 40px; align-items: center; gap: 8px; padding: 3px 0; border-top: 1px solid var(--border-soft); font-size: var(--fs-m); }
@@ -166,7 +166,7 @@ button.aw-name { font-family: var(--font-display); font-size: 24px; font-weight:
 .tos-list-c { color: var(--text-3); font-size: var(--fs-s); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .tos-list-g { text-align: right; color: var(--text-2); }
 .tos-list li.mine { padding-left: 6px; background: var(--rl-me-bg); }
-.tos-list li.mine .tos-list-n { color: var(--accent); }
+.tos-list li.mine .tos-list-n { color: var(--accent-fg); }
 @media (prefers-reduced-motion: reduce) { .tos-chip { animation: none; } }
 
 /* =============================================================================
@@ -241,7 +241,7 @@ button.aw-name { font-family: var(--font-display); font-size: 24px; font-weight:
 .awr-side-l { font-family: var(--font-display); font-weight: 700; font-size: 17px; letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-3); }
 .awr-side li.cur .awr-side-l { color: var(--text); }
 .awr-side-w { font-weight: 600; font-size: 15px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.awr-side-w.mine { color: var(--accent); }
+.awr-side-w.mine { color: var(--accent-fg); }
 .awr-stage { display: flex; flex-direction: column; align-items: center; min-height: 0; }
 .awr-head { text-align: center; height: 104px; }
 .awr-k { font-family: var(--font-display); font-weight: 700; letter-spacing: 5px; color: var(--text-3); font-size: 16px; text-transform: uppercase; }
@@ -265,7 +265,7 @@ button.aw-name { font-family: var(--font-display); font-size: 24px; font-weight:
 .awr-txt { padding: 10px 16px; display: flex; flex-direction: column; gap: 6px; }
 .awr-name { font-family: var(--font-display); font-weight: 700; font-size: 24px; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: left; }
 .awr-flip.big .awr-name { font-size: 28px; }
-.awr-front.mine .awr-name { color: var(--accent); }
+.awr-front.mine .awr-name { color: var(--accent-fg); }
 .awr-kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); border-top: 1px solid var(--border-soft); padding-top: 8px; margin-top: 2px; }
 .awr-kpis b { display: block; font-family: var(--font-display); font-weight: 600; font-size: 22px; color: var(--text); }
 .awr-kpis span { display: block; font-size: 10.5px; text-transform: uppercase; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

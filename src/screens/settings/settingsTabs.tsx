@@ -3,6 +3,7 @@ import { RESOLUTION_GROUPS } from '../../ui/DisplayFrame';
 import Select from '../../ui/Select';
 import { previewClick } from '../../ui/clickSound';
 import { DESK_DEFAULT, DESK_WOODS, deskThumb } from '../../ui/desk';
+import { THEME_DEFAULT, type Theme } from '../../ui/theme';
 import { pressFreqOf } from '../../game/pressConf/freq';
 import { SetGroup, SetRow, Seg, Slider, Switch } from './settingsParts';
 import { LANGUAGES, resolveLang, setLanguage, type Lang } from '../../i18n';
@@ -162,6 +163,11 @@ function DisplayTab({ s, set }: P) {
   const vol = s.clickVolume ?? 60;
   return (
     <>
+      <SetGroup title="Darstellung">
+        <SetRow title="Hell oder dunkel" note="Dunkel schont abends die Augen: Holz abgedunkelt, Boxen in Graphit.">
+          <Seg value={s.colorMode ?? THEME_DEFAULT} options={[['hell', 'Hell'], ['dunkel', 'Dunkel']] as [Theme, string][]} onChange={(v) => set({ colorMode: v })} />
+        </SetRow>
+      </SetGroup>
       <SetGroup title="Tischplatte">
         <div className="stw-desk">
           {DESK_WOODS.map((w) => {

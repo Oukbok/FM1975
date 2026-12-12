@@ -59,7 +59,7 @@
   min-height: 34px; padding: 0 6px; margin: 0 -6px; border-top: 1px solid var(--border-soft);
 }
 .dz-tr.me { background: var(--rl-me-bg); }
-.dz-tr.me .dz-cn { color: var(--accent); font-weight: 700; }
+.dz-tr.me .dz-cn { color: var(--accent-fg); font-weight: 700; }
 .dz-tr.next { box-shadow: inset 0 1px 0 var(--border); }
 .dz-tr.clickable:hover { background: var(--rl-hover); }
 .dz-club { display: inline-flex; align-items: center; gap: 8px; min-width: 0; }
@@ -124,7 +124,7 @@
 .dz-msg.unread td { color: var(--text); }
 .dz-msg.unread .dz-nsubj > span { font-weight: 700; }
 .dz-msg.unread .dz-nico { color: var(--text-2); }
-.dz-ntable tbody tr.me .dz-nsubj > span { color: var(--accent); }
+.dz-ntable tbody tr.me .dz-nsubj > span { color: var(--accent-fg); }
 .dz-act { display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--accent); margin-left: 8px; vertical-align: middle; }
 
 .dz-read { min-height: 0; display: flex; flex-direction: column; border-left: 1px solid var(--border-soft); padding-left: 24px; }
@@ -168,7 +168,7 @@
 .dz-rface-fx.pos { color: var(--pos); }
 .dz-rface-fx.neg { color: var(--neg); }
 .dz-rface-w { max-width: 200px; white-space: normal; text-align: center; color: var(--text-3); }
-.dz-rface:hover .dz-rface-name { color: var(--accent); }
+.dz-rface:hover .dz-rface-name { color: var(--accent-fg); }
 
 .dz-nfoot { display: flex; align-items: center; gap: 18px; padding-top: 10px; margin-top: 8px; border-top: 1px solid var(--border-soft); font-size: 15px; }
 .dz-nfoot label { display: inline-flex; align-items: center; gap: 12px; color: var(--text-2); }
@@ -193,7 +193,7 @@
   padding: 4px 8px; border-radius: var(--r-m); cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
 }
 .dz-ov-item:hover { background: var(--rl-hover); color: var(--text); }
-.dz-ov-item.mine { color: var(--accent); font-weight: 600; background: var(--rl-me-bg); }
+.dz-ov-item.mine { color: var(--accent-fg); font-weight: 600; background: var(--rl-me-bg); }
 
 /* ---- Vereinsnachrichten im Medium der Epoche (rechts unten) ---------------- */
 .dz-fan { flex: 1 1 auto; min-height: 0; display: flex; align-items: stretch; justify-content: center; }

@@ -45,8 +45,8 @@
 /* Großer Aktionsknopf (Wunsch Pascal 7.12.2026, wie Taktik-Kopf): 56 px, 19 px, Navy-Rahmen; Hauptaktion mit .b3-primary.
    .b3-wide = volle Breite des Elternteils. Nur für Box-Aktionen, nie in Tabellenzeilen. */
 .b3.b3-xl { height: 56px; min-height: 56px; padding: 0 18px; gap: 10px; font-size: 19px; font-weight: 600; border-radius: 6px; justify-content: center; white-space: nowrap; }
-.b3.b3-xl:not(.b3-primary):not(.on) { background: var(--panel); border-color: var(--navy); color: var(--navy); }
-.b3.b3-xl:not(.b3-primary):not(.on):hover:not(:disabled) { background: var(--panel-hover); border-color: var(--navy); color: var(--navy); }
+.b3.b3-xl:not(.b3-primary):not(.on) { background: var(--panel); border-color: var(--navy-fg); color: var(--navy-fg); }
+.b3.b3-xl:not(.b3-primary):not(.on):hover:not(:disabled) { background: var(--panel-hover); border-color: var(--navy-fg); color: var(--navy-fg); }
 .b3.b3-xl .game-icon, .b3.b3-xl svg { width: 22px; height: 22px; }
 .b3.b3-wide { width: 100%; }
 .b3-xl-row { display: grid; grid-auto-flow: column; grid-auto-columns: 1fr; gap: 10px; width: 100%; }

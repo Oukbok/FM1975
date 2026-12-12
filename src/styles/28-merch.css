@@ -6,7 +6,7 @@
 .mc-table th.num, .mc-table td.num { text-align: right; white-space: nowrap; }
 .mc-table tbody tr { cursor: pointer; }
 .mc-table tbody tr.mc-sel { background: var(--accent-soft); }
-.mc-table tbody tr.mc-sel .rl-name { color: var(--accent); }
+.mc-table tbody tr.mc-sel .rl-name { color: var(--accent-fg); }
 .mc-table tr.mc-sum td { border-top: 1px solid var(--border); font-weight: 700; }
 .mc-tag { margin-left: 8px; padding: 1px 6px; border: 1px solid var(--border); border-radius: var(--r-m); font-size: var(--fs-s); font-weight: 500; color: var(--text-3); white-space: nowrap; }
 

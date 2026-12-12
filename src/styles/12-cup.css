@@ -58,7 +58,7 @@
   line-height: 1.15;
   min-width: 40px;
 }
-.cup-score b { color: var(--accent); }
+.cup-score b { color: var(--accent-fg); }
 .cup-badge { font-size: 9px; color: var(--yellow); font-weight: 700; }
 .cup-pens { font-size: 9px; color: var(--orange); }
 .cup-prizes {

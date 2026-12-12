@@ -347,6 +347,8 @@ export interface AppSettings {
   uiScale: number;
   /** Tischplatte als Seitenhintergrund (ui/desk.ts `DESK_WOODS`, Standard 'nussbaum'). */
   desk?: string;
+  /** Darstellung Hell/Dunkel (ui/theme.ts, styles/35-dark.css; Standard 'hell'). Eigenes Feld – `theme` war früher der Style. */
+  colorMode?: 'hell' | 'dunkel';
   /** Kleine Bildschirme: Schrift vergrößern (ändert die Proportionen gegenüber 4K; Standard aus). */
   fontLift?: boolean;
   /** Textmodus: Lesetempo des Tickers. */

@@ -68,7 +68,7 @@
 
 .si-top, .si-center, .si-headline-wrap, .si-club { position: absolute; left: 0; right: 0; z-index: 1; display: flex; flex-direction: column; align-items: center; text-align: center; }
 .si-top { top: 3.4%; }
-.si-kicker { font-family: var(--font-display); font-size: 26px; font-weight: 500; letter-spacing: 9px; text-transform: uppercase; color: var(--accent);
+.si-kicker { font-family: var(--font-display); font-size: 26px; font-weight: 500; letter-spacing: 9px; text-transform: uppercase; color: var(--accent-fg);
   animation: si-rise 0.7s 0.3s cubic-bezier(.2,.7,.2,1) both; }
 .si-era { margin-top: 12px; font-size: 24px; color: var(--text-3); letter-spacing: 0.6px; animation: si-rise 0.7s 2.5s cubic-bezier(.2,.7,.2,1) both; }
 
@@ -109,7 +109,7 @@
 .si-fact:first-child { padding-left: 0; border-left: 0; }
 .si-fact small { font-family: var(--font-display); font-size: var(--fs-l); letter-spacing: 2.4px; text-transform: uppercase; color: var(--text-3); }
 .si-fact b { font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 500; letter-spacing: 1px; color: var(--text); white-space: nowrap; }
-.si-fact.goal b { color: var(--accent); }
+.si-fact.goal b { color: var(--accent-fg); }
 
 
 /* Fenster nach der Animation: 28-briefing-window.css (.bfw). */

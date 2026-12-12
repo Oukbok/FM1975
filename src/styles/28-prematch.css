@@ -61,7 +61,7 @@
 .pm-team { display: flex; flex-direction: column; align-items: center; gap: 8px; text-align: center; min-width: 0; }
 .pm-crest { filter: drop-shadow(0 14px 18px rgba(var(--shade-rgb), 0.6)); }
 .pm-team-n { max-width: 100%; font-family: var(--font-display); font-weight: 700; font-size: 34px; line-height: 1; letter-spacing: 1px; text-transform: uppercase; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.pm-team.mine .pm-team-n { color: var(--accent); }
+.pm-team.mine .pm-team-n { color: var(--accent-fg); }
 .pm-team-s { font-size: 14px; color: var(--text-2); }
 .pm-kick { display: flex; flex-direction: column; align-items: center; gap: 4px; text-align: center; }
 .pm-kick-k { font-family: var(--font-display); font-weight: 600; font-size: 17px; letter-spacing: 2px; text-transform: uppercase; color: var(--text-2); }
@@ -131,8 +131,8 @@
 .pm-sea { fill: var(--map-sea); }
 .pm-land { fill: var(--map-land); stroke: var(--map-coast); stroke-width: 1; stroke-linejoin: round; }
 .pm-border { fill: none; stroke: var(--map-border); stroke-width: 1.1; stroke-dasharray: 4 3; }
-.pm-route { stroke: var(--navy); fill: none; }
-.pm-pin-ring { fill: var(--paper-sheet); stroke: var(--navy); }
+.pm-route { stroke: var(--navy-fg); fill: none; }
+.pm-pin-ring { fill: var(--paper-sheet); stroke: var(--navy-fg); }
 .pm-pin-dot { fill: var(--navy); }
 .pm-pin.mine .pm-pin-ring { stroke: var(--accent); }
 .pm-pin.mine .pm-pin-dot { fill: var(--accent); }
