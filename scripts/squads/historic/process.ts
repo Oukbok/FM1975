@@ -4,7 +4,7 @@
 // Run (in the repo folder, after export.ts): WORK=<work folder> node scripts/run-ts.mjs scripts/squads/historic/process.ts <folder with club-*.json>
 import { existsSync, readdirSync, readFileSync, writeFileSync } from 'fs';
 import { join } from 'path';
-import { alias, H, setReal } from './names';
+import { DENY, alias, H, setReal } from './names';
 
 const WORK = process.env.WORK ?? 'tm-work';
 const OUT = process.env.OUT ?? 'src/data/legends/squads';
@@ -98,7 +98,8 @@ for (const [key, page] of Object.entries(raw)) {
     const [pid, name, pos, birth, nats, height, foot, since] = r;
     const b = dateOf(birth);
     if (!pid || !b) continue;
-    if (y - Number(b.slice(0, 4)) < 15) continue; // TM-Fehler: Spieler im Kader, bevor er 15 ist (z. B. Jahrgang 1992 im Kader 1994)
+    const bornY = Number(b.slice(0, 4));
+    if (y - bornY < 15 || y - bornY > 45 || bornY < 1935) continue; // TM-Fehler (z. B. Jahrgang 1992 im Kader 1994, 1932 im Kader 1987); vor 1935 Geborene kennt das Spiel nicht
     const pf = perf.get(pid) ?? [pid, '0', '0', '0', '0', '0'];
     if ((pf[2] ?? '').includes('nicht im Kader')) continue; // listed by TM, but not in the squad that season
     const mins = num(pf[5]), apps = num(pf[2]), goals = num(pf[3]);
@@ -221,6 +222,10 @@ for (const [pid, d] of order) {
   if (prev && !usedNames.has(prev.name)) {
     const sp = prev.name.split(' ');
     [nf, nl, kid] = [sp[0], sp.slice(1).join(' '), prev.id];
+    if (DENY.first.includes(nf)) { // gesperrter Vorname aus einem früheren Lauf: nur den Vornamen neu wählen
+      const first = d.name.split(/\s+/)[0];
+      for (let i = 0; i < 30 && (DENY.first.includes(nf) || usedNames.has(`${nf} ${nl}`)); i++) [nf] = alias(first, nl, cc, i ? pid + '#' + i : pid);
+    }
   } else {
     const parts = d.name.split(/\s+/);
     const [first, last] = parts.length > 1 ? [parts[0], parts.slice(1).join(' ')] : ['', parts[0]];
