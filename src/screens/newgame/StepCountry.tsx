@@ -1,4 +1,5 @@
-import { useMemo } from 'react';
+import { useMemo, useState } from 'react';
+import { DatasetCombine } from './DatasetCombine';
 import { CountryFlag } from '../../components/competition/CountryFlag';
 import { StarRating } from '../../components/StarRating';
 import { cachedSummaries } from '../../data/dataset/storage';
@@ -56,6 +57,7 @@ export function StepCountry({ d, chooseCountry, chooseDataset }: {
   const rules = eraRules(y, sel.cc).filter((r) => r.k === 'points' || r.k === 'foreign');
   const img = newGameImage(countryImageFile(sel.cc));
   const datasets = cachedSummaries();
+  const [combine, setCombine] = useState(false);
   return (
     <div className="ng-country">
       <section className="ng-panel ng-clist-panel">
@@ -95,9 +97,13 @@ export function StepCountry({ d, chooseCountry, chooseDataset }: {
         {datasets.length > 1 && (
           <div className="ng-datasets">
             <h3 className="ng-h">Datensatz</h3>
-            <div className="ng-seg">
-              {datasets.map((ds) => <button key={ds.id} type="button" className={d.datasetId === ds.id ? 'on' : ''} onClick={() => chooseDataset(ds.id)}>{ds.name}</button>)}
+            <div className="ng-dsrow">
+              <div className="ng-seg">
+                {datasets.map((ds) => <button key={ds.id} type="button" className={d.datasetId === ds.id ? 'on' : ''} onClick={() => chooseDataset(ds.id)}>{ds.name}</button>)}
+              </div>
+              <button type="button" className="b3" data-act="ds-combine" title="Bereiche mehrerer Datensätze zu einem neuen Datensatz zusammenstellen" onClick={() => setCombine(true)}>Kombinieren …</button>
             </div>
+            {combine && <DatasetCombine baseId={d.datasetId} onClose={() => setCombine(false)} onDone={(id) => { setCombine(false); chooseDataset(id); }} />}
           </div>
         )}
         <p className="ng-note ng-push">{sel.cc === 'gdr'

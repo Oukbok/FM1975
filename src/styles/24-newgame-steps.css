@@ -169,6 +169,27 @@
 .ng-pyr-box.off { border-style: dashed; background: transparent; color: var(--text-3); }
 .ng-pyr-box.more { flex: 0 0 auto; }
 .ng-datasets { padding: 18px 32px 0; }
+.ng-dsrow { display: flex; gap: 12px; align-items: stretch; }
+.ng-dsrow .ng-seg { flex: 1; min-width: 0; }
+.ng-dsrow .ng-seg > button { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+/* Fenster „Datensätze kombinieren“ (newgame/DatasetCombine.tsx) */
+.dsc-body { display: flex; flex-direction: column; gap: 14px; align-items: stretch; }
+.dsc-intro { margin: 0; color: var(--text-2); line-height: 1.45; max-width: 1100px; }
+.dsc-row { display: flex; gap: 16px; }
+.dsc-field { display: flex; flex-direction: column; gap: 5px; min-width: 260px; font-size: var(--fs-s); color: var(--text-3); font-weight: 700; text-transform: uppercase; letter-spacing: 0.5px; }
+.dsc-field.wide { flex: 1; }
+.dsc-input { height: 40px; padding: 0 12px; border: 1px solid var(--border); border-radius: var(--r-m); background: var(--panel-2); color: var(--text); font: inherit; font-size: var(--fs-l); text-transform: none; letter-spacing: 0; font-weight: 400; }
+.dsc-field .sel3 { text-transform: none; letter-spacing: 0; }
+.dsc-layer { border: 1px solid var(--border); border-radius: var(--r-m); padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+.dsc-layer-h { display: flex; align-items: center; gap: 10px; }
+.dsc-layer-n { font-weight: 700; color: var(--text-2); white-space: nowrap; }
+.dsc-layer-c { margin-left: auto; color: var(--text-3); font-size: var(--fs-m); white-space: nowrap; }
+.dsc-areas { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px 10px; }
+.dsc-areas .chk { display: flex; justify-content: flex-start; gap: 8px; text-align: left; min-width: 0; }
+.dsc-areas .chk span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.dsc-areas .chk small { margin-left: auto; color: var(--text-3); font-weight: 400; }
+.dsc-body > .b3 { align-self: flex-start; }
+.dsc-err { margin: 0; color: var(--neg); }
 .ng-cdetail > .ng-note { padding: 14px 32px 24px; }
 
 /* ---- 5 Verein -------------------------------------------------------------- */

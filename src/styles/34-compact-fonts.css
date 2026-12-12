@@ -624,6 +624,9 @@
 [data-fs] .ng-pyr-tier { font-size: 17.6px; }
 [data-fs] .ng-pyr-box b { font-size: var(--fs-l); }
 [data-fs] .ng-pyr-box small { font-size: var(--fs-m); }
+[data-fs] .dsc-field { font-size: var(--fs-s); }
+[data-fs] .dsc-input { font-size: var(--fs-l); }
+[data-fs] .dsc-layer-c { font-size: var(--fs-m); }
 [data-fs] .ng-mode > b { font-size: 21px; }
 [data-fs] .ng-mode > small { font-size: 17.6px; }
 [data-fs] .ng-row-tier { font-size: 26px; }
