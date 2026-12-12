@@ -32,3 +32,5 @@
 .pk-bar > i { display: block; height: 100%; background: var(--pk-ink); }
 .pk-hr { height: 1px; background: var(--pk-line); margin: 4px 0; }
 .pk-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+.pk-btn { padding: 6px 12px; border: 1px solid var(--pk-line); border-radius: 4px; background: var(--pk-tag); color: var(--pk-ink); font: 600 13.5px var(--font-ui); cursor: pointer; }
+.pk-btn:hover { border-color: var(--pk-ink); }

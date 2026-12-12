@@ -2,6 +2,9 @@
 // PRIVAT › FAMILIE (Wunsch Pascal #47): Partner (Beziehung, Antrag, Kinderwunsch),
 // Kinder (Anlagen als Einschätzung, Weg, Jugend), Nachfolge (Generationswechsel)
 // und Stammbaum über alle Generationen. Logik game/private/.
+// Foto-Stil (Wahl Pascal 12.12.2026, Mockup foto/09 Variante 1): links der Stammbaum mit
+// Porträtkarten über die ganze Höhe (FamilyTree.tsx, Kinder mit ihren Werten und Knöpfen),
+// rechts Partnerschaft und Nachfolge.
 // =============================================================================
 import { ClubLink } from '../../components/club/ClubLink';
 import { useState } from 'react';
@@ -14,41 +17,10 @@ import { CalendarEngine } from '../../engine/calendar';
 import { DashBox, DashPage, Empty, KV } from '../../ui/DashPage';
 import Seg from '../../ui/Seg';
 import { PlayerLink } from '../../components/playerMenu/PlayerLink';
-import { Bar, Feedback, MeterRow, personLine, ROLE_DE, yearsTxt, talentWord, useFeedback } from './parts';
+import { Feedback, MeterRow, personLine, useFeedback } from './parts';
+import { FamilyTree } from './FamilyTree';
 
 const PATH_DE: Record<NonNullable<Person['path']>, string> = { offen: 'noch offen', spieler: 'Fußballer', manager: 'Sportmanagement', eigen: 'eigener Weg' };
-
-function KidRow({ g, k, act }: { g: Game; k: Person; act: (t: string) => void }) {
-  const st = ensurePrivate(g);
-  const a = ageOf(g, k);
-  const pl = k.playerId ? (g.players[k.playerId] ?? g.youthPlayers[k.playerId]) : undefined;
-  const clubName = pl ? g.clubs[pl.clubId]?.shortName ?? '' : '';
-  const canYouth = k.sex === 'm' && !k.playerId && a >= 7 && a <= 17;
-  return (
-    <tr>
-      <td className="rl-main">{k.first}<div className="pv-sub">{yearsTxt(a)}</div></td>
-      <td><Bar v={k.fussball ?? 0} /></td>
-      <td>{a >= 6 ? talentWord(k.talent ?? 0) : '–'}</td>
-      <td><Bar v={k.fuehrung ?? 0} /></td>
-      <td><Bar v={k.bond ?? 0} /></td>
-      <td className="car-cut">{pl ? <><PlayerLink id={pl.id} mark={false}>{PATH_DE.spieler}</PlayerLink><div className="pv-sub"><ClubLink id={pl.clubId}>{clubName}</ClubLink> · Stärke {pl.overall}</div></> : PATH_DE[k.path ?? 'offen']}</td>
-      <td className="pv-acts">
-        {canYouth && <button type="button" className="b3 b3-s" onClick={() => act(joinYouth(g, st, k))}>In die Jugend</button>}
-        <button type="button" className="b3 b3-s" onClick={() => act(gift(g, k.id))}>Geschenk</button>
-      </td>
-    </tr>
-  );
-}
-
-function TreeCard({ g, p, cur }: { g: Game; p: Person; cur: string }) {
-  return (
-    <div className={`pv-tree-card ${p.id === cur ? 'me' : ''} ${p.alive ? '' : 'dead'}`}>
-      <b>{fullName(p)}</b>
-      <span className="pv-sub">{personLine(g, p)} · {p.id === cur ? 'du' : ROLE_DE[p.role]}</span>
-      {p.managed && <span className="pv-tree-mgr">Manager {p.managed.from.slice(0, 4)}–{p.managed.to?.slice(0, 4) ?? 'heute'}</span>}
-    </div>
-  );
-}
 
 export function FamilyView({ g, onChange }: { g: Game; onChange: () => void }) {
   const st = ensurePrivate(g);
@@ -65,7 +37,11 @@ export function FamilyView({ g, onChange }: { g: Game; onChange: () => void }) {
   const gens = [...new Set(people.map((p) => p.gen))].sort((a, b) => a - b);
 
   return (
-    <DashPage className="pv-page">
+    <DashPage className="pv-page pv2-page">
+      <DashBox title="Stammbaum" span={2} rows={2} info="privatfamilie" right={`${gens.length} ${gens.length === 1 ? 'Generation' : 'Generationen'}${kids.length ? ` · ${kids.length} ${kids.length === 1 ? 'Kind' : 'Kinder'}` : ''}`}>
+        <FamilyTree g={g} act={act} />
+        <div className="dnote pv-pad">Bei Kindern: Fußball = Lust auf den Sport, wächst mit gemeinsamer Zeit. Talent schätzen die Jugendtrainer ab 6. Führung = Eignung als Nachfolger. Söhne können ab 7 in deine Jugend; mit 16 fällt die Entscheidung über den Weg.</div>
+      </DashBox>
       <DashBox title={partner ? (st.married ? 'Ehe' : 'Partnerschaft') : 'Partnersuche'} info="privatfamilie">
         {partner ? (
           <>
@@ -98,16 +74,6 @@ export function FamilyView({ g, onChange }: { g: Game; onChange: () => void }) {
         <Feedback text={fb} />
       </DashBox>
 
-      <DashBox title="Kinder" span={2} flush right={kids.length ? `${kids.length}` : undefined}>
-        {kids.length ? (
-          <table className="dtable rl-sm pv-kids">
-            <thead><tr><th>Name</th><th>Fußball</th><th>Talent</th><th>Führung</th><th>Bindung</th><th>Weg</th><th /></tr></thead>
-            <tbody>{kids.map((k) => <KidRow key={k.id} g={g} k={k} act={act} />)}</tbody>
-          </table>
-        ) : <Empty icon="fans">{partner ? 'Noch keine Kinder. Mit Kinderwunsch und guter Beziehung kann es klappen.' : 'Noch keine Kinder.'}</Empty>}
-        <div className="dnote pv-pad">Fußball: Lust auf den Sport, wächst mit gemeinsamer Zeit. Talent: Einschätzung der Jugendtrainer ab 6. Führung: Eignung als Nachfolger. Söhne können ab 7 in deine Jugend; mit 16 fällt die Entscheidung über den Weg.</div>
-      </DashBox>
-
       <DashBox title="Nachfolge" info="privatnachfolge">
         {heirs.length ? (
           <div className="pv-heirs">
@@ -131,18 +97,6 @@ export function FamilyView({ g, onChange }: { g: Game; onChange: () => void }) {
         <div className="dnote">Bei der Übergabe wechselst du die Person: Name, Alter, Privatleben und Familie sind dann die deines Nachfolgers. Die Hälfte des Vermögens geht mit, das Haus bleibt bei den Eltern. Spielt das Kind noch, endet seine Spielerkarriere.</div>
       </DashBox>
 
-      <DashBox title="Stammbaum" span={2} right={`${gens.length} ${gens.length === 1 ? 'Generation' : 'Generationen'}`}>
-        <div className="pv-tree">
-          {gens.map((gen) => (
-            <div key={gen} className="pv-tree-gen">
-              <div className="dsec">{gen === 0 ? 'Eltern' : `Generation ${gen}`}</div>
-              <div className="pv-tree-row">
-                {people.filter((p) => p.gen === gen).sort((a, b) => a.birth.localeCompare(b.birth)).map((p) => <TreeCard key={p.id} g={g} p={p} cur={self.id} />)}
-              </div>
-            </div>
-          ))}
-        </div>
-      </DashBox>
     </DashPage>
   );
 }

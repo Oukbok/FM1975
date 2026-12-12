@@ -1170,6 +1170,8 @@
 [data-fs] .pv-feedback { font-size: var(--fs-s); }
 [data-fs] .pv-story { font-size: var(--fs-s); }
 [data-fs] .pv-logrow { font-size: var(--fs-s); }
+[data-fs] .pv2-cap { font-size: 17.6px; }
+[data-fs] .pv2-m { font-size: 17.6px; }
 
 /* 28-briefing2.css */
 [data-fs] .bf2-search input { font-size: 17.6px; }
@@ -1709,6 +1711,7 @@
 [data-fs] .pk-card-t b { font-size: 25px; }
 [data-fs] .pk-card-t > span { font-size: 17.6px; }
 [data-fs] .pk-card-t > span.pk-big { font-size: 40px; }
+[data-fs] .pk-btn { font-size: 17.6px; }
 
 /* 28-youthcomp.css */
 [data-fs] .yc-card-name { font-size: 24px; }
