@@ -1,4 +1,5 @@
 import { useEffect, useMemo } from 'react';
+import { contentLangs, langName } from '../contentLang';
 import Icon from '../../components/Icon';
 import { builtinDataset } from '../../data/dataset/builtin';
 import { Dataset } from '../../data/dataset/schema';
@@ -93,7 +94,9 @@ export function StartSection({ ds, onChange, dirty, issues, onCheck, onJump, onS
             { key: 'name', label: 'Name' },
             { key: 'author', label: 'Autor', optional: true },
             { key: 'created', label: 'Erstellt', hint: 'JJJJ-MM-TT' },
-            { key: 'description', label: 'Beschreibung', type: 'longtext', optional: true },
+            { key: 'lang', label: 'Grundsprache der Texte', type: 'select', optional: true, emptyLabel: 'Deutsch', hint: 'Sprache, in der die Textfelder selbst geschrieben sind. Andere Sprachen pflegst du über „Sprache der Inhalte“ links.',
+              options: contentLangs().filter((l) => l !== 'de').map((l) => ({ value: l, label: langName(l) })) },
+            { key: 'description', label: 'Beschreibung', type: 'longtext', optional: true, loc: true },
           ]} />
           <div className="ed-st-acts">
             <button type="button" className="b3 b3-s b3-primary" data-act="start-save" onClick={onSave}><Icon name="save" size={15} /> Speichern</button>

@@ -18,6 +18,7 @@
 //     Frage mehr als drei Antworten, werden drei mit verschiedenen Tönen gezeigt,
 //     sichere und mutige gemischt.
 // =============================================================================
+import { exactText, isGerman, tr } from '../../i18n';
 import { pressPool } from '../../data/pressConf/pool';
 import { pickReporters, reactFor } from '../../data/pressConf/media';
 import type { OwnMatchInfo } from '../ownMatch';
@@ -86,13 +87,20 @@ export function allowed(st: PressConfState, mode: PcMode, major: boolean, date: 
   return (sameSeason ? st.count ?? 0 : 0) < pace.minorCap;
 }
 
-function fill(t: string, f: PcFacts, extra: Record<string, string | number | undefined>): string {
+function fill(t0: string, f: PcFacts, extra: Record<string, string | number | undefined>): string {
+  // Fassung in der Spielsprache (Wörterbuch oder Texte des Datensatzes), Platzhalter bleiben gleich.
+  const loc = exactText(t0);
+  const t = loc ?? t0;
   const map: Record<string, string | number | undefined> = {
     gegner: f.opp, verein: f.club, stadt: f.city, gstadt: f.oppCity || f.opp, trainer: f.coach, platz: f.pos, gplatz: f.oppPos,
     wettbewerb: f.comp === 'Europapokal' ? 'Europapokal' : f.comp === 'Pokal' ? 'Pokal' : 'Liga',
     ergebnis: f.gf != null && f.ga != null ? `${f.gf}:${f.ga}` : undefined,
     spieltag: f.round, punkte: f.points, letztes: f.lastScore, hinspiel: f.firstLegScore, ...extra,
   };
+  if (loc != null && !isGerman()) {
+    map.wettbewerb = tr(String(map.wettbewerb));
+    for (const k of ['ergebnis', 'letztes', 'hinspiel']) if (typeof map[k] === 'string') map[k] = (map[k] as string).replace(/(\d):(\d)/g, '$1-$2');
+  }
   return t.replace(/\{(\w+)\}/g, (m, k) => (map[k] != null ? String(map[k]) : m));
 }
 

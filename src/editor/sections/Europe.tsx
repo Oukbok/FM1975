@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { tx } from '../../i18n';
 import Icon from '../../components/Icon';
 import { CountryFlag } from '../../components/competition/CountryFlag';
 import { Dataset } from '../../data/dataset/schema';
@@ -181,7 +182,7 @@ function CountryCard({ ds, r, onChange }: { ds: Dataset; r: Row; onChange: () =>
           {ex.length > 0 && (
             <table className="ed-table ed-rows ed-eu-tr">
               <colgroup><col className="c-y" /><col className="c-y" /><col /></colgroup>
-              <thead><tr><th>von</th><th>bis</th><th /></tr></thead>
+              <thead><tr><th>{tx('von', 'range')}</th><th>bis</th><th /></tr></thead>
               <tbody>
                 {ex.map(({ x, i }) => (
                   <tr key={i}>

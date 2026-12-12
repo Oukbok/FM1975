@@ -116,7 +116,7 @@ export function SeasonTab({ ds, cc, entry, year, setYear, onChange }: { ds: Data
         })}
       </div>
       <label className="ed-field"><span className="ed-label">Hinweis (nur für dich)</span>
-        <input className="ed-in" value={row.note ?? ''} onChange={(e) => { if (e.target.value) row.note = e.target.value; else delete row.note; onChange(); }} /></label>
+        <input className="ed-in" dir="auto" value={row.note ?? ''} onChange={(e) => { if (e.target.value) row.note = e.target.value; else delete row.note; onChange(); }} /></label>
     </div>
   );
 }

@@ -234,3 +234,13 @@
 .ed-ws-dlg .ed-dlg-body { display: flex; flex-direction: column; gap: 12px; padding-top: 8px; }
 .ed-ws-dlg .ed-field { display: flex; flex-direction: column; gap: 4px; }
 .ed-ws-dlg textarea.ed-ws-desc { height: 120px; resize: none; font: inherit; }
+
+/* Fenster „Bereiche übernehmen“ (sections/home/AreaDialog.tsx): feste Größe, Liste scrollt intern. */
+.ed-dlg.ed-areas { width: 760px; height: 620px; }
+.ed-areas .ed-dlg-body { display: flex; flex-direction: column; gap: 12px; min-height: 0; flex: 1; }
+.ed-areas .ed-dlg-body > p { margin: 0; line-height: 1.45; }
+.ed-areas-bar { display: flex; gap: 8px; flex: none; }
+.ed-areas-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; overflow-y: auto; min-height: 0; padding-right: 4px; align-content: start; }
+.ed-areas-grid .chk { display: flex; align-items: center; gap: 10px; justify-content: flex-start; text-align: left; min-width: 0; }
+.ed-areas-n { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ed-areas-c { flex: none; font-size: 12px; color: var(--text-3); font-weight: 400; }

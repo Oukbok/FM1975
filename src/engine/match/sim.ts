@@ -27,6 +27,7 @@ import { NEUTRAL_TRAITS, teamworkBias, workRateF } from './traits';
 import { aiFocus, dBias, linkMarks, wantsMarks } from './instr';
 import { minutesHunger } from '../squadRoles';
 import { aiHalftimeTalk } from './aiTalk';
+import { aiPrepOf } from './aiPrep';
 
 export function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -195,9 +196,14 @@ export class MatchSim {
       euro: opts.competition === 'Europapokal', cup: opts.competition === 'Pokal', restriction: attendanceRestriction(opts.date),
     }, this.rng);
     this.attendance = this.seatSale.attendance;
-    this.prep = opts.prep ?? {};
     const humanSides = new Set(opts.humanSides ?? []);
     const humanClubs = new Set(opts.humanClubIds ?? []);
+    // Vorbereitung: Mensch über den Gegnerbericht (SimOptions.prep), KI-Trainer nach Taktik-Fähigkeit (aiPrep.ts).
+    const prep: Partial<Record<Side, number>> = { ...(opts.prep ?? {}) };
+    for (const [side, club] of [['home', homeClub], ['away', awayClub]] as const) {
+      if (prep[side] == null && !humanSides.has(side) && !humanClubs.has(club.id)) prep[side] = aiPrepOf(club, opts.year);
+    }
+    this.prep = prep;
     const reg = { year: opts.year, euro: opts.competition === 'Europapokal', league: opts.competition === 'Liga' || opts.competition === 'Pokal', cup: opts.competition === 'Pokal' };
     this.home = this.makeTeam('home', homeClub, humanSides.has('home'), humanClubs.has(homeClub.id), { ...reg, vs: awayClub.id });
     this.away = this.makeTeam('away', awayClub, humanSides.has('away'), humanClubs.has(awayClub.id), { ...reg, vs: homeClub.id });

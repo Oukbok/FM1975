@@ -16,7 +16,13 @@
 
 export type Dict = Record<string, string>;
 
-interface Pattern { re: RegExp; out: string; lit: number; holes: number }
+interface Pattern {
+  re: RegExp; out: string; lit: number; holes: number;
+  /** Lücken, an die direkt die nächste Lücke anschließt („{1}{2}“). */
+  pairs?: number[];
+  /** Lücken, die in der Ausgabe fehlen (Endungen wie „Jahr{1}“). */
+  drop?: number[];
+}
 
 export interface Catalog {
   exact: Map<string, string>;
@@ -41,16 +47,25 @@ function compile(key: string, out: string): Pattern | null {
   let lit = 0;
   let holes = 0;
   const order: string[] = [];
+  const pairs: number[] = [];
   for (let i = 0; i < parts.length; i++) {
     if (i % 2 === 0) { src += esc(parts[i]); lit += parts[i].trim().length; }
-    else { src += '(.+?)'; holes++; order.push(parts[i]); }
+    else {
+      // Lücke direkt an einem Zeichen oder einer anderen Lücke („({2}{3})“, „.{1}“, „weitere{1}“) ist ein
+      // wahlweiser Zusatz der Quelle und darf leer sein; eine frei stehende Lücke braucht Inhalt.
+      const prev = parts[i - 1] ?? '';
+      const glued = i > 1 && (prev === '' || /\S$/.test(prev));
+      if (i > 1 && prev === '') pairs.push(holes - 1);
+      src += glued ? '(.*?)' : '(.+?)'; holes++; order.push(parts[i]);
+    }
   }
   if (!holes) return null;
   // Ausgabe: {n}/{name} bezieht sich auf die gleichnamige Lücke im Schlüssel (nicht auf die Reihenfolge).
   const map = new Map<string, number>();
   order.forEach((n, i) => { if (!map.has(n)) map.set(n, i); });
   const o = out.replace(KEY_HOLE, (m, n) => (map.has(n) ? `{${map.get(n)}}` : m));
-  return { re: new RegExp(src + '$', 's'), out: o, lit, holes };
+  const drop = order.map((n, i) => (map.get(n) === i && !o.includes(`{${i}}`) ? i : -1)).filter((i) => i >= 0);
+  return { re: new RegExp(src + '$', 's'), out: o, lit, holes, ...(pairs.length ? { pairs } : {}), ...(drop.length ? { drop } : {}) };
 }
 
 export function buildCatalog(dicts: Dict[]): Catalog {
@@ -89,29 +104,69 @@ const LOWER_WORD = /(^|[^\p{L}])([a-zäöüß][a-zäöüßà-ÿ]{2,})/gu;
 const EN_SMALL = new Set(['and', 'the', 'for', 'with', 'from', 'per', 'yrs', 'min', 'max', 'pts', 'not', 'now', 'all', 'one']);
 
 function looksLikeProse(v: string): boolean {
+  // Beginnt der eingesetzte Teil mit einem deutschen Artikel („der Landesmeister: Viertelfinale“), ist er
+  // ein unübersetzter Satzteil und kein Name – sonst würde „Pokal {0}“ daraus „Cup der Landesmeister“ machen.
+  if (/^(der|die|das|des|dem|den|eine?[mnrs]?|im|am|an|zum|zur|vom|beim) \S/.test(v)) return true;
   for (const m of v.matchAll(LOWER_WORD)) if (!PARTICLE.has(m[2]) && !EN_SMALL.has(m[2])) return true;
   return false;
 }
+
+const count = (v: string, ch: string) => v.split(ch).length - 1;
 
 /** Setzt die Lücken ein; null, wenn ein Teil deutscher Fließtext bliebe (dann passt das Muster nicht). */
 function fill(p: Pattern, m: RegExpExecArray, c: Catalog, depth: number, needAny = false): string | null {
   let ok = true;
   let any = false;
+  // Zwei Lücken direkt hintereinander („{1}{2}“): die Regex teilt beliebig, hier die Teilung suchen,
+  // bei der beide Teile bekannt oder Namen sind (erster Teil möglichst lang).
+  if (p.pairs && depth < 3) {
+    const fine = (v: string) => !v.trim() || lookup(c, v.trim(), depth + 1) != null || !looksLikeProse(v);
+    for (const a of p.pairs) {
+      const s = (m[a + 1] ?? '') + (m[a + 2] ?? '');
+      if (fine(m[a + 1] ?? '') && fine(m[a + 2] ?? '')) continue;
+      for (let k = s.length; k >= 0; k--) {
+        if (k !== s.length && k !== 0 && s[k] !== ' ' && !/[,.;:(]/.test(s[k])) continue;
+        if (fine(s.slice(0, k)) && fine(s.slice(k))) { m[a + 1] = s.slice(0, k); m[a + 2] = s.slice(k); break; }
+      }
+    }
+  }
   const out = p.out.replace(HOLE, (_, n) => {
     const v = m[Number(n) + 1] ?? '';
-    const t = depth < 3 ? lookup(c, v, depth + 1) : null;
-    if (t != null) { any = true; return t; }
-    if (looksLikeProse(v)) ok = false;
+    const core = v.trim();
+    const t = depth < 3 && core ? lookup(c, core, depth + 1) : null;
+    if (t != null) { any = true; return v === core ? t : v.replace(core, () => t); }
+    // Unübersetzter Teil mit offener Klammer („Provinztour (31“): das Muster hat mitten im Ausdruck geschnitten.
+    if (looksLikeProse(v) || count(v, '(') !== count(v, ')') || count(v, '„') !== count(v, '“')) ok = false;
     return v;
   });
-  // Lücken, die im Ausgabetext fehlen, dürfen trotzdem keinen Fließtext verschlucken.
-  if (ok) {
-    for (let i = 1; i < m.length; i++) {
-      if (!p.out.includes(`{${i - 1}}`) && looksLikeProse(m[i] ?? '') && lookup(c, m[i] ?? '', depth + 1) == null) { ok = false; break; }
+  // Lücken, die im Ausgabetext fehlen, verschlucken nur Endungen („Jahr{1}“ = „e“), nie ganze Satzteile.
+  if (ok && p.drop) {
+    for (const i of p.drop) {
+      const v = m[i + 1] ?? '';
+      if (v.length > 3 || /[\s,]/.test(v)) { ok = false; break; }
     }
   }
   if (!ok || (needAny && !any)) return null;
   return out;
+}
+
+/** Aufzählung („Gehalt …, 3 Jahre, Handgeld …“): jeder Teil für sich, keiner darf deutscher Fließtext bleiben.
+ *  strict = alle Teile müssen übersetzbar sein. */
+function listOf(c: Catalog, n: string, depth: number, strict: boolean): string | null {
+  const sep = n.includes(' · ') ? ' · ' : n.includes(' – ') ? ' – ' : ', ';
+  if (depth >= 3 || !n.includes(sep)) return null;
+  const end = sep !== ' · ' && /[.!]$/.test(n) ? n.slice(-1) : '';
+  const parts = (end ? n.slice(0, -1) : n).split(sep);
+  if (strict && (parts.length > 14 || parts.some((x) => x.length > 60))) return null;
+  let any = false;
+  const out: string[] = [];
+  for (const part of parts) {
+    const t = lookup(c, part, depth + 1);
+    if (t != null) { any = true; out.push(t); continue; }
+    if (strict || looksLikeProse(part)) return null;
+    out.push(part);
+  }
+  return any ? out.join(sep) + end : null;
 }
 
 /** Übersetzt einen bereits normalisierten Text; null = unbekannt. */
@@ -123,8 +178,11 @@ function lookup(c: Catalog, n: string, depth: number): string | null {
     const cached = c.cache.get(n);
     if (cached !== undefined) return cached;
   }
-  let res: string | null = null;
-  const words = n.match(WORD);
+  // Aufzählung, deren Teile alle für sich bekannt sind: sicherer als ein Muster, das über die Kommas greift.
+  // … ebenso eine Liste mit mehreren „ · “; zwei Teile mit „ · “ sind oft ein eigener Schlüssel und laufen wie bisher.
+  const dots = n.includes(' · ');
+  let res: string | null = (dots ? n.split(' · ').length > 2 : depth > 0) ? listOf(c, n, depth, true) : null;
+  const words = res == null ? n.match(WORD) : null;
   if (words) {
     const seen = new Set<string>();
     let best: { p: Pattern; out: string } | null = null;
@@ -149,9 +207,17 @@ function lookup(c: Catalog, n: string, depth: number): string | null {
       const m = p.re.exec(n);
       if (!m) continue;
       // Nur sinnvoll, wenn mindestens ein eingesetzter Teil übersetzt wird.
-      const out = fill(p, m, c, depth, true);
+      // … oder wenn alle eingesetzten Teile reine Zahlen/Zeichen sind („ab 2003“, „12 Sp.“): da gibt es nichts zu übersetzen.
+      const bare = m.slice(1).every((v) => !/\p{L}/u.test(v ?? ''));
+      const out = fill(p, m, c, depth, !bare);
       if (out != null) { res = out; break; }
     }
+  }
+  if (res == null) res = listOf(c, n, depth, false);
+  // Ganz eingeklammerter Zusatz („(MS, 31 J., Stärke 84)“): den Inhalt für sich übersetzen.
+  if (res == null && depth < 3 && /^\([^()]+\)$/.test(n)) {
+    const t = lookup(c, n.slice(1, -1), depth + 1);
+    if (t != null) res = `(${t})`;
   }
   if (depth === 0) {
     if (c.cache.size > 50000) c.cache.clear();

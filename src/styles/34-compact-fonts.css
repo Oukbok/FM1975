@@ -624,6 +624,9 @@
 [data-fs] .ng-pyr-tier { font-size: 17.6px; }
 [data-fs] .ng-pyr-box b { font-size: var(--fs-l); }
 [data-fs] .ng-pyr-box small { font-size: var(--fs-m); }
+[data-fs] .dsc-field { font-size: var(--fs-s); }
+[data-fs] .dsc-input { font-size: var(--fs-l); }
+[data-fs] .dsc-layer-c { font-size: var(--fs-m); }
 [data-fs] .ng-mode > b { font-size: 21px; }
 [data-fs] .ng-mode > small { font-size: 17.6px; }
 [data-fs] .ng-row-tier { font-size: 26px; }
@@ -859,6 +862,18 @@
 [data-fs] .fx-riv-lvl { font-size: var(--fs-m); }
 [data-fs] .fx-hist-club b { font-size: 22px; }
 [data-fs] .fx-group-main .rl-dim { font-size: var(--fs-m); }
+[data-fs] .fo2-stage .pk-title { font-size: 52px; }
+[data-fs] .fo2-bar { font-size: 17.6px; }
+[data-fs] .fo2-bar b { font-size: 24px; }
+[data-fs] .fo2-mood { font-size: 17.6px; }
+[data-fs] .fo2-era { font-size: 17.6px; }
+[data-fs] .fo2-big { font-size: 32px; }
+[data-fs] .fo2-mem-k b { font-size: 56px; }
+[data-fs] .fo2-mem-k b.fo2-small { font-size: 34px; }
+[data-fs] .fo2-mem-k span { font-size: 17.6px; }
+[data-fs] .fo2-col-v { font-size: 17.6px; }
+[data-fs] .fo2-col-k { font-size: 17.6px; }
+[data-fs] .fo2-cards .pk-card-t b { font-size: 22px; }
 
 /* 28-draw.css */
 [data-fs] .dr-pill { font-size: var(--fs-l); }
@@ -1140,6 +1155,7 @@
 [data-fs] .ncx-final-team { font-size: var(--fs-2xl); }
 [data-fs] .ncx-final-score.vs { font-size: var(--fs-l); }
 [data-fs] .ncx-final-score { font-size: var(--fs-4xl); }
+[data-fs] .ncx-stage .pk-title { font-size: 44px; }
 
 /* 28-ranking.css */
 [data-fs] .wr-kpis b,
@@ -1170,6 +1186,8 @@
 [data-fs] .pv-feedback { font-size: var(--fs-s); }
 [data-fs] .pv-story { font-size: var(--fs-s); }
 [data-fs] .pv-logrow { font-size: var(--fs-s); }
+[data-fs] .pv2-cap { font-size: 17.6px; }
+[data-fs] .pv2-m { font-size: 17.6px; }
 
 /* 28-briefing2.css */
 [data-fs] .bf2-search input { font-size: 17.6px; }
@@ -1343,6 +1361,7 @@
 [data-fs] .cmp-cupday-head { font-size: var(--fs-l); }
 [data-fs] .cmp-title-k { font-size: var(--fs-s); }
 [data-fs] .cmp-title-n { font-size: var(--fs-m); }
+[data-fs] .cmp-trophy .pk-title { font-size: 44px; }
 
 /* 28-worldcups.css */
 [data-fs] .wcx-team { font-size: var(--fs-m); }
@@ -1697,6 +1716,25 @@
 [data-fs] .cpb-item b { font-size: 18px; }
 [data-fs] .cpb-item span { font-size: 17.6px; }
 [data-fs] .cpb-empty-head { font-size: 26px; }
+
+/* 28-photo.css */
+[data-fs] .pk-title { font-size: 46px; }
+[data-fs] .pk-sub { font-size: 17.6px; }
+[data-fs] .pk-cap { font-size: 17.6px; }
+[data-fs] .pk-fig-l { font-size: 17.6px; }
+[data-fs] .pk-fig-v { font-size: 48px; }
+[data-fs] .pk-fig-s { font-size: 17.6px; }
+[data-fs] .pk-tag { font-size: 17.6px; }
+[data-fs] .pk-card-t b { font-size: 25px; }
+[data-fs] .pk-card-t > span { font-size: 17.6px; }
+[data-fs] .pk-card-t > span.pk-big { font-size: 40px; }
+[data-fs] .pk-btn { font-size: 17.6px; }
+[data-fs] .pk-empty .pk-title { font-size: 56px; }
+[data-fs] .pk-empty .pk-sub { font-size: 19px; }
+[data-fs] .pk-steps b { font-size: 38px; }
+[data-fs] .pk-steps strong { font-size: 19px; }
+[data-fs] .pk-steps span { font-size: 17.6px; }
+[data-fs] .dpage .dbox.pk-narrow .pk-empty .pk-title { font-size: 40px; }
 
 /* 28-youthcomp.css */
 [data-fs] .yc-card-name { font-size: 24px; }
@@ -2747,26 +2785,9 @@
 [data-fs] .mc-tip-v { font-size: 17.6px; }
 
 /* 28-ledger.css */
-[data-fs] .bil-tick { font-size: var(--fs-s); }
-[data-fs] .bil-label { font-size: var(--fs-s); }
-[data-fs] .bil-label.sub { font-size: var(--fs-xs); }
-[data-fs] .bil-top { font-size: var(--fs-xs); }
-[data-fs] .bil-top .bil-top-u { font-size: 14px; }
-[data-fs] .bil-tip-h { font-size: var(--fs-s); }
-[data-fs] .bil-tip-cat { font-size: var(--fs-m); }
-[data-fs] .bil-tip-v { font-size: 19px; }
-[data-fs] .bil-tip-s { font-size: var(--fs-s); }
-[data-fs] .bil-note { font-size: var(--fs-s); }
-[data-fs] .bil-key { font-size: var(--fs-s); }
-[data-fs] .bil-leg-row { font-size: var(--fs-m); }
-[data-fs][data-ui] .bil-leg-row { font-size: var(--fs-s); }
-[data-fs][data-ui] .bil-note { font-size: var(--fs-s); }
-[data-fs] .bkz-title { font-size: var(--fs-s); }
-[data-fs] .bkz-now { font-size: 17.6px; }
-[data-fs] .bkz-empty { font-size: var(--fs-s); }
-[data-fs] .bkz-val { font-size: var(--fs-xs); }
-[data-fs] .bkz-val .bkz-u { font-size: 14px; }
-[data-fs] .bkz-season { font-size: var(--fs-xs); }
+[data-fs] .bil2-x { font-size: 17.6px; }
+[data-fs] .bil2-nav button { font-size: 17.6px; }
+[data-fs] .bil2-bar { font-size: 17.6px; }
 
 /* 28-credit.css */
 [data-fs] .kr-grade-tile { font-size: 38px; }
@@ -2823,6 +2844,8 @@
 [data-fs] .tk-sec { font-size: var(--fs-xs); }
 [data-fs] .tk-rec-txt { font-size: var(--fs-m); }
 [data-fs] .tk-staff { font-size: var(--fs-s); }
+[data-fs] .tk2-cat { font-size: 17.6px; }
+[data-fs] .tk2-big { font-size: 34px; }
 
 /* 28-budget.css */
 [data-fs] .bud-sec { font-size: var(--fs-s); }

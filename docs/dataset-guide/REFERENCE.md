@@ -344,7 +344,7 @@ GK = goalkeeper, SW = sweeper (libero), CB = centre back, LB/RB = full backs, DM
 
 ## Press conference questions (`pressQuestions`)
 
-Own or changed press conference questions, format `PressQuestionDef` (src/game/pressConf/types.ts). Built-in questions live in `src/data/pressConf/pool/*.json` and are good examples. A question with the same `id` as a built-in one replaces it; `removed: ["press:<id>"]` switches a built-in question off. Text stays German (UI language).
+Own or changed press conference questions, format `PressQuestionDef` (src/game/pressConf/types.ts). Built-in questions live in `src/data/pressConf/pool/*.json` and are good examples. A question with the same `id` as a built-in one replaces it; `removed: ["press:<id>"]` switches a built-in question off. Text is written in the dataset's base language (`meta.lang`, default `de`); other languages go into `i18n` (see below).
 
 - `id` (ASCII), `topic` (one question per topic per round), `phase` `pre` | `post` | `any`, `weight` (default 1; ≥ 2.5 leads the round).
 - `when`: conditions, all optional – `years` [from, to], `media` `print` | `tv` | `net`, `comp` `league` | `cup` | `europe`, `home`, `derby`, `bigDerby`, `ko`, `final`, `opener`, `underdog`, `midweek`, `favorite` (`own` | `opp` | `even`), `seasonPart` (`early` | `mid` | `late`), `months`, `last` (list of `w` | `d` | `l`), `firstLeg`, `posMin/Max`, `bottomMin/Max`, `oppPosMin/Max`, `streakMin/Max`, `winlessMin`, `unbeatenMin`, `oppUnbeatenMin`, `boardMin/Max`, `fansMin/Max`, `mediaMin/Max`, `belowTargetMin`, `aboveTargetMin`, `marginMin/Max`, `gfMin/Max`, `gaMin/Max`, `has` / `not` (facts such as `scorer`, `injured`, `youngster`, `drought`, `topAttack`). Full list: `KNOWN_WHEN` in src/game/pressConf/conditions.ts.
@@ -368,3 +368,16 @@ Own or changed press conference questions, format `PressQuestionDef` (src/game/p
 - Kit patterns (`kits[id].home/away.pattern`): `solid`, `stripes`, `hoops`, `sash`, `centre_stripe`, `halves`
 - Amateur pool regions (`amateurPools.ger[].region`): `north`, `west`, `south`, `northeast`
 - Countries in `europe` (`countries[].name`, `trends` keys, `exclusions[].country`, `splits`) and `super:<cc>` competition keys use the codes from the first table.
+
+## `i18n` – texts per language (optional)
+
+Display texts (timeline titles and descriptions, facility/marketing/staff names and descriptions, league names, reform texts, competition and round names, press conference lines, `meta.description`) are written once in the dataset's base language (`meta.lang`, BCP 47 code, default `de`). Versions in other languages live in `i18n`:
+
+```json
+"i18n": {
+  "en": { "Flutlichtpflicht": "Floodlights compulsory" },
+  "fr": { "Flutlichtpflicht": "Éclairage obligatoire", "Wer ist gegen {gegner} Favorit?": "Qui est favori contre {gegner} ?" }
+}
+```
+
+Key = the exact base text, value = the version in that language. Keep placeholders such as `{gegner}` unchanged. Entries override the game's own translation; a missing entry falls back to the game's translation, then to the base text. Any language code is allowed, also languages the game does not ship yet.

@@ -38,11 +38,11 @@ export function TimelineSection({ ds, onChange }: P) {
       explain={<>Meilensteine erscheinen zu Saisonbeginn als Nachricht und in der Chronik. Mit einem <b>Effekt</b> verändern sie das Spiel: Punkteregel umstellen, die Zuschauer anheben oder eine <b>Regeländerung</b> (Wechsel, Nachspielzeit, Zeitstrafe, Kaderkostenquote). „Fiktiv“ markiert erfundene Zukunft (nur mit der Option „Zukünftige Regeländerungen“), „Nur in Ländern“ nationale Ereignisse.</>}
       groups={[
         { title: 'Ereignis', cols: [
-          { key: 'title', label: 'Titel' },
+          { key: 'title', label: 'Titel', loc: true },
           { key: 'season', label: 'Saison', hint: 'z. B. 1995/96' },
           { key: 'year', label: 'Jahr', type: 'number' },
           { key: 'type', label: 'Art', type: 'select', options: TYPE_OPTS },
-          { key: 'description', label: 'Beschreibung', type: 'longtext' },
+          { key: 'description', label: 'Beschreibung', type: 'longtext', loc: true },
           { key: 'fictional', label: 'Fiktiv (erfundene Zukunft)', type: 'bool' },
           { key: 'countries', label: 'Nur in Ländern', type: 'list', optional: true, hint: 'Länderkürzel mit Komma, z. B. ger, eng; leer = überall' },
         ] },
@@ -82,8 +82,8 @@ export function FacilitiesSection({ ds, onChange }: P) {
       explain={<>Die Wirkung (Stufen, Effekte) bleibt im Spiel fest. Editierbar sind Name, Beschreibung, Grundpreis (DM-Basis 1975, wächst mit der Teuerung) und die Jahre, ab denen eine Einrichtung baubar ist bzw. nicht mehr ausgebaut werden kann. Neue Arten lassen sich nicht anlegen.</>}
       groups={[
         { title: 'Einrichtung', cols: [
-          { key: 'name', label: 'Name' }, { key: 'baseCost', label: 'Grundpreis (DM 1975)', type: 'number' },
-          { key: 'desc', label: 'Beschreibung', type: 'longtext' },
+          { key: 'name', label: 'Name', loc: true }, { key: 'baseCost', label: 'Grundpreis (DM 1975)', type: 'number' },
+          { key: 'desc', label: 'Beschreibung', type: 'longtext', loc: true },
         ] },
         { title: 'Zeitraum', cols: [
           { key: 'unlockYear', label: 'Baubar ab Jahr', type: 'number', optional: true, hint: 'leer = von Anfang an' },
@@ -115,12 +115,12 @@ export function StaffSection({ ds, onChange }: P) {
       explain={<>Ab welchem Jahr eine Rolle anstellbar ist, was sie kostet (Klasse K1 günstig bis K5 teuer) und was sie bewirkt. Die Effektwerte sind Anteile (0,08 = 8 %), werden über alle Mitarbeiter zusammengezählt und gedeckelt.</>}
       groups={[
         { title: 'Rolle', cols: [
-          { key: 'name', label: 'Name' },
+          { key: 'name', label: 'Name', loc: true },
           { key: 'group', label: 'Bereich', type: 'select', options: STAFF_GROUPS, csv: STAFF_GROUP },
           { key: 'costClass', label: 'Kostenklasse', type: 'select', options: COST },
           { key: 'unlockYear', label: 'Anstellbar ab', type: 'number' },
           { key: 'obsoleteYear', label: 'Nicht mehr ab', type: 'number', optional: true },
-          { key: 'effect', label: 'Wirkung (Text im Spiel)', type: 'longtext' },
+          { key: 'effect', label: 'Wirkung (Text im Spiel)', type: 'longtext', loc: true },
         ] },
         { title: 'Wirkung im Spiel', explain: 'Leer = keine Wirkung dieser Art.', cols: [
           { key: 'injuryReduction', label: 'Verletzungen −', type: 'number', optional: true, step: 0.01 },
@@ -151,10 +151,10 @@ export function MarketingSection({ ds, onChange }: P) {
       explain={<>Je Kanal stellst du Stufen ein (bis <b>Max.</b>) zum Monatspreis je Stufe (DM-Basis 1975). Die Reichweite steigt bis <b>Max. Nutzen</b> (Indexpunkte) mit abnehmendem Ertrag: je höher <b>k</b>, desto schneller ist der Kanal gesättigt.</>}
       groups={[
         { title: 'Kanal', cols: [
-          { key: 'name', label: 'Name' },
+          { key: 'name', label: 'Name', loc: true },
           { key: 'unlockYear', label: 'Verfügbar ab', type: 'number' },
           { key: 'obsoleteYear', label: 'Nicht mehr ab', type: 'number', optional: true },
-          { key: 'desc', label: 'Beschreibung', type: 'longtext' },
+          { key: 'desc', label: 'Beschreibung', type: 'longtext', loc: true },
         ] },
         { title: 'Wirkung', cols: [
           { key: 'maxUnits', label: 'Max. Stufen', type: 'number' },

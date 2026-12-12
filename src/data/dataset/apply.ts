@@ -1,3 +1,4 @@
+import { setContentTexts } from '../../i18n';
 import { upgradeDataset } from './upgrade';
 // =============================================================================
 // Datensatz anwenden: ersetzt die Tabellen im Speicher (in place), damit alle
@@ -107,6 +108,8 @@ export function applyDataset(ds: Dataset | null): void {
   activePhotos = cleanPlayerPhotos(d.playerPhotos);
   // Wettbewerbe: Perioden mit geänderten Namen/Regeln (fehlt = eingebautes Verhalten).
   setCompetitionOverrides(d.competitions);
+  // Texte des Datensatzes in weiteren Sprachen (liegen über den Wörterbüchern des Spiels).
+  setContentTexts(d.i18n);
 
   replaceArray(CLUB_SEEDS, d.clubs?.tier1, base.clubs.tier1);
   replaceArray(SECOND_LIGA_NORD_SEEDS, d.clubs?.secondNord, base.clubs.secondNord);

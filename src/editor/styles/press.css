@@ -10,3 +10,7 @@
 .ed-pq-ans { display: flex; flex-direction: column; gap: 3px; padding: 8px 10px; border: 1px solid var(--border-soft); border-radius: 6px; }
 .ed-pq-ans-h { display: flex; justify-content: space-between; gap: 8px; }
 .ed-pq-say { color: var(--text-2); }
+
+.ed-pq-asks.loc { list-style: none; padding: 0; display: flex; flex-direction: column; gap: 6px; }
+.ed-pq-say .ed-loc, .ed-pq-asks .ed-loc { margin: 3px 0; }
+.ed-pqcard .ed-loc .ed-long { min-height: 52px; resize: vertical; }

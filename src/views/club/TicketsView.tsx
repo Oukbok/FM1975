@@ -21,7 +21,7 @@ import { forecastGame, forecastRecord, homeGames, leagueCaps, setTicketOption, t
 import type { SeatNums, StandId } from '../../types';
 import { DashBox, DashPage, Empty, KV } from '../../ui/DashPage';
 import { InfoTip } from '../../ui/InfoTip';
-import { GamesBox } from './tickets/GamesBox';
+import { CARD_COUNT, firstCard, GameCards } from './tickets/GameCards';
 import { PriceTable } from './tickets/PriceTable';
 import { StandMap } from './tickets/StandMap';
 import { n0 } from './tickets/ticketFmt';
@@ -34,6 +34,7 @@ export function TicketsView({ g, onChange, onGoto }: { g: Game; onChange: () => 
   const changed = () => { force((x) => x + 1); onChange(); };
   const [selKey, setSelKey] = useState<string | null>(null);
   const [stand, setStand] = useState<StandId | null>(null);
+  const [from, setFrom] = useState<number | null>(null);
   const club = g.clubs[g.managedClubId];
   const year = yearOf(g.calendar.currentDate);
   const seating = ensureSeating(club, year);
@@ -72,10 +73,20 @@ export function TicketsView({ g, onChange, onGoto }: { g: Game; onChange: () => 
   const env = ensureEnvironment(g);
   const rec = forecastRecord(club);
   const staff = forecastStaff(g);
+  const start = Math.max(0, Math.min(from ?? firstCard(games), games.length - CARD_COUNT));
   const opt = (patch: Parameters<typeof setTicketOption>[1]) => { setTicketOption(g, patch); changed(); };
 
   return (
-    <DashPage className="tk-page">
+    <DashPage className="tk-page tk2-page">
+      <DashBox title="Heimspiele dieser Saison" span={3} className="tk2-games"
+        right={<span className="tk2-head">{avgNow ? `Schnitt ${n0(avgNow)} · ` : ''}Klick wählt das Spiel für die Prognose, das Etikett die Preiskategorie
+          {games.length > CARD_COUNT && <span className="bil2-nav">
+            <button disabled={start <= 0} onClick={() => setFrom(Math.max(0, start - CARD_COUNT))} aria-label="Frühere Heimspiele">‹</button>
+            <button disabled={start + CARD_COUNT >= games.length} onClick={() => setFrom(Math.min(games.length - CARD_COUNT, start + CARD_COUNT))} aria-label="Spätere Heimspiele">›</button>
+          </span>}</span>}>
+        {games.length ? <GameCards g={g} games={games} from={start} fcs={fcs} t={t} sel={sel} onSel={setSelKey} onChange={changed} />
+          : <Empty icon="kalender">Der Spielplan steht noch nicht.</Empty>}
+      </DashBox>
       <DashBox title="Übersicht" icon="stadium" info="kartenverkauf">
         <div className="tk-over">
           <div className="tk-kv">
@@ -89,15 +100,11 @@ export function TicketsView({ g, onChange, onGoto }: { g: Game; onChange: () => 
         </div>
       </DashBox>
 
-      <DashBox title="Eintrittspreise festlegen" icon="ticket" info="tribuenenpreise" span={2} flush
+      <DashBox title="Eintrittspreise festlegen" icon="ticket" info="tribuenenpreise" flush
         right={sel && selFc ? <span className="tk-right">Prognose: <ClubLink id={sel.awayId}>{g.clubs[sel.awayId]?.name ?? ''}</ClubLink>, {sel.date.slice(8, 10)}.{sel.date.slice(5, 7)}.{seatsOnly ? ' · Europapokal: nur Sitzplätze' : ''}</span> : undefined}>
         <PriceTable g={g} club={club} year={year} caps={caps} stands={stands} fc={selFc} sel={stand} onSel={setStand} onChange={changed} />
       </DashBox>
 
-      <DashBox title="Spiele dieser Saison" icon="kalender" span={2} flush right={<span className="tk-right">Klick auf die Kategorie legt die Preise des Spiels fest</span>}>
-        {games.length ? <GamesBox g={g} games={games} fcs={fcs} t={t} sel={sel} onSel={setSelKey} onChange={changed} />
-          : <Empty icon="kalender">Der Spielplan steht noch nicht.</Empty>}
-      </DashBox>
 
       <DashBox title="Besondere Preise" icon="finances" info="besonderePreise">
         <div className="tk-special">

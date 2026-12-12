@@ -33,6 +33,12 @@
 .ed-dsbox-s .ed-state.ok::before { background: var(--logo-sage-light); }
 .ed-dsbox-id { margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; opacity: 0.7; }
 
+.ed-clang { display: flex; flex-direction: column; gap: 5px; padding: 10px 22px 12px; border-bottom: 1px solid var(--navy-line); flex: none; }
+.ed-clang-l { font-size: 11px; font-weight: 600; letter-spacing: 0.8px; text-transform: uppercase; color: var(--navy-ink-2); }
+.ed-clang-r { display: flex; gap: 6px; align-items: center; min-width: 0; }
+.ed-clang-r .ed-sel { flex: 1; min-width: 0; }
+.ed-clang-r .ed-in { flex: 1; min-width: 0; width: 0; }
+
 .ed-nav { flex: 1; min-height: 0; overflow-y: auto; display: flex; flex-direction: column; padding: 10px 12px; gap: 0; background: transparent; border: 0; width: auto; }
 .ed-nav-group { display: flex; flex-direction: column; }
 .ed-nav-group + .ed-nav-group { margin-top: 0; }

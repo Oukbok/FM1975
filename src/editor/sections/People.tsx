@@ -215,8 +215,8 @@ function SeriesTable<T extends object>({ rows, cols, makeRow, onChange, csvName,
 function HomeFeeTable({ ds, onChange }: P) {
   const e = ds.economy;
   const f = (e.homeFeeFactors ??= builtinHomeFeeFactors());
-  const rows = Object.entries(f).flatMap(([cc, l]) => l.map(([from, v], i) => ({ cc, i, from, v }))).sort((a, b) => (ccName(a.cc)).localeCompare(ccName(b.cc), 'de') || a.from - b.from);
-  const free = [...WORLD_COUNTRIES.map((c) => c.cc), ...LEAGUE_DEFS.map((d) => d.cc)].filter((cc, i, a) => !f[cc] && a.indexOf(cc) === i).map((cc) => ({ value: cc, label: ccName(cc) })).sort((a, b) => a.label.localeCompare(b.label, 'de'));
+  const rows = Object.entries(f).flatMap(([cc, l]) => l.map(([from, v], i) => ({ cc, i, from, v }))).sort((a, b) => (ccName(a.cc)).localeCompare(ccName(b.cc), undefined) || a.from - b.from);
+  const free = [...WORLD_COUNTRIES.map((c) => c.cc), ...LEAGUE_DEFS.map((d) => d.cc)].filter((cc, i, a) => !f[cc] && a.indexOf(cc) === i).map((cc) => ({ value: cc, label: ccName(cc) })).sort((a, b) => a.label.localeCompare(b.label, undefined));
   const deNow = recordFeeEUR(2025, 'germany');
   const set = (cc: string, l: [number, number][]) => { if (l.length) f[cc] = [...l].sort((a, b) => a[0] - b[0]); else delete f[cc]; onChange(); };
   return (

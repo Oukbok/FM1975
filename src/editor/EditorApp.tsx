@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { bindContent } from './contentLang';
 import Icon from '../components/Icon';
 import { Sidebar } from './Sidebar';
 import { touchClubIndex } from './clubRef';
@@ -208,6 +209,7 @@ export default function EditorApp() {
   };
 
   if (!ds) return <div className="ed-app ed-loading">Lade Editor …</div>;
+  bindContent(ds);
   const cur = SECTIONS.find((s) => s.key === sec)!;
   const nErr = issues ? issues.filter((i) => i.level === 'error').length : null;
   const nWarn = issues ? issues.length - (nErr ?? 0) : null;
@@ -221,7 +223,7 @@ export default function EditorApp() {
     staff: <StaffSection {...p} />, marketing: <MarketingSection {...p} />, names: <NamesSection {...p} />, legends: <LegendsSection key="star" {...p} rev={ver} kind="star" />, squadPlayers: <LegendsSection key="squad" {...p} rev={ver} kind="squad" />, photos: <PhotosSection {...p} />, formations: <FormationsSection {...p} />, press: <PressQuestionsSection {...p} />,
     economy: <EconomySection {...p} />, history: <HistorySection {...p} />,
     general: <StartSection ds={ds} onChange={onChange} dirty={dirty} issues={issues} onCheck={runCheck} onSave={() => void doSave()} onExport={doExport} onJump={jumpIssue} />,
-    home: <HomeSection ds={ds} dirty={dirty} libVer={libVer} onSave={doSave} onSaveAs={doSaveAs} onNew={doNew} onOpen={(d, t) => replace(d, t)}
+    home: <HomeSection ds={ds} dirty={dirty} libVer={libVer} onSave={doSave} onSaveAs={doSaveAs} onNew={doNew} onOpen={(d, t) => replace(d, t)} onMerge={(d, t) => replace(d, t, true)}
       onExportWork={doExport} onMsg={setMsg} onWorkUnsaved={() => setDirty(true)}
       onWorkMeta={(name) => { ds.meta.name = name; setVerN((v) => v + 1); persist(ds); }} />,
     check: <CheckSection ds={ds} issues={issues} onCheck={runCheck} onExport={doExport} onStore={() => void doSave()}

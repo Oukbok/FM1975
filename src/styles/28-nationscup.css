@@ -33,3 +33,9 @@
 .ncx-qual .ncx-po .nt-gname { color: var(--text-2); }
 .ncx-view { display: inline-flex; gap: 4px; margin-right: 8px; }
 .ncx-qual { grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+/* Kopf links als Foto (Wahl Pascal 12.12.2026, wie Turnierbäume 02) */
+.ncx-stage .pk-title { font-size: 44px; }
+.ncx-stage .pk-sub { display: flex; flex-direction: column; gap: 2px; }
+.ncx-stage-w { display: inline-flex; align-items: center; gap: 14px; }
+.ncx-side .nt-tabs { display: inline-flex; gap: 10px; }
