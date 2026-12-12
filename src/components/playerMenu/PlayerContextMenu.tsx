@@ -23,7 +23,7 @@ import { startLoanTalk } from '../../game/loanTalks';
 import { knowledgeView } from '../../game/knowledge';
 import { activeJob, cancelScouting, queuedJob } from '../../game/scoutingGame';
 import { PIDSEL_CLEAR } from '../../ui/useMultiSelect';
-import { DEFAULT_LIST_NAME, listOf, moveToList, unwatch } from '../../game/watchlist';
+import { DEFAULT_LIST_NAME, listLabel, listOf, moveToList, unwatch } from '../../game/watchlist';
 import { isWorldId, materializeWorldPlayer, worldClubs, worldEntry, worldEntryFast, worldPreviewPlayer, WP_FIELD } from '../../game/worldPool';
 import type { Game } from '../../game/state';
 import type { Player } from '../../types';
@@ -275,7 +275,7 @@ export function PlayerMenuProvider({ g, onChange, onGoto, children }: {
     const l = listOf(g, id);
     items.push(l
       ? { label: `Beobachtung beenden (${l.name})`, icon: 'close', run: () => { unwatch(g, [id]); onChange(); close(); } }
-      : { label: `Beobachten (${DEFAULT_LIST_NAME})`, icon: 'watchlist', run: () => { const e = moveToList(g, [id]); onChange(); if (e) setNote(e); else close(); } });
+      : { label: `Beobachten (${listLabel(DEFAULT_LIST_NAME)})`, icon: 'watchlist', run: () => { const e = moveToList(g, [id]); onChange(); if (e) setNote(e); else close(); } });
   }
   function scoutItem(id: string, name: string, clubName: string, abroad: boolean, youth: boolean) {
     const job = activeJob(g, id);
