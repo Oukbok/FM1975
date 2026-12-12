@@ -99,6 +99,7 @@
     "test:camp": "node scripts/run-ts.mjs tests/camp-test.ts",
     "test:injuries": "node scripts/run-ts.mjs tests/injuries-test.ts",
     "test:medreport": "node scripts/run-ts.mjs tests/medical-report-test.ts",
+    "test:aimedical": "node scripts/run-ts.mjs tests/ai-medical-test.ts",
     "test:youthcomp": "node scripts/run-ts.mjs tests/youthcomp-test.ts",
     "test:euro2": "node scripts/run-ts.mjs tests/euro2-test.ts",
     "test:continents": "node scripts/run-ts.mjs tests/continents-test.ts",
