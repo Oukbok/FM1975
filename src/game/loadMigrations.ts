@@ -3,6 +3,7 @@
 // (vorher inline in App.tsx). Reihenfolge ist verbindlich; jede Migration ist
 // idempotent. Genutzt von App.tsx (Laden) und tests/season-test.ts.
 // =============================================================================
+import { migrateManagerName } from './private/privateState';
 import { migrateManagerSkills } from './managerSkills/apply';
 import { retireLibero } from './liberoEra';
 import { refreshMarketValues } from '../engine/clubEconomy';
@@ -169,6 +170,7 @@ export function prepareLoadedGame(g: Game): void {
   setTransferDate(g.calendar.currentDate);
   applyLeagueBalance(g); // Talent-Salz, Jugendpotenzial, Weltklasse-Bremse des Spielstands (sonst erst im ersten processDay)
   migrateMarketSpread(g);
+  migrateManagerName(g); // Managername fehlte in alten Test-Vorlagen („undefined Lorenz“, 12/2026)
   migrateYouthFollowNotes(g); // Folgevertrag-Hinweis der A-Jugend ist keine Entscheidung mehr (12/2026)
   // Positionen 2.0: alte Kürzel VS/AV/FL → IV, RV/LV, RA/LA (vor allem, was Positionen bewertet).
   try { migratePositions2(g); } catch (err) { console.error('Positionen-2.0-Umrechnung fehlgeschlagen:', err); }

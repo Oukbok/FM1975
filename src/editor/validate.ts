@@ -277,7 +277,7 @@ export function checkDataset(d: Dataset): Issue[] {
       const seen = new Set<string>();
       for (const [nm, l] of lists) {
         if (!l) continue;
-        if (l.length % 2) warn(A, `${y}: ${nm} mit ungerader Zahl (${l.length}) – der Letzte fällt im Spiel weg.`, undefined, Number(y));
+        // Ungerade Vereinszahl ist erlaubt (12/2026): je Spieltag hat ein Verein spielfrei, wie in echten Ligen mit 21 oder 19.
         for (const id of l) {
           if (!known.has(id)) err(A, `${y}: ${nm} – unbekannte ID „${id}“.`, id, Number(y));
           if (seen.has(id)) err(A, `${y}: „${id}“ steht in mehreren Ligen.`, id, Number(y));

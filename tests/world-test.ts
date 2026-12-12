@@ -244,7 +244,8 @@ for (const [y, divId, full] of [[1991, 'tier3-nordost', false], [1995, 'tier3-we
         if (!r.played) continue;
         if (x.dec === 2) { pens++; const [a, b] = x.pen!; if (x.hg !== x.ag || a === b || Math.max(a, b) > 5 || Math.min(a, b) < 2 || (a > b ? x.home : x.away) !== x.winner) bad++; }
         else if (x.dec === 1) { aet++; if (Math.abs(x.hg! - x.ag!) !== 1) bad++; }
-        else if (x.hg === x.ag) bad++;
+        // Hin- und Rückspiel: Gleichstand im Gesamtergebnis entscheiden die Auswärtstore (legs = [[h1, a1], [a2, h2]]).
+        else if (x.hg === x.ag && !(x.agg && x.legs && x.legs[1][0] !== x.legs[0][1])) bad++;
       }
       ok(pens > 5 && aet > 5 && bad === 0, `Pokale aller Länder: ${aet}× Verlängerung, ${pens}× Elfmeterschießen, Ergebnisse stimmig`);
     }
