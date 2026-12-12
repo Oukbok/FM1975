@@ -24,6 +24,7 @@ import { ddrReserveLeague } from '../data/reserveRules';
 import { seasonStartYear } from '../data/timeline';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { isReserveId, parentOfReserve, reserveIdOf } from './reserveIds';
+import { personOf } from './person';
 
 export const DDR_RES_TIER = 108;
 export const DDR_RESERVE_CAP = 4;
@@ -138,7 +139,7 @@ export function ddrReserveTransition(g: Game, ddrNew: Record<string, string[]>, 
         : 'In der DDR-Liga spielen keine zweiten Mannschaften der Oberligisten mehr.'
     : null;
   for (const n of [...(text ? [text] : []), ...r.notes]) {
-    pushMessage(g.messages, makeMessage({ date: g.calendar.currentDate, category: 'general', from: 'Fußball-Chronik', subject: 'DDR: zweite Mannschaften', shortText: n, bodyText: n }));
+    pushMessage(personOf(g).messages, makeMessage({ date: g.calendar.currentDate, category: 'general', from: 'Fußball-Chronik', subject: 'DDR: zweite Mannschaften', shortText: n, bodyText: n }));
   }
 }
 

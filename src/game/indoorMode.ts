@@ -23,6 +23,7 @@ import { setHallBlockOpen } from '../engine/weeklyTraining';
 import { icStateOf } from './intercontinental';
 import type { Game } from './state';
 import { indoorState, type IndoorWinter } from './winterShared';
+import { personOf } from './person';
 
 export type IndoorMode = 'historic' | 'semi' | 'always';
 
@@ -153,7 +154,7 @@ export function decideRevival(g: Game, winterYear: number, ligaBreakDays: number
   const p = Math.min(0.14, 0.05 + 0.004 * Math.min(20, quiet)) * (r ? 0.7 : 1);
   if (rng() >= p) return false;
   st.revival = { since: winterYear, demand: 45, stage: 1, count: (r?.count ?? 0) + 1 };
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'media', from: 'Sportpresse',
     subject: r ? 'Der Hallenfußball versucht es noch einmal' : 'Comeback in der Halle: Hallenturniere kehren zurück',
     shortText: 'In diesem Winter gibt es wieder Hallen-Cups – eingepasst in die kurze Winterpause.',
@@ -187,14 +188,14 @@ export function updateRevival(g: Game, cur: IndoorWinter, today: string): void {
   else if (r.stage === 2 && r.demand < 45) r.stage = 1;
   if (r.demand <= 15) {
     r.ended = cur.winterYear;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'media', from: 'Sportpresse', subject: 'Das Hallen-Comeback schläft wieder ein',
       shortText: 'Zu wenige Zuschauer, zu viele Absagen: Im nächsten Winter gibt es keine Hallenturniere.',
       bodyText: 'Die Veranstalter ziehen sich zurück. Die Winterpause ist kurz, die Vereine schonen ihre Spieler, '
         + 'und die Hallen blieben zu oft halb leer. Ob der Hallenfußball noch einmal zurückkommt, ist offen.',
     }));
   } else if (r.stage !== before) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'media', from: 'Sportpresse',
       subject: r.stage === 2 ? 'Das Hallenfinale kehrt zurück' : 'Kein Hallenfinale mehr – nur noch Hallen-Cups',
       shortText: r.stage === 2 ? 'Die Hallen waren voll: Im nächsten Winter qualifizieren sich die Besten wieder für ein Finale.'

@@ -28,6 +28,7 @@ import { stadiumBuildDaily } from './stadiumBuild';
 import {
   RebuildSpec, blockLook, initialBuilt, loungeLimit, neutralBuilt, planRebuild, stadiumComfort, stadiumLook,
 } from '../engine/stadiumStandard';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -153,7 +154,7 @@ export function startBlockBuild(g: Game, target: StadiumBlock | StadiumBlock[], 
   };
   const fin = club.stadium.blockProject.finishDate;
   const text = `Baubeginn ${name}: fertig zum ${fin.slice(8, 10)}.${fin.slice(5, 7)}.${fin.slice(0, 4)}.`;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'board', from: 'Bauleitung', subject: `Umbau ${name} beginnt`,
     shortText: text,
     bodyText: `${text}\n\nKosten: ${formatMoney(cost, year)} (${financing === 'loan' ? `Kredit über ${years} Jahre` : 'bar bezahlt'}).\nWährend der Bauzeit sind ${loss.toLocaleString('de-DE')} Plätze gesperrt.${plan.notes.length ? '\n\n' + plan.notes.join('\n') : ''}`,
@@ -218,7 +219,7 @@ export function startRebuild(g: Game, spec: RebuildSpec, financing: 'cash' | 'lo
   st.blockProject = { blockId: first.id, target: first, more: rest, startDate: today, finishDate: addMonths(today, plan.months), cost, financing, capacityLoss: loss, rebuild: true };
   const fin = st.blockProject.finishDate;
   const text = `Baubeginn Stadion-Neubau: fertig zum ${fin.slice(8, 10)}.${fin.slice(5, 7)}.${fin.slice(0, 4)}.`;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'board', from: 'Bauleitung', subject: 'Der Stadion-Neubau beginnt',
     shortText: text,
     bodyText: `${text}\n\nKosten: ${formatMoney(cost, year)} (${financing === 'loan' ? `Kredit über ${years} Jahre` : 'bar bezahlt'}).\nDas neue Stadion fasst ${plan.capacity.toLocaleString('de-DE')} Zuschauer. Gebaut wird in Abschnitten um das Spielfeld: bis zur Eröffnung sind ${loss.toLocaleString('de-DE')} Plätze gesperrt.`,
@@ -254,7 +255,7 @@ export function stadiumDaily(g: Game, today: string): void {
     club.infrastructure.stadium = derivedLevel(club.stadium.blocks);
     club.stadium.blockProject = undefined;
     env.fanMood = clamp(env.fanMood + plan.mood, 0, 100);
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'board', from: 'Bauleitung', subject: `${projectName(p)} fertig`,
       shortText: `Das Stadion fasst jetzt ${club.stadium.capacity.toLocaleString('de-DE')} Zuschauer.`,
       bodyText: `Der Umbau (${onlyExtras ? 'Stadionausstattung' : targets.map((t) => BLOCK_NAME[t.id]).join(', ')}) ist abgeschlossen. Kapazität: ${club.stadium.capacity.toLocaleString('de-DE')} Plätze, Logen: ${club.stadium.vipBoxes}.${plan.mood ? `\n\nDie Fans reagieren ${plan.mood > 0 ? 'erfreut' : 'verstimmt'} (${plan.mood > 0 ? '+' : ''}${plan.mood} Stimmung).` : ''}`,
@@ -268,7 +269,7 @@ export function stadiumDaily(g: Game, today: string): void {
     if (c && c.expect - c.comfort >= 6 && (club.stadium.agedNote ?? 0) < y - 2) {
       club.stadium.agedNote = y;
       const full = c.cap * 0.97 <= c.comfort;
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'board', from: 'Fanbeauftragter', subject: 'Die Fans erwarten mehr vom Stadion',
         shortText: `Komfort ${Math.round(c.comfort)}, erwartet werden ${Math.round(c.expect)} – es kommen rund ${Math.round((1 - c.factor) * 100)} % weniger Zuschauer.`,
         bodyText: `Die Ansprüche der Zuschauer steigen von Jahr zu Jahr. Unser Stadion (Baujahr ${c.built}) kommt auf einen Komfort von ${Math.round(c.comfort)}, erwartet werden inzwischen ${Math.round(c.expect)}. Das kostet uns rund ${Math.round((1 - c.factor) * 100)} % der Zuschauer.\n\n${full

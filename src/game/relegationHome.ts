@@ -44,6 +44,7 @@ import { applyMatchEffects } from '../engine/form';
 import { economyScale, yearOf } from '../engine/economy';
 import { ensureGuestClub } from './worldSquad';
 import { clubStrength, drawClubName } from './cupDraw';
+import { personOf } from './person';
 
 /** Klammer der laufenden Saison im Heimatland (mit eigener Definition – bei gelosten Paaren erst nach der Auslosung). */
 export interface RelHomeRec extends RelRecord {
@@ -245,7 +246,7 @@ export function relegationHomeDaily(g: Game, today: string): void {
   if (own) {
     const t = tables.get(own.lv)!;
     const upper = t.upper?.ids.includes(mid);
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'board', from: 'Vorstand',
       subject: upper ? 'Relegation: Es geht um die Klasse' : 'Relegation: Die Chance auf den Aufstieg',
       shortText: `${relTitle(g, own)} – erstes Spiel am ${CalendarEngine.formatDate(own.ties[0].legs[0].d)}.`,
@@ -336,7 +337,7 @@ function finishRec(g: Game, rec: RelHomeRec, today: string): void {
       : `${drawClubName(g, rec.w)} steigt in die ${leagueName(cc, rec.lv)} auf${upEnt ? `, ${drawClubName(g, upEnt)} steigt ab` : ''}.`;
   const mine = rec.ent.includes(mid);
   // Fremde Relegationen nur in der Zeitung (Paket 8)
-  const post = (m: InboxMessage) => (mine ? pushMessage(g.messages, m) : pushWire(g, m));
+  const post = (m: InboxMessage) => (mine ? pushMessage(personOf(g).messages, m) : pushWire(g, m));
   post(makeMessage({
     date: today, category: mine ? 'board' : 'media', from: mine ? 'Vorstand' : 'Sportredaktion',
     relatedId: rec.mt?.[last.legs[last.legs.length - 1].id!]?.id,

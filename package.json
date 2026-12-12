@@ -145,7 +145,7 @@
     "test:audit": "node scripts/build.mjs && node tests/audit.mjs",
     "test:walk": "node scripts/build.mjs && node tests/season-walk.mjs",
     "test:honours": "node scripts/run-ts.mjs tests/honours-test.ts",
-    "test:legends": "node scripts/run-ts.mjs tests/legends-test.ts && node scripts/run-ts.mjs tests/star-extra-checks.ts && node tests/legends-ui.mjs",
+    "test:legends": "node scripts/run-ts.mjs tests/legends-test.ts && node scripts/run-ts.mjs tests/star-extra-checks.ts && node scripts/run-ts.mjs tests/star-amount-test.ts && node tests/legends-ui.mjs",
     "test:careers": "node scripts/run-ts.mjs tests/legend-career-test.ts",
     "test:squads": "node scripts/run-ts.mjs tests/squads-test.ts",
     "test:realsquads": "node scripts/run-ts.mjs tests/real-squads-test.ts",

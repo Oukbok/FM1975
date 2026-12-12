@@ -119,7 +119,7 @@ export const SQUAD_ENGLAND_2: string[] = [
   "k-o-hton;Carl;O'Hton;1998-05-01;ENG;OM;;R;kuenstler;2.5;176;;22:73 23:71 24:73 25:70 26:65;;;2016-07-01 eng-birmingham-weinrot|2018-07-01 eng-carlisle L|2019-07-01 eng-coventry L|2020-07-01 eng-coventry|2024-07-01 eng-sheffield-rot-weiss|2026-07-01 eng-wrexham",
   "k-o-rwell;Nicky;O'Rwell;2005-03-21;ENG;LV;ZM;L;aussen;4;193;;22:78 23:78 24:79 25:81 26:81;technique passing heading;speed acceleration;2022-07-01 eng-manchester-blau",
   "k-oakstone;Tim;Oakstone;2000-02-14;ENG;ZM;;R;regisseur;1;182;;23:56 24:54;;;2017-07-01 eng-london-nord|2020-07-01 eng-stoke|2022-07-01 ? L|2023-07-01 eng-blackpool|2024-07-01 por-amadora|2025-07-01 sco-dunfermline|2026-07-01 ?",
-  "k-obildale;Angus;Obildale;1994-09-02;ENG;IV;DM;R;vorstopper;1.5;195;;22:64 26:65;;;2020-07-01 sco-dumfries|2021-07-01 sco-livingston|2023-07-01 ?|2026-07-01 fin-helsinki-oulunkylae",
+  "k-obildale;Angus;Obildale;1994-09-02;ENG;IV;DM;R;vorstopper;1.5;195;;22:64 26:65;;;2020-07-01 sco-dumfries|2021-07-01 sco-livingston|2023-07-01 ?|2024-07-01 fin-seinaejoki|2025-07-01 ?|2026-07-01 fin-helsinki-oulunkylae",
   "k-odofley;Hugh;Odofley;1998-04-13;ENG;IV;RV ZM;R;vorstopper;2;191;;22:66 23:65 24:65 25:63 26:63;;;2017-07-01 eng-wolverhampton|2018-07-01 ?|2019-07-01 sco-livingston|2020-07-01 sco-hamilton|2021-07-01 eng-rotherham|2025-07-01 eng-luton",
   "k-ofoby;Neal;Ofoby;1999-11-07;ENG;ZM;;L;antreiber;1.5;175;;22:64;;;2017-07-01 eng-bournemouth|2019-07-01 eng-wycombe L|2021-07-01 sco-glasgow-blau|2023-07-01 ?|2024-07-01 eng-swindon|2025-07-01 ?",
   "k-ogilton;Charles;Ogilton;1996-02-14;ENG;LV;IV;L;aussen;2;184;;22:69 23:69 24:69 25:69 26:69;;;2017-07-01 eng-gillingham L|2019-07-01 eng-gillingham|2021-07-01 eng-portsmouth",

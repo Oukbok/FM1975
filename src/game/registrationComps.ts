@@ -30,6 +30,7 @@ import {
   assocTrained, checkEuroList, clubTrained, domesticStatus, euroAList, euroListOpen, foreignLabel, ownInEurope, regState, seasonYear,
   setEuroList, squadOf, suggestEuroList,
 } from './registrationGame';
+import { personOf } from './person';
 
 export type CompKey = 'league' | 'euro';
 /** `info` = nur Anzeige, `soft` = Nachteil ohne Verstoß (Liste schrumpft) – beides kein „Fehler“-Status. */
@@ -293,7 +294,7 @@ export function regRows(g: Game): RegRow[] {
 
 // ------------------------------------------------------------------ Tageslauf
 function coMessage(g: Game, d: string, subject: string, body: string): void {
-  pushMessage(g.messages, makeMessage({ date: d, category: 'general', from: 'Co-Trainer', subject, shortText: body.split('\n')[0], bodyText: body }));
+  pushMessage(personOf(g).messages, makeMessage({ date: d, category: 'general', from: 'Co-Trainer', subject, shortText: body.split('\n')[0], bodyText: body }));
 }
 
 /** Täglich: Frist → Trainerteam meldet; Neuzugänge auf offene Listen nachmelden. */

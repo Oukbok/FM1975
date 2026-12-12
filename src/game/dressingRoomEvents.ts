@@ -34,7 +34,7 @@ function post(g: Game, today: string, s: Spawn): void {
   const msg = makeMessage({ date: today, category: 'general', from: s.from, subject: s.subject, shortText: s.shortText, bodyText: s.bodyText, actionRequired: true, relatedId: s.playerId });
   msg.choices = s.choices;
   msg.eventRef = { type: s.type, playerId: s.playerId, deadline: CalendarEngine.addDays(today, 7), defaultChoice: s.defaultChoice, data: s.data };
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
   const dr = roomOf(g.clubs[g.managedClubId]);
   dr.lastIncident = today;
   logRoom(dr, today, s.subject);

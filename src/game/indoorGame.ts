@@ -44,6 +44,7 @@ import {
 } from './winterShared';
 import { isHumanClub } from './humanData';
 import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 type Rng = () => number;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -182,7 +183,7 @@ export function setOwnIndoorDecision(g: Game, tid: string, decision: IndoorDecis
 }
 
 function syncMessage(g: Game, tid: string, decision: IndoorDecision): void {
-  for (const m of g.messages) {
+  for (const m of personOf(g).messages) {
     if (m.eventRef?.type !== 'indoor_invite' || m.eventRef.data?.tid !== tid || m.eventRef.resolved) continue;
     m.eventRef.resolved = decision;
     m.actionRequired = false;

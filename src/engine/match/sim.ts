@@ -67,6 +67,8 @@ export interface SimOptions {
   stakes?: number;
   /** Wetter vorgeben (Vorschau „Nächstes Spiel“, game/prematch.ts); sonst ausgewürfelt. */
   weather?: Weather;
+  /** Vorbereitung auf den Gegner (game/oppReport.ts `prepBonusOf`): Anteil auf die Tagesform je Seite, z. B. 0,02. */
+  prep?: Partial<Record<Side, number>>;
 }
 
 /**
@@ -164,6 +166,8 @@ export class MatchSim {
   shoot = { home: 0, away: 0, kicksH: 0, kicksA: 0, next: 'home' as Side, done: false };
   private seq = 0;
   private incidents = 0;
+  /** Vorbereitung je Seite (SimOptions.prep). */
+  readonly prep: Partial<Record<Side, number>>;
 
   constructor(homeClub: Club, awayClub: Club, readonly players: Record<string, Player>, opts: SimOptions) {
     const seed = opts.seed ?? Math.floor(Math.random() * 0xffffffff);
@@ -190,6 +194,7 @@ export class MatchSim {
       euro: opts.competition === 'Europapokal', cup: opts.competition === 'Pokal', restriction: attendanceRestriction(opts.date),
     }, this.rng);
     this.attendance = this.seatSale.attendance;
+    this.prep = opts.prep ?? {};
     const humanSides = new Set(opts.humanSides ?? []);
     const humanClubs = new Set(opts.humanClubIds ?? []);
     const reg = { year: opts.year, euro: opts.competition === 'Europapokal', league: opts.competition === 'Liga' || opts.competition === 'Pokal', cup: opts.competition === 'Pokal' };
@@ -214,6 +219,9 @@ export class MatchSim {
     // Mannschaftsversammlung vor genau diesem Spiel (game/teamMeeting.ts): Fokus wie die Tagesform.
     const focus = club.dressingRoom?.focus;
     if (focus && this.date && focus.date === this.date) for (const m of ps) m.cond *= focus.f;
+    // Vorbereitung auf den Gegner (Gegnerbericht gelesen, Taktik passend): kleiner Bonus wie die Tagesform.
+    const prep = this.prep[side];
+    if (prep && prep > 0) for (const m of ps) m.cond *= 1 + Math.min(0.03, prep);
     refreshSkills();
     const t = club.tactics;
     const xiIds = new Set(lu.xi.map((x) => x.p.id));

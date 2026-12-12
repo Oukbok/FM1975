@@ -147,7 +147,7 @@ export function holdRoleChange(g: Game, pid: string, to: RoleKey, reason: RoleRe
   if (x.wantsOut && r.out !== g.season) {
     r.out = g.season;
     effects.push('Will den Verein verlassen');
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'contract', from: p.fullName, relatedId: p.id,
       subject: `${p.lastName} will nach der Rückstufung weg`,
       shortText: `Neuer Kaderstatus ${roleLabel(to)} statt ${roleLabel(from)} – er denkt über einen Wechsel nach.`,

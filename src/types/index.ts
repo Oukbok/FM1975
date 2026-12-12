@@ -2302,6 +2302,8 @@ export interface NewGameOptions {
   realism?: 'historic' | 'standard' | 'free';
   /** Starspieler (game/legendsGame.ts), Standard an. */
   legends?: boolean;
+  /** Menge der vorgefertigten Starspieler (game/starAmount.ts); fehlt = alle. Weggelassene ersetzt ein erzeugter Star gleicher Stärke. */
+  starAmount?: 'all' | 'most' | 'some' | 'none';
   /** Zukünftige Regeländerungen (fiktive Chronik ab 2027/28, data/timeline.ts), Standard an. */
   futureRules?: boolean;
   /** Hallenturniere in Deutschland (game/indoorMode.ts): fehlt = historisch. */

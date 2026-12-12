@@ -164,7 +164,7 @@ export function abroadDaily(g: Game, today: string): void {
     if (s.abroadLog.length > LOG_KEEP) s.abroadLog.length = LOG_KEEP;
     const land = countryName(j.country);
     const line = (r: typeof finds[number]) => `• ${r.name} (${r.pos}, ${r.age} Jahre${r.youth ? ', Jugend' : ''})`;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'transfer', from: 'Scouting',
       subject: `Zurück aus ${land}: ${j.staffName}`,
       shortText: `${Math.round(j.days / 7)} Wochen ${land} – ${finds.length} Spieler im Bericht.`,

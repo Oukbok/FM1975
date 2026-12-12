@@ -20,6 +20,10 @@ import { fmtDay } from '../ui/format';
 import { CHOICE_HANDLERS } from './eventsGame';
 import { aiInjuryReductions } from './staffGame';
 import type { Game } from './state';
+import { personOf } from './person';
+
+/** „1 Tag“ statt „1 Tage“. */
+const tage = (n: number) => (n === 1 ? '1 Tag' : `${n} Tage`);
 
 const TYPE_TREAT = 'verletzung_behandlung';
 const TYPE_EARLY = 'verletzung_frueh';
@@ -99,7 +103,7 @@ function reportInjury(g: Game, p: Player, inj: Injury, today: string, year: numb
     `Diagnose: ${def.name} (${BODY_PART_LABEL[def.part]})${inj.recur ? ' – ein Rückfall' : ''}, ${where} am ${fmtDay(inj.startDate)}.`,
     `Wie es passiert: ${def.cause}`,
     `Behandlung: ${t.name}. ${t.text}`,
-    `Voraussichtlich ${inj.totalDays} Tage raus, zurück um den ${fmtDay(inj.expectedReturnDate)}.`,
+    `Voraussichtlich ${tage(inj.totalDays)} raus, zurück um den ${fmtDay(inj.expectedReturnDate)}.`,
     `Rückfallgefahr danach: ${recurWord(inj)}.`,
   ];
   if (inj.ends) lines.push(`Die Ärzte machen wenig Hoffnung: ${p.fullName} wird nach dieser Verletzung seine Karriere im Sommer beenden.`);
@@ -107,7 +111,7 @@ function reportInjury(g: Game, p: Player, inj: Injury, today: string, year: numb
   const msg = makeMessage({
     date: today, category: 'injury', from: 'Mannschaftsarzt', relatedId: p.id,
     subject: `${p.fullName}: ${def.name}`,
-    shortText: inj.ends ? 'Die Karriere ist wohl vorbei.' : `Fällt etwa ${inj.totalDays} Tage aus.`,
+    shortText: inj.ends ? 'Die Karriere ist wohl vorbei.' : `Fällt etwa ${tage(inj.totalDays)} aus.`,
     bodyText: lines.join('\n'),
   });
   if (opts.length > 1) {
@@ -116,7 +120,7 @@ function reportInjury(g: Game, p: Player, inj: Injury, today: string, year: numb
     msg.choices = opts.map((o, i) => ({ id: o.id, label: o.name, hint: i === 0 ? `Empfehlung · ${o.text}` : o.text }));
     msg.eventRef = { type: TYPE_TREAT, playerId: p.id, deadline: CalendarEngine.addDays(today, 2), defaultChoice: opts[0].id, data: { inj: inj.id } };
   }
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
 }
 
 function offerEarly(g: Game, p: Player, inj: Injury, today: string): void {
@@ -124,17 +128,17 @@ function offerEarly(g: Game, p: Player, inj: Injury, today: string): void {
   const msg = makeMessage({
     date: today, category: 'injury', from: 'Mannschaftsarzt', relatedId: p.id, actionRequired: true,
     subject: `${p.fullName} drängt auf die Rückkehr`,
-    shortText: `${inj.daysRemaining} Tage Reha bleiben – ${save} Tage früher wären möglich.`,
-    bodyText: `${p.fullName} (${inj.description}) fühlt sich fit. Nach Plan fehlen noch ${inj.daysRemaining} Tage Reha. `
-      + `Wir könnten ihn ${save} Tage früher zurückholen – aber wer zu früh zurückkommt, verletzt sich deutlich öfter erneut, `
+    shortText: `${tage(inj.daysRemaining)} Reha bleiben – ${tage(save)} früher wären möglich.`,
+    bodyText: `${p.fullName} (${inj.description}) fühlt sich fit. Nach Plan fehlen noch ${tage(inj.daysRemaining)} Reha. `
+      + `Wir könnten ihn ${tage(save)} früher zurückholen – aber wer zu früh zurückkommt, verletzt sich deutlich öfter erneut, `
       + 'die meisten Rückfälle passieren in den ersten zwei Monaten.',
   });
   msg.choices = [
     { id: 'plan', label: 'Reha nach Plan', hint: 'Empfehlung · keine zusätzliche Gefahr' },
-    { id: 'frueh', label: `${save} Tage früher zurück`, hint: 'Rückfallgefahr fast doppelt so hoch' },
+    { id: 'frueh', label: `${tage(save)} früher zurück`, hint: 'Rückfallgefahr fast doppelt so hoch' },
   ];
   msg.eventRef = { type: TYPE_EARLY, playerId: p.id, deadline: CalendarEngine.addDays(today, 2), defaultChoice: 'plan', data: { inj: inj.id, save } };
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
 }
 
 /** Montags: kurze Ausfälle der vergangenen Woche gesammelt (Verlauf im Spielerprofil). */
@@ -146,11 +150,11 @@ function weeklyReport(g: Game, today: string): void {
     const p = g.players[id];
     for (const r of p?.history?.injuries ?? []) {
       if (r.date < from || r.date >= today || r.days >= SINGLE_DAYS || r.recur) continue;
-      rows.push(`• ${p!.fullName}: ${r.description}, ${r.days} ${r.days === 1 ? 'Tag' : 'Tage'} (${r.fromTraining ? 'Training' : 'Spiel'})`);
+      rows.push(`• ${p!.fullName}: ${r.description}, ${tage(r.days)} (${r.fromTraining ? 'Training' : 'Spiel'})`);
     }
   }
   if (!rows.length) return;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'injury', from: 'Mannschaftsarzt',
     subject: `Arztbericht: ${rows.length} ${rows.length === 1 ? 'kleiner Ausfall' : 'kleine Ausfälle'}`,
     shortText: 'Kurze Ausfälle der letzten Woche.',
@@ -171,7 +175,7 @@ CHOICE_HANDLERS[TYPE_TREAT] = (g, ref, choice) => {
   const list = x.p.history?.injuries ?? [];
   const rec = list[list.length - 1];
   if (rec && rec.date === x.inj.startDate) rec.days = x.inj.totalDays;
-  return { text: x.inj.totalDays === before ? `${x.p.fullName} wird behandelt wie empfohlen.` : `${x.p.fullName} fällt jetzt etwa ${x.inj.totalDays} Tage aus (zurück um den ${fmtDay(x.inj.expectedReturnDate)}).` };
+  return { text: x.inj.totalDays === before ? `${x.p.fullName} wird behandelt wie empfohlen.` : `${x.p.fullName} fällt jetzt etwa ${tage(x.inj.totalDays)} aus (zurück um den ${fmtDay(x.inj.expectedReturnDate)}).` };
 };
 
 CHOICE_HANDLERS[TYPE_EARLY] = (g, ref, choice) => {
@@ -182,5 +186,5 @@ CHOICE_HANDLERS[TYPE_EARLY] = (g, ref, choice) => {
   x.inj.daysRemaining -= save;
   x.inj.early = true;
   x.inj.expectedReturnDate = CalendarEngine.addDays(g.calendar.currentDate, x.inj.daysRemaining);
-  return { text: `${x.p.fullName} kommt ${save} Tage früher zurück – die Rückfallgefahr steigt.` };
+  return { text: `${x.p.fullName} kommt ${tage(save)} früher zurück – die Rückfallgefahr steigt.` };
 };

@@ -38,7 +38,7 @@ import { GROUP_OF } from '../engine/aiManager';
 import { academyLevelOf } from '../engine/youthAcademy';
 import { refreshOverall, applyOverallChange } from '../engine/development';
 import { closedForForeigners, eastClosed, OVERSEAS_DEFAULT, OVERSEAS_LINKS, overseasAge, worldKeyOf } from '../data/starRules';
-import { genCenturyCount, genCount, genDef } from './starGen';
+import { genCenturyCount, genCount, genDef, replaceDef } from './starGen';
 import { pickW, placePro, placeYouth, proWeightOf, starCands, youthWeightOf, type StarCand } from './starPlace';
 import { bumpStars, starRev } from './starIds';
 import { setWorldPlayerDecorator, setWorldPlayerHooks, setWorldStarIds, WP_FIELD as W, type WP } from './worldPool';
@@ -46,6 +46,7 @@ import { setStarYouthCheck, setWorldYouthValues, worldYouthEntry } from './world
 import { applyCareerContract, applyCareerHistory, careerCand, careerCutoff, startStation } from './legendCareer';
 import { CAREER_END } from '../data/legends';
 import { isRealSquadClub, pruneRealSquads } from './realSquads';
+import { legendAllowed, REPL_PREFIX, starAmountOf, type StarAmount } from './starAmount';
 import { isHumanClub } from './humanData';
 
 export interface LegendsState {
@@ -60,6 +61,8 @@ export interface LegendsState {
   gy?: number;
   /** Spielbeginn = Stichtag der Laufbahnen (game/legendCareer.ts); fehlt = 1. Juli des Startjahres. */
   sd?: string;
+  /** Starspieler-Menge der Wahl beim Spielstart (game/starAmount.ts); fehlt = alle. */
+  amount?: StarAmount;
 }
 
 const START = '1975-07-01';
@@ -125,6 +128,7 @@ export const starKeyOf = (g: Game, id: string): string | undefined => cache(g).k
 export function defOfKey(g: Game, key: string): LegendDef | undefined {
   const l = legendById(key);
   if (l) return l;
+  if (key.startsWith(REPL_PREFIX)) { const o = legendById(key.slice(REPL_PREFIX.length)); return o ? replaceDef(salt(g), o) : undefined; }
   const m = /^([gc])(\d{4})_(\d+)$/.exec(key);
   return m ? genDef(salt(g), Number(m[2]), Number(m[3]), m[1] === 'c') : undefined;
 }
@@ -302,8 +306,15 @@ function spawnDue(g: Game, date: string, start: boolean): void {
     st.done[key] = v;
     if (v !== '-' && v !== '~' && def.gamePot != null) (st.gen ??= {})[key] = [isCentury(def) ? 2 : 1, def.gamePot, Math.round(def.maturity * 100), Number(def.birth.slice(0, 4))];
   };
-  for (const def of LEGENDS) { if (def.squad && !start) continue; const d = st.done[def.id]; if (!d || d === '~') run(def.id, def); }
-  for (const key of Object.keys(st.done)) if (st.done[key] === '~' && !legendById(key)) { const def = defOfKey(g, key); if (def) run(key, def); }
+  const amount = starAmountOf(g);
+  for (const def of LEGENDS) {
+    if (def.squad && !start) continue;
+    // Weniger Starspieler gewählt (game/starAmount.ts): an ihre Stelle tritt ein erzeugter Star gleicher Stärke.
+    const key = legendAllowed(amount, def) ? def.id : REPL_PREFIX + def.id;
+    const d = st.done[key];
+    if (!d || d === '~') run(key, key === def.id ? def : replaceDef(salt(g), def));
+  }
+  for (const key of Object.keys(st.done)) if (st.done[key] === '~' && !legendById(key) && !key.startsWith(REPL_PREFIX)) { const def = defOfKey(g, key); if (def) run(key, def); }
   for (const key of genKeys(g, year, start)) if (!st.done[key]) run(key, defOfKey(g, key)!);
   bumpStars(g);
 }
@@ -413,9 +424,10 @@ function guide(g: Game, year: number): void {
 // Öffentliche Abläufe
 // -----------------------------------------------------------------------------
 /** Spielstart: Zustand anlegen und die Jahrgänge bis zum Startjahr einsetzen (nach `ensureWorldPool`). */
-export function initLegends(g: Game, on: boolean): void {
+export function initLegends(g: Game, on: boolean, amount?: StarAmount): void {
   const sd = g.calendar?.currentDate?.slice(0, 10) || START;
   g.legends2 = { on, done: {}, v: 2, sd };
+  if (on && amount && amount !== 'all') g.legends2.amount = amount;
   spawnDue(g, sd, true);
   if (!on) return;
   // Echte Kader der Top-100-Vereine: erzeugte Profis dort gehen (nur echte Spieler mit Laufbahn zählen).

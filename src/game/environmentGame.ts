@@ -20,6 +20,7 @@ import { expectationShift } from './clubBusiness';
 import { groundsMoodBonus } from '../engine/grounds';
 import { fansMonthly, fansMoodBonus, fansSeasonChange, rivalWeight } from './rivalryGame';
 import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 export function ensureEnvironment(g: Game): ClubEnvironment {
   const club = g.clubs[g.managedClubId];
@@ -86,7 +87,7 @@ export function monthlyEnvironmentUpdate(g: Game, today: string): void {
 
   const conf = club.boardConfidence ?? 60;
   if (boardBefore >= 30 && conf < 30) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'board', from: 'Vorstand',
       subject: 'Der Vorstand ist besorgt',
       shortText: `Vertrauen gesunken auf ${conf}.`,
@@ -94,7 +95,7 @@ export function monthlyEnvironmentUpdate(g: Game, today: string): void {
         + 'Bei weiter sinkendem Vertrauen wird der Vorstand die Mittel für Transfers kürzen.',
     }));
   } else if (boardBefore >= 15 && conf < 15) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'board', from: 'Vorstand',
       subject: 'Krisensitzung des Vorstands',
       shortText: 'Das Vertrauen ist fast aufgebraucht.',
@@ -103,7 +104,7 @@ export function monthlyEnvironmentUpdate(g: Game, today: string): void {
   }
   if (Math.abs(res.moodDelta) >= 8 || res.notes.length) {
     const up = res.moodDelta >= 0;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'media', from: 'Fanbeauftragter',
       subject: up ? 'Die Fans sind im Aufwind' : 'Unruhe in der Kurve',
       shortText: `Fan-Stimmung ${Math.round(env.fanMood)} (${up ? '+' : ''}${Math.round(res.moodDelta)}).`,
@@ -141,7 +142,7 @@ export function setSeasonGoal(g: Game, date: string): void {
   const tier = playerLevel(g);
   club.boardExpectation = seasonExpectation(Math.max(1, rank - expectationShift(club)), ranked.length, tier);
   const warn = relegationWarning(g); // unterste Liga: Abstieg = Ende der Amtszeit (game/relegationGame.ts)
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date, category: 'board', from: 'Vorstand',
     subject: `Saisonziel: ${club.boardExpectation}`,
     shortText: `Unser Kader ist der ${rank}.-stärkste der Liga.`,

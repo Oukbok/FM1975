@@ -130,7 +130,7 @@ function awardCoach(g: Game, date: string): CoachSeason | null {
   cap(st.coach, MAX_EXTRA_SEASONS);
   const w = res.top[0];
   const mineAt = res.top.findIndex((e) => e.me);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date, category: 'media', from: 'Sportredaktion',
     subject: `Trainer des Jahres ${res.s}: ${w.n}`,
     shortText: `${w.n} (${w.cn}) ist Trainer des Jahres der ${res.dn}.`,
@@ -198,7 +198,7 @@ function awardShoe(g: Game, season: string, divs: Record<string, (LeanDiv | null
   const w = res.top[0];
   const land = (e: GSEntry) => COUNTRY_BY_KEY[e.k]?.name ?? e.k;
   const mine = res.top.filter((e) => e.c === g.managedClubId);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date, category: 'media', from: 'Sportredaktion',
     subject: `Torjägerstern ${season}: ${w.n}`,
     shortText: `Europas bester Torjäger: ${w.n} (${w.cn}) mit ${w.gl} Toren.`,

@@ -62,13 +62,13 @@ function dataCountry(w: WorldState, euroClubs: Record<string, EuroClub>, cc: str
   for (const e of Object.values(euroClubs)) if (e.country === key && e.id.startsWith('eu_')) delete euroClubs[e.id];
   c.tiers = [[], []];
   c.active = true;
-  // Größen nach der historischen Struktur (data/world/structure.ts): gerade abgerundet; mehrere Staffeln der
+  // Größen nach der historischen Struktur (data/world/structure.ts), ungerade wie in echt (Spielfrei); mehrere Staffeln der
   // 2. Ebene bleiben getrennt (je eine Liga, engine/worldSecond.ts), Überzählige stehen im Unterbau.
   // Datenlücke (completeRow füllt aus einer Nachbarsaison): Staffeln wie in der aufgefüllten Zeile.
   const st = worldStructureFor(cc, year);
   const t1ids = row.t1.slice(0, st?.t1 ?? row.t1.length);
   const groupsIds = (!row0.t2?.length ? gapGroups(cc, year, row.t1) : null) ?? rowGroups(row);
-  const sizes = st?.groups && st.groups.length === groupsIds.length ? st.groups : groupsIds.map((x) => x.length - (x.length % 2));
+  const sizes = st?.groups && st.groups.length === groupsIds.length ? st.groups : groupsIds.map((x) => x.length);
   const kept = groupsIds.map((ids, i) => ids.slice(0, sizes[i]));
   const t2ids = kept.flat();
   const rest = [...row.t1.slice(t1ids.length), ...groupsIds.flatMap((ids, i) => ids.slice(sizes[i]))];

@@ -24,6 +24,7 @@ import { chooseEventOption } from './eventsGame';
 import type { Game } from './state';
 import { FOLLOW_OFFER, withoutFollowUp } from './youthFollowUp';
 import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 const dayMs = 86400000;
 const diff = (a: string, b: string) => Math.round((Date.parse(`${b}T00:00:00Z`) - Date.parse(`${a}T00:00:00Z`)) / dayMs);
@@ -95,7 +96,7 @@ export function planFriendlies(g: Game, today: string, co: StaffMember): number 
     const label = `Testspiel gegen ${o.club.name}`;
     const err = planEvent(g, 'friendly', d, 1, 0, { oppId: o.club.id, deal, format, home: m.home, money: m.money }, label, (iso) => busy.get(iso));
     if (err) continue;
-    const msg = g.messages[0];
+    const msg = personOf(g).messages[0];
     if (msg?.subject?.includes('eingeplant')) {
       msg.from = whoLabel(co);
       msg.bodyText = `${msg.bodyText ?? ''}\nSpielform: ${FORMAT_LABEL[format]}\n\nIch habe das Testspiel für dich angesetzt (Aufgaben › Freundschaftsspiele). Absagen kannst du es im Kalender.`;
@@ -173,7 +174,7 @@ export function renewContracts(g: Game, today: string, sd: StaffMember): void {
     else failed.push(`• ${p.fullName}: ${r.why}`);
   }
   if (!signed.length && !failed.length && today.slice(5) !== '01-02') return;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'contract', from: whoLabel(sd), relatedId: failed.length ? expiring[0].id : undefined,
     subject: `Verträge: ${signed.length} verlängert${failed.length ? `, ${failed.length} ohne Einigung` : ''}`,
     shortText: `Auslaufende Verträge zum 30.06.${endYear} – mein Stand.`,
@@ -208,7 +209,7 @@ export function youthFollowUps(g: Game, today: string, jl: StaffMember): void {
     else failed.push(`• ${p.fullName}: ${r.why}`);
   }
   if (!signed.length && !failed.length && today.slice(5) !== '10-01') return;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'training', from: whoLabel(jl),
     subject: `A-Jugend: ${signed.length} Folgevertr${signed.length === 1 ? 'ag' : 'äge'}${failed.length ? `, ${failed.length} offen` : ''}`,
     shortText: 'Mein Stand beim letzten A-Jugend-Jahrgang.',

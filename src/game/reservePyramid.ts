@@ -43,6 +43,7 @@ import { amateurFinalPos, lowestSimTier } from './amateurLeagues';
 import { seedDdrReserves } from './ddrReserves';
 import { finishLocalSeason, reserveLevel, sortedTable, xiStrengthNow, type ReserveState } from './reserveTeam';
 import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 type G = Game & { reserve?: ReserveState; reserveSeeded?: number };
 export interface Slot { key: string; tier: number; group: LeagueGroup; ids: string[] }
@@ -349,7 +350,7 @@ export function reserveTransition(
   }
   if (st) st.note = out.notes.length ? out.notes[out.notes.length - 1] : undefined;
   for (const n of out.notes) {
-    pushMessage(g.messages, makeMessage({ date: g.calendar.currentDate, category: 'general', from: 'Trainer der Amateure', subject: 'Zweite Mannschaft', shortText: n, bodyText: n }));
+    pushMessage(personOf(g).messages, makeMessage({ date: g.calendar.currentDate, category: 'general', from: 'Trainer der Amateure', subject: 'Zweite Mannschaft', shortText: n, bodyText: n }));
   }
   return out;
 }

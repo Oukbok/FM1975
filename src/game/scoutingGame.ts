@@ -385,7 +385,7 @@ export function scoutingDaily(g: Game, today: string, nowOf?: (id: string) => nu
       if (s.jobs.some((o) => o.grp === j.grp) || done.slice(done.indexOf(j) + 1).some((o) => o.grp === j.grp)) continue;
       delete s.grpDone[j.grp];
       if (!Object.keys(s.grpDone).length) delete s.grpDone;
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'transfer', from: 'Scouting', relatedId: j.id,
         subject: `Scoutingberichte: ${names.length} Spieler`,
         shortText: `Dein Scout ist zurück und hat ${names.length} Spieler beobachtet.`,
@@ -393,7 +393,7 @@ export function scoutingDaily(g: Game, today: string, nowOf?: (id: string) => nu
       }));
       continue;
     }
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'transfer', from: 'Scouting', relatedId: j.id,
       subject: `Scoutingbericht: ${j.name}`,
       shortText: `Dein Scout hat ${j.name} (${j.clubName}) beobachtet.`,

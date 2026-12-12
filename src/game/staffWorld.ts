@@ -41,6 +41,7 @@ import { aiStaffSeason, ensureAiStaff } from './staffAi';
 import { headMovedTo } from './worldCoaches';
 import { isHumanClub } from './humanData';
 import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 export interface StaffWorldLog { season: string; exPros: number; outsiders: number; promoted: number; retired: number; hires: number }
 export interface StaffWorld {
@@ -132,7 +133,7 @@ function announceStaff2(g: Game): void {
   const staff = clubMgmt(g).staff ?? [];
   const head = staff.some((m) => m.roleId === 'cheftrainer');
   const co = staff.filter((m) => m.roleId === 'cotrainer').length;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: g.calendar.currentDate, category: 'training', from: 'Geschäftsstelle',
     subject: 'Neu: Mitarbeiter sind Personen wie Spieler',
     shortText: head ? 'Jede Person taugt für jede Stelle – wie gut, zeigt ihre Eignung.' : 'Dein Verein braucht einen Cheftrainer – ohne ihn leidet die Entwicklung der Spieler.',
@@ -265,7 +266,7 @@ export function staffFromRetired(g: Game, p: Player, date: string, rng: () => nu
   }
   w.people.push(m);
   if (mine) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date, category: 'general', from: m.name,
       subject: `${m.name} möchte dem Verein erhalten bleiben`,
       shortText: `Dein früherer Spieler sucht eine Aufgabe – am ehesten als ${roleName(m.roleId)}.`,

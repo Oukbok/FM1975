@@ -12,6 +12,7 @@ import { chooseEventOption } from './eventsGame';
 import type { LoanTerms } from '../engine/loanDeal';
 import { offerTerms } from './loanMarket';
 import type { Game } from './state';
+import { personOf } from './person';
 
 export const INCOMING_TYPES = ['ai_offer', 'ai_loan_request'] as const;
 /** Gegenangebote im Verhandlungen-Reiter: Aufschlag in Prozent auf das Angebot. */
@@ -40,7 +41,7 @@ export function isOpenIncoming(m: InboxMessage): boolean {
 }
 
 export function incomingOffers(g: Game): IncomingOffer[] {
-  return (g.messages ?? []).filter(isOpenIncoming).map((msg): IncomingOffer => {
+  return (personOf(g).messages ?? []).filter(isOpenIncoming).map((msg): IncomingOffer => {
     const r = msg.eventRef!;
     const player = (r.playerId && g.players[r.playerId]) || null;
     if (r.type === 'ai_offer') {

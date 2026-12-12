@@ -23,6 +23,7 @@ import { noteBudgetSpend } from './budgetPlan';
 import { ensureEnvironment } from './environmentGame';
 import { blockOf, buildBlocker, buildLoss, groupPlanFor, nominalCost } from './stadiumGame';
 import type { Game } from './state';
+import { personOf } from './person';
 
 export type BuildMode = 'parallel' | 'stages' | 'away';
 export const BUILD_MODES: { id: BuildMode; name: string; text: string }[] = [
@@ -161,7 +162,7 @@ export function startStadiumBuild(g: Game, targets: StadiumBlock[], extras: Stad
   const how = mode === 'stages' && stages ? `In ${stages.length} Etappen: ${bp.stages.map((s) => s.name).join(' → ')}. Gesperrt ist jeweils nur die laufende Etappe.`
     : mode === 'away' && bp.away ? `Bis zur Fertigstellung spielen wir im Ausweichstadion: ${bp.away.name} (${bp.away.capacity.toLocaleString('de-DE')} Plätze, Miete monatlich).`
       : `Während der Bauzeit sind ${loss.toLocaleString('de-DE')} Plätze gesperrt.`;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'board', from: 'Bauleitung', subject: `Umbau ${name} beginnt`, shortText: text,
     bodyText: `${text}\n\nKosten: ${formatMoney(bp.cost, year)} (${financing === 'loan' ? `Kredit über ${years} Jahre` : 'bar bezahlt'}).\n${how}${bp.notes.length ? '\n\n' + bp.notes.join('\n') : ''}`,
   }));
@@ -199,7 +200,7 @@ export function stadiumBuildDaily(g: Game, today: string): void {
     club.stadium.capacity = Math.max(1000, blocksCapacity(club.stadium.blocks) - nextLoss);
     club.stadium.vipBoxes = club.stadium.blocks.reduce((a, b) => a + b.lounges, 0);
     env.fanMood = clamp(env.fanMood + mood, 0, 100);
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'board', from: 'Bauleitung', subject: `Etappe ${i + 1} fertig`,
       shortText: `${s.ids.map((id) => BLOCK_NAME[id]).join(', ')} wieder offen.`,
       bodyText: `Etappe ${i + 1} ist abgeschlossen: ${s.ids.map((id) => BLOCK_NAME[id]).join(', ')}. Das Stadion fasst jetzt ${club.stadium.capacity.toLocaleString('de-DE')} Zuschauer${next ? `; als Nächstes ist ${next.ids.map((id) => BLOCK_NAME[id]).join(', ')} gesperrt` : ''}.`,

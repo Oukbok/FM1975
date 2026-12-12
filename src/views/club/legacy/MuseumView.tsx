@@ -18,10 +18,10 @@ const KIND_ICON: Record<ExhibitKind, IconName> = {
 
 /** Quellen mit Wert (Anzeige; Werte wie in game/legacy/museum.ts). */
 const SOURCES: [string, number][] = [
-  ['Meisterschaft, Europapokal der Landesmeister, Weltpokal', 5],
+  ['Meisterschaft, Pokal der Landesmeister, Transatlantik-Pokal', 5],
   ['Europapokal (andere), Legende mit Weltklasse', 4],
   ['Landespokal, Legende mit 300 Spielen', 3],
-  ['Aufstieg, Supercup, Spieler der Saison, Rekordsieg, erstes Europapokalspiel, Legende', 2],
+  ['Aufstieg, Gipfelpokal, Spieler der Saison, Rekordsieg, erstes Europapokalspiel, Legende', 2],
   ['Jugend- und Hallentitel', 1],
 ];
 

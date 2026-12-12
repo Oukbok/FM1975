@@ -48,7 +48,7 @@ export function monthlyClubBusiness(g: Game, today: string): void {
     serviceLoans(club, today, mine);
     const done = advanceStadiumProject(club, today);
     if (done && mine) {
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'board', from: 'Bauleitung',
         subject: 'Stadionausbau abgeschlossen', shortText: done, bodyText: `${done} Die zusätzlichen Plätze stehen ab sofort zur Verfügung.`,
       }));
@@ -59,7 +59,7 @@ export function monthlyClubBusiness(g: Game, today: string): void {
         club.stadium.name = club.stadium.baseName ?? club.stadium.name;
         club.namingRights = undefined;
         if (mine) {
-          pushMessage(g.messages, makeMessage({
+          pushMessage(personOf(g).messages, makeMessage({
             date: today, category: 'board', from: 'Vermarktung',
             subject: 'Namensrechte ausgelaufen',
             shortText: `Das Stadion heißt wieder ${club.stadium.name}.`,
@@ -91,7 +91,7 @@ export function startStadiumBuild(g: Game, financing: 'cash' | 'loan', years: nu
   const res = startStadiumProject(club, plan, financing, years, today, year, true);
   if (res.ok) {
     if (financing === 'cash') noteBudgetSpend(g, 'infra', plan.cost);
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'board', from: 'Bauleitung',
       subject: `Baubeginn: ${plan.label}`,
       shortText: res.text,
@@ -133,7 +133,7 @@ export function acceptNaming(g: Game, offer: NamingRights): string {
     fanCost = Math.round((3 + clubMgmt(g).environment.tradition / 12) * NAMING_FAN_COST[clubMgmt(g).environment.philosophy]);
     shiftFans(g, -fanCost);
   }
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'board', from: 'Vermarktung',
     subject: `Namensrechte an ${offer.sponsor} verkauft`,
     shortText: `Das Stadion heißt jetzt ${offer.arenaName}.`,
@@ -170,7 +170,7 @@ export function outsource(g: Game): string {
   const fan = clubMgmt(g).environment ? OUTSOURCE_FAN[clubMgmt(g).environment.philosophy] - (clubMgmt(g).environment.tradition > 70 ? 3 : 0) : 0;
   shiftFans(g, fan);
   club.boardConfidence = clamp((club.boardConfidence ?? 60) + 8, 0, 100);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'board', from: 'Mitgliederversammlung',
     subject: 'Profiabteilung ausgegliedert',
     shortText: `Kapital: ${formatMoney(chk.capital, year)}.`,
@@ -209,7 +209,7 @@ export function sellInvestorShare(g: Game, share: number): string {
   shiftFans(g, fan);
   club.boardConfidence = clamp((club.boardConfidence ?? 60) + 4, 0, 100);
   const protest = (clubMgmt(g).environment?.fanMood ?? 60) < 45;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'board', from: 'Vorstand',
     subject: `${corp.investorName} steigt ein (${corp.investorShare} %)`,
     shortText: `Kapital: ${formatMoney(q.price, year)}.`,
@@ -244,14 +244,14 @@ export function seasonClubBusiness(g: Game, newSeason: string, date: string): vo
     if (div > 0) {
       book(mine.finances, date, -div, 'other', `Ausschüttung an ${mine.corporate.investorName}`, true);
       mine.corporate.dividendsPaid = (mine.corporate.dividendsPaid ?? 0) + div;
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date, category: 'board', from: 'Finanzabteilung', subject: `Ausschüttung: ${fmt(div)}`,
         shortText: `${mine.corporate.investorShare} % des Gewinns gehen an ${mine.corporate.investorName}.`,
         bodyText: `Vom Gewinn der Saison ${prev} (${fmt(last?.result ?? 0)}) erhält ${mine.corporate.investorName} seinen Anteil von ${mine.corporate.investorShare} %.`,
       }));
     } else {
       mine.boardConfidence = clamp((mine.boardConfidence ?? 60) - 5, 0, 100);
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date, category: 'board', from: mine.corporate.investorName ?? 'Investor', subject: 'Keine Rendite – der Investor ist unzufrieden',
         shortText: 'Die Saison endete ohne Gewinn.',
         bodyText: 'Ohne Gewinn gibt es keine Ausschüttung. Der Investor erwartet eine Wende und macht im Aufsichtsrat Druck (Vorstandsvertrauen −5).',
@@ -278,7 +278,7 @@ export function seasonClubBusiness(g: Game, newSeason: string, date: string): vo
     if (v.relegate) { ffp.forcedRelegation = newSeason; insolvencyHaircut(c, lastRevenue(c, year)); }
     changed = true;
     if (c.id === g.managedClubId) {
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date, category: 'board', from: 'Lizenzierungsausschuss',
         subject: v.relegate ? `Insolvenz: Zwangsabstieg und ${nOf(v.points, 'Punkt', 'Punkte')} Abzug` : `${nOf(v.points, 'Punkt', 'Punkte')} Abzug wegen Überschuldung`,
         shortText: v.text.slice(0, 90), bodyText: v.text, actionRequired: true,
@@ -288,7 +288,7 @@ export function seasonClubBusiness(g: Game, newSeason: string, date: string): vo
     }
   }
   if (aiNews.length) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date, category: 'media', from: 'Sportpresse', subject: 'Lizenzierung: Strafen für überschuldete Vereine',
       shortText: aiNews[0], bodyText: aiNews.map((x) => `• ${x}`).join('\n'),
     }));
@@ -304,7 +304,7 @@ export function seasonClubBusiness(g: Game, newSeason: string, date: string): vo
   // Vorstandsgeduld: unter 20 halbiert der Vorstand die Transfermittel.
   if (mine && (mine.boardConfidence ?? 60) < 20) {
     mine.finances.transferBudget = Math.round(mine.finances.transferBudget * 0.5 / 10000) * 10000;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date, category: 'board', from: 'Vorstand', subject: 'Letzte Warnung des Vorstands',
       shortText: `Vertrauen nur noch ${mine.boardConfidence}. Transfermittel halbiert.`,
       bodyText: `Das Vertrauen des Vorstands liegt bei ${mine.boardConfidence} von 100. Wir halten an dir fest, aber das Transferbudget wird halbiert, `

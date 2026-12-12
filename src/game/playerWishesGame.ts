@@ -30,6 +30,7 @@ import { agentFor, agentTerms, relOf } from './agents';
 import { hash01 } from '../engine/transferMarket';
 import { clubSquadSize } from './squadSizeGame';
 import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -215,7 +216,7 @@ export function contractClausesDaily(g: Game, today: string): void {
     if (p.contract.successRaise && tier === 1 && pos > 0 && pos <= 5) {
       const old = p.contract.weeklyWage;
       p.contract.weeklyWage = Math.round(old * (1 + p.contract.successRaise));
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'contract', from: 'Sportdirektor', subject: `Erfolgsklausel: ${p.fullName} verdient mehr`,
         shortText: `Platz ${pos} – sein Gehalt steigt auf ${fmtWage(p.contract.weeklyWage)}.`,
         bodyText: `Vertraglich vereinbart: Bei einem Europapokal-Platz steigt das Gehalt von ${p.fullName} um ${Math.round(p.contract.successRaise * 100)} %. Neu: ${fmtWage(p.contract.weeklyWage)} statt ${fmtWage(old, { unit: false })}.`,
@@ -250,7 +251,7 @@ function loanSeasonEnd(g: Game, today: string, end: string): void {
     });
     msg.choices = [{ id: 'kaufen', label: 'Kaufoption ziehen', hint: fmtPrice(p.loan.optionFee) }, { id: 'zurueck', label: 'Zurückgeben' }];
     msg.eventRef = { type: LOAN_TYPE, playerId: p.id, deadline: CalendarEngine.addDays(today, 3), defaultChoice: 'zurueck', data: {} };
-    pushMessage(g.messages, msg);
+    pushMessage(personOf(g).messages, msg);
   }
 }
 
@@ -300,7 +301,7 @@ export function buyBackDaily(g: Game, today: string, transfer: (p: Player, from:
     p.contract.buyBack = undefined;
     transfer(p, from, to, bb.fee);
     if (from.id === g.managedClubId) {
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'transfer', from: 'Sportdirektor', subject: `${to.name} zieht die Rückkaufoption für ${name}`,
         shortText: `${fmtPrice(bb.fee)} – vertraglich vereinbart, der Wechsel ist nicht aufzuhalten.`,
         bodyText: `Beim Kauf von ${name} hatten wir ${to.name} eine Rückkaufoption über ${fmtPrice(bb.fee)} eingeräumt. Sie haben sie gezogen.`,

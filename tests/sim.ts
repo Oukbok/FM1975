@@ -553,17 +553,28 @@ function saveSize(g: Game) { const j = JSON.stringify(g); console.log(`Spielstan
  * Vorlagen/Spielstände tragen einen normalen fiktiven Managernamen statt „Sim“ (Wunsch Pascal: der eigene
  * Trainer heißt in den Vorlagen nicht „Sim“). Die Simulation selbst läuft unverändert mit „Sim“.
  */
-const TEMPLATE_MANAGER = 'Felix Morgenroth';
+// Als Funktion (nicht const): renameManager läuft schon in der Saisonschleife oben, vor dieser Zeile –
+// eine const wäre dort im Bündel noch undefined und löschte den Namen („undefined Lorenz“, 12/2026).
+function templateManager(): string { return process.env.MANAGER_NAME || 'Felix Morgenroth'; }
 function renameManager(game: Game): void {
   const walk = (o: Record<string, unknown>) => {
     for (const k of Object.keys(o)) {
       const v = o[k];
-      if (v === 'Sim') o[k] = TEMPLATE_MANAGER;
-      else if (typeof v === 'string') { if (v.includes(' Sim')) o[k] = v.replace(/(, |\(r\) )Sim([!,])/g, `$1${TEMPLATE_MANAGER}$2`); }
+      if (v === 'Sim') o[k] = templateManager();
+      else if (typeof v === 'string') { if (v.includes(' Sim')) o[k] = v.replace(/(, |\(r\) )Sim([!,])/g, `$1${templateManager()}$2`); }
       else if (v && typeof v === 'object') walk(v as Record<string, unknown>);
     }
   };
   walk(game as unknown as Record<string, unknown>);
+  // Eigene Person im Privatleben: Vor- und Nachname wie der Manager, Familie mit demselben Nachnamen.
+  const st = (game as any).private;
+  const self = st?.persons?.[st.selfId];
+  if (self) {
+    const [first, ...rest] = templateManager().split(' ');
+    const oldLast = self.last, last = rest.join(' ') || oldLast;
+    self.first = first;
+    for (const p of Object.values(st.persons) as { last: string }[]) if (p.last === oldLast) p.last = last;
+  }
 }
 async function writeTemplate(game: Game, file: string): Promise<void> {
   const { compressToUTF16 } = await import('lz-string');
@@ -578,7 +589,7 @@ async function writeTemplate(game: Game, file: string): Promise<void> {
   }
   renameManager(copy);
   const my = copy.clubs[copy.managedClubId];
-  const meta = { slot: 'sim', name: 'Simulation', managerName: TEMPLATE_MANAGER, clubName: my.name, clubId: my.id, season: copy.season, gameDate: copy.calendar.currentDate, savedAt: new Date().toISOString(), version: (await import('../src/engine/save')).SAVE_VERSION };
+  const meta = { slot: 'sim', name: 'Simulation', managerName: templateManager(), clubName: my.name, clubId: my.id, season: copy.season, gameDate: copy.calendar.currentDate, savedAt: new Date().toISOString(), version: (await import('../src/engine/save')).SAVE_VERSION };
   writeFileSync(file, 'LZ1:' + compressToUTF16(JSON.stringify({ meta, game: copy })));
   console.log('Vorlage geschrieben:', file, copy.season, copy.calendar.currentDate);
 }
@@ -608,7 +619,7 @@ if (process.env.DUMP) {
     offerFreeSlots(g);
   }
   renameManager(g); // Spielstand für die Oberfläche: fiktiver Managername statt „Sim“
-  const meta = { slot: 'sim', name: 'Simulation', managerName: TEMPLATE_MANAGER, clubName: my.name, clubId: my.id, season: g.season, gameDate: g.calendar.currentDate, savedAt: new Date().toISOString(), version: (await import('../src/engine/save')).SAVE_VERSION };
+  const meta = { slot: 'sim', name: 'Simulation', managerName: templateManager(), clubName: my.name, clubId: my.id, season: g.season, gameDate: g.calendar.currentDate, savedAt: new Date().toISOString(), version: (await import('../src/engine/save')).SAVE_VERSION };
   writeFileSync(process.env.DUMP, 'LZ1:' + compressToUTF16(JSON.stringify({ meta, game: g })));
   console.log('Spielstand geschrieben:', process.env.DUMP);
 }

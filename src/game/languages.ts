@@ -21,6 +21,7 @@ import { economyScale, yearOf } from '../engine/economy';
 import { book } from '../engine/finances';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { homeNat } from './registrationGame';
+import { personOf } from './person';
 
 /** Kosten eines Sprachkurses in 1975-Basis (wie die Kabinen-Nachricht „Neuzugang findet keinen Anschluss“). */
 export const LANG_COURSE_COST = 2000;
@@ -98,7 +99,7 @@ export function languagesWeekly(g: Game, today = g.calendar.currentDate): void {
     p.languages = [...(p.languages ?? []), land];
     delete p.langCourse;
     if (before >= 1) continue;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'general', from: 'Co-Trainer', relatedId: p.id,
       subject: `${p.fullName} spricht jetzt ${land}`,
       shortText: course ? 'Der Sprachkurs hat sich gelohnt.' : 'Er verständigt sich mühelos mit allen.',

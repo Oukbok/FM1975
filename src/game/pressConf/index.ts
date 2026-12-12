@@ -47,7 +47,7 @@ function delegated(g: Game, c: PressConference): boolean {
   const lvl = taskLevel(co, 'press');
   const env = ensureEnvironment(g);
   env.mediaPressure = Math.max(0, Math.min(100, env.mediaPressure + (lvl >= 80 ? 0 : lvl >= 65 ? 1 : 2)));
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: g.calendar.currentDate, category: 'media', from: whoLabel(co),
     subject: `Pressetermin übernommen: ${c.title}`,
     shortText: c.sub,

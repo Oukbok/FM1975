@@ -548,7 +548,7 @@ function completeTalk(g: Game, t: TransferTalk): string {
   const clauses = [pkg?.friendly && `Ablösespiel bei ${seller.shortName ?? seller.name} (Einnahmen für den Verkäufer)`, pkg?.euroBonus && `${fmtPrice(pkg.euroBonus)} Nachschlag bei Europapokal-Teilnahme`,
     terms.releaseClause && `Ausstiegsklausel ${fmtPrice(p.contract.releaseClause ?? 0)}`, terms.loyaltyBonus && `Treueprämie ${fmtPrice(terms.loyaltyBonus)} bei Vertragsende`,
     terms.successRaise && `+${Math.round(terms.successRaise * 100)} % Gehalt bei Europapokal-Platz`, pkg?.buyBack && `Rückkaufoption für ${seller.shortName}: ${fmtPrice(pkg.buyBack)} (2 Jahre)`].filter(Boolean);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'transfer', from: 'Sportdirektor', subject: `Transfer perfekt: ${p.fullName}`,
     shortText: text,
     bodyText: `${text}\n\nVertrag bis 30.06.${p.contract.expiryDate.slice(0, 4)}, Gehalt ${fmtWage(p.contract.weeklyWage)}.${clauses.length ? `\nKlauseln: ${clauses.join(', ')}.` : ''}${terms.promises.length ? `\nVersprechen: ${terms.promises.map((x) => PROMISES[x].label).join(', ')} – sie werden am Saisonende geprüft.` : ''}`,
@@ -621,7 +621,7 @@ function playFriendly(g: Game, d: NonNullable<Game['transferInstallments']>[numb
   for (const x of squad.sort((a, b) => b.overall - a.overall).slice(0, 14)) x.frische = clamp((x.frische ?? 100) - 12, 30, 100);
   const h = hash01(`${d.due}|${d.to}|${d.name}`);
   const gf = 1 + Math.floor(h * 4), ga = Math.floor(hash01(`${d.due}|${d.to}|a`) * 3);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'match', from: 'Sportdirektor', subject: `Ablösespiel bei ${seller.name}: ${ga}:${gf}`,
     shortText: `Vereinbart beim Transfer von ${d.name}. Die Einnahmen bleiben beim Gastgeber.`,
     bodyText: `Das beim Wechsel von ${d.name} vereinbarte Ablösespiel ist gespielt: ${seller.name} – ${own.name} ${ga}:${gf}.\n\nDie Einnahmen des Abends (rund ${fmtPrice(d.amount)}) gehören vereinbarungsgemäß ${seller.name}. Deine Mannschaft hat den Abend in den Beinen – die Frische der eingesetzten Spieler ist etwas gesunken.`,

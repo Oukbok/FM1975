@@ -36,6 +36,7 @@ import type { LoanTerms, ObligationCond } from '../engine/loanDeal';
 import { Game } from './state';
 import { aiCanLose, aiForeignRoom } from './aiForeign';
 import { clubSquadSize } from './squadSizeGame';
+import { personOf } from './person';
 
 const r5k = (v: number) => Math.round(v / 5000) * 5000;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -219,7 +220,7 @@ export function aiLoansSeasonEnd(g: Game, today: string, rng: () => number = Mat
         bookTransfer(parent, loan.optionFee, false, `${p.fullName} (Kaufoption)`, today, parent.isPlayerControlled);
         recordTransfer(p, parent.name, holder.name, Math.round(loan.optionFee * economyScale(yearOf(today))), today);
         noteSquad(g, 'loanBuys');
-        if (mineParent) pushMessage(g.messages, makeMessage({
+        if (mineParent) pushMessage(personOf(g).messages, makeMessage({
           date: today, category: 'transfer', from: 'Sportdirektor', relatedId: p.id,
           subject: `${holder.name} zieht die Kaufoption für ${p.fullName}`,
           shortText: `${fmtPrice(loan.optionFee)} – er bleibt dort.`,
@@ -235,7 +236,7 @@ export function aiLoansSeasonEnd(g: Game, today: string, rng: () => number = Mat
     p.contract.weeklyWage = loan.wage ?? p.contract.weeklyWage;
     p.loan = undefined;
     recordTransfer(p, holder.name, parent.name, 0, today, 'back');
-    if (mineParent) pushMessage(g.messages, makeMessage({
+    if (mineParent) pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'transfer', from: 'Sportdirektor', relatedId: p.id,
       subject: `${p.fullName} kehrt von der Leihe zurück`,
       shortText: `${nOf(p.seasonStats?.appearances ?? 0, 'Einsatz', 'Einsätze')} für ${holder.shortName}, Stärke jetzt ${p.overall}.`,

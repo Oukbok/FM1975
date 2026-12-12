@@ -34,6 +34,7 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { nOf } from '../engine/textNum';
 import { fmtPrice } from '../ui/format';
 import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -244,7 +245,7 @@ export function worldLoansSeasonEnd(g: Game, today: string, sell: (g: Game, p: P
     if (wants && holder && parent) {
       p.loan = undefined;
       const fee = must ? ob!.fee : loan.optionFee;
-      if (isHumanClub(g, parent.id)) pushMessage(g.messages, makeMessage({
+      if (isHumanClub(g, parent.id)) pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'transfer', from: 'Sportdirektor', relatedId: p.id,
         subject: `${p.fullName} bleibt bei ${worldLoanName(g, holder)}`,
         shortText: `${must ? 'Die Kaufpflicht greift' : 'Die Kaufoption wird gezogen'}: ${fmtPrice(fee)} Ablöse.`,
@@ -261,7 +262,7 @@ export function worldLoansSeasonEnd(g: Game, today: string, sell: (g: Game, p: P
     const fromName = holder ? worldLoanName(g, holder) : '';
     p.clubId = parent.id;
     recordTransfer(p, fromName, parent.name, 0, today, 'back');
-    if (isHumanClub(g, parent.id)) pushMessage(g.messages, makeMessage({
+    if (isHumanClub(g, parent.id)) pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'transfer', from: 'Sportdirektor', relatedId: p.id,
       subject: `${p.fullName} kehrt von der Leihe zurück`,
       shortText: `${nOf(apps, 'Einsatz', 'Einsätze')} für ${fromName || 'den Leihverein'}, Stärke jetzt ${Math.round(p.overall)}.`,

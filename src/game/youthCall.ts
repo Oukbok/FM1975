@@ -40,6 +40,7 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { pruneTacticsRefs } from './tacticsRefsMigration';
 import { addDevPoints } from '../engine/devLog';
 import { bindRegistration, regState } from './registrationGame';
+import { personOf } from './person';
 
 export type YouthCallMode = 'spiel' | 'w1' | 'w2' | 'w4';
 
@@ -223,7 +224,7 @@ export function endYouthCall(g: Game, p: Player, today: string, why: string, sil
   if (club.id === g.managedClubId) bindRegistration(g);
   if (silent) return;
   const minText = apps ? `${apps} ${apps === 1 ? 'Einsatz' : 'Einsätze'} (${mins} Minuten)` : 'kein Einsatz';
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'training', from: 'Leiter Jugendakademie', relatedId: p.id,
     subject: `${p.fullName} zurück in der Jugend`,
     shortText: `${why} Bei den Profis: ${minText}.`,
