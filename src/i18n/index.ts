@@ -92,14 +92,15 @@ export function lookupLines(text: string): string | null {
   const whole = exactText(text);
   if (whole != null) return whole;
   let any = false;
+  let miss = false;
   const part = (s: string) => exactText(s) ?? lookupText(s);
   // Zeilen „Wettbewerb: Runde: Ereignis“ je Abschnitt, damit kein Muster über die Doppelpunkte greift.
   const one = (s: string) => {
-    if (!s.trim()) return s;
-    const r = exactText(s) ?? (s.includes(': ') ? null : lookupText(s));
+    if (!/[A-Za-zÄÖÜäöüß]{2}/.test(s)) return s;
+    const r = exactText(s) ?? lookupText(s);
     if (r != null) { any = true; return r; }
-    if (!s.includes(': ')) return s;
-    return s.split(': ').map((x) => { const y = part(x); if (y != null) any = true; return y ?? x; }).join(': ');
+    if (!s.includes(': ')) { miss = true; return s; }
+    return s.split(': ').map((x) => { const y = part(x); if (y != null) any = true; else if (/[a-zäöüß]{3}/.test(x)) miss = true; return y ?? x; }).join(': ');
   };
   const out = text.split('\n').map((l) => {
     const m = /^(\s*•\s*)(.*)$/.exec(l);
@@ -107,9 +108,11 @@ export function lookupLines(text: string): string | null {
     const r = lookupText(m[2]);
     if (r != null) { any = true; return m[1] + r; }
     const d = /^(.*?) – (.*)$/.exec(m[2]);
-    return d ? `${m[1]}${one(d[1])} – ${one(d[2])}` : l;
+    return d ? `${m[1]}${one(d[1])} – ${one(d[2])}` : one(l);
   }).join('\n');
-  return any ? out : null;
+  if (!miss) return any ? out : null;
+  // Nicht jede Zeile bekannt: vielleicht kennt das Wörterbuch die Meldung als Ganzes (Zeilenumbruch = Leerzeichen).
+  return lookupText(text) ?? (any ? out : null);
 }
 
 async function activate(l: Lang) {

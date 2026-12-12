@@ -19,6 +19,7 @@ import { scoutRangeText } from '../engine/scouting';
 import { generateYouthPlayer } from '../engine/youth';
 import { YOUTH_RECRUIT_EVENTS, YouthRecruitEvent } from '../data/youthRecruitEvents';
 import { ATTRIBUTE_LABELS_DE as ATTRIBUTE_LABEL, Player } from '../types';
+import { tx } from '../i18n';
 import { fmtPrice } from '../ui/format';
 import { CHOICE_HANDLERS } from './eventsGame';
 import { Game } from './state';
@@ -66,8 +67,8 @@ export function makeRecruits(g: Game, ev: YouthRecruitEvent, today: string, r: (
 }
 
 function describe(p: Player, ev: YouthRecruitEvent): string {
-  const strong = Object.keys(ev.boosts).slice(0, 3).map((k) => `${(ATTRIBUTE_LABEL as Record<string, string>)[k] ?? k} ${(p.attributes as any)[k]}`).join(', ');
-  const weak = Object.keys(ev.weak ?? {}).slice(0, 2).map((k) => `${(ATTRIBUTE_LABEL as Record<string, string>)[k] ?? k} ${(p.attributes as any)[k]}`).join(', ');
+  const strong = Object.keys(ev.boosts).slice(0, 3).map((k) => `${tx((ATTRIBUTE_LABEL as Record<string, string>)[k] ?? k, 'attr')} ${(p.attributes as any)[k]}`).join(', ');
+  const weak = Object.keys(ev.weak ?? {}).slice(0, 2).map((k) => `${tx((ATTRIBUTE_LABEL as Record<string, string>)[k] ?? k, 'attr')} ${(p.attributes as any)[k]}`).join(', ');
   return `${p.fullName} · ${p.naturalPosition} · ${p.age} J. · Stärke ${p.overall} · Potenzial (Scouts) ${scoutRangeText(p)}`
     + (strong ? `\nStärken: ${strong}` : '') + (weak ? `\nSchwächen: ${weak}` : '');
 }

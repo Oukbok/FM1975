@@ -10,7 +10,7 @@
 // hintereinander wiederkommt.
 // =============================================================================
 
-import { exactText, getLang } from '../../i18n';
+import { exactText, getLang, lookupText } from '../../i18n';
 
 export type Grammar = Record<string, string[]>;
 
@@ -101,7 +101,7 @@ export class Speaker {
       const v = ctx.slots[k];
       if (v == null) return '';
       // Ausgefüllte Wörter (Positionsname, „wenigen Monaten“ …) in der Spielsprache.
-      return typeof v === 'string' && getLang() !== 'de' ? exactText(v) ?? v : String(v);
+      return typeof v === 'string' && getLang() !== 'de' ? exactText(v) ?? (v.includes(', ') || /^[Ss]ein (Anwalt|Manager|Berater) /.test(v) ? lookupText(v) : null) ?? v : String(v);
     });
     return depth === 0 ? tidy(out) : out;
   }
