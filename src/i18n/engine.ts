@@ -74,11 +74,35 @@ export function buildCatalog(dicts: Dict[]): Catalog {
   return { exact, byWord, generic, cache: new Map() };
 }
 
-function fill(p: Pattern, m: RegExpExecArray, c: Catalog, depth: number): string {
-  return p.out.replace(HOLE, (_, n) => {
+// Namensteile, die klein geschrieben sein dürfen (von Beethoven, van der Berg …).
+const PARTICLE = new Set(['von', 'van', 'der', 'den', 'des', 'del', 'della', 'dos', 'das', 'ter', 'ten', 'zu', 'bin', 'ibn', 'le', 'la', 'de', 'da', 'di', 'du', 'al', 'el']);
+const LOWER_WORD = /(^|[^A-Za-zÄÖÜäöüßÀ-ÿ])([a-zäöüß][a-zäöüßà-ÿ]{2,})/g;
+
+/** Unübersetzter eingesetzter Teil, der nach deutschem Fließtext aussieht (klein geschriebene Wörter)? */
+function looksLikeProse(v: string): boolean {
+  for (const m of v.matchAll(LOWER_WORD)) if (!PARTICLE.has(m[2])) return true;
+  return false;
+}
+
+/** Setzt die Lücken ein; null, wenn ein Teil deutscher Fließtext bliebe (dann passt das Muster nicht). */
+function fill(p: Pattern, m: RegExpExecArray, c: Catalog, depth: number, needAny = false): string | null {
+  let ok = true;
+  let any = false;
+  const out = p.out.replace(HOLE, (_, n) => {
     const v = m[Number(n) + 1] ?? '';
-    return depth < 3 ? (lookup(c, v, depth + 1) ?? v) : v;
+    const t = depth < 3 ? lookup(c, v, depth + 1) : null;
+    if (t != null) { any = true; return t; }
+    if (looksLikeProse(v)) ok = false;
+    return v;
   });
+  // Lücken, die im Ausgabetext fehlen, dürfen trotzdem keinen Fließtext verschlucken.
+  if (ok) {
+    for (let i = 1; i < m.length; i++) {
+      if (!p.out.includes(`{${i - 1}}`) && looksLikeProse(m[i] ?? '') && lookup(c, m[i] ?? '', depth + 1) == null) { ok = false; break; }
+    }
+  }
+  if (!ok || (needAny && !any)) return null;
+  return out;
 }
 
 /** Übersetzt einen bereits normalisierten Text; null = unbekannt. */
@@ -94,7 +118,7 @@ function lookup(c: Catalog, n: string, depth: number): string | null {
   const words = n.match(WORD);
   if (words) {
     const seen = new Set<string>();
-    let best: { p: Pattern; m: RegExpExecArray } | null = null;
+    let best: { p: Pattern; out: string } | null = null;
     for (const w0 of words) {
       const w = w0.toLowerCase();
       if (seen.has(w)) continue;
@@ -104,24 +128,20 @@ function lookup(c: Catalog, n: string, depth: number): string | null {
       for (const p of list) {
         if (best && p.lit <= best.p.lit) break;
         const m = p.re.exec(n);
-        if (m) { best = { p, m }; break; }
+        if (!m) continue;
+        const out = fill(p, m, c, depth);
+        if (out != null) { best = { p, out }; break; }
       }
     }
-    if (best) res = fill(best.p, best.m, c, depth);
+    if (best) res = best.out;
   }
   if (res == null && depth < 2) {
     for (const p of c.generic) {
       const m = p.re.exec(n);
       if (!m) continue;
       // Nur sinnvoll, wenn mindestens ein eingesetzter Teil übersetzt wird.
-      let any = false;
-      const out = p.out.replace(HOLE, (_, k) => {
-        const v = m[Number(k) + 1] ?? '';
-        const t = lookup(c, v, depth + 1);
-        if (t != null) any = true;
-        return t ?? v;
-      });
-      if (any) { res = out; break; }
+      const out = fill(p, m, c, depth, true);
+      if (out != null) { res = out; break; }
     }
   }
   if (depth === 0) {
