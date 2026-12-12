@@ -230,4 +230,4 @@
   box-shadow: inset 0 0 0 100vmax var(--row-zebra);
 }
 /* Dunkle Bühnen (Vorschau, Spielbericht, Startbildschirm …): heller Hauch statt dunkler. */
-:is(.menu-bg, .menu-panel, .ng-root, .dr-root, .gb-root, .rt-root, .rb2-overlay, .pm-root, .si-stage, .modal.mr2) { --row-zebra: rgba(255, 255, 255, 0.03); }
+:is(.menu-bg:not(.ng-host), .menu-panel, .gb-root, .rt-root, .rb2-overlay, .pm-root, .si-stage, .modal.mr2) { --row-zebra: rgba(255, 255, 255, 0.03); }

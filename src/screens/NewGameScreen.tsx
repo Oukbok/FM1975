@@ -159,7 +159,6 @@ export function NewGameScreen({ defaults, onBack, onStart, onSettings }: {
 
   return (
     <div className="ng-root">
-      <div className="ng-bg" aria-hidden><img src="assets/start-grandstand.webp" alt="" draggable={false} /></div>
       <header className="ng-head">
         <div className="ng-brand">
           <span className="ng-brand-y">Pitchside Legacy</span>
