@@ -142,6 +142,7 @@
     "test:worlddeep": "node scripts/run-ts.mjs tests/world-deep-test.ts",
     "test:newgame-repro": "node scripts/run-ts.mjs tests/newgame-repro.ts",
     "test:hotseat": "node scripts/run-ts.mjs tests/hotseat-core.ts",
+    "test:hotseat-ui": "node scripts/build.mjs && node tests/hotseat-ui.mjs",
     "test:newgame-options": "node scripts/build.mjs && node tests/newgame-options-responsive.mjs",
     "test:popups": "node scripts/build.mjs && node tests/popup-size.mjs",
     "test:audit": "node scripts/build.mjs && node tests/audit.mjs",

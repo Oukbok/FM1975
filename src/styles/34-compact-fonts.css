@@ -3445,3 +3445,15 @@
 [data-fs][data-ui] .sf-kpi span,
 [data-fs][data-ui] .sf-kpi i { font-size: var(--fs-m); }
 [data-fs][data-ui="narrow"] .dz-news > .inbox-filter .seg3 > * { font-size: var(--fs-s); }
+
+/* 33-hotseat.css */
+[data-fs] .hs-kicker { font-size: 22px; }
+[data-fs] .hs-name { font-size: 64px; }
+[data-fs] .hs-club { font-size: 28px; }
+[data-fs] .hs-reason { font-size: 18px; }
+[data-fs] .hs-go { font-size: 24px; }
+[data-fs] .hd-turn-btn { font-size: 17.6px; }
+[data-fs] .hd-turn-lbl { font-size: 17.6px; }
+[data-fs] .ng-persons button { font-size: 18px; }
+[data-fs] .ng-persons small { font-size: 17.6px; }
+[data-fs] .ng-players-rules { font-size: 17.6px; }

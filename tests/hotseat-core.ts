@@ -14,6 +14,11 @@ import { personOf } from '../src/game/person';
 import { activeHumanId, forEachHuman, humanClubIds, humanData, humanIds, isHumanClub, withHuman } from '../src/game/humanData';
 import { createDefaultWeeklyPlan } from '../src/engine/weeklyTraining';
 import type { Game } from '../src/game/state';
+import { switchActiveHuman } from '../src/game/humanData';
+import { humanDueToAct, isHotSeat, keepHumansTogether } from '../src/game/hotseat';
+import { startNextSeason } from '../src/game/season';
+import { CalendarEngine } from '../src/engine/calendar';
+import { pendingDecisions } from '../src/engine/messages';
 
 const store = new Map<string, string>();
 (globalThis as any).localStorage = {
@@ -82,6 +87,53 @@ ok(isHumanClub(g, c1) && isHumanClub(g, c2) && activeHumanId(g) === 'h1', 'danac
 {
   const nums = g.clubs[c2].playerIds.map((id) => g.players[id]?.shirtNumber ?? 0);
   ok(nums.every((n) => n > 0) && new Set(nums).size === nums.length, `zweiter Verein: Rückennummern vergeben (${nums.length} Spieler)`);
+}
+
+
+// ---------------------------------------------------------------------------
+// Spielstart „Multiplayer“: zweiter Mensch über createNewGame (extraHumans), Tagesablauf mit Übergabe
+// wie in der Oberfläche (onHumanDue → Zug wechseln, eigenes Spiel schnell simulieren), Saisonwechsel.
+// ---------------------------------------------------------------------------
+{
+  const mgr2 = { name: 'Zweite', nationality: 'GER', birthYear: 1945, style: 'balanced', background: 'ex_pro' } as any;
+  const probe: Game = createNewGame({ managedClubId: 'fra', manager: mgr, difficulty: 'normal' as any, realisticSquads: true, injuriesEnabled: true, speedMs: 300 } as any);
+  const other = probe.table.rows.map((r) => r.clubId).find((id) => id !== 'fra')!;
+  const mg: Game = createNewGame({ managedClubId: 'fra', manager: mgr, difficulty: 'normal' as any, realisticSquads: true, injuriesEnabled: true, speedMs: 300,
+    extraHumans: [{ clubId: other, manager: mgr2 }] } as any);
+  ok(isHotSeat(mg) && humanIds(mg).join() === 'h1,h2' && humanData(mg, 'h2').clubId === other, `Spielstart Multiplayer: zwei Menschen (${other})`);
+  withHuman(mg, 'h2', () => {
+    ok((clubMgmt(mg).staff ?? []).length > 0 && !!clubMgmt(mg).budget, 'zweiter Mensch: Stab und Budget');
+    ok(personOf(mg).messages.some((m) => m.subject.includes('Willkommen')) && personOf(mg).manager.name === 'Zweite', 'zweiter Mensch: Begrüßung im eigenen Postfach');
+  });
+  ok(!personOf(mg).messages.some((m) => m.subject.includes('Zweite')), 'erster Mensch: keine Post des zweiten');
+  let passes = 0, ownMatches = [0, 0], err2 = '';
+  const ui = { ...HEADLESS_UI, onHumanDue: (id: string) => { passes++; switchActiveHuman(mg, id); } };
+  const answer = () => { for (const m of pendingDecisions(personOf(mg).messages)) { m.choices = undefined as any; (m as any).actionRequired = false; } };
+  try {
+    for (let i = 0; i < 420 && !mg.over; i++) {
+      if (CalendarEngine.isSeasonOver(mg.calendar)) { startNextSeason(mg); continue; }
+      answer();
+      for (let k = 0; k < 6; k++) {
+        if (processDay(mg, ui)) break;
+        const due = findOwnMatchDue(mg);
+        if (due) { ownMatches[activeHumanId(mg) === 'h1' ? 0 : 1]++; quickSimOwnMatch(mg, due); }
+        answer();
+      }
+    }
+  } catch (e) { err2 = String((e as Error)?.stack ?? e); }
+  ok(!err2, `Multiplayer: Saison + Saisonwechsel (${mg.season}, ${mg.calendar.currentDate})${err2 ? ': ' + err2.slice(0, 400) : ''}`);
+  ok(passes > 5 && ownMatches[0] > 10 && ownMatches[1] > 10, `Übergaben ${passes}, eigene Spiele ${ownMatches.join('/')}`);
+  const c1 = activeHumanId(mg) === 'h1' ? mg.managedClubId : humanData(mg, 'h1').clubId!;
+  const c2 = activeHumanId(mg) === 'h2' ? mg.managedClubId : humanData(mg, 'h2').clubId!;
+  ok(!!mg.clubs[c1] && !!mg.clubs[c2] && mg.table.rows.some((r) => r.clubId === c1) && mg.table.rows.some((r) => r.clubId === c2), 'neue Saison: beide Menschen in der Spielerliga');
+  {
+    // Abstieg nur des zweiten Menschen: er bleibt in der Spielerliga, ein anderer Verein geht dafür.
+    const top = mg.table.rows.map((r) => r.clubId).filter((id) => id !== c2);
+    const mem = { a: { ids: [...top] }, b: { ids: [c2, 'x1', 'x2'] } };
+    const sw = keepHumansTogether(mg, mem);
+    ok(sw.length === 1 && mem.a.ids.includes(c2) && mem.a.ids.includes(c1) && mem.b.ids.includes(sw[0][1]) && mem.a.ids.length === top.length,
+      `Saisonwechsel: zweiter Mensch bleibt bei den anderen (Tausch mit ${sw[0]?.[1]})`);
+  }
 }
 
 console.log(fails ? `\n${fails} Prüfung(en) fehlgeschlagen` : '\nAlle Prüfungen bestanden');

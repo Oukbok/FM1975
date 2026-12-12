@@ -1,0 +1,43 @@
+/* Hot Seat (game/hotseat.ts): Übergabe-Bildschirm + „Am Zug“ in der Kopfleiste. */
+.hs-handoff {
+  position: fixed; inset: 0; z-index: 9000;
+  display: flex; align-items: center; justify-content: center;
+  background: radial-gradient(ellipse at 50% 35%, var(--navy-stage-hi), var(--navy-stage-lo));
+  color: var(--navy-ink);
+}
+.hs-card { display: flex; flex-direction: column; align-items: center; gap: 14px; text-align: center; max-width: 720px; padding: 32px; }
+.hs-kicker { font-family: var(--font-display); font-size: 22px; letter-spacing: 0.18em; text-transform: uppercase; color: var(--pick-on-ink-3); }
+.hs-name { font-family: var(--font-display); font-size: 64px; font-weight: 600; line-height: 1.05; }
+.hs-club { font-family: var(--font-display); font-size: 28px; color: var(--pick-on-ink-2); }
+.hs-reason { font-family: var(--font-ui); font-size: 18px; color: var(--pick-on-ink-2); margin: 8px 0 12px; }
+.hs-go {
+  display: inline-flex; align-items: center; gap: 10px; padding: 14px 34px; border-radius: 6px;
+  font-family: var(--font-display); font-size: 24px; font-weight: 600;
+  background: var(--accent-fallback); color: var(--accent-fallback-ink); border: 0; cursor: pointer;
+}
+.hs-go:hover { filter: brightness(1.08); }
+
+.hd-turn { position: relative; }
+.hd-turn-btn {
+  display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 12px; border-radius: 6px;
+  background: transparent; border: 1px solid var(--navy-line); color: var(--navy-ink); cursor: pointer;
+  font-family: var(--font-display); font-size: 17px;
+}
+.hd-turn-btn:hover:not(:disabled) { background: var(--navy-hover); }
+.hd-turn-btn:disabled { opacity: 0.55; cursor: default; }
+.hd-turn-lbl { color: var(--pick-on-ink-3); font-size: 14px; text-transform: uppercase; letter-spacing: 0.08em; }
+.hd-turn-menu { right: auto; left: 0; min-width: 280px; }
+
+/* Assistent Multiplayer (screens/newgame/multiplayer.tsx) */
+.ng-persons { display: flex; gap: 8px; margin-bottom: 12px; }
+.ng-persons button {
+  display: inline-flex; align-items: center; gap: 8px; height: 44px; padding: 0 18px; border-radius: 6px; cursor: pointer;
+  background: var(--paper); color: var(--text); border: 1px solid var(--border);
+  font-family: var(--font-display); font-size: 18px; font-weight: 600;
+}
+.ng-persons button:hover:not(.on) { border-color: var(--navy); }
+.ng-persons button.on { background: var(--pick-on-bg); color: var(--pick-on-ink); border-color: var(--pick-on-bg); }
+.ng-persons small { font-family: var(--font-ui); font-size: 14px; font-weight: 500; color: var(--text-2); }
+.ng-persons button.on small { color: var(--pick-on-ink-2); }
+.ng-players { display: flex; flex-direction: column; gap: 16px; }
+.ng-players-rules { margin: 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; font-size: 16px; color: var(--text-2); }
