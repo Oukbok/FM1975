@@ -38,7 +38,7 @@ interface Props<T> {
 }
 
 const memos: Record<string, { id: string; q: string }> = {};
-const WIDE = new Set(['longtext', 'list']);
+const WIDE = new Set(['longtext', 'list', 'multi']);
 
 export function RecordPage<T extends object>(p: Props<T>) {
   const target = useNavTarget();

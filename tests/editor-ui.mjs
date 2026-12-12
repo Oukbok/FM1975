@@ -291,6 +291,25 @@ if (await legSide.locator('[data-act="legend-club"]').getAttribute('data-value')
 await legSide.locator('.ed-field:has-text("Erscheinungsjahr") input').first().fill('1990');
 await legSide.locator('.ed-field:has-text("Ansehen ≥") input').first().fill('80');
 await page.screenshot({ path: `${outDir}/legends-edited.png` });
+// Auswahl statt Freitext (Wunsch Pascal 12/2026): Nebenpositionen als Kästchen, Paradewerte/Stärken/Schwächen als Marken.
+{
+  const pos2 = legSide.locator('.ed-multi[data-key="pos2"]');
+  if (!await pos2.locator('button.chk').count()) fail('Legenden: Weitere Positionen ohne Kästchen');
+  const pb = pos2.locator('button.chk:not(.on)').first();
+  const pv = await pb.getAttribute('data-value');
+  await pb.click();
+  if (!await pos2.locator(`button.chk.on[data-value="${pv}"]`).count()) fail('Legenden: Nebenposition nicht gewählt');
+  const par = legSide.locator('.ed-multi[data-key="parade"]');
+  for (const n of [0, 1]) {
+    const before = await par.locator('.ed-chip').count();
+    await pickOption(page, par.locator('.ed-multi-add'), { index: 1 });
+    if (await par.locator('.ed-chip').count() !== before + 1) fail(`Legenden: Paradewert ${n + 1} nicht hinzugefügt`);
+  }
+  if (await par.locator('.ed-multi-add').count()) fail('Legenden: mehr als zwei Paradewerte wählbar');
+  await page.screenshot({ path: `${outDir}/legends-multi.png` });
+  await par.locator('.ed-chip button').first().click();
+  if (await par.locator('.ed-chip').count() !== 1) fail('Legenden: Paradewert nicht entfernt');
+}
 // Laufbahn vor dem Spielstart (Wunsch Pascal 12/2026): Station hinzufügen, Verein/Ablöse/Leihe setzen.
 {
   await legSide.locator('.ed-ctab[data-tab="career"]').click();

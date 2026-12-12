@@ -11,7 +11,8 @@ import { StarRating } from '../../components/StarRating';
 import type { Dataset } from '../../data/dataset/schema';
 import { FACE_OPTIONS } from '../../data/faceGroups';
 import { LEGEND_COUNTRIES, LEGEND_TYPES, STAR_STEPS, legendGamePot, starPotRange, type LegendDef } from '../../data/legends';
-import { ALL_POSITIONS } from '../../types';
+import { ALL_POSITIONS, ATTRIBUTE_LABELS_DE, type AttributeKey } from '../../types';
+import { attrKeyOf } from '../../data/attrNames';
 import { ClubLabel, ClubPicker } from '../ClubPicker';
 import { PhotoGallery, PhotoRightsNote } from '../PhotoGallery';
 import { PortraitEditor } from '../PortraitEditor';
@@ -24,6 +25,10 @@ export type CardTab = 'person' | 'values' | 'career' | 'images';
 
 const COUNTRY_OPTS = Object.entries(LEGEND_COUNTRIES).map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label, 'de'));
 const POS_OPTS = (ALL_POSITIONS as string[]).map((x) => ({ value: x, label: x }));
+/** Nebenpositionen als Kürzel, Hauptposition ausgenommen. */
+const pos2Opts = (main: string) => (ALL_POSITIONS as string[]).filter((x) => x !== main).map((x) => ({ value: x, label: x }));
+/** Fähigkeiten nach Namen sortiert; gespeichert wird der englische Schlüssel (Datensatz englisch, Wunsch Pascal). */
+const ATTR_OPTS = (Object.keys(ATTRIBUTE_LABELS_DE) as AttributeKey[]).map((k) => ({ value: k, label: ATTRIBUTE_LABELS_DE[k] })).sort((a, b) => a.label.localeCompare(b.label, 'de'));
 const STAR_OPTS = STAR_STEPS.map((x) => ({ value: String(x), label: `${starWord(x)} Sterne` }));
 const FOOT_OPTS = [{ value: 'right', label: 'rechts' }, { value: 'left', label: 'links' }, { value: 'both', label: 'beidfüßig' }];
 const num = (key: string, label: string, hint?: string, step = 1): Col => ({ key, label, type: 'number', step, hint });
@@ -116,14 +121,14 @@ function PersonTab({ ds, l, obj, onChange }: { ds: Dataset; l: LegendDef; obj: R
       <CardSec title="Spiel">
         <FieldForm obj={obj} onChange={onChange} cols={[
           { key: 'pos', label: 'Position', type: 'select', options: POS_OPTS },
-          { key: 'pos2', label: 'Weitere Positionen', type: 'list', hint: 'Komma-getrennt, z. B. DM, IV' },
+          { key: 'pos2', label: 'Weitere Positionen', type: 'multi', pick: 'checks', optional: true, options: pos2Opts(l.pos), hint: 'Positionen, die er außer seiner Hauptposition gut spielt' },
           { key: 'stars', label: 'Sterne', type: 'select', options: STAR_OPTS, hint: l.stars != null ? `Potenzial zum Karrierestart ${lo}–${hi} (dieser Eintrag ${legendGamePot(l)}); 5 = Jahrhunderttalent` : undefined },
           { key: 'type', label: 'Spielertyp', type: 'select', options: LEGEND_TYPES.map((t) => ({ value: t.id, label: t.label })) },
           { key: 'foot', label: 'Starker Fuß', type: 'select', options: FOOT_OPTS },
           num('height', 'Größe (cm)'),
-          { key: 'parade', label: 'Paradewerte', type: 'list', hint: 'bis zu zwei Fähigkeiten, die 99 erreichen dürfen (z. B. Kopfball, Dribbling); leer = automatisch' },
-          { key: 'strengths', label: 'Stärken', type: 'list', hint: 'Fähigkeiten deutlich über seinem Niveau (z. B. Antritt, Kopfball)' },
-          { key: 'weaknesses', label: 'Schwächen', type: 'list', hint: 'Fähigkeiten deutlich unter seinem Niveau' },
+          { key: 'parade', label: 'Paradewerte', type: 'multi', pick: 'chips', max: 2, optional: true, options: ATTR_OPTS, canon: attrKeyOf, hint: 'bis zu zwei Fähigkeiten, die 99 erreichen dürfen; leer = automatisch' },
+          { key: 'strengths', label: 'Stärken', type: 'multi', pick: 'chips', optional: true, options: ATTR_OPTS, canon: attrKeyOf, hint: 'Fähigkeiten deutlich über seinem Niveau' },
+          { key: 'weaknesses', label: 'Schwächen', type: 'multi', pick: 'chips', optional: true, options: ATTR_OPTS, canon: attrKeyOf, hint: 'Fähigkeiten deutlich unter seinem Niveau' },
         ]} />
       </CardSec>
       <CardSec title="Erscheinen im Spiel">
