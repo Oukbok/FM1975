@@ -13,8 +13,8 @@ export const HUMAN_ID = 'h1';
 /** Bündel eines Menschen: persönliche Spielstand-Felder (`PersonFields`, Zugriff `personOf(g)`) und Sammlungen. */
 export interface HumanBundle extends Partial<PersonFields> {
   /**
-   * Verein dieses Menschen (Mehrspieler, docs/systems/multiplayer.md). Heute nur für weitere Menschen gesetzt;
-   * der Verein des Menschen am Zug steht weiter in `g.managedClubId`. Fehlt = Verein ist `g.managedClubId`.
+   * Verein dieses Menschen (Mehrspieler, docs/systems/multiplayer.md). Nur für Menschen gesetzt, die gerade nicht
+   * am Zug sind; der Verein des Menschen am Zug steht in `g.managedClubId` (`switchActiveHuman` tauscht).
    */
   clubId?: string;
   /** Sammelalbum (game/legacy/album.ts). */
@@ -66,7 +66,7 @@ export interface TacticBase {
   date: string;
 }
 
-type G = Game & { humans?: Record<string, HumanBundle> };
+type G = Game & { humans?: Record<string, HumanBundle>; /** Mensch am Zug (Mehrspieler); fehlt = `HUMAN_ID`. */ activeHuman?: string };
 
 /** Alte flache Spielstände und neue Spiele: Felder der Person und des Vereins in die Bündel (game/person.ts, game/clubMgmt.ts). */
 
@@ -94,9 +94,39 @@ export function humanIds(g: Game): string[] {
   return ids.includes(HUMAN_ID) ? ids : [HUMAN_ID, ...ids];
 }
 
-/** Manager, der gerade am Zug ist (heute immer der einzige). */
-export function activeHumanId(_g: Game): string {
-  return HUMAN_ID;
+/** Manager, der gerade am Zug ist (fehlt `activeHuman` = der erste, `HUMAN_ID`). */
+export function activeHumanId(g: Game): string {
+  return (g as G).activeHuman ?? HUMAN_ID;
+}
+
+/**
+ * Zug an einen anderen Menschen geben: `g.managedClubId`, `personOf(g)` und `clubMgmt(g)` zeigen danach
+ * auf ihn. Der Verein des bisherigen Menschen wandert in sein Bündel (`clubId`), der des neuen kommt heraus.
+ */
+export function switchActiveHuman(g: Game, id: string): void {
+  const cur = activeHumanId(g);
+  if (id === cur) return;
+  const next = (g as G).humans?.[id];
+  if (!next?.clubId) throw new Error(`Mensch ${id} hat keinen Verein`);
+  humanData(g, cur).clubId = g.managedClubId;
+  g.managedClubId = next.clubId;
+  delete next.clubId;
+  if (id === HUMAN_ID) delete (g as G).activeHuman; else (g as G).activeHuman = id;
+}
+
+/** `fn` aus Sicht eines Menschen ausführen (Tagesablauf je Mensch), danach wieder wie vorher. */
+export function withHuman<T>(g: Game, id: string, fn: () => T): T {
+  const before = activeHumanId(g);
+  if (id === before) return fn();
+  switchActiveHuman(g, id);
+  try { return fn(); } finally { switchActiveHuman(g, before); }
+}
+
+/** `fn` für jeden Menschen ausführen, jeweils aus seiner Sicht (der Mensch am Zug zuerst). */
+export function forEachHuman(g: Game, fn: (id: string) => void): void {
+  const first = activeHumanId(g);
+  fn(first);
+  for (const id of humanIds(g)) if (id !== first) withHuman(g, id, () => fn(id));
 }
 
 /** Vereine, die ein Mensch führt: der Verein am Zug zuerst. */
