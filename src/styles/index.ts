@@ -131,6 +131,7 @@ import './31-desk.css'; // Tischplatte: Holz als Seitenhintergrund, Boxen als Pa
 import './31-saves.css'; // Spielstände: gemeinsames Fenster Laden/Speichern (components/SaveBrowser.tsx)
 import './31-settings.css'; // Einstellungen: Papierfenster mit Reitern (screens/SettingsScreen.tsx)
 import './31-achievements.css'; // Erfolge (screens/AchievementsScreen.tsx) + Hinweis im Spiel
+import './31-coachguide.css'; // Begleitete erste Saison: Co-Trainer-Karte unten rechts (shell/CoachGuideCard.tsx)
 import './31-rating.css'; // Auf- und Abwertungsrunde: Papierfenster „Analyse“ (screens/rating/)
 import './31-profiles.css'; // Vereins-/Länderprofil im Aufbau des Spielerprofils (.cmx-modal)
 import './31-profile-page.css'; // Profile als eigene Seite statt Fenster (ui/profilePage.ts)
