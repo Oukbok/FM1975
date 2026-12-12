@@ -66,7 +66,7 @@ body { background: var(--desk-base); }
   box-shadow: var(--desk-shadow);
 }
 /* Dunkle Bühnen, Startbildschirm und Assistent (31-dossier.css) behalten ihre dunklen Karten. */
-:is(.menu-bg, .menu-panel, .ng-root, .dr-root, .gb-root, .rt-root, .rb2-overlay, .pm-dark, .si-stage, .modal.mr2) :is(.card, .dbox, .dz-w) {
+:is(.menu-bg:not(.ng-host), .menu-panel, .gb-root, .rt-root, .rb2-overlay, .pm-dark, .si-stage, .modal.mr2) :is(.card, .dbox, .dz-w) {
   background: var(--panel);
   background-blend-mode: normal;
   box-shadow: var(--desk-shadow-dark);
