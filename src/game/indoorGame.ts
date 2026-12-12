@@ -42,6 +42,7 @@ import {
   IndoorDecision, IndoorHistoryEntry, IndoorKind, IndoorTournament, IndoorWinter, competitiveDays, daysBetween, indoorState, ownCampDays,
   winterWindow,
 } from './winterShared';
+import { isHumanClub } from './humanData';
 
 type Rng = () => number;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -136,7 +137,7 @@ function setupGermanWinter(g: Game, cur: IndoorWinter, today: string, ownBusy: S
   for (const t of cur.tournaments) {
     const used = dayUse.get(t.date) ?? new Set<string>();
     dayUse.set(t.date, used);
-    const ai = pool.filter((p) => p.id !== g.managedClubId && !used.has(p.id) && (count.get(p.id) ?? 0) < cap && bc.fits(p.id, t.date, t.days, strict));
+    const ai = pool.filter((p) => !isHumanClub(g, p.id) && !used.has(p.id) && (count.get(p.id) ?? 0) < cap && bc.fits(p.id, t.date, t.days, strict));
     let slots = TEAMS_PER_TOURNAMENT - t.clubIds.length;
     // Auslandsgäste: bis 1997 aus Ländern mit Winterpause, Ostblock eingeschlossen; nie im Masters (data/indoorHistory.ts [S8]).
     const extra: PoolClub[] = [];

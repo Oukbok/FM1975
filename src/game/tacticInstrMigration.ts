@@ -10,6 +10,7 @@
 import type { PlayerInstr, Tactics } from '../types';
 import { INSTR_KEYS } from '../engine/playerInstr';
 import type { Game } from './state';
+import { isHumanClub } from './humanData';
 
 /** Eine Taktik aufräumen; `own` = Verein des Spielers. Liefert die Zahl der Änderungen. */
 export function cleanTacticInstr(t: Tactics | undefined, own: boolean, hasPlayer: (id: string) => boolean): number {
@@ -36,6 +37,6 @@ export function cleanTacticInstr(t: Tactics | undefined, own: boolean, hasPlayer
 /** Alle Vereine (und gespeicherte Taktiken) aufräumen. */
 export function migrateTacticInstr(g: Game): number {
   let n = 0;
-  for (const c of Object.values(g.clubs)) n += cleanTacticInstr(c.tactics, c.id === g.managedClubId, (id) => !!g.players[id]);
+  for (const c of Object.values(g.clubs)) n += cleanTacticInstr(c.tactics, isHumanClub(g, c.id), (id) => !!g.players[id]);
   return n;
 }

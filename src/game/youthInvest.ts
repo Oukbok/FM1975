@@ -30,11 +30,12 @@ import { fmtPrice } from '../ui/format';
 import { leagueClubs } from './season';
 import { Game } from './state';
 import { checkBudget, noteBudgetSpend } from './budgetPlan';
+import { isHumanClub } from './humanData';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const sim = (g: Game) => !!(g as any).simAutoManage;
 /** Wird der Verein vom Spieler gesteuert (sonst KI-Regeln)? */
-export const playerControlled = (g: Game, c: Club) => c.id === g.managedClubId && !sim(g);
+export const playerControlled = (g: Game, c: Club) => isHumanClub(g, c.id) && !sim(g);
 
 function hash01(s: string): number {
   let h = 2166136261;

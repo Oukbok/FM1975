@@ -39,6 +39,7 @@ import {
 import { recordBook } from './clubRecords';
 import { aiStaffSeason, ensureAiStaff } from './staffAi';
 import { headMovedTo } from './worldCoaches';
+import { isHumanClub } from './humanData';
 
 export interface StaffWorldLog { season: string; exPros: number; outsiders: number; promoted: number; retired: number; hires: number }
 export interface StaffWorld {
@@ -88,7 +89,7 @@ export function aiRunsOwnStaff(g: Game): boolean {
 /** KI-Vereine mit vollem Kader im Heimatland (in Simulationen auch der eigene, den dann die KI führt). */
 export function aiClubs(g: Game): Club[] {
   const sim = aiRunsOwnStaff(g);
-  return Object.values(g.clubs).filter((c) => isLeagueClub(c) && (sim || c.id !== g.managedClubId));
+  return Object.values(g.clubs).filter((c) => isLeagueClub(c) && (sim || !isHumanClub(g, c.id)));
 }
 
 export function contractEndIn(date: string, years: number): string {
@@ -429,7 +430,7 @@ export function headCoachMarket(g: Game, onlyFree: boolean): StaffMember[] {
   if (!onlyFree) {
     const today = g.calendar.currentDate;
     for (const c of aiClubs(g)) {
-      if (!c.coach || c.id === g.managedClubId) continue;
+      if (!c.coach || isHumanClub(g, c.id)) continue;
       // Vertrag des KI-Trainers: zwei bis drei Jahre ab Amtsantritt, mindestens bis zum nächsten Sommer (nicht gespeichert).
       const since = c.coach.since || today;
       let end = yearOf(since) + (Number(since.slice(5, 7)) >= 7 ? 1 : 0) + 1 + (hashSeed(c.coach.id) % 2);

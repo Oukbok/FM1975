@@ -19,6 +19,7 @@ import { setEliteShift } from '../engine/development';
 import { setTalentSupply } from '../engine/talent';
 import { leagueClubs } from './season';
 import { Game } from './state';
+import { isHumanClub } from './humanData';
 
 const TARGET: Record<number, number> = { 1: 72.5 };
 const SHIFT_MIN = -0.6, SHIFT_MAX = 0.5;
@@ -38,7 +39,7 @@ const ELITE_P = 0.4, ELITE_I = 0.05, ELITE_I_MAX = 2;
 export function snapshotLeague(g: Game): Map<string, number> {
   const m = new Map<string, number>();
   for (const c of leagueClubs(g)) {
-    if (c.id === g.managedClubId) continue;
+    if (isHumanClub(g, c.id)) continue;
     for (const id of c.playerIds) { const p = g.players[id]; if (p) m.set(id, p.overall); }
   }
   return m;
