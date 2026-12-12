@@ -10,6 +10,7 @@ import PosBadge from '../../components/PosBadge';
 import { PlayerLink } from '../../components/playerMenu/PlayerLink';
 import type { OppReport, PrepFit } from '../../game/oppReport';
 import { InfoTip } from '../../ui/InfoTip';
+import { t } from '../../i18n';
 
 /** Was ein besserer Bericht zeigen würde (ehrlicher Hinweis je Stufe). */
 const MORE: Record<OppReport['tier'], string | null> = {
@@ -22,7 +23,7 @@ const XI_LABEL = ['Tor', 'Abwehr', 'Mittelfeld', 'Angriff'];
 const FORM_DE = { W: 'S', D: 'U', L: 'N' } as const;
 
 /** Bonus in Prozent (eine Nachkommastelle, deutsch). */
-export const fmtPrep = (x: number) => `${(x * 100).toFixed(1).replace('.', ',')} %`;
+export const fmtPrep = (x: number) => `${(x * 100).toLocaleString('de-DE', { minimumFractionDigits: 1, maximumFractionDigits: 1 })} %`;
 
 export function OppReportSheet({ r, oppName, form, fit, onClose, standalone }: {
   r: OppReport; oppName: string; form: ('W' | 'D' | 'L')[]; fit?: PrepFit; onClose?: () => void;
@@ -107,7 +108,7 @@ export function OppReportSheet({ r, oppName, form, fit, onClose, standalone }: {
                 ) : <ul className="pmr-advice">{r.advice.map((a, i) => <li key={i}>{a}</li>)}</ul>}
                 {fit && (
                   <p className="pmr-prep">
-                    Umgesetzt <b>{fit.done} von {fit.total}</b> · Vorteil im Spiel <b>{fmtPrep(fit.bonus)}</b> von höchstens {fmtPrep(fit.max)}
+                    {t('Umgesetzt {0} von {1} · Vorteil im Spiel {2} von höchstens {3}', fit.done, fit.total, fmtPrep(fit.bonus), fmtPrep(fit.max))}
                   </p>
                 )}
               </>

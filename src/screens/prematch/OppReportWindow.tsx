@@ -13,6 +13,7 @@ import type { OwnMatchInfo } from '../../game/ownMatch';
 import { buildPrematch } from '../../game/prematch';
 import type { Game } from '../../game/state';
 import { fmtDateFull } from '../../ui/format';
+import { t } from '../../i18n';
 import { OppReportSheet, fmtPrep } from './OppReportSheet';
 
 export function OppReportWindow({ g, info, onLineup, onSkip }: {
@@ -63,8 +64,7 @@ export function OppReportWindow({ g, info, onLineup, onSkip }: {
         </div>
         <footer className="pmw-foot">
           <p className="opr-hint">
-            Stell die Taktik nach den Empfehlungen ein: Jede umgesetzte bringt einen kleinen Vorteil im Spiel
-            {fit ? <> (bis <b>{fmtPrep(fit.max)}</b>)</> : null}. Wie groß er ist, hängt vom Bericht und deinen Analysten ab.
+            {t('Stell die Taktik nach den Empfehlungen ein: Jede umgesetzte bringt einen kleinen Vorteil im Spiel (bis {0}). Wie groß er ist, hängt vom Bericht und deinen Analysten ab.', fmtPrep(fit?.max ?? 0))}
           </p>
           <div className="opr-go">
             <button type="button" className="b3 b3-l opr-skip" onClick={onSkip} title="Gleich zur Vorschau, ohne Vorteil im Spiel">

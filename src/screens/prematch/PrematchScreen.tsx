@@ -27,6 +27,7 @@ import { PrematchStage } from './PrematchStage';
 import { OppReportSheet } from './OppReportSheet';
 import { buildOppReport, markReport, prepFitOf } from '../../game/oppReport';
 import Select from '../../ui/Select';
+import { t, tr } from '../../i18n';
 import { WeatherGlyph } from '../../components/WeatherGlyph';
 import { effectiveFormation } from '../../components/lineup/lineupOps';
 
@@ -168,7 +169,7 @@ export function PrematchScreen({ g, info, settings, onSettings, onStart, onLineu
           </span>
           {report && (
             <button type="button" className={`b3 b3-l pm-report-btn${showReport ? ' on' : ''}`} onClick={() => setShowReport((x) => !x)}
-              title={fit ? `${report.basis}. Empfehlungen umgesetzt: ${fit.done} von ${fit.total}` : report.basis}>
+              title={fit ? t('{0}. Empfehlungen umgesetzt: {1} von {2}', tr(report.basis), fit.done, fit.total) : report.basis}>
               <Icon name="briefing" size={20} /><span>Gegnerbericht</span>{fit && <span className="pm-report-fit">{fit.done}/{fit.total}</span>}
             </button>
           )}

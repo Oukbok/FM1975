@@ -26,6 +26,7 @@ import { yearOf } from '../engine/economy';
 import { eraRules } from '../engine/match/era';
 import { resolveLineup } from '../engine/match/team';
 import { hash01 } from '../engine/transferMarket';
+import { effectShare } from '../engine/staffPeople';
 import type { AttributeKey, Club, Player, Position, Tactics } from '../types';
 import { ATTRIBUTE_LABELS_DE } from '../types';
 import { humanData, humanDataPeek } from './humanData';
@@ -147,7 +148,9 @@ export function buildOppReport(g: Game, oppId: string): OppReport | null {
   const staff = ensureStaff(g);
   const roles = new Set(staff.map((m) => m.roleId));
   const tier = reportTierOf(year, roles);
-  const skill = teamSkill(staff, 'analyse', year); // 0–20
+  // Fachwissen Analyse: Mitarbeiterwerte sind 1–99 (PR #348); hier auf 0–20 über die gemeinsame Wirkungskurve
+  // (engine/staffPeople.ts `effectShare`: 20 ≙ nichts, 84 ≙ voll), sonst stünde jeder Bericht auf dem Höchstwert.
+  const skill = Math.round(20 * Math.min(1, effectShare(teamSkill(staff, 'analyse', year))) * 10) / 10;
   const seed = `${oppId}|${g.calendar.currentDate}|rep`;
   const pick = (ids: string[]) => ids.map((id) => staff.find((m) => m.roleId === id)).find(Boolean);
   const writer = tier === 3 ? pick(['datenanalyst', 'spielanalyst', 'dateningenieur'])

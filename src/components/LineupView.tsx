@@ -31,6 +31,7 @@ import { posGroupClass } from '../ui/positionBadges';
 import Select from '../ui/Select';
 import SavedLineupsModal from './lineup/SavedLineups';
 import { duePrepFit } from '../game/oppReportFit';
+import { t as tx, tr } from '../i18n';
 
 // Loses Game-Interface (Vollstruktur liegt in game/state.ts).
 interface G {
@@ -311,7 +312,7 @@ export default function LineupView({ g, onChange, onGoto }: { g: G; onChange: ()
         </DashBox>
 
         <DashBox title="Taktik" icon="tactics" right={prep
-          ? <span className="lu-prep" title={prep.tips.map((x) => `${x.ok ? 'Umgesetzt' : 'Offen'}: ${x.text}`).join('\n')}>Gegnerbericht {prep.done}/{prep.total}</span>
+          ? <span className="lu-prep" title={prep.tips.map((x) => tx(x.ok ? 'Umgesetzt: {0}' : 'Offen: {0}', tr(x.text))).join('\n')}>{tx('Gegnerbericht {0}/{1}', prep.done, prep.total)}</span>
           : getFormation(t.formation).label}>
           <TacticHead t={t} formation={formation} onEdit={onGoto ? () => onGoto('tactics') : undefined} xiAvg={xiAvg} suitAvg={suitAvg} familiar={familiar} xiCount={xiRows.length}
             year={seasonYearOf(g.calendar.currentDate)} cohesion={validCohesion(club.cohesion) ? cohesionOf(club.cohesion, t, seasonYearOf(g.calendar.currentDate), t.formation, xiPlayers.map((p) => p.id)).total : undefined} />
