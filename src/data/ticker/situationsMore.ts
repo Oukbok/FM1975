@@ -153,26 +153,32 @@ export const SITUATIONS_MORE: Grammar = {
     '„Früh draufgehen! Die sollen keine Luft kriegen!“, rufst du.', 'Du zeigst nach vorn: „Schon vorne stören!“', '„Anlaufen! Sofort anlaufen!“',
     'Du treibst deine Stürmer an: „Den Aufbau zustellen!“', '„Nicht warten – hoch attackieren!“', 'Du klatschst laut: „Pressing, Männer!“',
     '„Lasst sie nicht in Ruhe aufbauen!“',
+    'Du läufst an der Linie mit und zeigst auf den Ballführenden: „Hin da, zu zweit!“', '„Nicht zurückweichen, vorne draufbleiben!“, rufst du.', 'Du winkst deine Spitzen nach vorn: „Den Torwart stören!“',
   ],
   shout_tempo: [
     '„Tempo! Schneller spielen!“, rufst du.', 'Du wirbelst mit den Armen: „Schnell umschalten!“', '„Nicht so viel halten, direkt spielen!“',
     'Du forderst: „Mehr Tempo im Spiel!“', '„Zack, zack – den Ball schneller machen!“', 'Du drehst die Hand im Kreis: „Schneller!“',
+    '„Weiter, weiter, nicht stehen bleiben!“, rufst du.', 'Du klatschst in die Hände: „Den Ball laufen lassen, aber flott!“', '„Schnell nach vorn, bevor die sich sortieren!“', 'Du zeigst nach vorn: „Direkt in die Spitze!“',
   ],
   shout_zeit: [
     'Du zeigst auf die Uhr: „Ruhig, wir haben, was wir wollen!“', '„Lasst den Gegner laufen!“, rufst du.', 'Du gibst das Zeichen: Ball halten, Zeit runterspielen.',
     '„Kein Risiko mehr, Ball in den eigenen Reihen!“', 'Du winkst ab: „Langsam machen!“', '„Wir müssen nichts mehr – Zeit runter!“',
+    '„Hinten sicher, nichts mehr anbrennen lassen!“, rufst du.', 'Du klopfst dir auf das Handgelenk: „Die Uhr läuft für uns!“', '„Ball in den eigenen Reihen halten!“, schallt es von der Bank.', 'Du winkst ab, als einer nach vorn will: „Bleib da, wir halten das!“',
   ],
   shout_ruhig: [
     '„Ruhig bleiben, keine dummen Fouls!“, rufst du.', 'Du hebst beschwichtigend die Hände: „Nerven behalten!“', '„Nicht provozieren lassen!“',
     'Du rufst deinen Verteidigern zu: „Stehen bleiben, nicht reingrätschen!“', '„Keine Karten jetzt!“', 'Du winkst ab: „Kühlen Kopf bewahren!“',
+    '„Nicht meckern, weiterspielen!“, rufst du.', 'Du legst den Finger auf die Lippen und deutest auf den Schiedsrichter: Ruhe.', '„Lass dich nicht reizen!“, rufst du deinem Verteidiger zu.', 'Du drückst beide Hände nach unten: „Kein Theater jetzt!“',
   ],
   shout_kopfhoch: [
     '„Kopf hoch! Das Spiel ist noch nicht vorbei!“, rufst du.', 'Du klatschst aufmunternd: „Weiter, Männer, weiter!“', '„Nicht hängen lassen!“',
     'Du reckst die Faust: „Wir kommen zurück!“', '„Auf geht\'s, da geht noch was!“', 'Du rufst: „Das holen wir uns wieder!“',
+    '„Weiterspielen, das Tor kommt noch!“, rufst du.', 'Du klatschst laut Beifall für den letzten Angriff: „Genau so!“', '„Noch ist alles drin!“, rufst du aufs Feld.', 'Du zeigst auf die Uhr: „Viel Zeit, Männer, ruhig weiter!“',
   ],
   shout_allesvorn: [
     'Du schickst alle nach vorn: „Alles oder nichts!“', '„Raus, raus, raus! Alles nach vorne!“', 'Du winkst deine Abwehr nach vorn: „Mit aufrücken!“',
     '„Jetzt alles riskieren!“, brüllst du.', 'Du reißt die Arme hoch: „Angriff! Alle!“', '„Hinten egal – wir brauchen das Tor!“',
+    'Du schickst auch den letzten Verteidiger nach vorn: „Mit rein in den Strafraum!“', '„Hohe Bälle, alles in den Strafraum!“, rufst du.', 'Du stehst ganz vorn an der Seitenlinie und winkst wild nach vorn.', '„Jetzt zählt nur noch das Tor!“, brüllst du aufs Feld.',
   ],
   shout_zuendet: [
     'Die Spieler klatschen sich ab und ziehen an.', 'Man sieht, wie die Elf sofort umsetzt, was du willst.', 'Ein Ruck geht durch die Mannschaft.',
@@ -300,5 +306,17 @@ export const SITUATIONS_MORE: Grammar = {
     '{tn} behält die Nerven und gewinnt das Elfmeterschießen {sh}:{sa}!', 'Aus und vorbei! {t} gewinnt {sh}:{sa} vom Punkt.', '{t} jubelt – das Elfmeterschießen geht {sh}:{sa} aus.',
     'Die Entscheidung ist gefallen: {t} siegt {sh}:{sa} im Elfmeterschießen.', 'Was für ein Drama! {t} gewinnt {sh}:{sa}.', 'Die Spieler von {t} stürmen auf den Platz – {sh}:{sa} im Elfmeterschießen.',
     'Vom Punkt eiskalt: {t} gewinnt {sh}:{sa}.', 'Für {o} bricht eine Welt zusammen. {t} siegt {sh}:{sa}.',
+  ],
+
+  // Standards: Abschluss ohne Gefahr bzw. Hereingabe (Ergänzung zu situations.ts, je Szene mindestens zehn)
+  sp_recycle_ecke: [
+    'Die Ecke fliegt über alle hinweg ins Seitenaus.', 'Kopfball am ersten Pfosten, {o} hat den Ball – vorbei ist die Ecke.',
+  ],
+  sp_ball_freistoss: [
+    '{a} schlägt den Freistoß flach und scharf in den Strafraum.', 'Der Freistoß von {a} kommt hoch an den kurzen Pfosten.',
+  ],
+  sp_recycle_freistoss: [
+    'Die Hereingabe nach dem Freistoß köpft der erste Verteidiger weg.', 'Der Freistoß ist zu hoch, er segelt ins Toraus. Abstoß.',
+    'Kurz abgespielt, der Flankenball danach landet bei {o}.', 'Aus dem Freistoß wird nichts – {o} klärt zum Einwurf.',
   ],
 };
