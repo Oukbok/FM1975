@@ -1678,6 +1678,14 @@
 [data-fs] .cp-sum-list { font-size: var(--fs-m); }
 [data-fs] .pp-step button { font-size: 19px; }
 [data-fs] .cp-pl .pb-more-n { font-size: 14.5px; }
+[data-fs] .cpd-text b { font-size: 26px; }
+[data-fs] .cpd-text span { font-size: 17.6px; }
+[data-fs] .cpd-price { font-size: 17.6px; }
+[data-fs] .cpw-head { font-size: 24px; }
+[data-fs] .cpw-sub { font-size: 17.6px; }
+[data-fs] .cpb-item b { font-size: 18px; }
+[data-fs] .cpb-item span { font-size: 17.6px; }
+[data-fs] .cpb-empty-head { font-size: 26px; }
 
 /* 28-youthcomp.css */
 [data-fs] .yc-card-name { font-size: 24px; }

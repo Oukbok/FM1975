@@ -43,16 +43,18 @@ export function planBlocked(g: Game, s: CampSeason, booked: boolean): string | n
   return ok ? null : 'kein freier Zeitraum mehr';
 }
 
-export function CampPlanner({ g, season, onClose, onBooked }: {
+export function CampPlanner({ g, season, initialDest, onClose, onBooked }: {
   g: Game; season: CampSeason; onClose: () => void; onBooked: (msg: string) => void;
+  /** Vorauswahl aus den Fotokarten der Seite (Sponsor-Pflicht geht vor). */
+  initialDest?: string;
 }) {
   const club = g.clubs[g.managedClubId];
   const [step, setStep] = useState(0);
   const [days, setDays] = useState(season === 'summer' ? 9 : 7);
   const [start, setStart] = useState('');
-  const [destId, setDestId] = useState<string | undefined>(() => campObligation(g, club, season));
+  const [destId, setDestId] = useState<string | undefined>(() => campObligation(g, club, season) ?? initialDest);
   const [lodgingId, setLodgingId] = useState<string | undefined>();
-  const [view, setView] = useState<CampMapViewId>(() => homeView(campDestination(campObligation(g, club, season) ?? '')));
+  const [view, setView] = useState<CampMapViewId>(() => homeView(campDestination(campObligation(g, club, season) ?? initialDest ?? '')));
   const [program, setProgram] = useState<CampProgram>(() => presetProgram('ausgewogen'));
   const [tests, setTests] = useState(2);
   const [squad, setSquad] = useState<Set<string>>(() => new Set(defaultCampSquad(g)));

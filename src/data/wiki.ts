@@ -5220,8 +5220,13 @@ freigeschaltet, wie sie historisch aufkamen – und zunächst nur für Vereine, 
 | Fernreisen | VAE 1984 (nur Ansehen ≥ 85), Florida 1992, Katar 2011, USA-Tour 2014, Asien-Reise und Südafrika (Kapstadt/Johannesburg, Winter) 2015; Corona-Pausen 2020–2022 | 1984– |
 
 ## Planen
-Jedes Fenster hat seinen eigenen Knopf (**Sommerlager planen** bzw. **Winterlager planen** auf der Karte des Fensters; der
-große Knopf rechts plant das nächste freie Fenster). Im Planer selbst wechselst du nicht zwischen Sommer und Winter. Er führt
+Ist ein Fenster noch frei, zeigt die Seite oben links **Wohin im Winter?** bzw. **Wohin im Sommer?**: alle Ziele, die du für
+dieses Fenster buchen darfst, als **Fotokarten** (Ort, Anreise, Gegner vor Ort und ein Preis **ab** der günstigsten Unterkunft
+für sieben Tage im Sommer bzw. fünf im Winter). Ein Klick wählt ein Ziel, der Knopf rechts heißt dann **<Ziel> planen** und
+öffnet den Planer mit diesem Ziel; ein Doppelklick auf die Karte öffnet ihn direkt. Rechts stehen beide Fenster der Saison als
+Karten (vorbei, frei oder gebucht). Ist ein Lager schon gebucht, schaltet **Gebuchtes Lager zeigen** auf die Buchung um. Hat
+dein Verein noch nie ein Lager gemacht, erklärt die Seite unten, was ein Lager bringt. Jedes gebuchte Fenster hat weiter
+seinen eigenen Knopf auf seiner Karte; der große Knopf rechts plant das nächste freie Fenster. Im Planer selbst wechselst du nicht zwischen Sommer und Winter. Er führt
 in vier Schritten (Reiter oben); rechts zeigen **Wirkungsbalken** (wie in der Taktik) bei jeder Wahl, was das Lager bringt: Fitness,
 Taktik & Form, Teamgeist, Erholung, Verletzungsrisiko und Kosten im Verhältnis zur Kasse. Jeder Balken zeigt eine **Spanne**
 (heller Bereich) und den Erwartungswert (Strich): Fitness und Form schwanken mit dem Wetter (bei Ausfallrisiko r zwischen
