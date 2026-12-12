@@ -4,6 +4,7 @@ import type { Player } from '../types';
 import PlayerAvatar from '../components/PlayerAvatar';
 import { coachGuideOf, dismissGuideHint, guideCoachName, nextGuideHint, setCoachGuide, type GuideHint } from '../game/coachGuide';
 import { GUIDE_UI } from '../data/coachGuideTexts';
+import { clubMgmt } from '../game/clubMgmt';
 
 // -----------------------------------------------------------------------------
 // Begleitete erste Saison (game/coachGuide.ts): kleine Karte unten rechts mit dem
@@ -36,7 +37,7 @@ export function CoachGuideCard({ g, screen, running, setScreen }: {
   }, [screen, hint, g]);
 
   if (!hint) return null;
-  const staff = (g.staff ?? []).find((s) => s.roleId === 'cotrainer');
+  const staff = (clubMgmt(g).staff ?? []).find((s) => s.roleId === 'cotrainer');
   const face = staff ? ({ id: staff.id, fullName: staff.name, age: staff.age } as Player) : null;
   const done = (go?: boolean) => {
     dismissGuideHint(g, hint);
