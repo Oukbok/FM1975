@@ -19,7 +19,7 @@ import Select from '../ui/Select';
 /** Datalist mit allen Vereins-IDs (gerendert in EditorApp). */
 export const CLUB_IDS_LIST = 'ed-club-ids';
 
-export type ColType = 'text' | 'number' | 'color' | 'select' | 'bool' | 'list' | 'longtext';
+export type ColType = 'text' | 'number' | 'color' | 'select' | 'bool' | 'list' | 'multi' | 'longtext';
 
 export interface Col {
   /** Pfad im Objekt, z. B. "name" oder "colors.primary" oder "effect.unlock". */
@@ -36,6 +36,12 @@ export interface Col {
   ref?: 'club';
   /** Eigene Vorschlagsliste (ID eines <datalist>) statt der Vereins-IDs; Werte werden nicht rot markiert. */
   listId?: string;
+  /** Auswahl mehrerer Werte (`multi`): höchstens so viele. */
+  max?: number;
+  /** `multi`: Kästchen für jede Option (`checks`, wenige Optionen) oder gewählte Marken + Auswahlliste (`chips`). */
+  pick?: 'checks' | 'chips';
+  /** `multi`: gespeicherten Wert auf eine Option abbilden (z. B. alte deutsche Namen → Schlüssel); null = unbekannt. */
+  canon?: (v: string) => string | null;
   /** Beschriftung der leeren Auswahl bei optionalen Auswahlfeldern (Standard „–“). */
   emptyLabel?: string;
   /** Grauer Platzhalter im leeren Feld (z. B. „nach Laufbahn“). */
@@ -131,6 +137,7 @@ export function Cell({ row, col, onChange }: { row: Record<string, unknown>; col
     return <textarea key={joined} className="ed-in ed-list" defaultValue={joined}
       onBlur={(e) => { if (e.target.value !== joined) set(e.target.value.split(',').map((x) => x.trim()).filter(Boolean)); }} />;
   }
+  if (t === 'multi') return <MultiPick row={row} col={col} v={v} set={set} />;
   if (t === 'longtext') return <textarea className="ed-in ed-long" value={(v as string) ?? ''} onChange={(e) => set(e.target.value)} />;
   if (col.listId) {
     return <input className="ed-in" list={col.listId} value={v == null ? '' : String(v)} placeholder={col.placeholder?.(row)}
@@ -143,6 +150,51 @@ export function Cell({ row, col, onChange }: { row: Record<string, unknown>; col
       onChange={(e) => set(e.target.value === '' && col.optional ? undefined : e.target.value)} />;
   }
   return <input className="ed-in" value={v == null ? '' : String(v)} placeholder={col.placeholder?.(row)} onChange={(e) => set(e.target.value === '' && col.optional ? undefined : e.target.value)} />;
+}
+
+/** Mehrfachauswahl aus festen Werten (Wunsch Pascal: „einfach auszuwählen“ statt Freitext). */
+function MultiPick({ col, v, set }: { row: Record<string, unknown>; col: Col; v: unknown; set: (v: unknown) => void }) {
+  const opts = col.options ?? [];
+  const raw = Array.isArray(v) ? (v as string[]) : [];
+  const canon = (x: string) => (col.canon ? col.canon(x) : opts.some((o) => o.value === x) ? x : null);
+  const known = raw.map(canon).filter((x): x is string => !!x);
+  const unknown = raw.filter((x) => !canon(x));
+  const sel = new Set(known);
+  const full = col.max != null && sel.size >= col.max;
+  const write = (next: Set<string>) => {
+    const list = [...opts.map((o) => o.value).filter((x) => next.has(x)), ...unknown];
+    set(list.length || !col.optional ? list : undefined);
+  };
+  const toggle = (x: string) => { const n = new Set(sel); if (n.has(x)) n.delete(x); else if (!full) n.add(x); write(n); };
+  const label = (x: string) => opts.find((o) => o.value === x)?.label ?? x;
+  if ((col.pick ?? 'checks') === 'checks') {
+    return (
+      <div className="ed-multi" data-key={col.key}>
+        {opts.map((o) => (
+          <button key={o.value} type="button" className={`chk b3-s ${sel.has(o.value) ? 'on' : ''}`} data-value={o.value}
+            disabled={!sel.has(o.value) && full} aria-pressed={sel.has(o.value)} onClick={() => toggle(o.value)}>{o.label}</button>
+        ))}
+        {unknown.map((x) => <span key={x} className="ed-chip bad" title="Unbekannt – wird ignoriert">{x}<button type="button" aria-label="Entfernen" onClick={() => set(raw.filter((y) => y !== x))}><Icon name="close" size={12} /></button></span>)}
+      </div>
+    );
+  }
+  return (
+    <div className="ed-multi ed-multi-chips" data-key={col.key}>
+      {known.map((x) => (
+        <span key={x} className="ed-chip" data-value={x}>{label(x)}
+          <button type="button" aria-label="Entfernen" title="Entfernen" onClick={() => toggle(x)}><Icon name="close" size={12} /></button>
+        </span>
+      ))}
+      {unknown.map((x) => <span key={x} className="ed-chip bad" title="Unbekannt – wird ignoriert">{x}<button type="button" aria-label="Entfernen" onClick={() => set(raw.filter((y) => y !== x))}><Icon name="close" size={12} /></button></span>)}
+      {!full && (
+        <Select className="ed-sel ed-multi-add" value="" onChange={(x) => { if (x) toggle(String(x)); }}>
+          <option value="">{known.length ? 'Weitere hinzufügen …' : 'Hinzufügen …'}</option>
+          {opts.filter((o) => !sel.has(o.value)).map((o) => <option key={o.value} value={o.value}>{o.label}</option>)}
+        </Select>
+      )}
+      {full && <span className="ed-hint">höchstens {col.max}</span>}
+    </div>
+  );
 }
 
 /** Wert für „Für markierte setzen“: Zahlen auch relativ (+5, -3, *1,1, /2). */
@@ -350,13 +402,17 @@ export function TableEditor<T extends object>({
 export function FieldForm({ obj, cols, onChange }: { obj: Record<string, unknown>; cols: Col[]; onChange: () => void }) {
   return (
     <div className="ed-form">
-      {cols.map((c) => (
-        <label key={c.key} className="ed-field">
-          <span className="ed-label">{c.label}</span>
-          <Cell row={obj} col={c} onChange={onChange} />
-          {c.hint && <span className="ed-hint">{c.hint}</span>}
-        </label>
-      ))}
+      {cols.map((c) => {
+        // Mehrfachauswahl hat mehrere Knöpfe – kein <label>, sonst löst ein Klick auf den Text den ersten Knopf aus.
+        const Tag = c.type === 'multi' ? 'div' : 'label';
+        return (
+          <Tag key={c.key} className={`ed-field ${c.type === 'multi' ? 'ed-field-multi' : ''}`}>
+            <span className="ed-label">{c.label}</span>
+            <Cell row={obj} col={c} onChange={onChange} />
+            {c.hint && <span className="ed-hint">{c.hint}</span>}
+          </Tag>
+        );
+      })}
     </div>
   );
 }
