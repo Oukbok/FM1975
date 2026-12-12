@@ -20,6 +20,7 @@ import { blockFactorFn } from './trainerTeam';
 import { ownFixtures } from './trainingWeek';
 import type { Game } from './state';
 import { isHumanClub } from './humanData';
+import { clubMgmt } from './clubMgmt';
 
 /** Gewicht der Trainingsbausteine fürs Einüben (1 = volle taktische Einheit). */
 export const COHESION_BLOCKS: Record<string, number> = { taktik: 1, spielform: 0.8, pressing: 0.6, videoanalyse: 0.5, standards: 0.15 };
@@ -44,7 +45,7 @@ export function migrateCohesion(g: Game): void {
 
 /** Taktische Einheiten des eigenen Trainingstags (Summe der Gewichte × Lernfaktor des Trainerteams). */
 export function ownTacticUnits(g: Game, today: string): number {
-  const plan = g.trainingPlan?.days?.[weekdayIdx(today)];
+  const plan = clubMgmt(g).trainingPlan?.days?.[weekdayIdx(today)];
   if (!plan) return 0;
   const day = effectiveDay(plan, locksFor(today, ownFixtures(g, addDaysISO(today, -1), addDaysISO(today, 1))));
   const f = blockFactorFn(g);

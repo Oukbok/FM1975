@@ -34,6 +34,8 @@ import {
   CampBooking, CampSeason, campState, competitiveDays, daysBetween, indoorState, ownIndoorDays, summerWindow, winterWindow,
 } from './winterShared';
 import { isHumanClub } from './humanData';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -154,7 +156,7 @@ export function bookCamp(g: Game, destId: string, s: CampSeason, start: string, 
     tests: clamp(Math.round(tests), 0, 4), cost: q.cost, bookedOn: today, done: false,
     ...(opt.squad ? { squad: [...opt.squad], youth: [...(opt.youth ?? [])] } : {}),
   });
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'training', from: 'Teammanager',
     subject: `Trainingslager gebucht: ${d.name}`,
     shortText: `${l.name}, ${fmtDay(start)} – ${fmtDay(q.end)}, ${fmtDM(q.cost)}.`,
@@ -290,7 +292,7 @@ function arrival(g: Game, b: CampBooking, today: string): void {
   if (!d) return;
   const l = campLodging(b.destId, b.lodgingId);
   const f = b.program ? { label: campFocusLabel(b), text: 'Trainingsprogramm nach deiner Punkteverteilung.' } : CAMP_FOCUS[b.focus ?? 'ausgewogen'];
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'training', from: 'Teammanager',
     subject: `Ankunft im Trainingslager: ${d.place}`,
     shortText: `${l?.name ?? d.name} bis ${fmtDay(b.end)}.`,
@@ -393,7 +395,7 @@ function finishCamp(g: Game, b: CampBooking, today: string): void {
   if (sponsor > 0) book(club.finances, today, sponsor, 'sponsorship', `Marketing-Erlöse ${d.name}`, true);
   if (o.brandIntl > 0) addBrand(ensureBrand(club), { international: o.brandIntl });
   const fan = o.fanMood - o.criticism;
-  if (fan !== 0 && g.environment) g.environment.fanMood = clamp(g.environment.fanMood + fan, 0, 100);
+  if (fan !== 0 && clubMgmt(g).environment) clubMgmt(g).environment.fanMood = clamp(clubMgmt(g).environment.fanMood + fan, 0, 100);
   // Messung: Vorher/Nachher je Spieler, Gesamterfolg, Gewinner/Verlierer.
   const deltas = [...group.pros, ...group.youth, ...group.stayed].map((p) =>
     playerDelta(p, before.get(p.id)!, group.youth.includes(p), injuredBy.get(p.id), incidents.includes(p.fullName)));
@@ -411,7 +413,7 @@ function finishCamp(g: Game, b: CampBooking, today: string): void {
     ...(b.program ? { program: b.program } : {}),
   });
   if (campState(g).history.length > 60) campState(g).history.shift();
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'training', from: 'Trainerstab',
     subject: `Zurück aus dem Trainingslager (${d.place})`,
     shortText: note,
@@ -450,7 +452,7 @@ function altitudeEffect(g: Game, b: CampBooking, today: string): void {
   if (b.result) b.result.altitude = fit;
   const h = campState(g).history.find((x) => x.bookingId === b.id);
   if (h?.result) h.result.altitude = fit;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'training', from: 'Trainerstab',
     subject: 'Höhentraining zahlt sich aus',
     shortText: `Fitness +${del.fitness.toFixed(1)} je Spieler.`,

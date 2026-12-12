@@ -13,6 +13,8 @@ import {
 } from '../engine/youthScouting';
 import { staffEffectsOf } from './staffGame';
 import { dataScoutingBonus } from '../engine/infrastructure';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 function seasonStart(date: string): number {
   const y = Number(date.slice(0, 4));
@@ -27,7 +29,7 @@ export function scoutedYouth(g: Game): Player[] {
 
 /** Bereits in dieser Saison angesprochen? (eine Chance je Talent und Saison) */
 export function approachedThisSeason(g: Game, playerId: string): boolean {
-  return (g.youthApproaches?.[playerId] ?? -1) === seasonStart(g.calendar.currentDate);
+  return (clubMgmt(g).youthApproaches?.[playerId] ?? -1) === seasonStart(g.calendar.currentDate);
 }
 
 export function approachForeignYouth(g: Game, playerId: string): string {
@@ -40,7 +42,7 @@ export function approachForeignYouth(g: Game, playerId: string): string {
   if (mine.finances.ffp?.banSeason && mine.finances.ffp.banSeason.startsWith(String(seasonStart(date)))) {
     return 'Transfersperre: Ausbildungsentschädigungen sind derzeit nicht erlaubt.';
   }
-  (g.youthApproaches ??= {})[playerId] = seasonStart(date);
+  (clubMgmt(g).youthApproaches ??= {})[playerId] = seasonStart(date);
   const res = approachYouth(p, from, mine, g.youthPlayers, date, mine.finances.transferBudget);
   if (!res.ok) return res.text;
   moveYouth(p, from, mine);
@@ -48,7 +50,7 @@ export function approachForeignYouth(g: Game, playerId: string): string {
   bookTransfer(mine, res.fee, true, `${p.fullName} (Ausbildungsentschädigung)`, date, true);
   bookTransfer(from, res.fee, false, `${p.fullName} (Ausbildungsentschädigung)`, date, false);
   recordTransfer(p, from.name, mine.name, Math.round(res.fee * economyScale(yearOf(date))), date);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date, category: 'transfer', from: 'Leiter Jugendakademie',
     subject: `${p.fullName} kommt in unsere Jugend`,
     shortText: `Ausbildungsentschädigung an ${from.name} gezahlt.`,
@@ -85,7 +87,7 @@ export function youthPoachingAtSeasonChange(g: Game, date: string): void {
     bookTransfer(mine, fee, false, `${p.fullName} (Ausbildungsentschädigung)`, date, true);
     bookTransfer(to, fee, true, `${p.fullName} (Ausbildungsentschädigung)`, date, false);
     recordTransfer(p, mine.name, to.name, Math.round(fee * economyScale(year)), date);
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date, category: 'transfer', from: 'Leiter Jugendakademie',
       subject: `${to.name} wirbt ${p.fullName} ab`,
       shortText: 'Eines unserer größten Talente verlässt uns.',

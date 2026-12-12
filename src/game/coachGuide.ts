@@ -15,6 +15,7 @@ import { CalendarEngine } from '../engine/calendar';
 import { ownCoaching } from './coachingGame';
 import { ownStanding } from './boardPressure';
 import { GUIDE_PAGE_TEXT, GUIDE_TIME_TEXT, GUIDE_UI, guideText } from '../data/coachGuideTexts';
+import { clubMgmt } from './clubMgmt';
 
 export interface CoachGuideState {
   /** Hinweise an. */
@@ -68,7 +69,7 @@ export function setCoachGuide(g: Game, on: boolean): void {
 
 /** Name des Co-Trainers (erster Co-Trainer im Stab, sonst allgemein). */
 export function guideCoachName(g: Game): string {
-  const m = (g.staff ?? []).find((s) => s.roleId === 'cotrainer');
+  const m = (clubMgmt(g).staff ?? []).find((s) => s.roleId === 'cotrainer');
   return m?.name ?? GUIDE_UI.fallbackName;
 }
 
@@ -128,7 +129,7 @@ const TIME: { id: string; when: Cond }[] = [
     const { first } = ownFixtures(g), today = g.calendar.currentDate;
     if (!first || first.result) return null;
     const n = days(today, first.date);
-    if (n < 14 || (g.activities ?? []).some((a) => a.type === 'friendly' || a.type === 'camp')) return null;
+    if (n < 14 || (clubMgmt(g).activities ?? []).some((a) => a.type === 'friendly' || a.type === 'camp')) return null;
     return { vars: { days: n }, target: 'calendar' };
   } },
   { id: 'coaches', when: (g) => (ownCoaching(g).missing > 0 ? { target: 'trainerteam' } : null) },

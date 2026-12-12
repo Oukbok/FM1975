@@ -20,6 +20,7 @@ import { PlanModal } from './calendar/PlanModal';
 import { homeCountryOf } from '../../game/state';
 import { clubTier } from '../../engine/economy';
 import { leagueName } from '../../data/leagueNames';
+import { clubMgmt } from '../../game/clubMgmt';
 
 // =============================================================================
 // KALENDER — Ringblock frei auf der Tischplatte (Wunsch Pascal 12/2026, Mockup „M“): Monat als Raster
@@ -62,7 +63,7 @@ export function CalendarView({ g, onChange, onGoto }: { g: Game; onChange: () =>
       blocked.set(ev.date, ev.type === 'matchday' ? 'Ligaspiel' : 'Pokalspiel');
     }
   }
-  for (const act of g.activities ?? []) {
+  for (const act of clubMgmt(g).activities ?? []) {
     for (const d of daysInRange(act.startDate, act.endDate)) {
       if (!blocked.has(d)) blocked.set(d, ACTIVITY_DEFS[act.type].name);
     }
@@ -89,7 +90,7 @@ export function CalendarView({ g, onChange, onGoto }: { g: Game; onChange: () =>
   const openPlan = (k: PlanKind) => { if (k === 'camp' && !camps.some((c) => !c.booked)) { onGoto('trainingslager'); return; } setOpenKind(k); };
 
   const cancelActivity = (id: string) => {
-    const list = g.activities ?? [];
+    const list = clubMgmt(g).activities ?? [];
     const idx = list.findIndex((a) => a.id === id);
     if (idx < 0) return;
     const act = list[idx];

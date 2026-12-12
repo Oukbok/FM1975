@@ -11,6 +11,8 @@ import {
 } from '../engine/characterGrowth';
 import { memberLevel } from '../engine/coaching';
 import { makeMessage, pushMessage } from '../engine/messages';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 const own = (g: Game, p: Player | undefined): p is Player => !!p && p.clubId === g.managedClubId;
 const playerOf = (g: Game, id: string): Player | undefined => g.players[id] ?? g.youthPlayers?.[id];
@@ -65,12 +67,12 @@ export function assignMentor(g: Game, youngId: string, mentorId: string | null):
 /** Monatlich: Prägung durch Mentor und Jugendtrainer sammeln; weggegangene Mentoren lösen. */
 export function monthlyCharacter(g: Game, today: string): void {
   const year = Number(today.slice(0, 4));
-  const coach = youthCoachLevel(g.staff, (m) => memberLevel(m, year));
+  const coach = youthCoachLevel(clubMgmt(g).staff, (m) => memberLevel(m, year));
   for (const p of mentees(g)) {
     let mentor: Player | undefined = p.mentorId ? g.players[p.mentorId] : undefined;
     const gone = mentor;
     if (p.mentorId && !own(g, mentor)) {
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'training', from: 'Trainerstab',
         subject: `${p.lastName} hat keinen Mentor mehr`,
         shortText: `${gone?.fullName ?? 'Sein Mentor'} ist nicht mehr im Verein.`,
@@ -92,7 +94,7 @@ export function youthCharacterRound(g: Game, today: string, label: string): void
     for (const c of applyCharacterRound(p)) lines.push(`• ${p.fullName}: ${charChangeText(c)}`);
   }
   if (!lines.length) return;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'training', from: 'Jugendabteilung',
     subject: `${label}: Charakter-Entwicklung in der Jugend`,
     shortText: lines.length === 1 ? 'Ein Jugendspieler hat sich im Charakter entwickelt.' : `${lines.length} Veränderungen im Charakter bei Jugendspielern.`,

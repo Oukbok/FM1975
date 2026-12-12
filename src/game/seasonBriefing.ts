@@ -26,6 +26,7 @@ import { eraTipsFor, type EraTip } from '../data/briefings/eraTips';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { GameChange, gameChangesFor } from './briefingChanges';
 import { Game } from './state';
+import { personOf } from './person';
 
 /** Eckdaten „Deine Ausgangslage“ zum Saisonstart (Geld nominal in der Währung der Zeit). */
 export interface BriefingSituation {
@@ -237,7 +238,7 @@ export function recordSeasonBriefing(g: Game, first = false): SeasonBriefing {
   if (log.records.length > 80) log.records.splice(0, log.records.length - 80);
   log.pending = g.season;
   const b = briefingOfRecord(rec);
-  pushMessage(g.messages, briefingMessage(b, g.calendar.currentDate));
+  pushMessage(personOf(g).messages, briefingMessage(b, g.calendar.currentDate));
   return b;
 }
 

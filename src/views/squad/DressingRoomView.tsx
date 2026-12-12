@@ -22,6 +22,7 @@ import { FactorList, MoodSpark, PlayerFocus, TeamActions, moodSeries } from './d
 import { PromisesTab } from './promises/PromisesTab';
 import PosBadge from '../../components/PosBadge';
 import Icon from '../../components/Icon';
+import { personOf } from '../../game/person';
 
 type Sort = 'einfluss' | 'moral';
 type Tab = 'massnahmen' | 'vorfaelle' | 'verlauf' | 'versprechen';
@@ -44,8 +45,8 @@ export function DressingRoomView({ g, onChange }: { g: Game; onChange: () => voi
   const avgMorale = Math.round(squad.reduce((s, p) => s + (p.moraleScore ?? 60), 0) / squad.length);
   const mood = Math.round(dr.mood);
   const list = [...a.players].sort((x, y) => sort === 'einfluss' ? y.influence - x.influence : (g.players[x.id].moraleScore ?? 60) - (g.players[y.id].moraleScore ?? 60));
-  const open = g.messages.filter((m) => m.eventRef?.type.startsWith('kabine_') && !m.eventRef.resolved);
-  const recent = g.messages.filter((m) => m.eventRef?.type.startsWith('kabine_') && m.eventRef.resolved).slice(0, 5);
+  const open = personOf(g).messages.filter((m) => m.eventRef?.type.startsWith('kabine_') && !m.eventRef.resolved);
+  const recent = personOf(g).messages.filter((m) => m.eventRef?.type.startsWith('kabine_') && m.eventRef.resolved).slice(0, 5);
   const name = (id: string) => g.players[id]?.lastName ?? '–';
   // Wirkung der Teamstimmung im Spiel (engine/match/teamMood.ts) – nur in Worten, Zahlen im Wiki.
   const moodNote = teamMoodNote(dr.mood);

@@ -27,6 +27,7 @@ import { compNameOr, cupName } from '../data/competitions/overrides';
 import { compTrophyAt } from '../data/competitions/registry';
 import { uefaSuperName } from '../data/superCups';
 import { icName } from '../data/world/continents/intercontinental';
+import { personOf } from './person';
 
 export type TrophyCat = 'liga' | 'pokal' | 'kontinental' | 'jugend' | 'andere';
 export const TROPHY_CATS: { key: TrophyCat; label: string }[] = [
@@ -277,7 +278,7 @@ function topScorer(g: Game, season: string, statKey: string | 'league', clubId: 
 /** Trainer zur Saison: du beim eigenen Verein (gespielte Saisons), sonst Trainerhistorie der KI. */
 function coachAt(g: Game, season: string, clubId: string): string | null {
   if (!archivedSeason(g, season) && season !== g.season) return null;
-  if (clubId === g.managedClubId) return g.manager?.name ?? null;
+  if (clubId === g.managedClubId) return personOf(g).manager?.name ?? null;
   const club = g.clubs[clubId];
   if (!club) return null;
   const end = `${seasonStartYear(season) + 1}-05-31`;

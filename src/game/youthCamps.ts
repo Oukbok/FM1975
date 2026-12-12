@@ -37,6 +37,8 @@ import { cpi } from './scoutingGame';
 import type { Game } from './state';
 import { markCampGuess } from './knowledge';
 import { isHumanClub } from './humanData';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 export interface CampKid { id: string; born: number; pos: Position; name: string; first: string; last: string; face: string; st: [number, number]; since: string; /** Stufe des Camps beim Eintreffen */ lv: number }
 export interface OwnCamp {
@@ -57,10 +59,10 @@ const KIDS_MAX = 12;
 const h01 = (s: string) => (hashSeed(s) >>> 0) / 4294967296;
 
 export function campsOf(g: Game): YouthCampsState {
-  return (g.youthCamps ??= { v: 1, camps: [] });
+  return (clubMgmt(g).youthCamps ??= { v: 1, camps: [] });
 }
 export const levelDef = (lv: number): CampLevelDef => CAMP_LEVELS[Math.max(0, Math.min(2, lv - 1))];
-export const campAt = (g: Game, site: string): OwnCamp | undefined => g.youthCamps?.camps.find((c) => c.site === site);
+export const campAt = (g: Game, site: string): OwnCamp | undefined => clubMgmt(g).youthCamps?.camps.find((c) => c.site === site);
 
 /** Stufe am Standort im Jahr möglich? */
 export function levelOpen(site: CampSite, lv: number, year: number): boolean {
@@ -112,7 +114,7 @@ export function buildCamp(g: Game, siteId: string, lv: number): string | null {
 
 /** Camp schließen (Talente im Camp gehen verloren, gebautes Geld ist weg). */
 export function closeCamp(g: Game, siteId: string): void {
-  const st = g.youthCamps;
+  const st = clubMgmt(g).youthCamps;
   if (st) st.camps = st.camps.filter((c) => c.site !== siteId);
 }
 
@@ -240,7 +242,7 @@ export function aiCampTalents(g: Game, today: string): number {
 export function youthCampsDaily(g: Game, today: string): void {
   const july1 = today.slice(5) === '07-01';
   if (july1) aiCampTalents(g, today);
-  const st = g.youthCamps;
+  const st = clubMgmt(g).youthCamps;
   if (!st?.camps.length) return;
   const year = yearOf(today);
   const own = g.clubs[g.managedClubId];
@@ -250,7 +252,7 @@ export function youthCampsDaily(g: Game, today: string): void {
     if (camp.building && camp.building.done <= today) {
       camp.level = camp.building.level;
       delete camp.building;
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'training', from: 'Leiter Jugendakademie',
         subject: `Jugendcamp ${site.name}: ${levelDef(camp.level).name} fertig`,
         shortText: `Ab dem nächsten 1. Juli kommen ${levelDef(camp.level).talents} Talent(e) je Jahrgang.`,
@@ -271,7 +273,7 @@ export function youthCampsDaily(g: Game, today: string): void {
     if (camp.kids.length > KIDS_MAX) camp.kids.splice(0, camp.kids.length - KIDS_MAX);
     const ready = camp.kids.filter((k) => !fresh.includes(k) && kidReady(g, site, k));
     const line = (k: CampKid) => `• ${k.name} (${k.pos}, ${kidAge(k, today)} Jahre)`;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'training', from: `Jugendcamp ${site.name}`,
       subject: `Neuer Jahrgang im Jugendcamp ${site.name}`,
       shortText: `${fresh.length} neue(s) Talent(e)${ready.length ? `, ${ready.length} dürfen jetzt wechseln` : ''}.`,
@@ -285,13 +287,13 @@ export function youthCampsDaily(g: Game, today: string): void {
 
 /** Fertigstellungstermine (Kalender). */
 export function campDates(g: Game): { date: string; name: string }[] {
-  return (g.youthCamps?.camps ?? []).filter((c) => c.building).map((c) => ({ date: c.building!.done, name: CAMP_SITE_BY_ID[c.site]?.name ?? c.site }));
+  return (clubMgmt(g).youthCamps?.camps ?? []).filter((c) => c.building).map((c) => ({ date: c.building!.done, name: CAMP_SITE_BY_ID[c.site]?.name ?? c.site }));
 }
 
 /** Monatliche Kosten aller fertigen Camps (Preisschild). */
 export function campsMonthlyTag(g: Game): number {
   const year = yearOf(g.calendar.currentDate);
-  return (g.youthCamps?.camps ?? []).reduce((a, c) => {
+  return (clubMgmt(g).youthCamps?.camps ?? []).reduce((a, c) => {
     const s = CAMP_SITE_BY_ID[c.site];
     return a + (s && c.level > 0 ? monthlyCost(s, c.level, year).tag : 0);
   }, 0);
@@ -299,7 +301,7 @@ export function campsMonthlyTag(g: Game): number {
 
 /** Alte/fehlerhafte Spielstände absichern (loadMigrations). */
 export function migrateYouthCamps(g: Game): void {
-  const st = g.youthCamps;
+  const st = clubMgmt(g).youthCamps;
   if (!st) return;
   if (!Array.isArray(st.camps)) st.camps = [];
   st.camps = st.camps.filter((c) => c && CAMP_SITE_BY_ID[c.site]);

@@ -19,6 +19,7 @@ import { followUpSeasonEnd } from './youthFollowUp';
 import { familiesYearly } from './families';
 import { generationsYearly } from './legacy/generations';
 import { clubSquadSize } from './squadSizeGame';
+import { personOf } from './person';
 
 /** JÄHRLICHER NACHWUCHS-JAHRGANG: zum 1. Juli neue Talente in allen Akademien. */
 export function youthIntakeDaily(g: Game, today: string): void {
@@ -47,7 +48,7 @@ export function youthIntakeDaily(g: Game, today: string): void {
       for (const yid of club.youthPlayerIds) {
         const yp = g.youthPlayers[yid];
         if (yp && applyYouthGem(yp) && isMine) {
-          pushMessage(g.messages, makeMessage({
+          pushMessage(personOf(g).messages, makeMessage({
             date: today, category: 'training', from: 'Leiter Jugendakademie',
             subject: `${yp.fullName} macht einen gewaltigen Sprung`,
             shortText: 'Ein Talent, das wir unterschätzt haben?',
@@ -77,7 +78,7 @@ export function youthIntakeDaily(g: Game, today: string): void {
       }
       if (isMine) {
         if (cohort.length > 0) {
-          pushMessage(g.messages, makeMessage({
+          pushMessage(personOf(g).messages, makeMessage({
             date: today, category: 'training', from: 'Leiter Jugendakademie',
             subject: 'Neuer G-Jugend-Jahrgang (Bambini) in der Jugendakademie',
             shortText: `${cohort.length} neue(s) Talent(e) (G-Jugend/Bambini, 7 Jahre) sind eingetroffen.`,
@@ -98,7 +99,7 @@ export function youthIntakeDaily(g: Game, today: string): void {
             lines.push('Haben den Verein verlassen (kein Vertrag):');
             lines.push(...grad.released.map((y) => `• ${y.fullName} (${y.naturalPosition}, ${y.age} Jahre)`));
           }
-          pushMessage(g.messages, makeMessage({
+          pushMessage(personOf(g).messages, makeMessage({
             date: today, category: 'training', from: 'Leiter Jugendakademie',
             subject: 'Jahrgangsabschluss der A-Jugend',
             shortText: `${grad.promoted.length} hochgezogen, ${grad.released.length} abgegeben.`,

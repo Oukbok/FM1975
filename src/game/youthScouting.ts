@@ -36,6 +36,8 @@ import { knowCtx, poolRows, type PoolRow } from './playerPool';
 import { knowledgeOfRow, viewOfRow } from './knowledge';
 import { worldClubInfo } from './worldPool';
 import { homeCountryKey, type Game } from './state';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 export interface YouthTrip { club: string; clubName: string; country: string; staffId: string; staffName: string; start: string; days: number; /** Preisschild */ cost: number; k: number; /** Spieler, die gesichtet werden (Prognose beim Start) */ seen: number }
 export interface YouthTripDone { club: string; clubName: string; staffName: string; end: string; k: number; n: number; top: string[] }
@@ -79,7 +81,7 @@ export function youthTripTerms(g: Game, clubId: string, weeks = 4, staffId?: str
   const country = clubCountry(g, clubId);
   const home = homeCountryKey(g);
   const abroad = country !== home;
-  const staff = g.hiredStaff ?? [];
+  const staff = clubMgmt(g).hiredStaff ?? [];
   const st = scoutStaff(g).find((m) => m.id === staffId) ?? scoutStaff(g).find((m) => !m.busy);
   const intl = st?.roleId === 'intl_scout';
   const rows = youthRowsOf(g, clubId);
@@ -115,7 +117,7 @@ export function youthForecastText(t: YouthTerms): string {
   return `${who}${t.known ? ` (${t.known} schon bekannt)` : ''}, danach ${t.word}`;
 }
 
-export const youthTripOf = (g: Game, clubId: string): YouthTrip | undefined => g.scouting?.youthTrips?.find((t) => t.club === clubId);
+export const youthTripOf = (g: Game, clubId: string): YouthTrip | undefined => personOf(g).scouting?.youthTrips?.find((t) => t.club === clubId);
 
 export function youthTripProgress(g: Game, t: YouthTrip): number {
   return clamp((Date.parse(g.calendar.currentDate) - Date.parse(t.start)) / 864e5 / t.days, 0, 1);
@@ -152,13 +154,13 @@ export function startYouthTrip(g: Game, clubId: string, weeks = 4, staffId?: str
 
 /** Sichtung abbrechen (Reisegeld bleibt weg, kein Bericht). */
 export function cancelYouthTrip(g: Game, clubId: string): void {
-  const s = g.scouting;
+  const s = personOf(g).scouting;
   if (s?.youthTrips) s.youthTrips = s.youthTrips.filter((t) => t.club !== clubId);
 }
 
 /** Täglich: Rückkehr, Berichte über alle Jugendspieler, Nachricht. */
 export function youthScoutDaily(g: Game, today: string): void {
-  const s = g.scouting;
+  const s = personOf(g).scouting;
   if (!s?.youthTrips?.length) return;
   const done = s.youthTrips.filter((t) => CalendarEngine.addDays(t.start, t.days) <= today);
   if (!done.length) return;
@@ -176,7 +178,7 @@ export function youthScoutDaily(g: Game, today: string): void {
     (s.youthLog ??= []).unshift({ club: t.club, clubName: t.clubName, staffName: t.staffName, end: today, k: t.k, n: rows.length, top: top.map((x) => x.r.id) });
     if (s.youthLog.length > LOG_KEEP) s.youthLog.length = LOG_KEEP;
     const line = ({ r, e }: typeof top[number]) => `• ${r.name} (${r.pos}, ${r.age} Jahre) – Potenzial etwa ${String(e.st).replace('.', ',')} Sterne`;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'transfer', from: 'Scouting',
       subject: `Jugend-Sichtung: ${t.clubName}`,
       shortText: `${t.staffName} hat ${rows.length} von ${all.length} Jugendspielern von ${t.clubName} gesehen.`,
@@ -189,5 +191,5 @@ export function youthScoutDaily(g: Game, today: string): void {
 
 /** Rückkehrtermine (Kalender). */
 export function youthTripReturns(g: Game): { date: string; club: string; name: string }[] {
-  return (g.scouting?.youthTrips ?? []).map((t) => ({ date: CalendarEngine.addDays(t.start, t.days), club: t.club, name: t.clubName }));
+  return (personOf(g).scouting?.youthTrips ?? []).map((t) => ({ date: CalendarEngine.addDays(t.start, t.days), club: t.club, name: t.clubName }));
 }

@@ -34,6 +34,7 @@ import { logRenewal } from './transferLog';
 import { Game } from './state';
 import { aiForeignRoom } from './aiForeign';
 import { clubSquadSize } from './squadSizeGame';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r5k = (v: number) => Math.round(v / 5000) * 5000;
@@ -148,7 +149,7 @@ export function aiBosmanSales(g: Game, today: string, rng: () => number = Math.r
   const winter = today.slice(5, 7) === '01';
   const year = Number(today.slice(0, 4));
   const clubs = aiClubsOf(g);
-  const busy = new Set((g.transferTalks ?? []).filter((t) => t.phase !== 'done' && t.phase !== 'failed').map((t) => t.playerId));
+  const busy = new Set((personOf(g).transferTalks ?? []).filter((t) => t.phase !== 'done' && t.phase !== 'failed').map((t) => t.playerId));
   let sold = 0;
   for (const seller of clubs) {
     const sellerMin = clubSquadSize(g, seller, today).min;

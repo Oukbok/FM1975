@@ -5,7 +5,7 @@
 //   nationalOnly = true → Einstieg „Nur Nationaltrainer“ (ohne Verein), Nation aus `national` (Standard NED)
 //   country = Ländercode (z. B. 'gdr' für die DDR, 'eng') → im Schritt Land wählen
 //   national = Kürzel (z. B. 'NED') → „Zusätzlich Nationaltrainer“ an + Nation wählen
-//   realism = 'historic' | 'standard' | 'free'; legends = false schaltet Starspieler im Feinschliff aus
+//   realism = 'historic' | 'standard' | 'free'; stars = 'all' | 'most' | 'some' | 'none' wählt die Starspieler-Menge im Feinschliff
 //   ironman = true → Spielmodus Ironman im Schritt Epoche (game/ironman.ts)
 //   speed = Spieltempo für den Test (im Assistenten nicht wählbar → window.__FM_NEWGAME_SPEED__)
 export const NG_NEXT = '.ng-foot button:has-text("Weiter")';
@@ -85,7 +85,7 @@ export async function startNewGame(page, opts = {}) {
   }
   // 7) Feinschliff
   await page.waitForSelector('.ng-options');
-  if (opts.legends === false) await page.click('.ng-toggle:has-text("Starspieler")');
+  if (opts.stars) await page.click(`.ng-stars [data-stars="${opts.stars}"]`);
   await shot('7_feinschliff');
   await next();
   // 8) Anpfiff: warten, bis die Spielwelt steht

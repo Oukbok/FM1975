@@ -34,6 +34,7 @@ import { headCoachSeasonEnd, syncHeadCoach } from './headCoaches';
 import { ensureMgr, mgrSeasonEnd } from './managerLog';
 import { Game, homeCountryOf } from './state';
 import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r5k = (v: number) => Math.round(v / 5000) * 5000;
@@ -118,7 +119,7 @@ function pushOffer(g: Game, o: JobOffer): void {
     { id: 'nein', label: 'Ablehnen' },
   ];
   msg.eventRef = { type: OFFER_TYPE, deadline: o.deadline, defaultChoice: (g as any).simCareerAccept ? 'ja' : 'nein', data: { offer: o.id } };
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
 }
 
 /**
@@ -130,12 +131,12 @@ export function offerCandidates(g: Game): { id: string; level: number; fav: bool
   const c = ensureCareer(g);
   const own = g.managedClubId;
   const l0 = jobLevel(g, own);
-  const fav = g.manager?.favoriteClubId;
+  const fav = personOf(g).manager?.favoriteClubId;
   const lateral = successNow(g) > 0.3;
   const ids = [...g.table.rows.map((r) => r.clubId), ...Object.keys(g.simClubs ?? {})];
   const out: { id: string; level: number; fav: boolean }[] = [];
   for (const id of ids) {
-    if (id === own || id === g.manager?.avoidClubId || c.declined[id] === g.season || !isJobClub(g, id)) continue;
+    if (id === own || id === personOf(g).manager?.avoidClubId || c.declined[id] === g.season || !isJobClub(g, id)) continue;
     if (c.offers.some((o) => o.clubId === id)) continue;
     const level = jobLevel(g, id);
     const isFav = id === fav;
@@ -184,7 +185,7 @@ function sackedTodayOffer(g: Game, today: string, rng: () => number): void {
 
 function resolveOtherOffers(g: Game, keepId?: string): void {
   const c = ensureCareer(g);
-  for (const m of g.messages) {
+  for (const m of personOf(g).messages) {
     const ref = m.eventRef;
     if (!ref || ref.resolved || (ref.type !== OFFER_TYPE && ref.type !== SACK_TYPE) || ref.data?.offer === keepId) continue;
     ref.resolved = 'verfallen';
@@ -247,7 +248,7 @@ function sack(g: Game, today: string, midSeason: boolean): boolean {
       .map((x) => makeOffer(g, x!.id, 'sofort', `${x!.name} steckt in der Krise und sucht einen Feuerwehrmann.`, today, true));
   } else {
     const ids = [...g.table.rows.map((r) => r.clubId), ...Object.keys(g.simClubs ?? {})]
-      .filter((id) => id !== own.id && id !== g.manager?.avoidClubId && isJobClub(g, id))
+      .filter((id) => id !== own.id && id !== personOf(g).manager?.avoidClubId && isJobClub(g, id))
       .map((id) => ({ id, l: jobLevel(g, id) })).filter((x) => x.l <= l0 - 2 && x.l >= c.rep - 25)
       .sort((a, b) => b.l - a.l);
     offers = [ids[0], ids[Math.floor(ids.length / 3)], ids[Math.floor(ids.length / 2)]].filter((x, i, a) => x && a.indexOf(x) === i)
@@ -272,7 +273,7 @@ function sack(g: Game, today: string, midSeason: boolean): boolean {
   });
   msg.choices = offers.map((o) => ({ id: `o:${o.id}`, label: o.clubName, hint: `${o.when === 'sofort' ? 'sofort' : 'zum 1. Juli'} · Ziel: ${o.goal}` }));
   msg.eventRef = { type: SACK_TYPE, deadline: offers[0].deadline, defaultChoice: `o:${offers[0].id}`, data: { offer: offers[0].id } };
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
   return true;
 }
 
@@ -297,7 +298,7 @@ function boardCheck(g: Game, today: string): void {
     if (c.lastChance !== g.season) {
       c.lastChance = g.season;
       own.boardConfidence = 18;
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'board', from: 'Vorstand', subject: 'Ultimatum des Vorstands',
         shortText: 'Letzte Chance: Ohne Wende bist du deinen Job los.',
         bodyText: `Platz ${o.pos}, Ziel „${own.boardExpectation}“. Der Vorstand stellt dir ein Ultimatum: Ändert sich bis zum nächsten Monat nichts, trennen wir uns.`,
@@ -319,15 +320,15 @@ function boardCheck(g: Game, today: string): void {
  */
 export function migrateCareer(g: Game): void {
   // Abstieg aus der untersten Liga (game/relegationGame.ts): Entlassung, Angebote und Wechsel dieser Saison gelten.
-  if (g.career?.releg?.season === g.season) { g.career.mode = 2; return; }
-  for (const m of g.messages) {
+  if (personOf(g).career?.releg?.season === g.season) { personOf(g).career.mode = 2; return; }
+  for (const m of personOf(g).messages) {
     const ref = m.eventRef;
     if (!ref || ref.resolved || (ref.type !== OFFER_TYPE && ref.type !== SACK_TYPE)) continue;
     ref.resolved = 'verfallen';
     m.actionRequired = false;
     m.resultText = 'Hinfällig – du bleibst Manager deines Vereins. Vereinswechsel und Entlassungen gibt es nicht mehr.';
   }
-  const c = g.career;
+  const c = personOf(g).career;
   if (!c) return;
   if (c.offers?.length) c.offers = [];
   c.pendingMove = undefined;
@@ -373,13 +374,13 @@ export function careerSeasonReview(g: Game): CareerState | null {
 /** Aufruf aus startNextSeason: Ansehen, Trainer- und Managerbilanz. Vereinswechsel nur nach dem Abstieg aus der untersten Liga (sonst null). */
 export function careerSeasonStart(g: Game): ReturnType<typeof careerSeasonSwitchStart> {
   if (!g.clubs[g.managedClubId]) return null;
-  if (g.career) migrateCareer(g);
+  if (personOf(g).career) migrateCareer(g);
   ensureMgr(g); // vor der Saisonbilanz anlegen, damit eine Rekonstruktion die laufende Saison nicht doppelt zählt
   careerSeasonReview(g);
   headCoachSeasonEnd(g);
   mgrSeasonEnd(g);
   // Einziger Vereinswechsel: nach dem Abstieg aus der untersten Liga (game/relegationGame.ts).
-  return g.career?.releg?.season === g.season ? careerSeasonSwitchStart(g) : null;
+  return personOf(g).career?.releg?.season === g.season ? careerSeasonSwitchStart(g) : null;
 }
 
 /** Vereinswechsel nach dem Abstieg aus der untersten Liga (season.ts). */

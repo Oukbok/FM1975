@@ -26,6 +26,7 @@ import { drawClubName, hasScheduledDraw } from './cupDraw';
 import type { Game } from './state';
 import { noteCupAppearances, ownAmrId, ownReserveCupMessage } from './reserveCup';
 import { cupName } from '../data/competitions/overrides';
+import { personOf } from './person';
 
 const startYearOf = (cup: CupState) => Number(cup.season.slice(0, 4));
 /** Keine Wiederholungsspiele über die Feiertage (21.12.–6.1.). */
@@ -182,13 +183,13 @@ export function cupMatchdayV2(g: Game, ri: number, slot: number, today: string):
       if (!hasScheduledDraw(cup, ri + 1) && !cup.rounds[ri + 1].drawn) {
         drawRound(cup, ri + 1, nextRoundIds(cup, ri), mid);
         guestOwnCupOpponents(g, cup);
-        pushMessage(g.messages, cupNextDrawMessage(cup, g.clubs, mid, ri + 1, today));
+        pushMessage(personOf(g).messages, cupNextDrawMessage(cup, g.clubs, mid, ri + 1, today));
       }
     } else if (!cup.winnerClubId) {
       cup.winnerClubId = round.ties[0]?.winnerClubId ?? null;
       const w = cup.winnerClubId;
       if (w && w !== mid) {
-        pushMessage(g.messages, makeMessage({
+        pushMessage(personOf(g).messages, makeMessage({
           date: today, category: 'cup', from: `${cupName()}-Kommission`,
           subject: `${cupName()}sieger ${cup.season}: ${drawClubName(g, w)}`,
           shortText: `${drawClubName(g, w)} gewinnt den ${cupName()}.`,

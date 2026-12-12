@@ -7,6 +7,7 @@
 // =============================================================================
 import type { Game } from './state';
 import { renameSponsorText } from '../data/sponsorRenames';
+import { personOf } from './person';
 
 /** Ersetzt alle Zeichenketten in einem Objektbaum (nur eigene, einfache Daten). */
 function walk(o: unknown, depth = 0): void {
@@ -35,6 +36,6 @@ export function migrateSponsorNames(g: Game): void {
     if (c.stadium?.name) c.stadium.name = renameSponsorText(c.stadium.name);
     walk(c.finances?.transactions);
   }
-  walk(g.messages);
+  walk(personOf(g).messages);
   walk((g as { indoor?: unknown }).indoor);
 }

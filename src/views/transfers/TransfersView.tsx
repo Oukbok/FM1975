@@ -33,6 +33,7 @@ import { EMPTY_FILTER, FilterButton, filterCount, passes, type MarketFilter } fr
 import { marketInfoRows, rowsFor } from '../../game/marketView';
 import { homeCountryOf } from '../../game/state';
 import { incomingOffers } from '../../game/incomingOffers';
+import { personOf } from '../../game/person';
 
 /** Nationalität der Einheimischen (für „Herkunft“ im Filter). */
 const homeNat = (g: Game): string => homeCountryOf(g).toUpperCase();
@@ -188,9 +189,9 @@ function NegotiationsLedger({ g, onChange }: { g: Game; onChange: () => void }) 
   const club = g.clubs[g.managedClubId];
   const { open, modal } = usePlayerModal(g);
   const talk = useTalk(g, onChange);
-  const talks = [...(g.transferTalks ?? [])].sort((a, b) => b.lastAction.localeCompare(a.lastAction));
+  const talks = [...(personOf(g).transferTalks ?? [])].sort((a, b) => b.lastAction.localeCompare(a.lastAction));
   const PHASE: Record<string, string> = { club: 'Gespräch mit dem Verein', player: 'Gespräch mit dem Spieler', agreed: 'Einigung – Wechsel im nächsten Fenster', done: 'abgeschlossen', failed: 'gescheitert' };
-  const news = g.messages.filter((m) => m.category === 'transfer' || m.category === 'contract');
+  const news = personOf(g).messages.filter((m) => m.category === 'transfer' || m.category === 'contract');
   const moves = Object.values(g.players).flatMap((p) => (p.history?.transfers ?? [])
     .filter((t) => t.toClub === club.name || t.fromClub === club.name).map((t) => ({ p, t })))
     .sort((a, b) => b.t.date.localeCompare(a.t.date));

@@ -25,6 +25,7 @@ import { ensureDrawn } from './cupDraw';
 import { autoPair } from './euroDraw';
 import { cupStartYear, EURO_COMPS } from './euroSetup';
 import { hashSeed, type Game } from './state';
+import { personOf } from './person';
 
 interface Played { hg: number; ag: number; decision: CupLeg['decision']; penalties: CupLeg['penalties']; match: Match | null; result: MatchResult }
 
@@ -199,7 +200,7 @@ function finishGroups(g: Game, comp: EuroCompId, cup: CupState, ri: number): voi
     const destName = dest ? (dest.comp && dest.comp !== comp
       ? `Wechsel in den Wettbewerb ${euroCompName(dest.comp, y)} (${g.euroCups?.[dest.comp]?.rounds.find((r) => r.key === dest.target)?.name ?? ''})`
       : `weiter: ${fmt.stages.find((s) => s.key === dest.target)?.name ?? ''}`) : (st.bestRunnersUp && pos === 2 && cup.rounds.find((r) => r.key === st.bestRunnersUp!.target)?.entrants?.includes(mid) ? 'weiter als einer der besten Gruppenzweiten' : 'ausgeschieden');
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: round.dates?.[round.dates.length - 1] ?? round.date, category: 'cup', from: 'Europapokal-Kommission',
       subject: `${round.name} beendet: Platz ${pos}${mine.gr.name !== 'Ligaphase' ? ` in Gruppe ${mine.gr.name}` : ''}`,
       shortText: `Platz ${pos} – ${destName}.`,

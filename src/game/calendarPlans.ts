@@ -26,6 +26,8 @@ import { type Game, homeCountryOf } from './state';
 import { SPONSOR_SLOTS } from '../data/sponsorCatalog';
 import { clubTierNow, freeSlots } from './sponsorGame';
 import { isHumanClub } from './humanData';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 // -----------------------------------------------------------------------------
 // Typen
@@ -80,7 +82,7 @@ const scaleNow = (g: Game) => economyScale(yearOf(g.calendar.currentDate));
 const rngOf = (key: string) => mulberry32(hashStr(key));
 const squadOf = (g: Game) => mine(g).playerIds.map((id) => g.players[id]).filter((p): p is Player => !!p && !p.isYouth);
 /** Eigene Termine eines Typs, die zählen (eingeplant oder gelaufen). */
-export const plansOf = (g: Game, type: ActivityType) => (g.activities ?? []).filter((a) => a.type === type);
+export const plansOf = (g: Game, type: ActivityType) => (clubMgmt(g).activities ?? []).filter((a) => a.type === type);
 
 /** Foto der Kachel bzw. des Popups je Art (Epoche des Spieljahres). */
 export function planPhoto(g: Game, type: ActivityType): string | null {
@@ -106,7 +108,7 @@ export function planPhoto(g: Game, type: ActivityType): string | null {
 export function busyDays(g: Game): Map<string, string> {
   const out = new Map<string, string>();
   for (const ev of g.calendar.events) if (ev.type === 'matchday' || ev.type === 'cup_matchday') out.set(ev.date, ev.type === 'matchday' ? 'Ligaspiel' : 'Pokalspiel');
-  for (const a of g.activities ?? []) for (const d of daysInRange(a.startDate, a.endDate)) if (!out.has(d)) out.set(d, ACTIVITY_DEFS[a.type].name);
+  for (const a of clubMgmt(g).activities ?? []) for (const d of daysInRange(a.startDate, a.endDate)) if (!out.has(d)) out.set(d, ACTIVITY_DEFS[a.type].name);
   return out;
 }
 
@@ -122,8 +124,8 @@ export function planEvent(g: Game, type: ActivityType, start: string, days: numb
   const def = ACTIVITY_DEFS[type];
   if (cost > 0) book(club.finances, today, -cost, 'other', `${def.name} (geplant)`, true);
   const act: PlannedActivity = { id: activityId(), type, startDate: start, endDate: end, label, cost, applied: false, plan };
-  (g.activities ??= []).push(act);
-  pushMessage(g.messages, makeMessage({
+  (clubMgmt(g).activities ??= []).push(act);
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'board', from: 'Trainerstab', subject: `${def.name} eingeplant`,
     shortText: `${label}: ${days > 1 ? `${fmtDay(start)} – ${fmtDay(end)}` : fmtDay(start)}.`,
     bodyText: `${label}\n\nTermin: ${days > 1 ? `${fmtDay(start)} – ${fmtDay(end)}` : fmtDay(start)}\n${cost > 0 ? `Kosten (sofort gebucht): ${fmtDM(cost)}\n` : ''}${plan.money ? `Erwartet am Termin: ${plan.money > 0 ? '+' : ''}${fmtDM(plan.money)}\n` : ''}`,
@@ -331,7 +333,7 @@ export function retireAnnounceMonthly(g: Game, today: string): void {
     p.retireAnnounced = today;
     const { apps } = clubRecord(g, p);
     const merit = apps >= FAREWELL_APPS && yearsAtClub(p, today) >= FAREWELL_YEARS;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'contract', from: 'Sportdirektor', relatedId: p.id,
       subject: `${p.fullName} hört im Sommer auf`,
       shortText: `${p.fullName} (${p.age}) kündigt sein Karriereende zum Saisonende an.`,
@@ -386,7 +388,7 @@ export function sponsorVoices(g: Game): SponsorVoice[] {
   const pos = rows.findIndex((r) => r.clubId === club.id) + 1;
   const n = rows.length || 18;
   const placeScore = pos ? 1 - (pos - 1) / Math.max(1, n - 1) : 0.5;
-  const fan = g.environment?.fanMood ?? 55;
+  const fan = clubMgmt(g).environment?.fanMood ?? 55;
   const SLOT: Record<string, string> = { brust: 'Trikot', ausruester: 'Ausrüster', banden: 'Bande', regional: 'Regional', premium: 'Premium', copartner: 'Co-Partner', trainingswear: 'Trainingsanzug', jugend: 'Nachwuchs', digital: 'Digital', wetten: 'Wetten', aermel: 'Ärmel', krypto: 'Krypto' };
   return deals.slice(0, 4).map((d) => {
     const r = rngOf(`voice|${d.id}|${g.calendar.currentDate.slice(0, 7)}`);
@@ -419,14 +421,14 @@ export function planRemindersMonthly(g: Game, today: string): void {
   tripRemindersMonthly(g, today); // Sommertournee (Juli), Weihnachtsfeier (November) – game/clubTrips.ts
   if ((g as { simAutoManage?: boolean }).simAutoManage || today.slice(5, 7) !== '01') return;
   if (!youthDayInYear(g, today.slice(0, 4))) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'training', from: 'Leiter Jugendakademie', subject: 'Jugendsichtungstag noch nicht geplant',
       shortText: `Für ${today.slice(0, 4)} steht noch kein Sichtungstag im Kalender.`,
       bodyText: `Einmal im Jahr laden wir die Talente der Region ein. Für ${today.slice(0, 4)} ist noch nichts geplant. Am besten ein Wochenende ohne Spiel: Kalender › Planen › Jugendsichtungstag.`,
     }));
   }
   if (!sponsorDayInSeason(g)) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'board', from: 'Kaufmännischer Leiter', subject: 'Sponsorentermin noch offen',
       shortText: `In der Saison ${g.season} gab es noch keinen Sponsorentermin.`,
       bodyText: 'Unsere Partner möchten einmal pro Saison eingeladen werden, und neue Firmen lernen uns dabei kennen. Bitte plane einen Termin: Kalender › Planen › Sponsorentermin.',

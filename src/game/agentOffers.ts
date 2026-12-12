@@ -33,6 +33,7 @@ import type { Game } from './state';
 import { windowKeyOf } from './transferLog';
 import { refusesClub } from './transferRefusal';
 import { startTalk, talkBlocker, talkFor } from './transferTalks';
+import { personOf } from './person';
 
 export const AGENT_OFFER = 'agent_offer';
 const FROM_YEAR = 1988;
@@ -149,7 +150,7 @@ function sendOffer(g: Game, c: Cand, today: string, phase: Exclude<Phase, null>)
   });
   msg.choices = [{ id: 'gespraech', label: 'Gespräch aufnehmen' }, { id: 'nein', label: 'Kein Interesse' }];
   msg.eventRef = { type: AGENT_OFFER, playerId: p.id, deadline: CalendarEngine.addDays(today, 7), defaultChoice: 'nein', data: { agent: a.id } };
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
 }
 
 CHOICE_HANDLERS[AGENT_OFFER] = (g, ref, choice) => {

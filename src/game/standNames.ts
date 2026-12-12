@@ -21,6 +21,8 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { rawStandCaps } from '../engine/seating';
 import type { Club, ClubLegend, NamingRights, StandId, StandName } from '../types';
 import type { Game } from './state';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 export const STAND_SPONSOR_YEAR = 2005;
 export const MAX_LEGENDS = 11;
@@ -34,7 +36,7 @@ function hash(s: string): number {
   return h >>> 0;
 }
 const seasonOf = (date: string) => { const y = Number(date.slice(0, 4)); const s = Number(date.slice(5, 7)) >= 7 ? y : y - 1; return `${s}/${String((s + 1) % 100).padStart(2, '0')}`; };
-function shiftFans(g: Game, d: number): void { if (g.environment) g.environment.fanMood = clamp(g.environment.fanMood + d, 0, 100); }
+function shiftFans(g: Game, d: number): void { if (clubMgmt(g).environment) clubMgmt(g).environment.fanMood = clamp(clubMgmt(g).environment.fanMood + d, 0, 100); }
 
 /** Namenszusatz je Tribüne: Geraden = „Tribüne“, hinter dem Tor = „Kurve“, Ecken = „Ecke“. */
 export function standSuffix(id: StandId): string {
@@ -81,7 +83,7 @@ export function appointLegend(g: Game, id: string): string | null {
   const legend: ClubLegend = { id: c.id, name: c.name, since: today, apps: c.apps, goals: c.goals };
   list.push(legend);
   shiftFans(g, 2);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'board', from: 'Vorstand', subject: `${c.name} ist Vereinslegende`,
     shortText: `${c.name} (${c.apps} Spiele, ${c.goals} Tore) wird zur Vereinslegende ernannt.`,
     bodyText: `Der Verein ehrt ${c.name} für ${c.apps} Pflichtspiele und ${c.goals} Tore. Die Fans feiern die Ernennung. Eine Tribüne nach ihm zu benennen, geht unter Finanzen › Sponsoring › Namensrechte.`,
@@ -139,7 +141,7 @@ export function nameStandAfterLegend(g: Game, id: StandId, legendId: string): st
   const name = `${l.name.replace(/\s+/g, '-')}-${standSuffix(id)}`;
   names[id] = { kind: 'legend', legendId, name, since: today };
   shiftFans(g, before?.kind === 'sponsor' ? 6 : 4);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'board', from: 'Vorstand', subject: `Die ${STAND[id].name} heißt jetzt ${name}`,
     shortText: `Zu Ehren von ${l.name} trägt die ${STAND[id].name} ab sofort seinen Namen.`,
     bodyText: `Zu Ehren von ${l.name} heißt die ${STAND[id].name} ab sofort ${name}.${before?.kind === 'sponsor' ? ` Der Vertrag mit ${before.sponsor} ist damit beendet.` : ''} Die Fans sind begeistert – solange der Name bleibt, steigt ihre Stimmung dauerhaft etwas.`,
@@ -154,9 +156,9 @@ export function acceptStandOffer(g: Game, id: StandId, idx: number): string | nu
   const names = (club.standNames ??= {});
   const before = names[id];
   names[id] = { ...o };
-  const tradition = g.environment?.tradition ?? 50;
+  const tradition = clubMgmt(g).environment?.tradition ?? 50;
   shiftFans(g, before?.kind === 'legend' ? -(8 + tradition / 12) : -(1 + tradition / 40));
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: g.calendar.currentDate, category: 'board', from: 'Vermarktung', subject: `${STAND[id].name}: Namensrechte an ${o.sponsor}`,
     shortText: `Die ${STAND[id].name} heißt bis ${o.untilYear} ${o.name}.`,
     bodyText: `${o.sponsor} zahlt für den Namen der ${STAND[id].name} bis 30.06.${o.untilYear}. ${before?.kind === 'legend' ? `Dass ${before.name} einem Firmennamen weichen muss, nehmen dir viele Fans übel.` : 'Ein Teil der Fans sieht den Kunstnamen kritisch.'}`,
@@ -188,7 +190,7 @@ export function standNamesMonthly(g: Game, today: string): void {
     if (n?.kind !== 'sponsor') continue;
     if (today >= `${n.untilYear}-07-01`) {
       delete club.standNames[s.id];
-      pushMessage(g.messages, makeMessage({ date: today, category: 'board', from: 'Vermarktung', subject: `${s.name}: Namensvertrag ausgelaufen`, shortText: `Die Tribüne heißt wieder ${s.name}.`, bodyText: `Der Vertrag mit ${n.sponsor} ist ausgelaufen. Neue Angebote oder eine Vereinslegende findest du unter Finanzen › Sponsoring › Namensrechte.` }));
+      pushMessage(personOf(g).messages, makeMessage({ date: today, category: 'board', from: 'Vermarktung', subject: `${s.name}: Namensvertrag ausgelaufen`, shortText: `Die Tribüne heißt wieder ${s.name}.`, bodyText: `Der Vertrag mit ${n.sponsor} ist ausgelaufen. Neue Angebote oder eine Vereinslegende findest du unter Finanzen › Sponsoring › Namensrechte.` }));
       continue;
     }
     const m = Math.round(standAnnualNominal(n, club, year) / 12);

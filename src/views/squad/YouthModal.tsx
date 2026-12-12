@@ -14,6 +14,7 @@ import { approachForeignYouth, approachedThisSeason, protectOwnYouth } from '../
 import { DashBox, KV, Meter } from '../../ui/DashPage';
 import { useState } from 'react';
 import { modalHost } from '../../ui/modalHost';
+import { personOf } from '../../game/person';
 
 export const YOUTH_ATTR_GROUPS: { title: string; keys: (keyof Player['attributes'])[] }[] = [
   { title: 'Technisch', keys: ['technique', 'firstTouch', 'shooting', 'shotPower', 'longShots', 'passing', 'longPassing', 'crossing', 'dribbling', 'heading'] },
@@ -40,7 +41,7 @@ export function YouthModal({ g, player, club, onClose, onChange, foreign = false
     const res = promoteYouth(club, p.id, g.players, g.youthPlayers, 26, g.calendar.currentDate);
     if (res.ok) {
       refreshOwnEstimates(g, g.players[p.id] ?? p); // Jahre in der eigenen Jugend zählen mit
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: g.calendar.currentDate, category: 'training', from: 'Leiter Jugendakademie',
         subject: `${p.fullName} in den Profikader hochgezogen`,
         shortText: `${p.fullName} ist jetzt Teil der A-Mannschaft.`,

@@ -18,14 +18,15 @@ import { hashStr } from '../../engine/leagues';
 import { natName } from './nationalGame';
 import { activeJob, nationalJob, nextCycleDef, tKey, tLong } from './nationalJob';
 import { allStrengths } from './pool';
+import { personOf } from '../person';
 
 type G = Game & { simAutoManage?: boolean };
 
-export const isNationalOnly = (g: Game): boolean => g.nationalOnly === true;
+export const isNationalOnly = (g: Game): boolean => personOf(g).nationalOnly === true;
 
 /** Beim Anlegen (game/newGame.ts) direkt nach dem Spielstand – vor Budget und Briefing. */
 export function startNationalOnly(g: Game): void {
-  g.nationalOnly = true;
+  personOf(g).nationalOnly = true;
   (g as G).simAutoManage = true;
 }
 
@@ -64,25 +65,25 @@ export function nationalOnlyKeeps(g: Game, m: InboxMessage): boolean {
 export function purgeClubMessages(g: Game, resolve?: (m: InboxMessage) => void): void {
   if (!isNationalOnly(g)) return;
   const keep: InboxMessage[] = [];
-  for (const m of g.messages) {
+  for (const m of personOf(g).messages) {
     if (nationalOnlyKeeps(g, m)) { keep.push(m); continue; }
     if (m.eventRef && !m.eventRef.resolved && m.choices?.length) {
       if (!resolve) { keep.push(m); continue; }
       resolve(m);
     }
   }
-  if (keep.length !== g.messages.length) g.messages = keep;
+  if (keep.length !== personOf(g).messages.length) personOf(g).messages = keep;
 }
 
 /** Begrüßung des Verbands statt des Vereinsvorstands (ersetzt die Vereinsnachricht). */
 export function nationalWelcome(g: Game, nat: string): void {
-  const name = g.manager.name;
+  const name = personOf(g).manager.name;
   const land = natName(nat);
   // Vereinsbegrüßung und die Amtsantritts-Nachricht („neben deinem Verein …“) ersetzt diese eine Nachricht.
   const job = activeJob(g);
-  g.messages = g.messages.filter((m) => !(m.category === 'board' && m.from === 'Vereinsvorstand') && !(m.from === 'Verband' && m.subject.startsWith('Du bist Nationaltrainer:')));
+  personOf(g).messages = personOf(g).messages.filter((m) => !(m.category === 'board' && m.from === 'Vereinsvorstand') && !(m.from === 'Verband' && m.subject.startsWith('Du bist Nationaltrainer:')));
   const goal = job?.goal ? `\n\nDein Vertrag läuft bis zum Ende der ${job.untilKey}. Ziel des Verbandes: ${job.goal.label} (Rang ${job.goal.rank} von ${job.goal.of} nach Stärke).` : '';
-  g.messages.unshift(makeMessage({
+  personOf(g).messages.unshift(makeMessage({
     date: g.calendar.currentDate, category: 'general', from: 'Verband',
     subject: `Willkommen als Nationaltrainer ${land}, ${name}!`,
     shortText: 'Der Verband stellt dich als neuen Nationaltrainer vor.',
@@ -123,5 +124,5 @@ export function nationalOnlyDaily(g: Game, today: string): void {
   });
   msg.choices = [{ id: 'accept', label: 'Annehmen', hint: `Nationaltrainer von ${natName(pick)} bis zur ${tLong(next)}.` }, { id: 'decline', label: 'Ablehnen', hint: 'Du wartest auf ein anderes Angebot.' }];
   msg.eventRef = { type: 'nt_offer', deadline: addDaysISO(today, 10), defaultChoice: 'accept', data: { nat: pick } };
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
 }

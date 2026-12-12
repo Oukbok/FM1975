@@ -28,6 +28,7 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { countryLevelOf, ddrSeedsFor } from './worldCompose';
 import { levelFeeFactor, setHomeFeeCountry } from '../data/transferRecords';
 import type { Game } from './state';
+import { personOf } from './person';
 
 /** Mauerfall: ab diesem Tag sind Wechsel zwischen Ost und West möglich. */
 export const DDR_OPEN_DATE = '1989-11-09';
@@ -155,7 +156,7 @@ export function ddrReunifyHome(g: Game, ownTierName: string): void {
   delete g.ddrHome;
   applyHomeModules(g);
   const name = g.clubs[g.managedClubId]?.name ?? 'Dein Verein';
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: g.calendar.currentDate, category: 'milestone', from: 'Fußball-Chronik',
     subject: 'Wiedervereinigung: Willkommen im gesamtdeutschen Fußball',
     shortText: `${name} spielt ab sofort im gesamtdeutschen Ligasystem (${ownTierName}).`,

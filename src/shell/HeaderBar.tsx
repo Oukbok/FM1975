@@ -14,6 +14,7 @@ import { homeCountryKey, homeCountryOf } from '../game/state';
 import { COUNTRY_BY_CC } from '../data/world/countries';
 import { natName } from '../game/national/nationalGame';
 import type { AppSettings } from '../engine/save';
+import { personOf } from '../game/person';
 
 export interface HeaderMenu {
   settings: () => void; wiki: () => void; achievements: () => void;
@@ -50,7 +51,7 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
   // Aktive Hauptkategorie für die Navigation.
   const navMatched = cats.find((c) => c.dash === screen || c.subs.some((s) => s.screen === screen));
   // Abstieg aus der untersten Liga ohne neuen Verein: der Saisonwechsel führt zum Abschluss-Bildschirm (game/relegationGame.ts).
-  const ends = seasonOver && g.career?.releg?.season === g.season && !g.career.pendingMove && !g.career.offers?.length;
+  const ends = seasonOver && personOf(g).career?.releg?.season === g.season && !personOf(g).career.pendingMove && !personOf(g).career.offers?.length;
   const hdrBtnLabel = seasonOver ? (ends ? 'Abschluss' : 'Neue Saison') : running ? 'Pause' : 'Weiter';
 
   return (

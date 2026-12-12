@@ -21,6 +21,7 @@ import { awardsState } from '../seasonAwardsGame';
 import { compClubName } from '../competitionView';
 import { makeMessage, pushMessage } from '../../engine/messages';
 import { seasonLabel } from '../../engine/calendar';
+import { personOf } from '../person';
 
 export type ExhibitKind = 'ball' | 'trikot' | 'pokal' | 'schal' | 'karte' | 'plakette' | 'wimpel';
 
@@ -49,7 +50,7 @@ function add(g: Game, club: Club, x: Exhibit, notify = true): boolean {
   if (m.items.some((e) => e.id === x.id)) return false;
   m.items.push(x);
   if (notify && club.id === g.managedClubId) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: x.y, category: 'milestone', from: 'Vereinschronist',
       subject: `Fürs Museum: ${x.t}`,
       shortText: 'Ein neues Erinnerungsstück für die Vitrine.',

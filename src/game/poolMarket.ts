@@ -18,6 +18,7 @@ import { marketInfoRows } from './marketView';
 import { poolRows, type PoolRow } from './playerPool';
 import { staffEffectsOf } from './staffGame';
 import type { Game } from './state';
+import { personOf } from './person';
 
 interface Store {
   sig: string;
@@ -35,8 +36,8 @@ export function clearPoolMarket(): void { store = null; }
 
 /** Schlüssel: alles, was Zeilen oder Kenntnis verändert. */
 export function poolSig(g: Game): string {
-  const sc = g.scouting;
-  const talks = (g.transferTalks ?? []).map((t) => `${t.playerId}:${t.phase}:${t.pRound ?? 0}`).join(',');
+  const sc = personOf(g).scouting;
+  const talks = (personOf(g).transferTalks ?? []).map((t) => `${t.playerId}:${t.phase}:${t.pRound ?? 0}`).join(',');
   const tl = (g.transferLog?.wins ?? []).reduce((s, w) => s + w.e.length, 0);
   const jobs = sc?.jobs?.length ?? 0;
   let rep = 0, last = '';
