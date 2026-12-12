@@ -13,6 +13,7 @@ import { leaguesFor, leaguePreview } from '../src/screens/newgame/clubPreview';
 import { SAVE_VERSION } from '../src/engine/save';
 import { compDeadline, regRows } from '../src/game/registrationComps';
 import { addDaysISO } from '../src/engine/trainingPlan';
+import { personOf } from '../src/game/person';
 
 const store = new Map<string, string>();
 (globalThis as any).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); }, key: () => null, length: 0, clear: () => store.clear() };
@@ -31,4 +32,4 @@ const meta = { slot: 'reg', name: 'Registrierung', managerName: 'Test', clubName
 mkdirSync(dirname(file), { recursive: true });
 writeFileSync(file, 'LZ1:' + compressToUTF16(JSON.stringify({ meta, game: g })));
 console.log('Spielstand', file, my.name, g.leagues.playerDivision.name, g.calendar.currentDate, regRows(g).map((r) => `${r.label}: ${r.statusText}`).join(' | '));
-console.log('Nachrichten', g.messages.filter((m) => m.from === 'Co-Trainer').slice(0, 4).map((m) => m.subject).join(' | '));
+console.log('Nachrichten', personOf(g).messages.filter((m) => m.from === 'Co-Trainer').slice(0, 4).map((m) => m.subject).join(' | '));

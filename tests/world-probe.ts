@@ -5,6 +5,7 @@ import { findOwnMatchDue, quickSimOwnMatch } from '../src/game/ownMatch';
 import { registerCountryData } from '../src/data/world/index';
 import { CLUBS_ENG, SEASONS_ENG } from './fixtures/world/eng';
 import type { Game } from '../src/game/state';
+import { personOf } from '../src/game/person';
 
 const store = new Map<string, string>();
 (globalThis as any).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); }, key: () => null, length: 0, clear: () => store.clear() };
@@ -57,7 +58,7 @@ if (process.env.REG) {
   const { compCheck, compList } = await import('../src/game/registrationComps');
   const ck = compCheck(g, 'league', compList(g, 'league'));
   console.log('zaehler', ck.counters.map((c) => `${c.label} ${c.value}${c.ok ? '' : ' (rot)'}`).join(' · '), ck.warnings.join(' '));
-  console.log('hinweise', g.messages.filter((m) => /Meldung|gemeldet/.test(m.subject)).map((m) => m.subject).join(' | '));
+  console.log('hinweise', personOf(g).messages.filter((m) => /Meldung|gemeldet/.test(m.subject)).map((m) => m.subject).join(' | '));
 }
 if (process.env.NEXT) {
   const { startNextSeason } = await import('../src/game/season');

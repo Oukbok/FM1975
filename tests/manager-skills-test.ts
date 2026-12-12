@@ -19,6 +19,7 @@ import { MGR_BASE, MGR_MAX, MGR_SKILLS, RANK_CAP, START_POINTS } from '../src/ga
 import { MILESTONES } from '../src/game/managerSkills/milestones';
 import { ensureMgrSkills, mgrSkillsPeek, sanitizeStart, spendPoint, spentOf } from '../src/game/managerSkills/state';
 import { Game } from '../src/game/state';
+import { personOf } from '../src/game/person';
 
 const store = new Map<string, string>();
 (globalThis as any).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); }, key: () => null, length: 0, clear: () => store.clear() };
@@ -85,7 +86,7 @@ const xpPts = s2.bank.filter((p) => p.rank === 'xp').length;
 console.log(`     Spiele ${s2.games}, Erfahrungspunkte ${s2.xpPts} (+${s2.xp} XP), Meilensteine: ${Object.keys(s2.ms).join(', ') || '–'}, Konto ${s2.bank.length}`);
 ok(s2.games >= 30, `Pflichtspiele gezählt (${s2.games})`);
 ok(s2.xpPts >= 1 && xpPts === s2.xpPts, `Erfahrungspunkte verdient (${s2.xpPts})`);
-ok(g.messages.some((m) => m.category === 'milestone' && /Fähigkeitspunkt/.test(m.subject)), 'Nachricht zum Erfahrungspunkt');
+ok(personOf(g).messages.some((m) => m.category === 'milestone' && /Fähigkeitspunkt/.test(m.subject)), 'Nachricht zum Erfahrungspunkt');
 for (const id of Object.keys(s2.ms)) ok(s2.bank.filter((p) => p.src === id).length <= 1, `Meilenstein ${id} nur einmal vergeben`);
 
 // --- Grenzen beim Setzen ------------------------------------------------------------------------

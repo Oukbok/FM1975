@@ -24,6 +24,7 @@ import { loadGameSync as loadGame, saveGameSync as saveGame } from '../src/engin
 import { prepareLoadedGame } from '../src/game/loadMigrations';
 import type { Game } from '../src/game/state';
 import type { Player } from '../src/types';
+import { personOf } from '../src/game/person';
 
 const store = new Map<string, string>();
 (globalThis as any).localStorage = {
@@ -211,7 +212,7 @@ let gA: Game;
   g3.calendar.currentDate = '2007-06-29';
   loanLifeDaily(g3, '2007-06-29');
   contractClausesDaily(g3, '2007-06-29');
-  const om = g3.messages.find((m) => m.eventRef?.type === 'loan_option' && m.eventRef.playerId === p3.id);
+  const om = personOf(g3).messages.find((m) => m.eventRef?.type === 'loan_option' && m.eventRef.playerId === p3.id);
   ok(!!om, 'Deine Kaufoption: Nachricht zum Saisonende');
   if (om) { chooseEventOption(g3, om, 'kaufen'); ok(p3.clubId === own3.id && !p3.loan, 'Kaufoption gezogen'); }
 }
@@ -274,7 +275,7 @@ let gA: Game;
   const lp = s?.game.players[p.id];
   ok(!!lp?.loan?.deal && lp.loan.deal.share === 0.5 && lp.loan.deal.minApps === 15 && lp.loan.deal.recall === true && lp.loan.optionFee === 500_000, 'Laden: Leihbedingungen erhalten');
   ok(!!s?.game.players[q.id]?.loanListed, 'Laden: Leihliste erhalten');
-  ok(typeof t === 'string' || !!s?.game.loanTalks?.some((x) => x.id === (t as LoanTalk).id), 'Laden: Leihgespräch erhalten');
+  ok(typeof t === 'string' || !!(s && personOf(s.game).loanTalks?.some((x) => x.id === (t as LoanTalk).id)), 'Laden: Leihgespräch erhalten');
   // Alter Spielstand: Leihe ohne deal
   const old = squad(g, own.id).filter((x) => !x.loan)[1];
   makeLoan(g, old, own, to, '2010-07-10', { until: '2011-06-30', fee: 0, share: 1 });

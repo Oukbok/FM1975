@@ -5,6 +5,7 @@ import { majorityOwnerDaily, ownerOf } from '../src/game/majorityOwner';
 import { barTopLabel, fmtAxisMoney, moneyAxis, niceAxis } from '../src/ui/moneyAxis';
 import { currencyAt } from '../src/engine/economy';
 import { setDisplayYear } from '../src/ui/format';
+import { personOf } from '../src/game/person';
 
 export function runOwnerChecks(g: Game, ok: (c: unknown, l: string) => void): void {
   // --- Achsen: gerade Schritte in der Anzeige-Währung, nichts Krummes ---
@@ -29,11 +30,11 @@ export function runOwnerChecks(g: Game, ok: (c: unknown, l: string) => void): vo
   const corp = me.corporate!;
   corp.investorShare = 60; // Test: Land ohne 50+1 angenommen
   corp.listed = undefined;
-  const msgs0 = g.messages.length;
+  const msgs0 = personOf(g).messages.length;
   g.calendar.currentDate = '2001-07-15';
   majorityOwnerDaily(g, '2001-07-15');
   const o = ownerOf(me)!;
-  ok(!!o && g.messages.length > msgs0, `Mehrheitseigner erkannt (${o?.kind})`);
+  ok(!!o && personOf(g).messages.length > msgs0, `Mehrheitseigner erkannt (${o?.kind})`);
   g.calendar.currentDate = '2001-08-01';
   majorityOwnerDaily(g, '2001-08-01');
   ok(o.demand?.season === g.season, `Forderung gestellt: ${o.demand?.kind}`);

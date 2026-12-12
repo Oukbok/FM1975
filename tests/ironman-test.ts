@@ -7,6 +7,7 @@ import { processDay, HEADLESS_UI } from '../src/game/day';
 import type { Game } from '../src/game/state';
 import { findOwnMatchDue, quickSimOwnMatch } from '../src/game/ownMatch';
 import { clearMatchOpen, isIronman, isIronmanSlot, ironmanWeeklyDue, markMatchOpen, noteMatchFinishedOnLoad, openMatchOnLoad } from '../src/game/ironman';
+import { personOf } from '../src/game/person';
 
 let seed = 1975;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -54,7 +55,7 @@ const m = saved.fixtures.find((x) => x.id === due!.matchId);
 const played = m ? m.status !== 'scheduled' : findOwnMatchDue(saved)?.matchId !== due!.matchId;
 expect(played, 'Abgebrochenes Spiel ist gespielt');
 expect(!saved.ironman?.matchOpen, 'Vermerk danach gelöscht');
-expect(saved.messages[0]?.from === 'Ironman', 'Nachricht über das nachgespielte Spiel');
+expect(personOf(saved).messages[0]?.from === 'Ironman', 'Nachricht über das nachgespielte Spiel');
 
 // Zweites Laden ohne Vermerk / Vermerk zu einem anderen Spiel: nichts passiert, Vermerk fällt weg.
 expect(openMatchOnLoad(saved, findOwnMatchDue(saved)?.matchId) === null, 'Ohne Vermerk kein Nachspielen');

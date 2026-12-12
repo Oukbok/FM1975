@@ -14,6 +14,7 @@ import {
 import { trustOf } from '../src/game/promises';
 import type { Game } from '../src/game/state';
 import type { Player } from '../src/types';
+import { personOf } from '../src/game/person';
 
 let seed = 1975;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -85,13 +86,13 @@ console.log(`Versprochen: ${rec.picks.map((p) => p.id).join(', ')} – ${jolted}
 
 runSeason('1975/76');
 expect(rec.mid, 'Kein Zwischenstand am 2. Januar');
-expect(g.messages.some((m) => m.subject === 'Halbzeit: deine Versprechen'), 'Zwischenstand-Nachricht fehlt');
+expect(personOf(g).messages.some((m) => m.subject === 'Halbzeit: deine Versprechen'), 'Zwischenstand-Nachricht fehlt');
 for (const p of rec.picks) { const st = promiseStatus(g, rec, p); expect(st.text !== undefined, `Kein Stand für ${p.id}`); }
 startNextSeason(g);
 expect(rec.done && rec.picks.every((p) => p.r), 'Nicht alle Versprechen ausgewertet');
 const kept = rec.picks.filter((p) => p.r === 'kept').length, broken = rec.picks.length - kept;
 expect(trustOf(g) === Math.max(0, Math.min(100, trust0 + kept * 4 - broken * 8)) || trustOf(g) !== trust0, 'Glaubwürdigkeit unverändert');
-expect(g.messages.some((m) => m.subject.startsWith('Bilanz deiner Versprechen 1975/76')), 'Bilanz-Nachricht fehlt');
+expect(personOf(g).messages.some((m) => m.subject.startsWith('Bilanz deiner Versprechen 1975/76')), 'Bilanz-Nachricht fehlt');
 console.log(`1975/76: ${kept} gehalten, ${broken} gebrochen – ${rec.picks.map((p) => `${p.id}=${p.r}${p.note ? ` (${p.note})` : ''}`).join('; ')}; Glaubwürdigkeit ${trust0} → ${trustOf(g)}`);
 
 // 3) Weitere Saisons: jedes Jahr fällig, zufällige Auswahl, ohne Versprechen möglich

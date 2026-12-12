@@ -28,8 +28,8 @@ export function applyTimelineEffect(g: Game, ev: TimelineEvent): void {
       c.stadium.averageAttendanceRate = Math.min(0.98, c.stadium.averageAttendanceRate + ev.effect.attendanceBoost);
     }
   }
-  if (ev.effect.unlock && !personOf(g).unlockedFeatures.includes(ev.effect.unlock)) {
-    personOf(g).unlockedFeatures.push(ev.effect.unlock);
+  if (ev.effect.unlock && !g.unlockedFeatures.includes(ev.effect.unlock)) {
+    g.unlockedFeatures.push(ev.effect.unlock);
   }
 }
 
@@ -39,9 +39,9 @@ export function applyTimelineEffect(g: Game, ev: TimelineEvent): void {
  * Inbox legen. Gibt die ausgelösten Ereignisse zurück.
  */
 export function fireTimelineForSeason(g: Game, season: string, dateISO: string, silent = false): TimelineEvent[] {
-  const due = dueTimelineEvents(season, personOf(g).firedMilestones);
+  const due = dueTimelineEvents(season, g.firedMilestones);
   for (const ev of due) {
-    personOf(g).firedMilestones.push(ev.id);
+    g.firedMilestones.push(ev.id);
     applyTimelineEffect(g, ev);
     if (!silent) {
       const meta = TIMELINE_TYPE_META[ev.type];

@@ -30,6 +30,7 @@ import type { Game } from '../src/game/state';
 import type { BlockSide } from "../src/types";
 import type { GroundsModuleKey } from '../src/types/grounds';
 import type { SeatType, StadiumBlock } from '../src/types';
+import { clubMgmt } from '../src/game/clubMgmt';
 
 export const buildStats = { academy: 0, camps: 0, campUp: 0, kids: 0, stadium: 0, rebuild: 0, grounds: 0, notes: [] as string[] };
 
@@ -97,7 +98,7 @@ function camps(g: Game): void {
 
 /** Talente übernehmen, sobald sie dürfen (bis zu vier je Jahr, beste Sterne zuerst). */
 function campKids(g: Game): void {
-  const st = g.youthCamps;
+  const st = clubMgmt(g).youthCamps;
   if (!st?.camps.length) return;
   let n = 0;
   for (const c of st.camps) {
@@ -221,7 +222,7 @@ export function managerBuildReport(g: Game): string {
   const club = clubOf(g), year = yearOf(g.calendar.currentDate);
   const inv = youthInvestOf(club, year);
   const lv = YOUTH_BLOCKS.map((b) => `${b.key.slice(0, 3)}${inv.levels[b.key] ?? 0}`).join(' ');
-  const cs = (g.youthCamps?.camps ?? []).map((c) => `${c.site}${c.level}${c.building ? '*' : ''}`).join(',') || '-';
+  const cs = (clubMgmt(g).youthCamps?.camps ?? []).map((c) => `${c.site}${c.level}${c.building ? '*' : ''}`).join(',') || '-';
   const gr = club.grounds ? Object.entries(club.grounds.modules).filter(([, m]) => m && m.level > 0).length : 0;
   const cf = stadiumComfort(club, year);
   // Eigengewächse im Profikader (Akademie bzw. Camp-Talente).

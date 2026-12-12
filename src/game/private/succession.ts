@@ -101,7 +101,7 @@ export function handOver(g: Game, heirId: string | 'extern', given?: GivenSucces
   // Spielerprofil.
   const age = ageOn(heir.birth, today);
   personOf(g).manager = {
-    ...g.manager,
+    ...personOf(g).manager,
     name: fullName(heir), firstName: heir.first, lastName: heir.last, birthYear: +heir.birth.slice(0, 4), birthDate: heir.birth,
     background: heir.path === 'manager' ? 'tactician' : extra ? 'ex_pro' : 'rookie', avatarSeed: heir.id,
   };

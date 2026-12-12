@@ -109,8 +109,8 @@ export interface PrivateState {
 
 type G = Game & { private?: PrivateState; privateOff?: boolean };
 
-export const privOn = (g: Game) => !(g as G).privateOff;
-export const privOf = (g: Game): PrivateState | undefined => (g as G).private;
+export const privOn = (g: Game) => !personOf(g).privateOff;
+export const privOf = (g: Game): PrivateState | undefined => personOf(g).private;
 
 const clamp = (v: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v));
 export { clamp };
@@ -179,7 +179,7 @@ function iso(y: number, m: number, d: number): string {
 
 /** Privatleben anlegen (neues Spiel, alter Spielstand). */
 export function ensurePrivate(g: Game): PrivateState {
-  const gg = g as G;
+  const gg = personOf(g);
   if (gg.private?.v === 1) {
     const st = gg.private;
     st.told ??= {}; st.log ??= [];

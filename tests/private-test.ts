@@ -8,6 +8,7 @@ import { chooseEventOption } from '../src/game/eventsGame';
 import { privateDaily, propose, canPropose, setWish, heirsOf, monthlyCosts, joinYouth } from '../src/game/private/privateGame';
 import { ensurePrivate, kidsOf, ageOf, privateTalkBonus, privateTrainingFactor } from '../src/game/private/privateState';
 import { handOver } from '../src/game/private/succession';
+import { personOf } from '../src/game/person';
 
 let fails = 0;
 const ok = (c: unknown, l: string) => { console.log(`${c ? 'OK  ' : 'FEHL'} ${l}`); if (!c) fails++; };
@@ -19,7 +20,7 @@ const g = createNewGame({
 const st = ensurePrivate(g);
 const self0 = st.persons[st.selfId];
 ok(st.story === 'erbe' && ageOf(g, self0) === 20, `Junger Manager: ${self0.first} ${self0.last}, ${ageOf(g, self0)} Jahre, Geschichte ${st.story}`);
-ok(g.messages.some((m) => m.subject.startsWith('Deine Geschichte')), 'Brief mit der Hintergrundgeschichte');
+ok(personOf(g).messages.some((m) => m.subject.startsWith('Deine Geschichte')), 'Brief mit der Hintergrundgeschichte');
 ok(Object.values(st.persons).some((p) => p.role === 'eltern'), 'Mutter lebt (Erbe-Geschichte)');
 ok(st.money > 0 && Number.isFinite(st.money), `Startvermögen ${Math.round(st.money)}`);
 
@@ -33,7 +34,7 @@ while (d < end) {
   d = CalendarEngine.addDays(d, 1);
   g.calendar.currentDate = d;
   privateDaily(g, d);
-  for (const m of g.messages) if (m.eventRef && !m.eventRef.resolved && m.eventRef.type.startsWith('privat_')) {
+  for (const m of personOf(g).messages) if (m.eventRef && !m.eventRef.resolved && m.eventRef.type.startsWith('privat_')) {
     const want = prefer[m.eventRef.type];
     chooseEventOption(g, m, m.choices?.some((c) => c.id === want) ? want : m.eventRef.defaultChoice ?? m.choices![0].id);
   }
@@ -56,13 +57,13 @@ const kidPlayer = kidsOf(st).find((k) => k.playerId);
 ok(!kidsOf(st).some((k) => k.sex === 'm') || youthAt, `Sohn in der eigenen Jugend ab ${youthAt || '-'}${kidPlayer ? ` (${g.youthPlayers[kidPlayer.playerId!]?.fullName ?? g.players[kidPlayer.playerId!]?.fullName})` : ''}`);
 
 // Bis das älteste Kind volljährig ist, dann übergeben.
-while (!heirsOf(g, st).length && d < '2030-01-01') { d = CalendarEngine.addDays(d, 1); g.calendar.currentDate = d; privateDaily(g, d); for (const m of g.messages) if (m.eventRef && !m.eventRef.resolved && m.eventRef.type.startsWith('privat_')) chooseEventOption(g, m, prefer[m.eventRef.type] && m.choices?.some((x) => x.id === prefer[m.eventRef!.type]) ? prefer[m.eventRef.type] : m.eventRef.defaultChoice!); }
+while (!heirsOf(g, st).length && d < '2030-01-01') { d = CalendarEngine.addDays(d, 1); g.calendar.currentDate = d; privateDaily(g, d); for (const m of personOf(g).messages) if (m.eventRef && !m.eventRef.resolved && m.eventRef.type.startsWith('privat_')) chooseEventOption(g, m, prefer[m.eventRef.type] && m.choices?.some((x) => x.id === prefer[m.eventRef!.type]) ? prefer[m.eventRef.type] : m.eventRef.defaultChoice!); }
 const heirs = heirsOf(g, st);
 ok(heirs.length, `Erben am ${d}: ${heirs.map((h) => h.first).join(', ')}`);
 if (heirs.length) {
-  const oldName = g.manager.name;
+  const oldName = personOf(g).manager.name;
   const txt = handOver(g, heirs[0].id);
-  ok(g.manager.name !== oldName && st.selfId === heirs[0].id && st.gen === 2, `Generationswechsel: ${oldName} → ${g.manager.name} (${txt})`);
+  ok(personOf(g).manager.name !== oldName && st.selfId === heirs[0].id && st.gen === 2, `Generationswechsel: ${oldName} → ${personOf(g).manager.name} (${txt})`);
   ok(st.persons[Object.keys(st.persons).find((id) => st.persons[id].first === oldName.split(' ')[0] && st.persons[id].role === 'alt')!] , 'alter Manager bleibt in der Familie (Rolle alt)');
 }
 console.log(fails ? `\n${fails} Fehler.` : '\nPrivatleben: alle Prüfungen bestanden.');

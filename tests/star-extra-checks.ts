@@ -15,6 +15,7 @@ import { genCount } from '../src/game/starGen';
 import { legendsDaily } from '../src/game/legendsGame';
 import { WP_FIELD as W } from '../src/game/worldPool';
 import type { Game } from '../src/game/state';
+import { personOf } from '../src/game/person';
 
 let fails = 0;
 const fail = (m: string) => { console.error('FEHLER:', m); fails++; };
@@ -106,7 +107,7 @@ for (const st of STAR_STEPS) {
     g.youthSalt = salt;
     const stars = new Set(Object.keys(g.legends2!.done));
     for (let s = 1975; s <= 1989; s++) for (const n of [0, 1]) starFlightDaily(g, flightDay(g, s, n));
-    const fl = g.messages.filter((m) => /Flucht in den Westen/.test(m.subject ?? ''));
+    const fl = personOf(g).messages.filter((m) => /Flucht in den Westen/.test(m.subject ?? ''));
     for (const m of fl) { if (/der DDR\)/.test(m.bodyText ?? '')) ddr++; else east++; }
     for (const k of stars) { const v = g.legends2!.done[k]; if (v && v !== '~' && LEGENDS.find((l) => l.id === k)?.country === 'DDR' && g.players[v]?.suspensionMatches) star++; }
     for (const m of fl) if (!m.subject) fail('Flucht ohne Betreff');

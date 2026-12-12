@@ -13,6 +13,8 @@ import { eraWeights, groupName, initFanScene, sceneMood, sceneRisk, stepScene } 
 import type { Game } from '../src/game/state';
 import { personaOf } from '../src/engine/persona';
 import type { CupState } from '../src/types';
+import { clubMgmt } from '../src/game/clubMgmt';
+import { personOf } from '../src/game/person';
 
 let fails = 0;
 const ok = (c: unknown, label: string) => { console.log(`${c ? 'OK  ' : 'FEHL'} ${label}`); if (!c) fails++; };
@@ -112,7 +114,7 @@ const mk = (): Game => createNewGame({
   fansDaily(g, d1);
   ok(env.fanMood <= moodBefore - 10, `Idol zum Rivalen: Stimmung ${moodBefore} → ${Math.round(env.fanMood)}`);
   ok(archFoes(g).includes(foe), `${g.clubs[foe].name} ist jetzt Erzfeind (Hitze ${env.feuds!.find((f) => f.clubId === foe)?.heat})`);
-  ok(g.messages.some((m) => /Verrat/.test(m.subject)), 'Nachricht „Verrat!“');
+  ok(personOf(g).messages.some((m) => /Verrat/.test(m.subject)), 'Nachricht „Verrat!“');
   ok(rivalsOf(g, 'fra')[0] === foe && rivalsOf(g, foe)[0] === 'fra', 'Spielerwünsche: Erzfeind gilt in beide Richtungen als Erzrivale');
 
   // Saisonwechsel: Szene wandelt sich, Rivalitäten kühlen ab
@@ -131,7 +133,7 @@ const mk = (): Game => createNewGame({
   while (g.calendar.currentDate < '1976-06-20' && n++ < 420) {
     if (!processDay(g, ui)) { const due = findOwnMatchDue(g); if (due) { quickSimOwnMatch(g, due); processDay(g, ui); } }
   }
-  const env = g.environment!;
+  const env = clubMgmt(g).environment!;
   ok(!!env.scene && !!env.feuds && env.fanScan! >= '1976-06-01', `Saison durch (${n} Tage), Abgleich zuletzt ${env.fanScan}`);
   console.log(`     Rivalitäten: ${rivalViews(g).map((r) => `${r.name} ${r.heat}${r.derby ? ' (Derby)' : ''}`).join(', ') || '–'}`);
   console.log(`     Szene: ${env.scene!.groups.map((x) => `${x.name} ${Math.round(x.share * 100)} % Laune ${x.mood}`).join(' | ')}`);

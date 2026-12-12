@@ -10,6 +10,8 @@ import { chooseEventOption } from '../src/game/eventsGame';
 import { openRenewal, renewBlocker, submitRenewal, type NegState } from '../src/game/contractTalk';
 import { FOLLOW_NOTE, FOLLOW_OFFER, lastYearYouth, makeYouthOffer, migrateYouthFollowNotes, offerChance, secondHalfStart, withoutFollowUp } from '../src/game/youthFollowUp';
 import type { Game } from '../src/game/state';
+import { clubMgmt } from '../src/game/clubMgmt';
+import { personOf } from '../src/game/person';
 
 export function runYouthFollowUpChecks(): void {
   const fail = (m: string): never => { console.error('FEHLER:', m); process.exit(1); };
@@ -28,8 +30,8 @@ export function runYouthFollowUpChecks(): void {
   const last = lastYearYouth(g).sort((a, b) => b.overall - a.overall);
   ok(last.length >= 3, `letzter A-Jugend-Jahrgang: ${last.length} Spieler`);
   ok(last.every((p) => p.contract.expiryDate === '1976-06-30'), 'Jugendverträge enden am 30.6.1976');
-  const isNote = (m: Game['messages'][number]) => m.from === 'Leiter Jugendakademie' && /ohne Folgevertrag$/.test(m.subject);
-  const note = g.messages.find(isNote);
+  const isNote = (m: import('../src/types').InboxMessage) => m.from === 'Leiter Jugendakademie' && /ohne Folgevertrag$/.test(m.subject);
+  const note = personOf(g).messages.find(isNote);
   ok(note && last.every((p) => note.bodyText.includes(p.fullName)), 'Hinweis zu Saisonbeginn nennt jeden Spieler');
   ok(note && !note.choices && !note.eventRef && !note.actionRequired, 'Hinweis ist keine Entscheidung (keine Knöpfe, keine Frist)');
   // Alter Stand: Hinweis noch als Entscheidung mit Knöpfen → beim Laden nur noch Hinweis
@@ -56,7 +58,7 @@ export function runYouthFollowUpChecks(): void {
   ok(rr > '1975-11-01' && rr < '1976-03-01', `Rückrunde beginnt ${rr}`);
   until(g, rr);
   processDay(g, HEADLESS_UI);
-  ok(g.youthNotes?.includes('1975-R') && g.messages.some((m) => isNote(m) && m.date >= rr), 'zweiter Hinweis zur Rückrunde');
+  ok(clubMgmt(g).youthNotes?.includes('1975-R') && personOf(g).messages.some((m) => isNote(m) && m.date >= rr), 'zweiter Hinweis zur Rückrunde');
   ok(withoutFollowUp(g).some((p) => p.id === b.id), `${b.fullName} ohne Folgevertrag`);
   const to = Object.values(g.clubs).find((x) => x.id !== g.managedClubId && x.playerIds.length > 15 && !x.id.startsWith('am'))!;
   const offer = makeYouthOffer(g, b, to.id, g.calendar.currentDate);
@@ -72,6 +74,6 @@ export function runYouthFollowUpChecks(): void {
   ok(mine.playerIds.includes(a.id) && !a.isYouth && !a.followUp && g.players[a.id], `${a.fullName} im Profikader (Gehalt ${a.contract.weeklyWage})`);
   ok(b.clubId === to.id && to.playerIds.includes(b.id) && !g.youthPlayers[b.id], `${b.fullName} wechselt zu ${to.name}`);
   ok(!mine.youthPlayerIds.includes(c.id) && !mine.playerIds.includes(c.id), `${c.fullName} ohne Folgevertrag weg`);
-  ok(g.messages.some((m) => m.subject === 'A-Jugend: Folgeverträge und Abgänge'), 'Nachricht zum 1. Juli');
+  ok(personOf(g).messages.some((m) => m.subject === 'A-Jugend: Folgeverträge und Abgänge'), 'Nachricht zum 1. Juli');
   console.log(`Kasse 30.6. → 3.7.: ${bal0} → ${mine.finances.balance} (inkl. Ausbildungsentschädigung)`);
 }

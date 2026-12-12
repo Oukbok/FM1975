@@ -13,6 +13,8 @@ import { loadGameSync as loadGame, saveGameSync as saveGame } from '../src/engin
 import { prepareLoadedGame } from '../src/game/loadMigrations';
 import { Game } from '../src/game/state';
 import { createHash } from 'node:crypto';
+import { clubMgmt } from '../src/game/clubMgmt';
+import { personOf } from '../src/game/person';
 
 // --- Umgebung: localStorage, verstellbare Uhr, fester Zufall -----------------
 const store = new Map<string, string>();
@@ -67,10 +69,10 @@ const sha = (x: unknown) => createHash('sha1').update(JSON.stringify(x)).digest(
 function fingerprint(g: Game) {
   const p = plain(g) as Game;
   const ids = {
-    msgs: p.messages.map((m) => m.id),
+    msgs: personOf(p).messages.map((m) => m.id),
     events: p.calendar.events.map((e) => e.id),
     tx: Object.values(p.clubs).flatMap((c: any) => (c.finances?.transactions ?? []).map((t: any) => t.id)),
-    staff: (p.staff ?? []).map((s: any) => s.id),
+    staff: (clubMgmt(p).staff ?? []).map((s: any) => s.id),
     players: Object.keys(p.players).length + Object.keys(p.youthPlayers).length,
   };
   return {
@@ -138,7 +140,7 @@ const a4 = play(A, 4711, T2 - 5_000_000);
 same(a1, a4, 'Neues Spiel nach Laden eines anderen Spielstands');
 
 // IDs hängen nicht an der Uhr: Nachrichten/Buchungen/Termine im neuen Format
-const msgIds = a1.raw.messages.map((m) => m.id);
+const msgIds = personOf(a1.raw).messages.map((m) => m.id);
 ok(msgIds.length > 0 && msgIds.every((id) => !/^msg-[0-9a-z]{6,}-\d+$/.test(id)), `Nachrichten-IDs ohne Uhrzeit (${msgIds.slice(0, 3).join(', ')} …)`);
 ok(new Set(msgIds).size === msgIds.length, `Nachrichten-IDs eindeutig (${msgIds.length})`);
 

@@ -2,6 +2,7 @@
 // Anteil der Profis, Rekrutierungs-Ereignisse (Verteilung, Zufallswurf).
 //   node scripts/run-ts.mjs tests/youth-test.ts
 import { createNewGame } from '../src/game/newGame';
+import { clubMgmt } from '../src/game/clubMgmt';
 import { ensureYouthTeams, fillYouthTeams, youthTeamsSeasonChange, YOUTH_TEAM_SIZE } from '../src/game/youthTeams';
 import { eligibleRecruitEvents, makeRecruits } from '../src/game/youthRecruit';
 import { YOUTH_RECRUIT_EVENTS } from '../src/data/youthRecruitEvents';
@@ -99,7 +100,7 @@ console.log(`Rekruten-Potenzial: 10% ${q(0.1)} · Median ${q(0.5)} · 90% ${q(0.
   if (quoteUpgrade(my, 'boarding', 1975).ok) fail('Internat 1975 schon möglich');
   if (!quoteUpgrade(my, 'boarding', 1990).ok) fail('Internat 1990 nicht möglich');
   // Ausbau mit Bauzeit und verzögerter Wirkung. Das Saisonbudget (eigene Prüfung in test:budget) soll hier nicht bremsen.
-  delete (h as any).budget;
+  delete clubMgmt(h).budget;
   const bal0 = my.finances.balance;
   inv.levels.pitches = 1; inv.builds = [];
   const msg = startUpgrade(h, my, 'pitches', '1975-07-01');

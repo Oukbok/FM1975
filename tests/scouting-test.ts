@@ -18,6 +18,8 @@ import { SCOUT_PRODUCTS, PRODUCT_BY_ID } from '../src/data/scoutingProducts';
 import { ORIGINS } from '../src/data/origins';
 import { economyScale } from '../src/engine/economy';
 import type { Game } from '../src/game/state';
+import { clubMgmt } from '../src/game/clubMgmt';
+import { personOf } from '../src/game/person';
 
 let seed = 4711;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -77,7 +79,7 @@ if (process.env.PRICES) {
   console.log(`1975 Karteikarten: ${fmt(paid)} DM, Bekanntheit 2. Liga ${k0.toFixed(3)} → ${k1.toFixed(3)}, Wirkung nach 3 Jahren ${(later / now * 100).toFixed(0)} %`);
   // alte Spielstände ohne Felder laden
   const old = load('public/saves/test-10-jahre.txt');
-  expect(!old.youthCamps || Array.isArray(old.youthCamps.camps), 'Altstand: Camps kaputt');
+  expect(!clubMgmt(old).youthCamps || Array.isArray(clubMgmt(old).youthCamps.camps), 'Altstand: Camps kaputt');
   expect(softProfile(old).length === 0, 'Altstand: Software ohne Kauf');
   meanK(old, (r) => r.kind === 'world');
   for (let i = 0; i < 3; i++) processDay(old, HEADLESS_UI);
@@ -134,7 +136,7 @@ if (process.env.PRICES) {
   expect(!scoutingOf(g).abroad?.length, 'Scout nicht zurück');
   const log = scoutingOf(g).abroadLog![0];
   expect(log.finds.length >= 3 && log.finds.every((id) => (scoutingOf(g).reports[id]?.k ?? 0) >= 0.8), 'Funde ohne Berichte');
-  expect(g.messages.some((m) => m.subject.startsWith('Zurück aus')), 'keine Nachricht zur Rückkehr');
+  expect(personOf(g).messages.some((m) => m.subject.startsWith('Zurück aus')), 'keine Nachricht zur Rückkehr');
   console.log(`Scout in ${land} (4 Wochen, ${fmt(terms.nominal / 1.95583)} €): Jugend Ø ${a0.toFixed(3)} → ${a1.toFixed(3)}, ${log.finds.length} Funde, Länderwissen ${areaKnowledge(g, land).toFixed(2)}`);
   // Abo-Abbuchung zum Monatsersten (10.12. + 30 Tage → über den 1.1.)
   expect(g.clubs[g.managedClubId].finances.transactions.filter((t) => t.description.startsWith('Abo:')).length >= 3, 'Abo nicht monatlich gebucht');
@@ -145,7 +147,7 @@ if (process.env.PRICES) {
   let n = 0;
   while (scoutingOf(g).subs!.some((x) => x.id === 'werk') && n++ < 40) processDay(g, HEADLESS_UI);
   expect(!scoutingOf(g).subs!.some((x) => x.id === 'werk'), 'gekündigtes Abo läuft weiter');
-  expect(g.messages.some((m) => m.subject === 'Abo beendet: Datenwerk Leistungsanalyse'), 'keine Nachricht zum Abo-Ende');
+  expect(personOf(g).messages.some((m) => m.subject === 'Abo beendet: Datenwerk Leistungsanalyse'), 'keine Nachricht zum Abo-Ende');
   console.log(`Kündigung wirksam nach ${n} Tagen`);
 
   // Camp fertig + Betrieb + Talente
@@ -222,7 +224,7 @@ if (process.env.PRICES) {
   until(g, plusDays(g.calendar.currentDate, 45));
   for (const { r, w, t } of plan) {
     // Bericht am Rückkehrtag genau = Prognose; bis heute veraltet er leicht (0,12 je Jahr).
-    const rep = g.scouting!.reports[r.id];
+    const rep = personOf(g).scouting!.reports[r.id];
     const age = (Date.parse(g.calendar.currentDate) - Date.parse(rep.date)) / (365.25 * 864e5);
     const k = knowledgeOf(g, r.id);
     console.log(`${r.name} (${r.country}, ${w} Wo.): Prognose ${t.k.toFixed(3)} / danach ${t.after.toFixed(3)} → Bericht ${rep.k.toFixed(3)} vom ${rep.date}, Kenntnis heute ${k.toFixed(3)}`);
@@ -282,16 +284,16 @@ if (process.env.PRICES) {
   expect(Math.abs(b0 - bal(g) - plan.nominal) < 2, 'Kosten ≠ Prognose');
   expect(Math.max(...scoutingOf(g).jobs.map((j) => j.days)) === plan.days, 'Dauer ≠ Prognose');
   const rt = roundtrip(g);
-  expect(rt.scouting!.jobs.filter((j) => j.grp).length === 3, 'Gruppe übersteht Speichern/Laden nicht');
+  expect(personOf(rt).scouting!.jobs.filter((j) => j.grp).length === 3, 'Gruppe übersteht Speichern/Laden nicht');
   // Abbrechen des ersten: die Späteren rücken vor
   const c = roundtrip(g);
-  const j0 = c.scouting!.jobs.map((j) => ({ id: j.id, days: j.days })).sort((a, b) => a.days - b.days);
+  const j0 = personOf(c).scouting!.jobs.map((j) => ({ id: j.id, days: j.days })).sort((a, b) => a.days - b.days);
   cancelScouting(c, j0[0].id);
-  expect(c.scouting!.jobs.length === 2 && c.scouting!.jobs.every((j) => j.days < j0.find((x) => x.id === j.id)!.days), 'Spätere rücken nicht vor');
-  const msgs0 = g.messages.length;
+  expect(personOf(c).scouting!.jobs.length === 2 && personOf(c).scouting!.jobs.every((j) => j.days < j0.find((x) => x.id === j.id)!.days), 'Spätere rücken nicht vor');
+  const msgs0 = personOf(g).messages.length;
   until(g, plusDays(g.calendar.currentDate, plan.days + 2));
-  for (const r of plan.rows) expect(Math.abs((g.scouting!.reports[r.a.id]?.k ?? 0) - r.k) < 0.001, `Bericht ${r.a.name} ≠ Prognose`);
-  expect(g.messages.filter((m) => m.subject.startsWith('Scoutingberichte: 3')).length === 1 && g.messages.length >= msgs0, 'keine Sammelnachricht');
+  for (const r of plan.rows) expect(Math.abs((personOf(g).scouting!.reports[r.a.id]?.k ?? 0) - r.k) < 0.001, `Bericht ${r.a.name} ≠ Prognose`);
+  expect(personOf(g).messages.filter((m) => m.subject.startsWith('Scoutingberichte: 3')).length === 1 && personOf(g).messages.length >= msgs0, 'keine Sammelnachricht');
   expect(!scoutingOf(g).grpDone, 'Gruppen-Namen nicht aufgeräumt');
   // Vorgemerkt: ohne freien Platz wartet die ganze Gruppe und startet gemeinsam
   const h = createNewGame({
@@ -305,7 +307,7 @@ if (process.env.PRICES) {
   expect(orderScouting(h, home.slice(0, 3).map(args), 0.7, hn) === 'queued', 'Gruppe nicht vorgemerkt');
   expect(scoutingOf(h).queue!.length === 3 && new Set(scoutingOf(h).queue!.map((q) => q.grp)).size === 1, 'Warteschlange ohne Gruppe');
   until(h, plusDays(h.calendar.currentDate, 40));
-  expect(!scoutingOf(h).queue?.length && home.slice(0, 3).every((r) => (h.scouting!.reports[r.id]?.k ?? 0) >= 0.7 - 0.001), 'vorgemerkte Gruppe nicht abgearbeitet');
+  expect(!scoutingOf(h).queue?.length && home.slice(0, 3).every((r) => (personOf(h).scouting!.reports[r.id]?.k ?? 0) >= 0.7 - 0.001), 'vorgemerkte Gruppe nicht abgearbeitet');
   console.log(`Scouting-Ziel: Gruppe 3 Spieler 90 % = ${plan.days} Tage / ${fmt(plan.nominal)}, ein Platz, Ergebnis = Prognose`);
 }
 console.log('OK – Scouting 2.0');

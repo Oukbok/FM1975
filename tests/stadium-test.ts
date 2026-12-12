@@ -21,6 +21,7 @@ import { bandenFactor } from '../src/engine/sponsorship';
 import { capsFor, ensureSeating, rawStandCaps, refPrice, standCaps } from '../src/engine/seating';
 import { fanStandMood } from '../src/engine/fanStands';
 import { addMonths } from '../src/engine/stadiumBlocks';
+import { clubMgmt } from '../src/game/clubMgmt';
 
 let fails = 0;
 const ok = (cond: unknown, label: string) => { console.log(`${cond ? 'OK  ' : 'FEHL'} ${label}`); if (!cond) fails++; };
@@ -33,7 +34,7 @@ const g = createNewGame({
 });
 const me = g.clubs[g.managedClubId];
 // Saisonbudget (game/budgetPlan.ts) hier ausblenden – geprüft wird die Bau-Logik, die Budgetgrenze prüft test:budget.
-delete (g as any).budget;
+delete clubMgmt(g).budget;
 const other = Object.values(g.clubs).find((c) => c.id !== me.id && c.leagueId === me.leagueId)!;
 
 // --- Einführung ---
@@ -167,7 +168,7 @@ ok(maxEuro <= seated + hosp && maxLiga > seated, `Europapokal max. ${maxEuro} �
     managedClubId: 'mgl', manager: { name: 'Test', nationality: 'GER', birthYear: 1950, style: 'balanced', background: 'newcomer' } as any,
     difficulty: 'normal' as any, realisticSquads: true, injuriesEnabled: true, speedMs: 300,
   });
-  delete (g2 as any).budget;
+  delete clubMgmt(g2).budget;
   const c = g2.clubs[g2.managedClubId];
   const k0 = stadiumComfort(c, 1975)!;
   ok(c.stadium.built != null && Math.abs(k0.factor - 1) < 0.04, `Baujahr ${c.stadium.built} gesetzt, Start fast neutral (Faktor ${k0.factor.toFixed(3)})`);
@@ -242,7 +243,7 @@ ok(maxEuro <= seated + hosp && maxLiga > seated, `Europapokal max. ${maxEuro} �
       manager: { name: 'Test', nationality: 'GER', birthYear: 1950, style: 'balanced', background: 'newcomer' } as any,
       difficulty: 'normal' as any, realisticSquads: true, injuriesEnabled: true, speedMs: 300,
     });
-    delete (gx as any).budget;
+    delete clubMgmt(gx).budget;
     gx.clubs[gx.managedClubId].finances.balance = 5e8;
     return gx;
   };

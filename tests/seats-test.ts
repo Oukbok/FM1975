@@ -12,6 +12,7 @@ import { ensureClubGrounds } from '../src/game/groundsGame';
 import { MatchSim } from '../src/engine/match/sim';
 import { bookHomeMatch } from '../src/engine/finances';
 import type { Club, SeatCat, StadiumBlock } from '../src/types';
+import { clubMgmt } from '../src/game/clubMgmt';
 
 let fails = 0;
 const ok = (cond: unknown, label: string) => { console.log(`${cond ? 'OK  ' : 'FEHL'} ${label}`); if (!cond) fails++; };
@@ -113,12 +114,12 @@ ok(me.finances.transactions.some((t) => t.description.startsWith('Eintritt Stehp
 const e0 = demandEstimate(g, 'dach');
 const truth = expectedSale(me, 1975).demand.dach;
 ok(e0.lo <= truth * 1.02 && e0.hi >= truth * 0.98 && e0.hi > e0.lo, `Schätzung Tribüne ${e0.lo}–${e0.hi} enthält den wahren Wert ${Math.round(truth)}`);
-const staff0 = g.staff;
-g.staff = [{ id: 's1', roleId: 'kaufm_leiter', name: 'A', age: 40, quality: 20, specialty: 'allround', methodYear: 1975, loyalty: 50, salaryFactor: 1, hired: '1975-07-01' },
+const staff0 = clubMgmt(g).staff;
+clubMgmt(g).staff = [{ id: 's1', roleId: 'kaufm_leiter', name: 'A', age: 40, quality: 20, specialty: 'allround', methodYear: 1975, loyalty: 50, salaryFactor: 1, hired: '1975-07-01' },
   { id: 's2', roleId: 'eventmanager', name: 'B', age: 40, quality: 20, specialty: 'allround', methodYear: 1975, loyalty: 50, salaryFactor: 1, hired: '1975-07-01' }] as any;
 const e1 = demandEstimate(g, 'dach');
 ok(e1.fog < e0.fog * 0.8, `Mit Kaufmännischem Leiter und Eventmanager: ±${Math.round(e0.fog * 100)} % → ±${Math.round(e1.fog * 100)} %`);
-g.staff = staff0;
+clubMgmt(g).staff = staff0;
 ok(demandEstimate(g, 'business').fog > demandEstimate(g, 'steh').fog, 'VIP-Nachfrage ist unsicherer als die Kurve');
 
 // --- Preise setzen, Saisonwechsel ---

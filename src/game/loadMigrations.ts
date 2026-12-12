@@ -117,8 +117,8 @@ import { setCompetitionDate } from '../data/competitions/overrides';
 import { migrateAlbum } from './legacy/album';
 import { migrateMemorabilia } from './legacy/museum';
 import { migrateFamilies } from './families';
-import { clubMgmt } from './clubMgmt';
-import { personOf } from './person';
+import { bundleClubMgmt, clubMgmt } from './clubMgmt';
+import { bundlePerson, personOf } from './person';
 
 /** Bereitet einen gerade gelesenen Spielstand zum Weiterspielen vor (verändert `g`). */
 /**
@@ -135,6 +135,10 @@ export function migrateMarketSpread(g: Game): void {
 }
 
 export function prepareLoadedGame(g: Game): void {
+  // Mehrspieler (12/2026): alte flache Felder in die Bündel je Person/Verein – vor allem anderen,
+  // denn ab hier lesen alle über personOf(g)/clubMgmt(g) (game/person.ts, game/clubMgmt.ts).
+  bundlePerson(g);
+  bundleClubMgmt(g);
   // Modul-Zustand des vorigen Spiels verwerfen; die Nachrüstungen/bind-Funktionen unten setzen die Werte dieses Spielstands.
   resetModuleState();
   bindGameIds(g); // IDs aus dem Spielstand (ältere Stände: Zähler ab 0, neues Format ohne Uhrzeit)
@@ -306,14 +310,14 @@ export function prepareLoadedGame(g: Game): void {
   // Alte Spielstände ohne Epochen-/Timeline-System → nachrüsten. Die bis zur
   // aktuellen Saison fälligen Meilensteine werden STILL angewandt (Effekte wie
   // Punktesystem/Feature-Flags korrekt setzen), ohne die Inbox zu überfluten.
-  if (!Array.isArray(personOf(g).firedMilestones)) personOf(g).firedMilestones = [];
-  if (!Array.isArray(personOf(g).unlockedFeatures)) personOf(g).unlockedFeatures = [];
-  if (personOf(g).firedMilestones.length === 0) {
+  if (!Array.isArray(g.firedMilestones)) g.firedMilestones = [];
+  if (!Array.isArray(g.unlockedFeatures)) g.unlockedFeatures = [];
+  if (g.firedMilestones.length === 0) {
     // ALLE bis zur aktuellen Saison fälligen Meilensteine still anwenden
     // (Effekte wie Punktesystem/Feature-Flags korrekt setzen) und als
     // ausgelöst markieren, ohne die Inbox rückwirkend zu fluten.
     for (const ev of timelineEventsUpTo(g.season)) {
-      personOf(g).firedMilestones.push(ev.id);
+      g.firedMilestones.push(ev.id);
       applyTimelineEffect(g, ev);
     }
   }

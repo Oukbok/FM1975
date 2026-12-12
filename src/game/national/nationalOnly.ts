@@ -100,7 +100,7 @@ export function nationalWelcome(g: Game, nat: string): void {
  * Antwort wie jedes Angebot (`nt_offer`); ohne Antwort angenommen. Aus nationalDaily.
  */
 export function nationalOnlyDaily(g: Game, today: string): void {
-  const gg = g as G & { nationalOffer?: unknown; nationalDeclined?: Record<string, string> };
+  const gg = personOf(g);
   if (!isNationalOnly(g) || activeJob(g) || gg.nationalOffer) return;
   const last = nationalJob(g);
   const ended = last?.ended?.date ?? today;

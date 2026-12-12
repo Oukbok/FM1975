@@ -7,6 +7,7 @@ import { builtinDataset } from '../src/data/dataset/builtin';
 import { messagePlayers } from '../src/game/messagePlayers';
 import { buildEdition, pressIssues } from '../src/game/press/edition';
 import type { Game } from '../src/game/state';
+import { personOf } from '../src/game/person';
 
 const out = process.argv[2] || 'test-output/photos-prep.json';
 const txt = readFileSync('public/saves/test-10-jahre.txt', 'utf8');
@@ -15,7 +16,7 @@ const g = wrap.game;
 const files = ['images/faces/central-europe', 'images/faces/northern-europe'].map((d) => `${d}/1970`);
 const { readdirSync } = await import('node:fs');
 const img = (dir: string, i: number) => `data:image/webp;base64,${readFileSync(`${dir}/${readdirSync(dir)[i]}`).toString('base64')}`;
-const msg = g.messages.find((m) => messagePlayers(g, m).length && !(m.choices?.length && m.eventRef && !m.eventRef.resolved));
+const msg = personOf(g).messages.find((m) => messagePlayers(g, m).length && !(m.choices?.length && m.eventRef && !m.eventRef.resolved));
 if (!msg) throw new Error('keine Nachricht mit Spielerbezug');
 const mp = messagePlayers(g, msg)[0];
 const ed = buildEdition(g, pressIssues(g)[0]);

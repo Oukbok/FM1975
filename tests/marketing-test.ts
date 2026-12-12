@@ -10,6 +10,7 @@ import { honourFx } from '../src/engine/honourEffects';
 import { prepareLoadedGame } from '../src/game/loadMigrations';
 import { bindMarketing, marketingFxOf, marketingMonthly, marketingPull, marketingView } from '../src/game/marketingGame';
 import type { Game } from '../src/game/state';
+import { clubMgmt } from '../src/game/clubMgmt';
 
 let fails = 0;
 const ok = (c: boolean, msg: string) => { if (!c) fails++; console.log(`${c ? 'OK  ' : 'FEHL'} ${msg}`); };
@@ -38,7 +39,7 @@ function run(path: string, label: string): void {
   const club = g.clubs[g.managedClubId];
   const year = yearOf(g.calendar.currentDate);
   console.log(`\n--- ${label}: ${club.name}, ${g.calendar.currentDate}, Ruf ${Math.round(club.reputation)} ---`);
-  g.marketing = {}; g.marketingFx = undefined; g.marketingBrand = undefined;
+  clubMgmt(g).marketing = {}; clubMgmt(g).marketingFx = undefined; clubMgmt(g).marketingBrand = undefined;
   bindMarketing(g);
   const brand0 = { ...ensureBrandT(club) };
   const base = computeMonthly(club, g.players, g.table, 1, year).membership;
@@ -65,11 +66,11 @@ function run(path: string, label: string): void {
   const lo =marketingView(g, levels(year, () => 1)), hi = marketingView(g, levels(year, (m) => m));
   ok(lo.gainYear / Math.max(1, lo.costYear) > hi.gainYear / Math.max(1, hi.costYear), `${label}: erste Stufen rechnen sich besser als der Anschlag`);
   // Anlauf über die Monate
-  g.marketing = levels(year, (m) => Math.ceil(m / 2));
+  clubMgmt(g).marketing = levels(year, (m) => Math.ceil(m / 2));
   const bal0 = club.finances.balance;
   const d = g.calendar.currentDate.slice(0, 8) + '01';
   marketingMonthly(g, d);
-  const one = marketingFxOf(g).att, target = marketingTargets(g.marketing, year, marketingPull(g).factor);
+  const one = marketingFxOf(g).att, target = marketingTargets(clubMgmt(g).marketing, year, marketingPull(g).factor);
   ok(club.finances.balance < bal0 && Math.abs(bal0 - club.finances.balance - marketingView(g).costMonth) < 2, `${label}: Monatskosten gebucht (${mio(bal0 - club.finances.balance)})`);
   for (let i = 0; i < 7; i++) marketingMonthly(g, d);
   const fx = marketingFxOf(g);
@@ -81,14 +82,14 @@ function run(path: string, label: string): void {
   ok(cm1 >= cm0 && cm1 < cm0 * 1.2, `${label}: Marke hebt Sponsoring/Fanartikel um ${((cm1 / cm0 - 1) * 100).toFixed(1)} %`);
   // Werbung streichen: Wirkung klingt ab, Marke bleibt vorerst
   const brand = { ...club.brand! };
-  g.marketing = {};
+  clubMgmt(g).marketing = {};
   for (let i = 0; i < 3; i++) marketingMonthly(g, d);
   const after = marketingFxOf(g);
-  ok(after.att < fx.att && after.att > fx.att * 0.4 && club.brand!.national > brand.national - 2 && club.brand!.national > brand.national - (g.marketingBrand?.nat ?? 0) - 1e-9, `${label}: nach dem Stopp klingt die Wirkung langsam ab (${(after.att * 100).toFixed(2)} %), die Marke bleibt`);
+  ok(after.att < fx.att && after.att > fx.att * 0.4 && club.brand!.national > brand.national - 2 && club.brand!.national > brand.national - (clubMgmt(g).marketingBrand?.nat ?? 0) - 1e-9, `${label}: nach dem Stopp klingt die Wirkung langsam ab (${(after.att * 100).toFixed(2)} %), die Marke bleibt`);
   for (let i = 0; i < 40; i++) marketingMonthly(g, d);
   ok(marketingFxOf(g).att === 0 && honourFx(club.id, 'demand') === 0, `${label}: ohne Werbung irgendwann keine Wirkung mehr`);
   for (let i = 0; i < 120; i++) marketingMonthly(g, d);
-  ok(Math.abs(club.brand!.national - brand0.national) < 0.01 && Math.abs(club.brand!.international - brand0.international) < 0.01 && !(g.marketingBrand?.nat),
+  ok(Math.abs(club.brand!.national - brand0.national) < 0.01 && Math.abs(club.brand!.international - brand0.international) < 0.01 && !(clubMgmt(g).marketingBrand?.nat),
     `${label}: nach langer Pause ist die Marke wieder dort, wo sie ohne Werbung stünde (${club.brand!.national.toFixed(1)})`);
   // Zugkraft: Erfolg verstärkt die Werbung und verschiebt den einträglichsten Einsatz
   const row = g.table.rows.find((r) => r.clubId === club.id);

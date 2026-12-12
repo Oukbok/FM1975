@@ -46,6 +46,7 @@ import { legacyFx, legacyPoints } from '../src/engine/clubLegacy';
 import { managerDaily, managerInit, managerReport } from './simManager';
 import { goalsSummary, goalsTrack } from './simGoals';
 import { campAfter, campBefore, campInit, campModeFromEnv, campSeasonReport, campSeasonStart, campSummary } from './simCamp';
+import { personOf } from '../src/game/person';
 
 const seasons = Number(process.argv[2] ?? 3);
 
@@ -318,9 +319,9 @@ function aiReport(game: Game) {
       const e = (aiEpochs[ep] ??= { n: 0, free: 0, paid: 0, loans: 0, bosman: 0, early: 0, jobs: 0, pre: 0, opt: 0, buys: 0 });
       e.n++; e.free += L.freeLeaves; e.paid += L.paidLeaves; e.loans += L.loans; e.bosman += L.bosmanSales; e.early += L.early; e.jobs += L.jobOffers; e.pre += L.pre; e.opt += L.loanOptions ?? 0; e.buys += L.loanBuys;
     }
-    if (process.env.HUMAN && game.career) {
-      const c = game.career;
-      const press = game.messages.filter((m) => m.eventRef?.type === 'board_coach').length;
+    if (process.env.HUMAN && personOf(game).career) {
+      const c = personOf(game).career;
+      const press = personOf(game).messages.filter((m) => m.eventRef?.type === 'board_coach').length;
       console.log(`   KARRIERE Ansehen ${c.rep.toFixed(1)} | Verein ${game.clubs[game.managedClubId]?.name} | Cheftrainer ${headCoachRows(game).map((e) => `${e.name.split(' ').pop()}${e.live ? '' : ` (${e.end})`}`).join(' → ')} | Druck-Nachrichten (Postfach) ${press} | Vertrauen ${game.clubs[game.managedClubId]?.boardConfidence}`);
     }
     Object.assign(aiTotals, {
