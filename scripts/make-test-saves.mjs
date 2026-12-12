@@ -32,7 +32,8 @@ const report = [`# Karriere Pascal Franke in den Test-Vorlagen (erzeugt ${today}
 const list = YEARS.map((y) => {
   const raw = readFileSync(`public/saves/${file(y)}`, 'utf8');
   const { meta, game } = JSON.parse(lz.decompressFromUTF16(raw.slice(4)));
-  const stints = game.career?.stints ?? [];
+  const person = game.humans ? Object.values(game.humans)[0] : game; // seit 12/2026 je Person (game/person.ts)
+  const stints = person?.career?.stints ?? game.career?.stints ?? [];
   report.push(`## Stand ${meta.gameDate} (${meta.season}, ${meta.clubName})`);
   for (const s of stints) {
     const titles = s.seasons.flatMap((x) => (x.titles ?? []).map((t) => `${t} ${x.season}`));

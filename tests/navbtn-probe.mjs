@@ -17,7 +17,7 @@ const server = createServer(async (req, res) => {
 }).listen(0);
 const url = `http://127.0.0.1:${server.address().port}/`;
 const browser = await chromium.launch();
-const raw = await readFile('public/saves/test-1990.txt', 'utf8');
+const raw = await readFile('public/saves/test-1980.txt', 'utf8');
 let bad = 0;
 const measure = (page) => page.evaluate(() => {
   const r = (el) => { const b = el.getBoundingClientRect(); return { top: +b.top.toFixed(2), bottom: +b.bottom.toFixed(2) }; };

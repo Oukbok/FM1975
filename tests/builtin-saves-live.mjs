@@ -37,7 +37,8 @@ for (const b of index) {
   const json = gunzipSync(await readFile(join('dist/saves', b.gz))).toString('utf8');
   if (json !== (whole.startsWith('LZ1:') ? lz.decompressFromUTF16(whole.slice(4)) : whole)) fail(`${b.file}: gzip-Fassung weicht ab`);
 }
-const tpl = index.find((b) => b.file === "test-1990.txt") ?? index[0];
+const TPL = process.env.TPL || "1990"; // TPL=2030 lädt die größte Vorlage
+const tpl = index.find((b) => b.file === `test-${TPL}.txt`) ?? index[0];
 ok(`Upload-Größen und Stücke (${index.map((b) => `${b.file}: ${b.parts?.length}`).join(', ')})`);
 
 // 2) Live-Server nachgestellt: saves/*.txt → 404.
@@ -64,13 +65,13 @@ for (const pass of ['gzip', 'Stücke']) {
   const rows = page.locator('.svb-row:has-text("Test ")');
   try { await rows.nth(5).waitFor({ timeout: 10000 }); ok(`${pass}: Spiel laden zeigt ${await rows.count()} Test-Vorlagen`); }
   catch { fail(`${pass}: Spiel laden zeigt keine 6 Test-Vorlagen: ${(await page.locator('.svb').innerText()).replace(/\s+/g, ' ')}`); }
-  await page.locator('.svb-row:has-text("Test 1990") button:has-text("Laden")').first().click();
+  await page.locator(`.svb-row:has-text("Test ${TPL}") button:has-text("Laden")`).first().click();
   try {
     await page.locator('.svb').waitFor({ state: 'detached', timeout: 60000 });
     await page.waitForSelector('.hd-bar', { state: 'visible', timeout: 60000 });
-    ok(`${pass}: Vorlage „Test 1990“ geladen`);
+    ok(`${pass}: Vorlage „Test ${TPL}“ geladen`);
   } catch { fail(`${pass}: Laden hängt/fehlgeschlagen: ${(await page.locator('.svb-err').allInnerTexts()).join(' ')}`); }
-  const parts = requested.filter((p) => p.startsWith('/saves/parts/test-1990.'));
+  const parts = requested.filter((p) => p.startsWith(`/saves/parts/test-${TPL}.`));
   const gz = requested.filter((p) => p === `/saves/${tpl.gz}`);
   if (pass === 'gzip') {
     if (!gz.length || parts.length) fail(`gzip: geladen ${requested.join(', ')}`); else ok('gzip: aus der gzip-Fassung geladen, keine Stücke');

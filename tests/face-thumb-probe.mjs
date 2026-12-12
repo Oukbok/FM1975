@@ -26,7 +26,7 @@ const server = createServer(async (req, res) => {
   catch { res.writeHead(404).end(); }
 }).listen(0);
 const base = `http://127.0.0.1:${server.address().port}/`;
-const raw = await readFile(process.env.SAVE || 'public/saves/test-1990.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-1980.txt', 'utf8');
 const browser = await chromium.launch({ args: ['--enable-precise-memory-info'] });
 
 const PAGES = [

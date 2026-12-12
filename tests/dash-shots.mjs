@@ -1,6 +1,6 @@
 // Screenshots der Zentrale (Newscenter-Aufbau, src/views/office/dash/).
 //   npm run build && node tests/dash-shots.mjs [ordner]
-//   Standard-Spielstand: Vorlage „Test 1990“ (public/saves/test-1990.txt); anderer mit SAVE=…,
+//   Standard-Spielstand: Vorlage „Test 1980“ (public/saves/test-1980.txt); anderer mit SAVE=…,
 //   Präfix der Dateinamen mit PREFIX=… (z. B. PREFIX=2012).
 // Je Auflösung 1920×1080 und 1366×768: Zentrale, Nachricht gewählt, Übersicht aufgeklappt.
 // Meldet JS-Fehler, Seiten-Scroll und Boxen, deren Inhalt über den Rand ragt.
@@ -20,7 +20,7 @@ const server = createServer(async (req, res) => {
   catch { res.writeHead(404).end(); }
 }).listen(0);
 
-const raw = await readFile(process.env.SAVE || 'public/saves/test-1990.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-1980.txt', 'utf8');
 const browser = await chromium.launch({ ignoreDefaultArgs: ['--hide-scrollbars'] }); // Bildlaufleisten wie im Spiel zeigen
 const errors = [];
 

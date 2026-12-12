@@ -29,7 +29,7 @@ import type { Game } from '../src/game/state';
 
 const off = new Set((process.env.MATCH_OFF ?? '').split(',').filter(Boolean));
 /** Anteil der Ansprachen aus dem Bauch (zufällig statt passend). */
-const GUT = Number(process.env.TALK_GUT ?? 0.4);
+const GUT = Number(process.env.TALK_GUT ?? 0.6);
 export const matchStats = { games: 0, confs: 0, bold: 0, talks: 0, meetings: 0 };
 
 /** Tagesablauf mit Vorschau-Pause vor eigenen Spielen (wie die Oberfläche). */

@@ -54,8 +54,8 @@ function decide(g: Game, m: InboxMessage): string | null {
       const good = fee >= value * 1.15;
       let sell = false;
       // Wie ein Verein dieser Größe: Stars gehen für eine große Ablöse, auch gegen den Willen des Trainers.
-      if (r <= 3) sell = champRecent() >= 2 ? fee >= value * 1.15 && chance(0.7) : fee >= value * 1.5 && (wish || p.age >= 28 || chance(0.45));
-      else if (r <= 11) sell = (wish && fee >= value * 1.05) || fee >= value * 1.3 || (p.age >= 29 && good) || (broke && fee >= value);
+      if (r <= 3) sell = champRecent() >= 2 ? fee >= value * 1.1 && chance(0.85) : fee >= value * 1.5 && (wish || p.age >= 28 || chance(0.45));
+      else if (r <= 11) sell = (champRecent() >= 2 && fee >= value * 1.1) || (wish && fee >= value * 1.05) || fee >= value * 1.3 || (p.age >= 29 && good) || (broke && fee >= value);
       else sell = fee >= value * 0.85 || wish || broke;
       if (!sell) return 'ablehnen';
       // Bei Stammspielern wird erst nachgelegt, wenn der Käufer Luft hat.

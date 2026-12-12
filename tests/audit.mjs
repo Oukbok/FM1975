@@ -19,7 +19,7 @@ import { writeReport } from './audit-report.mjs';
 
 const OUT = process.env.AUDIT_OUT || 'test-output/audit';
 const SIM20 = 'test-output/audit-saves/sim-20.txt';
-const SAVES = (process.env.SAVES || 'neu,test-1990,test-2000,test-2020').split(',');
+const SAVES = (process.env.SAVES || 'neu,test-1980,test-2000,test-2020').split(',');
 /** Prüfgrößen des Projekts (docs/arbeitsregeln.md); andere über VIEWS=…. */
 const PRUEFGROESSEN = '3840x2160,2560x1440,1920x1080,1366x768';
 const VIEWS = (process.env.VIEWS || PRUEFGROESSEN).split(',').map((v) => { const [w, h] = v.split('x').map(Number); return { w, h, tag: v }; });

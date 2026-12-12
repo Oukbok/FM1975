@@ -14,7 +14,7 @@ const page = await browser.newPage({ viewport: { width: vw, height: vh } });
 const errors = [];
 page.on('pageerror', (e) => errors.push('JS-Fehler: ' + e.message));
 await page.goto(url());
-const raw = await readFile(process.env.SAVE || 'public/saves/test-1990.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-1980.txt', 'utf8');
 await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
 await page.reload();
 await page.click('text=Spiel laden');

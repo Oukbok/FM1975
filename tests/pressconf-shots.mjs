@@ -1,6 +1,6 @@
 // Screenshots der Pressekonferenz (screens/pressConf/) bei 1920×1080 und 1366×768.
 //   npm run build && node tests/pressconf-shots.mjs [ordner] [anzahl=2]
-//   Lädt „Test 1990“ (SAVE=… für andere), spielt Spieltage durch, bis Pressekonferenzen kommen.
+//   Lädt „Test 1980“ (SAVE=… für andere), spielt Spieltage durch, bis Pressekonferenzen kommen.
 // Prüft: kein Überlauf im Fenster, Antworten per Klick/Taste, Abschluss mit „Weiter“, JS-Fehler.
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -23,7 +23,7 @@ await page.addInitScript(() => { window.__FM_PRESS__ = true; });
 const errors = [];
 page.on('pageerror', (e) => errors.push('JS-Fehler: ' + e.message));
 await page.goto(`http://127.0.0.1:${server.address().port}/`);
-const raw = await readFile(process.env.SAVE || 'public/saves/test-1990.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-1980.txt', 'utf8');
 await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
 await page.reload();
 await page.click('text=Spiel laden');

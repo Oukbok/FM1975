@@ -2,7 +2,7 @@
 // gespieltes Spiel mit Prognose gegen Ist, Preiskategorie gesetzt – je Spielstand in
 // 1920×1080 und 1366×768. Meldet JS-Fehler und Seiten, die scrollen.
 //   npm run build && node tests/tickets-shots.mjs [ordner]
-//   Spielstände: SAVES=a.txt,b.txt (Standard: Vorlage „Test 1990“), z. B. aus
+//   Spielstände: SAVES=a.txt,b.txt (Standard: Vorlage „Test 1980“), z. B. aus
 //   CLUB=fra DUMP=… UNTIL=1995-11-01 node scripts/sim.mjs 21
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
@@ -19,7 +19,7 @@ const server = createServer(async (req, res) => {
   catch { res.writeHead(404).end(); }
 }).listen(0);
 
-const saves = (process.env.SAVES || 'public/saves/test-1990.txt').split(',').filter(Boolean);
+const saves = (process.env.SAVES || 'public/saves/test-1980.txt').split(',').filter(Boolean);
 const browser = await chromium.launch();
 const errors = [];
 for (const file of saves) {

@@ -1,6 +1,6 @@
 // Screenshots der Vorschau „Nächstes Spiel“ (screens/prematch/) bei 1920×1080 und 1366×768.
 //   npm run build && node tests/prematch-shots.mjs [ordner] [präfix]
-//   Standard: Vorlage „Test 1990“ (Liga heim/auswärts, Pokal, Europapokal 1978/79); SAVE=… für spätere Epochen,
+//   Standard: Vorlage „Test 1980“ (Liga heim/auswärts, Pokal, Europapokal 1978/79); SAVE=… für spätere Epochen,
 //   TPL=2000|2020 lädt die große Test-Vorlage über Spiel laden › Test-Vorlagen. Öffnet je Bild auch den Gegnerbericht.
 //   MAX=… = höchstens so viele eigene Spiele durchlaufen (Standard 14).
 // Prüft: kein Überlauf/Scrollen im Fenster, Knöpfe sichtbar, Simulieren startet den Spielbericht, JS-Fehler.
@@ -34,7 +34,7 @@ if (process.env.TPL) {
   await page.waitForSelector('.hd-nav-item', { timeout: 180000 });
   await page.waitForTimeout(1500);
 } else {
-  const raw = await readFile(process.env.SAVE || 'public/saves/test-1990.txt', 'utf8');
+  const raw = await readFile(process.env.SAVE || 'public/saves/test-1980.txt', 'utf8');
   await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
   await page.reload();
   await page.click('text=Spiel laden');

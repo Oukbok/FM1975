@@ -1,7 +1,7 @@
 // Taktikerstellung „Neue Taktik erstellen“ (components/tactics/wizard/): öffnet das Fenster auf der
 // Taktik-Seite, geht alle drei Schritte durch (Screenshot je Schritt), prüft feste Fenstergröße,
 // keine abgeschnittenen Inhalte, übernimmt die Taktik und prüft den Spielraum im Alltag (±1 Stufe).
-//   node tests/tactic-wizard.mjs [ordner]   · VIEW=1920x1080 · SAVE=public/saves/test-1990.txt · TEMPLATE="Test 2020"
+//   node tests/tactic-wizard.mjs [ordner]   · VIEW=1920x1080 · SAVE=public/saves/test-1980.txt · TEMPLATE="Test 2020"
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';

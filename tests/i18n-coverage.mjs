@@ -2,7 +2,7 @@
 // sammeln, die noch deutsch aussehen (Wörterbuch fehlt). Ergebnis:
 //   test-output/i18n/missing.json  (Text → Anzahl, Seite)   + Screenshots je Seite
 //   node tests/i18n-coverage.mjs [sekundenZeitlauf]    (vorher npm run build)
-//   SAVE=public/saves/test-1990.txt  → Spielstand laden statt neues Spiel
+//   SAVE=public/saves/test-1980.txt  → Spielstand laden statt neues Spiel
 import { createServer } from 'node:http';
 import { readFile, mkdir, writeFile } from 'node:fs/promises';
 import { extname, join } from 'node:path';

@@ -1,6 +1,6 @@
 // Screenshots „Moderne Knöpfe“: Newscenter, Nachrichten, Kalender, Stadion-Bau, Filter-/Segment-Knöpfe, Zurück/Vorwärts.
 //   npm run build && node tests/ui3style-shots.mjs [ordner]
-//   Standard-Spielstand: Vorlage „Test 1990“; anderer mit SAVE=…; VIEW=1366x768 für kleine Auflösung.
+//   Standard-Spielstand: Vorlage „Test 1980“; anderer mit SAVE=…; VIEW=1366x768 für kleine Auflösung.
 import { createServer } from 'node:http';
 import { readFile, mkdir } from 'node:fs/promises';
 import { extname, join } from 'node:path';
@@ -31,7 +31,7 @@ const shot = async (n) => {
   await page.screenshot({ path: `${outDir}/${pre}${n}.png` });
 };
 
-const raw = await readFile(process.env.SAVE || 'public/saves/test-1990.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-1980.txt', 'utf8');
 await page.evaluate((r) => { localStorage.setItem('fm1980_save_sim', r); localStorage.setItem('fm1980_saves_index', JSON.stringify(['sim'])); }, raw);
 await page.reload();
 await page.click('text=Spiel laden');

@@ -252,10 +252,10 @@ const slotPos = (page, id) => slot(page, id).locator('.lu-card-pos').innerText()
   await page.close();
 }
 
-// ---------------------------------------------------------------- 1b) Drag & Drop in beiden Größen (Vorlage „Test 1990“)
+// ---------------------------------------------------------------- 1b) Drag & Drop in beiden Größen (Vorlage „Test 1980“)
 for (const vp of [{ width: 1920, height: 1080 }, { width: 1366, height: 768 }]) {
   const page = await openPage(vp);
-  await loadSave(page, 'public/saves/test-1990.txt');
+  await loadSave(page, 'public/saves/test-1980.txt');
   for (const sel of ['button:has-text("Schließen")']) { const b = page.locator(sel).first(); if (await b.isVisible().catch(() => false)) await b.click().catch(() => {}); }
   await goto(page, 'Aufstellung');
   const tag = `vorlage_${vp.width}`;

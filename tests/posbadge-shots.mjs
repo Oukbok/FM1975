@@ -16,7 +16,7 @@ const server = createServer(async (req, res) => {
   try { res.writeHead(200, { 'Content-Type': TYPES[extname(path)] || 'application/octet-stream' }).end(await readFile(join('dist', path))); }
   catch { res.writeHead(404).end(); }
 }).listen(0);
-const raw = await readFile(process.env.SAVE || 'public/saves/test-1990.txt', 'utf8');
+const raw = await readFile(process.env.SAVE || 'public/saves/test-1980.txt', 'utf8');
 const views = (process.env.VIEWS || '1920x1080,1366x768').split(',').map((v) => v.split('x').map(Number));
 const browser = await chromium.launch();
 const errors = [];
