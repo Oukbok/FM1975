@@ -11,6 +11,7 @@ import { structureProblems, structureLine } from './simStructure';
 import { awardsOf } from '../src/game/seasonAwardsGame';
 import { AWARD_CATS } from '../src/engine/seasonAwards';
 import { createNewGame } from '../src/game/newGame';
+import { realismOptions } from '../src/game/realism';
 import { seasonStartYear } from '../src/data/timeline';
 import { headCoachNow, headCoachRows } from '../src/game/headCoaches';
 import { quickHire } from '../src/game/trainerTeam';
@@ -59,6 +60,7 @@ const g: Game = createNewGame({
   difficulty: 'normal' as any, realisticSquads: true, injuriesEnabled: true, speedMs: 300,
   legends: process.env.LEG !== '0', // LEG=0: ohne Ausnahmetalente (Vergleich)
   ...(process.env.START ? { startYear: Number(process.env.START) } : {}), // START=1995: anderes Startjahr
+  ...(process.env.REALISM ? realismOptions(process.env.REALISM as any, 'both') : {}), // REALISM=historic|standard|free: wie im Assistenten
 });
 
 (g as any).simAutoManage = true; // eigener Verein wird wie ein KI-Verein gepflegt
