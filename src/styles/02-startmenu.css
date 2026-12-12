@@ -117,7 +117,6 @@
 .menu-btn:hover:not(:disabled) {
   background: var(--panel-hover);
   border-color: var(--accent);
-  transform: translateY(-1px);
 }
 .menu-btn:disabled { opacity: 0.4; cursor: not-allowed; }
 .menu-btn.primary {
