@@ -2,7 +2,7 @@ import { useMemo, useRef, useState } from 'react';
 import ClubCrest from '../../components/ClubCrest';
 import Icon from '../../components/Icon';
 import PlayerAvatar, { thumbSrc } from '../../components/PlayerAvatar';
-import { managerFacePool, pickImage, seedFaceKey } from '../../components/faces/managerFaces';
+import { managerFacePool, managerFaceSex, managerFacesOf, pickImage, seedFaceKey } from '../../components/faces/managerFaces';
 import { loadImage, renderPortrait } from '../../editor/PortraitEditor';
 import { CountryFlag } from '../../components/competition/CountryFlag';
 import { NATIONALITIES } from '../../data/countryFlags';
@@ -49,21 +49,19 @@ const ClubSel = ({ value, onChange, exclude, label, year }: { value: string; onC
   );
 };
 
-/** Jahrzehnt des Startjahrs als Filter der Galerie (vorhandene Epochen 1970–2020). */
-const decadeOf = (y: number) => Math.max(1970, Math.min(2020, Math.floor(y / 10) * 10));
-
-/** Profilbild: großes Porträt + Galerie (Mockup 1, Wunsch Pascal 8.12.2026), Zufall und eigenes Bild. */
+/** Profilbild: großes Porträt + Galerie (Mockup 1, Wunsch Pascal 8.12.2026), Zufall und eigenes Bild.
+ *  Über der Galerie die Wahl Mann/Frau, darunter 4 Zeilen à 5 Gesichter (Wunsch Pascal 12.12.2026). */
 function FacePanel({ d, set }: { d: NewGameDraft; set: (p: Partial<NewGameDraft>) => void }) {
   const age = ageAtStart(d);
   const face = managerFace(d.avatarSeed, fullName(d)) as unknown as Player;
   const pool = useMemo(() => managerFacePool(), []);
-  // Ersatzgalerie (Mitarbeitergesichter) nach Jahrzehnt filterbar; die Managerbilder haben jede Person in allen Jahrzehnten.
-  const decades = useMemo(() => [...new Set(pool.flatMap((p) => (p.epoch ? [p.epoch] : [])))], [pool]);
-  const [dec, setDec] = useState<number>(() => (decades.includes(decadeOf(d.startYear)) ? decadeOf(d.startYear) : 0));
+  const sex = d.sex ?? managerFaceSex(d.faceKey) ?? 'm';
   const [err, setErr] = useState('');
   const file = useRef<HTMLInputElement>(null);
-  const shown = dec ? pool.filter((p) => p.epoch === dec) : pool;
-  const seedKey = seedFaceKey(d.avatarSeed, d.startYear);
+  const shown = managerFacesOf(pool, sex);
+  const seedKey = seedFaceKey(d.avatarSeed, d.startYear, sex);
+  // Seite wechseln: ein Gesicht der anderen Seite fällt weg, dann gilt das gewürfelte der neuen Seite.
+  const pickSex = (s: 'm' | 'w') => set({ sex: s, ...(managerFaceSex(d.faceKey) && managerFaceSex(d.faceKey) !== s ? { faceKey: undefined } : {}) });
   const selected = d.faceUpload ? '' : d.faceKey || seedKey;
   const random = () => {
     const from = shown.length ? shown : pool;
@@ -92,18 +90,16 @@ function FacePanel({ d, set }: { d: NewGameDraft; set: (p: Partial<NewGameDraft>
             {d.faceUpload && <button type="button" className="ng-btn ghost square" aria-label="Eigenes Bild entfernen" title="Eigenes Bild entfernen" onClick={() => set({ faceUpload: undefined })}><Icon name="close" size={18} /></button>}
           </div>
           <input ref={file} type="file" accept="image/png,image/jpeg,image/webp" hidden onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ''; void upload(f); }} />
-          <p className={`ng-note ng-face-note${err ? ' err' : ''}`}>{err || (d.faceUpload ? 'Eigenes Bild – wird mittig im Kopfformat zugeschnitten.' : decades.length ? 'Wähle ein Gesicht aus der Galerie, würfle eins oder lade ein eigenes Bild hoch.' : 'Frisur und Bart gehen mit der Zeit – dein Bild passt sich jedem Jahrzehnt an.')}</p>
+          <p className={`ng-note ng-face-note${err ? ' err' : ''}`}>{err || (d.faceUpload ? 'Eigenes Bild – wird mittig im Kopfformat zugeschnitten.' : 'Frisur und Bart gehen mit der Zeit, ab 2030 wirst du mit deinem Bild älter.')}</p>
         </div>
       </div>
       <div className="ng-face-pick">
         <div className="ng-h-row"><h3 className="ng-h">Auswahl</h3><span className="ng-face-count">{shown.length} Gesichter</span></div>
-        {decades.length > 1 && (
-          <div className="ng-seg small ng-face-dec">
-            {[0, ...decades].map((e) => (
-              <button key={e} type="button" className={dec === e ? 'on' : ''} onClick={() => setDec(e)}>{e ? `${String(e).slice(2)}er` : 'Alle'}</button>
-            ))}
-          </div>
-        )}
+        <div className="ng-seg small ng-face-dec">
+          {([['m', 'Mann'], ['w', 'Frau']] as const).map(([k, label]) => (
+            <button key={k} type="button" className={sex === k ? 'on' : ''} onClick={() => pickSex(k)}>{label}</button>
+          ))}
+        </div>
         <div className="ng-face-grid">
           {shown.map((p) => {
             const img = pickImage(p.key, age, d.startYear);

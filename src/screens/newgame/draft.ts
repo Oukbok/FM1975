@@ -8,7 +8,7 @@ import { realismOptions, type Realism, type RealismScope } from '../../game/real
 import type { CSSProperties } from 'react';
 import type { IndoorMode } from '../../game/indoorMode';
 import { LeagueKey, ClubPreview, leaguePreview, leaguesFor } from './clubPreview';
-import { managerFaceImage } from '../../components/faces/managerFaces';
+import { MANAGER_FACE_SET, managerFaceImage } from '../../components/faces/managerFaces';
 
 export const STYLE_DE: Record<ManagerStyle, string> = { defensive: 'Defensiv', balanced: 'Ausgeglichen', attacking: 'Offensiv' };
 
@@ -67,6 +67,8 @@ export interface NewGameDraft {
   faceKey?: string;
   /** Hochgeladenes eigenes Profilbild (Data-URL 512 × 600). */
   faceUpload?: string;
+  /** Mann/Frau (Wahl über der Galerie, Wunsch Pascal 12.12.2026); fehlt = Mann. */
+  sex?: 'm' | 'w';
   favoriteClubId: string;
   avoidClubId: string;
   style: ManagerStyle;
@@ -170,7 +172,7 @@ export function careerOffers(seed: number, avoidId: string, cc = 'ger', year = 1
 export function managerProfile(d: NewGameDraft): ManagerProfile {
   return {
     name: fullName(d), nationality: d.nationality, birthYear: d.birthYear, style: d.style, background: d.background,
-    avatarSeed: d.avatarSeed, ...(d.faceKey ? { faceKey: d.faceKey } : {}), ...(d.faceUpload ? { faceUpload: d.faceUpload } : {}), firstName: d.firstName.trim(), lastName: d.lastName.trim(), birthDate: birthIso(d),
+    avatarSeed: d.avatarSeed, ...(d.faceKey ? { faceKey: d.faceKey } : {}), ...(d.faceUpload ? { faceUpload: d.faceUpload } : {}), faceSet: MANAGER_FACE_SET, ...(d.sex === 'w' ? { sex: 'w' as const } : {}), firstName: d.firstName.trim(), lastName: d.lastName.trim(), birthDate: birthIso(d),
     ...(d.nationality2 ? { nationality2: d.nationality2 } : {}),
     ...(d.favoriteClubId ? { favoriteClubId: d.favoriteClubId } : {}),
     ...(d.avoidClubId ? { avoidClubId: d.avoidClubId } : {}),

@@ -24,7 +24,7 @@ const GROUPS = ['mitteleuropa', 'nordeuropa', 'suedeuropa', 'osteuropa', 'balkan
 const FACE_DIRS = JSON.parse(readFileSync(new URL('../src/data/faceDirs.json', import.meta.url), 'utf8'));
 const GROUP_OF_DIR = Object.fromEntries(Object.entries(FACE_DIRS).map(([id, dir]) => [dir, id]));
 const EPOCHS = [1970, 1980, 1990, 2000, 2010, 2020];
-const AGES = { player: [18, 25, 32, 38], staff: [35, 45, 55, 65] };
+const AGES = { player: [18, 25, 32, 38], staff: [35, 45, 55, 65], manager: [45, 55, 65, 75] };
 
 function walk(dir) {
   if (!existsSync(dir)) return [];
@@ -56,12 +56,12 @@ for (const abs of walk(ROOT)) {
   const m = key.match(/^([a-z_]+)\/(\d{4})\/(\d{1,4})(?:-(\d{2}))?$/);
   if (!m) { problems.push(`${rel}: Name passt nicht zu <ordner>/<epoche>/<nr>[-<alter>].webp`); continue; }
   const [, group, epoch, , age] = m;
-  // `manager` = Profilbilder des eigenen Managers (je Person eine Version je Jahrzehnt, ohne Altersstufe).
+  // `manager` = Profilbilder des eigenen Managers (je Person eine Version je Jahrzehnt; 2020 mit Altersstufen 45–75 für die Zeit ab 2030).
   const isStaff = group === 'staff' || group === 'manager';
   if (!isStaff && !GROUPS.includes(group)) { problems.push(`${rel}: unbekannte Gruppe „${group}“ (erlaubt: ${GROUPS.join(', ')}, staff, manager)`); continue; }
   if (!EPOCHS.includes(Number(epoch))) { problems.push(`${rel}: Epoche ${epoch} nicht erlaubt (${EPOCHS.join(', ')})`); continue; }
-  if (age && !AGES[isStaff ? 'staff' : 'player'].includes(Number(age))) {
-    problems.push(`${rel}: Altersstufe ${age} nicht erlaubt (${AGES[isStaff ? 'staff' : 'player'].join(', ')})`); continue;
+  if (age && !AGES[group === 'manager' ? 'manager' : isStaff ? 'staff' : 'player'].includes(Number(age))) {
+    problems.push(`${rel}: Altersstufe ${age} nicht erlaubt (${AGES[group === 'manager' ? 'manager' : isStaff ? 'staff' : 'player'].join(', ')})`); continue;
   }
   const size = statSync(abs).size;
   if (size > 400_000) problems.push(`${rel}: ${Math.round(size / 1024)} KB – bitte unter 150 KB (WebP-Qualität ~80).`);

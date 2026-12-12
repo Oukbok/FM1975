@@ -47,6 +47,9 @@ import { addCupCalendarEvents, buildEuroCupsForSeason, cupDateSet, cupDrawMessag
 import { buildDdrDivisions, buildLeagueSystem, buildSecondLigaSimClubs, historicPointSystem } from './leagueSetup';
 import { applyTimelineEffect } from './season';
 import { Game, hashSeed, migrateCommerce } from './state';
+import type { FlatGame } from './state';
+import { humanDataPeek, humanIds } from './humanData';
+import { MANAGER_FACE_SET } from '../components/faces/managerFaces';
 import { YOUTH_ENTRY_AGE } from '../types';
 import { setDisplayYear } from '../ui/format';
 import { ensureYouthTeams } from './youthTeams';
@@ -177,6 +180,7 @@ function prepareLoadedGameInner(g: Game): void {
   setTransferDate(g.calendar.currentDate);
   applyLeagueBalance(g); // Talent-Salz, Jugendpotenzial, Weltklasse-Bremse des Spielstands (sonst erst im ersten processDay)
   migrateMarketSpread(g);
+  migrateManagerFaceSet(g); // Managerbilder neu: 20 Männer 01–20 + 20 Frauen 21–40 (12/2026)
   migrateManagerName(g); // Managername fehlte in alten Test-Vorlagen („undefined Lorenz“, 12/2026)
   migrateYouthFollowNotes(g); // Folgevertrag-Hinweis der A-Jugend ist keine Entscheidung mehr (12/2026)
   // Positionen 2.0: alte Kürzel VS/AV/FL → IV, RV/LV, RA/LA (vor allem, was Positionen bewertet).
@@ -529,6 +533,18 @@ export function fixStaleContracts(g: Game): void {
 
 /** Menü „Statistiken“ → „Wettbewerbe“ (Wunsch Pascal 12/2026): Pfadangaben „Statistiken › …“ in
  *  gespeicherten Nachrichten umschreiben. Idempotent (der neue Name enthält den alten nicht). */
+/** Managerbilder Satz 2 (12/2026): früher 12 Männer 01–12 + 6 Frauen 13–18, jetzt Männer 01–20, Frauen 21–40.
+ *  Frauen-Nummern rücken um 8 nach hinten (13 → 21 …); Männer behalten ihre Nummer. Idempotent über `faceSet`. */
+export function migrateManagerFaceSet(g: Game): void {
+  const profiles = [(g as FlatGame).manager, ...humanIds(g).map((id) => humanDataPeek(g, id)?.manager)];
+  for (const m of profiles) {
+    if (!m || (m.faceSet ?? 1) >= MANAGER_FACE_SET) continue;
+    const nr = m.faceKey?.match(/^manager\/(\d{1,4})$/)?.[1];
+    if (nr && Number(nr) >= 13 && Number(nr) <= 18) m.faceKey = `manager/${String(Number(nr) + 8).padStart(2, '0')}`;
+    m.faceSet = MANAGER_FACE_SET;
+  }
+}
+
 export function migrateMenuPaths(g: Game): void {
   for (const m of (personOf(g).messages ?? []) as unknown as Record<string, unknown>[]) {
     for (const k of ['subject', 'shortText', 'bodyText']) {

@@ -151,7 +151,7 @@ export function facePeople(group: string): FacePick[] {
 /** Bildstand je Gruppe: hochzählen, wenn Bilder unter gleichem Namen ersetzt werden (Cloudflare/Browser halten
  *  `assets/*` bis zu 30 Tage, `public/_headers`). Managerbilder: neu nummeriert in PR #356 – ohne Versionszusatz
  *  zeigten Browser in manchen Jahrzehnten noch die alte Reihenfolge (Meldung Pascal 11.12.2026). */
-const FACE_VERSION: Record<string, string> = { manager: '2' };
+const FACE_VERSION: Record<string, string> = { manager: '3' }; // 3 = neuer Satz 20 Männer + 20 Frauen (12/2026)
 
 export function faceImageOfKey(key: string, age: number): FaceImage | null {
   const f = parseFaceKey(key);
