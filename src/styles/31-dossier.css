@@ -64,6 +64,7 @@
   --bnd-tape: url('assets/dossier/balance/tape.webp');
   --bnd-polaroid: url('assets/dossier/balance/polaroid.webp');
   --bnd-ink: #1f2a3d;          /* Schrift auf dem Papier (Tinte, dunkles Blaugrau) */
+  --bnd-ink-rgb: 31, 42, 61;   /* dieselbe Tinte für Überlagerungen (Gala „Programmheft“, 28-gala-programme.css) */
   --bnd-ink-2: #4c5568;        /* Beschriftungen */
   --bnd-ink-3: #7a8191;        /* Nebeninfo */
   --bnd-rule: rgba(31, 42, 61, 0.18);  /* Trennlinien auf Papier */
