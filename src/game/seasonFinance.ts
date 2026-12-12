@@ -19,6 +19,8 @@ import { EuroCompId } from '../data/europe';
 import { formatMoney } from '../engine/economy';
 import { boardBudgetShare } from '../engine/environment';
 import { seasonClubBusiness } from './clubBusiness';
+import { seasonTaxes } from './clubTaxGame';
+import { attendanceTarget } from '../engine/environment';
 import { seatingNewSeason } from './seatingGame';
 import { sponsorSeasonClose } from './sponsorGame';
 import { closeBudgetPlan } from './budgetPlan';
@@ -73,8 +75,7 @@ export function closeFinancialSeason(g: Game, oldSeason: string, date: string): 
  * Fanstimmung, game/environmentGame.ts). Die Nachfrage der Epoche kommt beim Spiel dazu.
  */
 function driftAttendance(c: Club, perf: number, tier: number): void {
-  const tierAdj = tier <= 1 ? 0 : tier === 2 ? -0.08 : -0.15;
-  const target = Math.max(0.15, Math.min(0.95, 0.17 + (c.reputation ?? 60) * 0.0036 + (perf - 0.5) * 0.12 + tierAdj));
+  const target = attendanceTarget(c.reputation ?? 60, perf, tier);
   const r = c.stadium.averageAttendanceRate ?? target;
   c.stadium.averageAttendanceRate = Math.round((r + (target - r) * 0.35) * 1000) / 1000;
 }
@@ -108,6 +109,7 @@ export function openFinancialSeason(g: Game, newSeason: string, date: string, pr
   }
 
   bookEuroStartFees(g, date);
+  seasonTaxes(g, date); // Ertragsteuern auf den Gewinn der Vorsaison (alle Ligavereine, game/clubTaxGame.ts)
 
   // KI-Haushalte (Überschüsse investieren, Schulden abbauen).
   const news = runAiEconomy({

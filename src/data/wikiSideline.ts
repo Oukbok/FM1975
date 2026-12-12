@@ -50,6 +50,8 @@ Ist „Zur Halbzeit anhalten“ an, führt die Pause erst durch **Aufstellung & 
 
 **An einen Mannschaftsteil** – dieselben vier Botschaften wie im Einzelgespräch (unten), aber jeder Spieler des Teils bekommt nur **60 %** der Wirkung. Wer zusätzlich einzeln angesprochen wird, hört nur auf sein eigenes Wort. Der Torwart gehört zu keinem Teil.
 
+**Der gegnerische Trainer spricht auch:** Jeder KI-Trainer hält in der Pause seine eigene Ansprache mit denselben Wirkungen – auch für deine Elf, wenn du ein Spiel nur simulierst. Wie gut er die Lage trifft, hängt an seiner **Führung**: Ein schwacher Trainer greift bei der Kabinenansprache in bis zu 40 % der Fälle daneben, ein Spitzentrainer selten (≈ 8 %). Gute Trainer nehmen sich zusätzlich bis zu drei Spieler einzeln vor (schwache fordern, starke loben, Verwarnte beruhigen) und reden einem klar schwachen Mannschaftsteil ins Gewissen. Eine gute Ansprache ist also kein Vorsprung mehr, sondern Pflicht.
+
 **So kommt es an:** In der Mitte steht je Spieler, was er gehört hat, und seine Körpersprache; auf dem Feld zeigt ein Punkt an jeder Karte dasselbe (grün = zieht mit, grau = abwartend, rot = verstimmt). Rechts stehen die Stimmung in der Kabine (Aufbruch, Zustimmung, Abwartend, Gemischt, Unruhe) und was der Kapitän tut. Zahlen gibt es dort bewusst nicht – die Wirkung zeigt sich auf dem Platz.
 
 ## Einzelgespräche

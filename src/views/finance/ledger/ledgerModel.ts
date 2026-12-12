@@ -30,6 +30,7 @@ export const EXPENSE_CATS: (LedgerCat & { of: (e: Exp, f?: { in: number; out: nu
   { key: 'betrieb', label: 'Betrieb, Vermarktung, Sonstiges', color: 'var(--bil-out-5)', of: (e) => (e.operations ?? 0) + e.other },
   { key: 'transfer', label: 'Transferausgaben', color: 'var(--bil-out-6)', of: (e) => e.transferExpense },
   { key: 'zins', label: 'Zinsen', color: 'var(--bil-out-8)', of: (e) => e.interest ?? 0 },
+  { key: 'steuer', label: 'Steuern', color: 'var(--bil-out-9)', of: (e) => e.taxes ?? 0 },
   { key: 'tilgung', label: 'Tilgung von Krediten', color: 'var(--bil-out-7)', fin: true, of: (_e, f) => f?.out ?? 0 },
 ];
 

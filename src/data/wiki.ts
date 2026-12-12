@@ -4341,6 +4341,24 @@ Zum Saisonstart prüft der Verband **alle Vereine**: Schulden (negativer Kontost
 - Dazu kommen die Lizenzauflagen (Transfersperre) wie bisher.`,
   },
   {
+    id: 'finance-taxes',
+    category: 'environment',
+    title: 'Steuern auf den Gewinn',
+    keywords: ['steuer', 'steuern', 'ertragsteuer', 'körperschaftsteuer', 'gewerbesteuer', 'gewinn', 'verlustvortrag', 'finanzamt', 'steuerbescheid', 'bilanz'],
+    body: `## Finanzen › Steuern
+Profifußball ist auch beim eingetragenen Verein ein **steuerpflichtiger Geschäftsbetrieb**. Zum Saisonstart versteuert jeder Ligaverein – deiner wie alle KI-Vereine – den **Gewinn der Vorsaison** (Ergebnis vor Steuern, Ablösen zählen im Jahr der Zahlung). Die Finanzabteilung schickt dir den Steuerbescheid ins Postfach.
+
+**Steuersatz** (Körperschaft- und Gewerbesteuer zusammen, gemittelt über die großen Fußballländer):
+- bis 1989: 50 %
+- 1990–2000: 45 %
+- 2001–2007: 38 %
+- ab 2008: 30 %
+
+**Verlustvortrag:** Eine Saison mit Verlust kostet keine Steuern. Der Verlust wird vorgetragen und mit späteren Gewinnen verrechnet, bis er aufgebraucht ist. Wer investiert (Transfers, Ausbau), zahlt also weniger – wer nur hortet, gibt einen Teil ans Finanzamt ab.
+
+In der **Bilanz** stehen die Steuern als eigener Posten „Steuern“.`,
+  },
+  {
     id: 'finance-credit',
     category: 'environment',
     title: 'Kredite, Fan-Anleihe und Börsengang',

@@ -296,9 +296,30 @@ export function boardBudgetShare(confidence: number): number {
   return clamp(0.4 + confidence / 200, 0.4, 0.9);
 }
 
-/** Auswirkung der Stimmung auf die Basis-Auslastung des Stadions (monatlich). */
-export function attendanceNudge(fanMood: number, year: number): number {
+/**
+ * Zuspruch (Basis-Auslastung) eines Vereins, zu dem er auf Dauer hinstrebt: Ruf, Tabellenplatz (perf 0–1)
+ * und Liga – dieselbe Rechnung für KI-Vereine (game/seasonFinance.ts, einmal je Saison) und den eigenen
+ * Verein (monatlich, dazu die Fanstimmung, `attendanceStep`).
+ */
+export function attendanceTarget(reputation: number, perf: number, tier: number): number {
+  const tierAdj = tier <= 1 ? 0 : tier === 2 ? -0.08 : -0.15;
+  return Math.max(0.15, Math.min(0.95, 0.17 + reputation * 0.0036 + (perf - 0.5) * 0.12 + tierAdj));
+}
+
+/** Wie weit die Fanstimmung den eigenen Zuspruch über/unter den Zielwert hebt (Stimmung 0 → −0,12, 100 → +0,12). */
+export const MOOD_ATTENDANCE = 0.12;
+
+/**
+ * Monatlicher Schritt der Basis-Auslastung des eigenen Vereins. Bis 12/2026 schob die Fanstimmung den Wert
+ * nur nach oben oder unten, ohne Anker: Bei guter Stimmung stand der eigene Verein nach wenigen Jahren
+ * bei 98 % Zuspruch, gleich starke KI-Vereine bei ≈ 50 % – Eintritt und Hospitality lagen dauerhaft beim
+ * Zwei- bis Dreifachen (Realismus-Prüfung 12/2026: Umsatz Faktor 8 beim selben Verein). Jetzt strebt er wie
+ * bei der KI zum Zielwert aus Ruf und Platz (`attendanceTarget`), die Stimmung verschiebt das Ziel um
+ * höchstens ±`MOOD_ATTENDANCE`; `extra` = dauerhafte Boni (Stadionumfeld).
+ */
+export function attendanceStep(rate: number, target: number, fanMood: number, year: number, extra = 0): number {
   const era = fanEra(year);
   const hooligan = era.name === 'Krawall-Jahre' && fanMood < 45 ? -0.004 : 0;
-  return (fanMood - 50) / 2500 + hooligan;
+  const goal = target + ((fanMood - 50) / 50) * MOOD_ATTENDANCE + extra;
+  return rate + (goal - rate) * 0.06 + hooligan;
 }
