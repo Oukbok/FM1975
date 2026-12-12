@@ -1,17 +1,20 @@
 // =============================================================================
 // Ruhiges Spielfeld mit Punkten (Taktik-Seite links, Taktikerstellung, Fenster je Anweisung;
-// Mockups runde4/01, 05, 06): mit Ball = Punkt weiß mit Rand in Vereinsfarbe, gegen den Ball =
-// gestrichelter Kreis; auf Wunsch dünne Linien von der Lage mit Ball zur Lage gegen den Ball,
-// Positionskürzel im Punkt und Name darunter. Zeichenfläche 68 × 105 (Seitenverhältnis wie ein
+// Mockups runde4/01, 05, 06): Spielermarker = Scheibe in der Farbe der Positionsgruppe wie PosBadge
+// (Wahl Pascal 12.12.2026, player-marker-mockups/08), gegen den Ball blasser und gestrichelt; Kapitän
+// „C“ oben rechts, verletzt rotes Kreuz unten rechts, Namen mit grünem Rand gegen die Feldlinien;
+// auf Wunsch dünne Linien von der Lage mit Ball zur Lage gegen den Ball, Positionskürzel im Punkt
+// und Name darunter. Zeichenfläche 68 × 105 (Seitenverhältnis wie ein
 // echtes Feld), skaliert ohne Verzerrung. Formen gegen den Ball: engine/defShape.ts.
-// CSS `.shp-*` in 28-tactics-r4.css.
+// CSS `.shp-*` in 28-tactic-wizard.css.
 // =============================================================================
 import type { Position, Tactics } from '../../types';
 import type { Formation, FormationSlot } from '../../data/formations';
 import { defFormationOf, mapShape, squeezeShape, type ShapeSpot } from '../../engine/defShape';
 import { instructionState } from './instructions';
+import { posGroupKey } from '../../ui/positionBadges';
 
-export interface Dot { id: string; x: number; y: number; kind: 'with' | 'against'; pos?: Position; name?: string; from?: { x: number; y: number } }
+export interface Dot { id: string; x: number; y: number; kind: 'with' | 'against'; pos?: Position; name?: string; from?: { x: number; y: number }; /** Kapitän, verletzt. */ cap?: boolean; inj?: boolean; /** false = Kürzel nur für die Farbe, nicht anzeigen. */ label?: boolean }
 
 const W = 68, H = 105, PAD = 2.2;
 const X = (x: number) => PAD + (x / 100) * (W - 2 * PAD);
@@ -28,7 +31,7 @@ export function againstSpots(t: Tactics, year: number, slots: readonly Formation
 export function ShapePitch({ dots, big = false, sel, onPick, className = '' }: {
   dots: readonly Dot[]; big?: boolean; sel?: string | null; onPick?: (id: string) => void; className?: string;
 }) {
-  const r = big ? 2.3 : 2.6;
+  const r = big ? 2.7 : 2.6;
   const L = { className: 'shp-line', fill: 'none' } as const;
   const lines = dots.filter((d) => d.from);
   return (
@@ -43,12 +46,17 @@ export function ShapePitch({ dots, big = false, sel, onPick, className = '' }: {
       {lines.map((d) => <line key={`l${d.id}`} x1={X(d.from!.x)} y1={Y(d.from!.y)} x2={X(d.x)} y2={Y(d.y)} className="shp-move" />)}
       {dots.map((d) => {
         const cx = X(d.x), cy = Y(d.y), on = sel === d.id;
+        const grp = posGroupKey(d.pos ?? '') ?? 'mid';
+        const b = r * 0.78;
         return (
-          <g key={`${d.kind}${d.id}`} className={`shp-dot ${d.kind}${on ? ' sel' : ''}${onPick ? ' pick' : ''}`} data-slot={d.id}
+          <g key={`${d.kind}${d.id}`} className={`shp-dot ${d.kind} g-${grp}${on ? ' sel' : ''}${onPick ? ' pick' : ''}`} data-slot={d.id}
             onClick={onPick ? () => onPick(d.id) : undefined} role={onPick ? 'button' : undefined} aria-label={onPick ? d.name ?? d.pos : undefined}>
-            <circle cx={cx} cy={cy} r={r} />
-            {big && d.pos && <text x={cx} y={cy + 0.75} className="shp-pos">{d.pos}</text>}
-            {big && d.name && <text x={cx} y={cy + r + 3} className="shp-name">{d.name}</text>}
+            {on && <circle cx={cx} cy={cy} r={r + 1.05} className="shp-halo" />}
+            <circle cx={cx} cy={cy} r={r} className="shp-disc" />
+            {big && d.pos && d.label !== false && <text x={cx} y={cy + 0.08} className="shp-pos">{d.pos}</text>}
+            {big && d.name && <text x={cx} y={cy + r + 1.2} className="shp-name">{d.name}</text>}
+            {big && d.cap && <g className="shp-cap"><circle cx={cx + b} cy={cy - b} r={1.05} /><text x={cx + b} y={cy - b + 0.08}>C</text></g>}
+            {big && d.inj && <g className="shp-inj"><circle cx={cx + b} cy={cy + b} r={1.05} /><path d={`M${cx + b - 0.55},${cy + b}h1.1M${cx + b},${cy + b - 0.55}v1.1`} /></g>}
           </g>
         );
       })}
