@@ -36,7 +36,7 @@ import { personOf } from './person';
 
 /** Offene Entscheidungen, die mit dem Wechsel hinfällig werden (Karriere-Angebote bleiben). */
 function dropOpenDecisions(g: Game): void {
-  for (const m of g.messages) {
+  for (const m of personOf(g).messages) {
     const ref = m.eventRef;
     if (!ref || ref.resolved || ref.type.startsWith('career_')) continue;
     ref.resolved = 'verfallen';
@@ -135,7 +135,7 @@ export function adoptClub(g: Game, date: string, offer: Pick<JobOffer, 'wage' | 
   c.stints.push(stint);
   if (c.stints.length > 40) c.stints.splice(0, c.stints.length - 40);
   careerLog(g, `Neuer Verein: ${club.name}${opts.fromName ? ` (zuvor ${opts.fromName})` : ''}`);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date, category: 'board', from: `Vorstand ${club.shortName}`,
     subject: `Willkommen bei ${club.name}!`,
     shortText: `Dein erster Arbeitstag – Saisonziel: ${offer?.goal ?? club.boardExpectation}.`,

@@ -28,6 +28,7 @@ import { closeHeadCoach } from './headCoaches';
 import { planDevFactor } from './trainingWeek';
 import { youthCrowdFactor } from './youthProTraining';
 import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 export const MAX_FOERDER = 3;
 
@@ -158,7 +159,7 @@ export function monthlyTrainingReport(g: Game, today: string): void {
   if (outdated.length) lines.push('', `Veraltete Methoden: ${outdated.map((m) => m.name).join(', ')} – eine Fortbildung lohnt sich.`);
   if (!head) lines.push('', 'Ohne Co- oder Cheftrainer sind diese Eindrücke nur grob.');
 
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'training', from: head ? `${head.name} (Trainerstab)` : 'Trainerstab',
     subject: `Trainingsbericht ${today.slice(5, 7)}/${today.slice(0, 4)}`,
     shortText: up.length ? `Stark: ${up.map((x) => x.p.lastName).join(', ')}` : 'Ruhige Wochen im Training.',
@@ -188,7 +189,7 @@ export function staffSeasonChange(g: Game, date: string): void {
   ownStaffSeason(g, date);
   staffWorldSeason(g, date);
   if (res.left.length) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date, category: 'board', from: 'Geschäftsstelle',
       subject: `Personal: ${res.left.length} ${res.left.length > 1 ? 'Abgänge' : 'Abgang'}`,
       shortText: res.left.map((l) => l.m.name).join(', '),

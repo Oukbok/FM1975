@@ -108,7 +108,7 @@ export function handOver(g: Game, heirId: string | 'extern', given?: GivenSucces
   (personOf(g).manager as any).sex = heir.sex;
   careerLog(g, `Generationswechsel: ${fullName(heir)} übernimmt von ${fullName(old)}.`);
   privLog(st, today, `${fullName(heir)} übernimmt den Verein (${age}).`);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'board', from: 'Vereinsvorstand',
     subject: `${fullName(heir)} übernimmt`,
     shortText: `Generation ${heir.gen}: ${heir.first} folgt ${old.first}.`,

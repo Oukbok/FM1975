@@ -24,6 +24,7 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { personaOf } from '../engine/persona';
 import { LEGEND_APPS, LEGEND_APPS_STAR } from '../data/legacyRules';
 import { addLegendShirt } from './legacy/museum';
+import { personOf } from './person';
 
 /** Letztes Alter, in dem der Sohn noch in die Jugend kommt. */
 const LATEST_JOIN = 15;
@@ -132,7 +133,7 @@ function pushLegendMessage(g: Game, p: Player, apps: number, date: string, kid: 
   const kidLine = !kid ? ''
     : kid.b > year ? `\n\nAuf dem Abschiedsfoto steht seine Frau mit rundem Bauch neben ihm. „Wenn es ein Junge wird, kriegt er die ersten Schuhe von mir“, sagt er.`
       : `\n\nAuf dem Rasen läuft sein Sohn ${kid.first} (${year - kid.b === 0 ? 'wenige Monate' : `${year - kid.b} ${year - kid.b === 1 ? 'Jahr' : 'Jahre'}`}) mit einem viel zu großen Trikot hinter ihm her. Vielleicht sieht man den Namen ${kid.last} irgendwann wieder auf dem Spielberichtsbogen.`;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date, category: 'milestone', from: 'Vereinschronist',
     subject: `Abschied einer Legende: ${p.fullName}`,
     shortText: `${apps} Pflichtspiele für ${club?.name ?? 'den Verein'}.`,
@@ -159,7 +160,7 @@ export function familiesYearly(g: Game, today: string): void {
     k.t15 = 1;
     const lo = p.scoutedPotentialMin ?? p.potentialStars, hi = p.scoutedPotentialMax ?? p.potentialStars;
     const good = hi >= 3.5;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'training', from: 'Leiter Jugendakademie',
       subject: `${p.fullName} – der Sohn von ${k.fn}`,
       shortText: good ? 'Die Trainer sehen den Vater in ihm.' : 'Noch steht er im Schatten des Vaters.',
@@ -198,7 +199,7 @@ function joinKid(g: Game, k: FamilyKid, today: string, age: number): void {
   if (!club.youthPlayerIds.includes(p.id)) club.youthPlayerIds.push(p.id);
   k.id = p.id;
   if (k.c !== g.managedClubId) return;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'training', from: 'Leiter Jugendakademie',
     subject: `Ein bekannter Name in der Jugend: ${p.fullName}`,
     shortText: `Der Sohn von ${k.fn} spielt jetzt bei uns.`,

@@ -39,7 +39,7 @@ export const INFO_TEXTS = {
   },
   ngStarspieler: {
     title: 'Starspieler',
-    text: 'Spieler nach dem Vorbild großer Namen der Fußballgeschichte: je nach Startjahr schon Profis bei starken Vereinen oder später Talente in ihren Heimatländern. Sie sind nirgends markiert – du musst sie selbst entdecken, etwa über Scouting. Ausgeschaltet gibt es nur gewöhnliche Spieler.',
+    text: 'Spieler nach dem Vorbild großer Namen der Fußballgeschichte: je nach Startjahr schon Profis bei starken Vereinen oder später Talente in ihren Heimatländern. Sie sind nirgends markiert – du musst sie selbst entdecken, etwa über Scouting. Du wählst, wie viele der vorgefertigten Starspieler dabei sind (alle, die meisten, manche oder keine); wer fehlt, wird durch einen erfundenen Star gleicher Stärke ersetzt.',
     wiki: 'world-start',
   },
   ngKaderstaerke: {
@@ -1262,7 +1262,7 @@ export const INFO_TEXTS = {
   },
   gegnerbericht: {
     title: 'Gegnerbericht',
-    text: 'Was dein Stab über den Gegner weiß. 1975 schreibt ein Beobachter von der Tribüne ein paar Zeilen, um 2000 schneidet der Videoanalyst Szenen zusammen, heute liefern Datenanalysten Zahlen zu Pressing, Ballbesitz und Torgefahr. Mehr Fachwissen Analyse heißt genauere Berichte.',
+    text: 'Was dein Stab über den Gegner weiß. 1975 schreibt ein Beobachter von der Tribüne ein paar Zeilen, um 2000 schneidet der Videoanalyst Szenen zusammen, heute liefern Datenanalysten Zahlen zu Pressing, Ballbesitz und Torgefahr. Mehr Fachwissen Analyse heißt genauere Berichte. Wer die Empfehlungen in der Taktik umsetzt, bekommt einen kleinen Vorteil im Spiel; ein Haken zeigt, was schon passt.',
     wiki: 'opponent-report',
   },
   verkaeuferposition: {

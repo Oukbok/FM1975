@@ -27,6 +27,7 @@ import { SPONSOR_SLOTS } from '../data/sponsorCatalog';
 import { clubTierNow, freeSlots } from './sponsorGame';
 import { isHumanClub } from './humanData';
 import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 // -----------------------------------------------------------------------------
 // Typen
@@ -124,7 +125,7 @@ export function planEvent(g: Game, type: ActivityType, start: string, days: numb
   if (cost > 0) book(club.finances, today, -cost, 'other', `${def.name} (geplant)`, true);
   const act: PlannedActivity = { id: activityId(), type, startDate: start, endDate: end, label, cost, applied: false, plan };
   (clubMgmt(g).activities ??= []).push(act);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'board', from: 'Trainerstab', subject: `${def.name} eingeplant`,
     shortText: `${label}: ${days > 1 ? `${fmtDay(start)} – ${fmtDay(end)}` : fmtDay(start)}.`,
     bodyText: `${label}\n\nTermin: ${days > 1 ? `${fmtDay(start)} – ${fmtDay(end)}` : fmtDay(start)}\n${cost > 0 ? `Kosten (sofort gebucht): ${fmtDM(cost)}\n` : ''}${plan.money ? `Erwartet am Termin: ${plan.money > 0 ? '+' : ''}${fmtDM(plan.money)}\n` : ''}`,
@@ -332,7 +333,7 @@ export function retireAnnounceMonthly(g: Game, today: string): void {
     p.retireAnnounced = today;
     const { apps } = clubRecord(g, p);
     const merit = apps >= FAREWELL_APPS && yearsAtClub(p, today) >= FAREWELL_YEARS;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'contract', from: 'Sportdirektor', relatedId: p.id,
       subject: `${p.fullName} hört im Sommer auf`,
       shortText: `${p.fullName} (${p.age}) kündigt sein Karriereende zum Saisonende an.`,
@@ -420,14 +421,14 @@ export function planRemindersMonthly(g: Game, today: string): void {
   tripRemindersMonthly(g, today); // Sommertournee (Juli), Weihnachtsfeier (November) – game/clubTrips.ts
   if ((g as { simAutoManage?: boolean }).simAutoManage || today.slice(5, 7) !== '01') return;
   if (!youthDayInYear(g, today.slice(0, 4))) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'training', from: 'Leiter Jugendakademie', subject: 'Jugendsichtungstag noch nicht geplant',
       shortText: `Für ${today.slice(0, 4)} steht noch kein Sichtungstag im Kalender.`,
       bodyText: `Einmal im Jahr laden wir die Talente der Region ein. Für ${today.slice(0, 4)} ist noch nichts geplant. Am besten ein Wochenende ohne Spiel: Kalender › Planen › Jugendsichtungstag.`,
     }));
   }
   if (!sponsorDayInSeason(g)) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'board', from: 'Kaufmännischer Leiter', subject: 'Sponsorentermin noch offen',
       shortText: `In der Saison ${g.season} gab es noch keinen Sponsorentermin.`,
       bodyText: 'Unsere Partner möchten einmal pro Saison eingeladen werden, und neue Firmen lernen uns dabei kennen. Bitte plane einen Termin: Kalender › Planen › Sponsorentermin.',

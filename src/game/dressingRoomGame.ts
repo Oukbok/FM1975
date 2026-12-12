@@ -182,7 +182,7 @@ function syncExternal(g: Game, dr: DressingRoomState, p: Player, today: string, 
   if (was === p.morale) return;
   const d = MORALE_STEPS.indexOf(p.morale) - MORALE_STEPS.indexOf(was);
   // Anlass aus den Nachrichten der letzten Tage (z. B. „Versprechen gebrochen“).
-  const msg = g.messages.find((m) => m.relatedId === p.id && days(m.date, today) <= 2);
+  const msg = personOf(g).messages.find((m) => m.relatedId === p.id && days(m.date, today) <= 2);
   const label = msg ? `${d > 0 ? 'Erlebnis' : 'Rückschlag'}: ${msg.subject}` : d > 0 ? 'Positives Erlebnis (siehe Nachrichten)' : 'Rückschlag (siehe Nachrichten)';
   addBoost(dr, p.id, d * 14, label, today, 30);
   const [lo, hi] = stepRange(p.morale);
@@ -192,7 +192,7 @@ function syncExternal(g: Game, dr: DressingRoomState, p: Player, today: string, 
 }
 
 function captureDeniedWishes(g: Game, dr: DressingRoomState, club: Club, today: string): void {
-  for (const m of g.messages) {
+  for (const m of personOf(g).messages) {
     const ref = m.eventRef;
     if (!ref || ref.type !== 'ai_offer' || !ref.resolved || !ref.playerId || Number(ref.data?.wish ?? 0) !== 1) continue;
     if (hasFlag(dr, `m:${m.id}`)) continue;
@@ -214,7 +214,7 @@ function checkPledges(g: Game, dr: DressingRoomState, today: string): void {
       addBoostJolt(g, dr, p.id, -10, 'Zusage nicht eingehalten', today, 60);
       personOf(g).promiseTrust = clamp((personOf(g).promiseTrust ?? 70) - 5, 0, 100);
       logRoom(dr, today, `${p.lastName}: Einsatz versprochen, aber nicht gespielt.`);
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'contract', from: p.fullName, subject: `${p.lastName}: „Du hattest mir Einsätze versprochen“`,
         shortText: 'Die Zusage aus dem Einzelgespräch wurde nicht eingehalten.',
         bodyText: `${p.fullName} hat in den vier Wochen nach eurem Gespräch keine zwei Spiele von Beginn an bestritten. Seine Moral leidet, und deine Glaubwürdigkeit sinkt (jetzt ${personOf(g).promiseTrust}).`,
@@ -331,7 +331,7 @@ function rallyIfStuck(g: Game, dr: DressingRoomState, a: DRAnalysis, today: stri
   dr.rally = today; dr.lowSince = today;
   const who = cap ? cap.fullName : 'Die Führungsspieler';
   logRoom(dr, today, `${cap ? cap.lastName : 'Die Führungsspieler'} ruft die Mannschaft ohne Trainer zusammen.`);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'general', from: 'Co-Trainer', subject: 'Die Mannschaft rauft sich zusammen',
     shortText: `${who} hat die Spieler zu einer Aussprache ohne Trainer zusammengerufen.`,
     bodyText: `Nach Wochen schlechter Stimmung hat ${who} die Mannschaft zu einer Aussprache ohne Trainerteam zusammengerufen. Die Luft ist etwas klarer. Mit Gesprächen, einer Sitzung oder einem Teamevent kannst du nachlegen (Kader › Kabine).`,

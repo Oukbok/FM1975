@@ -28,6 +28,7 @@ import { CHOICE_HANDLERS } from './eventsGame';
 import { headCoachNow, openCoachEntry } from './headCoaches';
 import { dismiss, severanceOf } from './trainerTeam';
 import type { Game } from './state';
+import { personOf } from './person';
 
 export const PRESSURE_TYPE = 'board_coach';
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -47,7 +48,7 @@ function state(g: Game): BoardPressureState {
   return c.press;
 }
 
-const openPressure = (g: Game) => g.messages.some((m) => m.eventRef?.type === PRESSURE_TYPE && !m.eventRef.resolved);
+const openPressure = (g: Game) => personOf(g).messages.some((m) => m.eventRef?.type === PRESSURE_TYPE && !m.eventRef.resolved);
 
 export function askAboutCoach(g: Game, today: string, endOfSeason: boolean): void {
   const club = g.clubs[g.managedClubId];
@@ -73,7 +74,7 @@ export function askAboutCoach(g: Game, today: string, endOfSeason: boolean): voi
     { id: 'stuetzen', label: 'Rückendeckung geben', hint: 'Bleibt die Wende aus, sinkt das Vertrauen deutlich' },
   ];
   msg.eventRef = { type: PRESSURE_TYPE, deadline: CalendarEngine.addDays(today, 5), defaultChoice: 'stuetzen', data: { coach: coach.id, gap: o.pos - o.exp, end: endOfSeason ? 1 : 0 } };
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
 }
 
 CHOICE_HANDLERS[PRESSURE_TYPE] = (g, ref, choice) => {
@@ -111,7 +112,7 @@ function reviewBacking(g: Game, today: string): void {
   const gap = o.pos - o.exp;
   const ok = gap <= b.gap - 2 || gap <= 0;
   club.boardConfidence = clamp((club.boardConfidence ?? 60) + (ok ? 4 : -10), 0, 100);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'board', from: 'Vorstand',
     subject: ok ? 'Rückendeckung zahlt sich aus' : 'Rückendeckung ohne Wirkung',
     shortText: ok ? `Unter ${coach.name} geht es aufwärts – das Vertrauen steigt.` : `Der Vorstand hält dir das Festhalten an ${coach.name} vor.`,
@@ -142,7 +143,7 @@ export function boardPressureDaily(g: Game, today: string): void {
   if (!coach) {
     if (s.noCoach === g.season) return;
     s.noCoach = g.season;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'board', from: 'Vorstand', subject: 'Vorstand vermisst einen Cheftrainer',
       shortText: 'Der Vorstand erwartet, dass du die Trainerbank besetzt.',
       bodyText: `Platz ${o.pos}, Ziel „${club.boardExpectation}“. Der Vorstand fragt, warum der Verein ohne Cheftrainer arbeitet. `

@@ -370,3 +370,4 @@
 /* Positionsetikett in Kaderliste mit Lesegrenze (17,6 px): Spalte etwas breiter, weniger Innenabstand. */
 [data-fs] .lu-table th.lu-h-pos { width: 64px; }
 [data-fs] .lu-table td.lu-c-pos { padding-left: 5px; padding-right: 5px; }
+.lu-prep { font-weight: 700; }

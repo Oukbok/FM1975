@@ -20,6 +20,7 @@ import { fmtDay } from '../ui/format';
 import { CHOICE_HANDLERS } from './eventsGame';
 import { aiInjuryReductions } from './staffGame';
 import type { Game } from './state';
+import { personOf } from './person';
 
 /** „1 Tag“ statt „1 Tage“. */
 const tage = (n: number) => (n === 1 ? '1 Tag' : `${n} Tage`);
@@ -119,7 +120,7 @@ function reportInjury(g: Game, p: Player, inj: Injury, today: string, year: numb
     msg.choices = opts.map((o, i) => ({ id: o.id, label: o.name, hint: i === 0 ? `Empfehlung · ${o.text}` : o.text }));
     msg.eventRef = { type: TYPE_TREAT, playerId: p.id, deadline: CalendarEngine.addDays(today, 2), defaultChoice: opts[0].id, data: { inj: inj.id } };
   }
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
 }
 
 function offerEarly(g: Game, p: Player, inj: Injury, today: string): void {
@@ -137,7 +138,7 @@ function offerEarly(g: Game, p: Player, inj: Injury, today: string): void {
     { id: 'frueh', label: `${tage(save)} früher zurück`, hint: 'Rückfallgefahr fast doppelt so hoch' },
   ];
   msg.eventRef = { type: TYPE_EARLY, playerId: p.id, deadline: CalendarEngine.addDays(today, 2), defaultChoice: 'plan', data: { inj: inj.id, save } };
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
 }
 
 /** Montags: kurze Ausfälle der vergangenen Woche gesammelt (Verlauf im Spielerprofil). */
@@ -153,7 +154,7 @@ function weeklyReport(g: Game, today: string): void {
     }
   }
   if (!rows.length) return;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'injury', from: 'Mannschaftsarzt',
     subject: `Arztbericht: ${rows.length} ${rows.length === 1 ? 'kleiner Ausfall' : 'kleine Ausfälle'}`,
     shortText: 'Kurze Ausfälle der letzten Woche.',

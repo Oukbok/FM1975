@@ -34,6 +34,7 @@ import { ownCoaching } from './coachingGame';
 import type { CalendarEvent, Club } from '../types';
 import type { DayUi } from './dayUi';
 import { cupName } from '../data/competitions/overrides';
+import { personOf } from './person';
 
 /**
  * Verarbeitet die noch offenen Kalender-Ereignisse des Tages (in Kalender-Reihenfolge).
@@ -69,7 +70,7 @@ export function processDayEvents(g: Game, ui: DayUi, todaysEvents: CalendarEvent
         break;
       }
       case 'transfer_window_open':
-        pushMessage(g.messages, makeMessage({
+        pushMessage(personOf(g).messages, makeMessage({
           date: today, category: 'transfer', from: 'Sportdirektor',
           subject: ev.title, shortText: 'Das Transferfenster ist geöffnet.',
           bodyText: `${ev.description} Du kannst jetzt auf dem Transfermarkt aktiv werden und Spieler verpflichten oder abgeben.`,
@@ -77,7 +78,7 @@ export function processDayEvents(g: Game, ui: DayUi, todaysEvents: CalendarEvent
         break;
       case 'transfer_window_close': {
         const tnews = aiWindowClose(g, today);
-        pushMessage(g.messages, makeMessage({
+        pushMessage(personOf(g).messages, makeMessage({
           date: today, category: 'transfer', from: 'Sportdirektor',
           subject: ev.title,
           shortText: 'Das Transferfenster ist geschlossen.',
@@ -86,7 +87,7 @@ export function processDayEvents(g: Game, ui: DayUi, todaysEvents: CalendarEvent
         break;
       }
       case 'season_end':
-        pushMessage(g.messages, makeMessage({
+        pushMessage(personOf(g).messages, makeMessage({
           date: today, category: 'board', from: 'Vereinsvorstand',
           subject: 'Die Saison ist beendet!',
           shortText: 'Endstand und Saisonfazit.',
@@ -152,12 +153,12 @@ export function processDayEvents(g: Game, ui: DayUi, todaysEvents: CalendarEvent
             // Neues Verfahren: Ziehung am eigenen Termin (game/cupDraw.ts).
             if (!hasScheduledDraw(cup, ri + 1)) {
               drawRound(cup, ri + 1, nextRoundIds(cup, ri), mid);
-              pushMessage(g.messages, cupNextDrawMessage(cup, g.clubs, mid, ri + 1, today));
+              pushMessage(personOf(g).messages, cupNextDrawMessage(cup, g.clubs, mid, ri + 1, today));
             }
           } else {
             cup.winnerClubId = round.ties[0]?.winnerClubId ?? null;
             if (cup.winnerClubId && cup.winnerClubId !== mid) {
-              pushMessage(g.messages, makeMessage({
+              pushMessage(personOf(g).messages, makeMessage({
                 date: today, category: 'cup', from: `${cupName()}-Kommission`,
                 subject: `${cupName()}sieger ${cup.season}: ${g.clubs[cup.winnerClubId]?.name ?? ''}`,
                 shortText: `${g.clubs[cup.winnerClubId]?.name ?? ''} gewinnt den ${cupName()}.`,
@@ -217,7 +218,7 @@ export function processDayEvents(g: Game, ui: DayUi, todaysEvents: CalendarEvent
             if (!hasScheduledDraw(cup, ri + 1)) {
               drawEuroRound(cup, comp, ri + 1, roundWinners(round), mid);
               const dmsg = euroDrawMessage(comp, cup, g.clubs, g.euroClubs ?? {}, mid, ri + 1, today);
-              if (dmsg) pushMessage(g.messages, dmsg);
+              if (dmsg) pushMessage(personOf(g).messages, dmsg);
             }
           } else {
             cup.winnerClubId = round.ties[0]?.winnerClubId ?? null;
@@ -230,7 +231,7 @@ export function processDayEvents(g: Game, ui: DayUi, todaysEvents: CalendarEvent
         break;
       }
       default:
-        pushMessage(g.messages, makeMessage({
+        pushMessage(personOf(g).messages, makeMessage({
           date: today, category: 'general', from: 'Verein',
           subject: ev.title, shortText: ev.description || ev.title,
           bodyText: ev.description || ev.title,
@@ -250,7 +251,7 @@ export function ratingPreview(g: Game, today: string, myClub: Club): void {
     const tips = ratingTendencies(myClub.playerIds.map((id) => g.players[id]).filter(Boolean), myClub, upcoming.date,
       isSeasonRound(upcoming) ? 'season' : 'winter', staffQ, tableLowFn(g)(myClub.id));
     if (tips.length) {
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'training', from: 'Co-Trainer',
         subject: `Tendenzen vor der ${upcoming.description}`,
         shortText: `${tips.length} Spieler mit Aussicht auf ein Ereignis.`,
@@ -289,7 +290,7 @@ export function ratingRound(g: Game, ui: DayUi, today: string, myClub: Club, typ
   const ups = results.filter((r) => r.change > 0).length;
   const downs = results.filter((r) => r.change < 0).length;
   const special = results.filter((r) => r.events?.length).map((r) => `• ${r.playerName}: ${r.events!.map((e) => e.name).join(', ')}`);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'training', from: 'Trainerstab',
     subject: `${label}: ${nOf(ups, 'Aufwertung', 'Aufwertungen')}, ${nOf(downs, 'Abwertung', 'Abwertungen')}`,
     shortText: special.length ? `${nOf(special.length, 'Spieler', 'Spieler')} mit Ereignis.` : 'Kein besonderes Ereignis im Kader.',

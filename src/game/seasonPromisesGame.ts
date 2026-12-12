@@ -204,7 +204,7 @@ export function giveSeasonPromises(g: Game, picks: SeasonPromiseId[], today = g.
   if (fans) { const env = ensureEnvironment(g); env.fanMood = clamp(env.fanMood + Math.min(4, fans * 1.5), 0, 100); }
   logRoom(dr, today, `Ansprache zum ersten Training: ${ok.length} Versprechen.`);
   const mood = avg >= 0.7 ? 'Die Mannschaft ist angetan.' : avg <= -0.7 ? 'Die Mannschaft ist skeptisch.' : 'Die Mannschaft wartet ab.';
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'training', from: 'Co-Trainer', subject: 'Ansprache zum ersten Training',
     shortText: `${ok.length} Versprechen für die Saison ${g.season}. ${mood}`,
     bodyText: `Du hast der Mannschaft beim ersten Training versprochen:\n${ok.map((id) => `• ${SP_DEF[id].label} – ${SP_DEF[id].check}`).join('\n')}\n\n${mood} `
@@ -404,7 +404,7 @@ function settle(g: Game, rec: SeasonPromiseRecord, pick: SeasonPromisePick, kept
     addBoost(dr, '#c', -3, `${leader.lastName} stellt dich zur Rede`, today, 30);
     logRoom(dr, today, `${leader.lastName} stellt dich vor der Mannschaft zur Rede: „${def.label}“ war versprochen.`);
   } else logRoom(dr, today, `Versprechen gebrochen: ${def.label}`);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'general', from: leader?.fullName ?? 'Co-Trainer', subject: `Versprechen gebrochen: ${def.label}`,
     shortText: note,
     bodyText: (leader ? `${leader.fullName} stellt dich vor der Mannschaft zur Rede: „Beim ersten Training hast du gesagt: ${def.label} ${note} Wie sollen wir dir noch glauben?“`
@@ -448,7 +448,7 @@ export function seasonPromisesDaily(g: Game, today: string, trainedToday: boolea
     const open = rec.picks.filter((p) => !p.r);
     if (open.length) {
       const lines = rec.picks.map((p) => { const s = promiseStatus(g, rec, p); return `• ${SP_DEF[p.id].label} – ${SP_WORD[s.s]}${s.text ? ` (${s.text})` : ''}`; });
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'general', from: 'Co-Trainer', subject: 'Halbzeit: deine Versprechen',
         shortText: `${open.filter((p) => measure(g, rec, p.id).s === 'risk').length} Versprechen gefährdet.`,
         bodyText: `Zur Saisonhälfte erinnert die Mannschaft an deine Ansprache zum ersten Training:\n${lines.join('\n')}`,
@@ -508,7 +508,7 @@ export function settleSeasonPromises(g: Game, snap: SPSnapshot | undefined, toda
   rec.done = true;
   const k = rec.picks.filter((p) => p.r === 'kept');
   const b = rec.picks.filter((p) => p.r === 'broken');
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'board', from: 'Co-Trainer', subject: `Bilanz deiner Versprechen ${snap.season}: ${k.length} gehalten, ${b.length} gebrochen`,
     shortText: b.length ? 'Nicht alles, was du beim ersten Training gesagt hast, ist eingetreten.' : 'Du hast Wort gehalten.',
     bodyText: rec.picks.map((p) => `• ${SP_DEF[p.id].label} – ${p.r === 'kept' ? 'gehalten' : 'gebrochen'}${p.note ? ` (${p.note})` : ''}`).join('\n')

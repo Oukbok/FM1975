@@ -15,6 +15,7 @@
 // =============================================================================
 import { makeMessage, pushMessage } from '../engine/messages';
 import type { Game } from './state';
+import { personOf } from './person';
 
 export interface IronmanState {
   /** Fester Platz des einzigen Spielstands. */
@@ -73,7 +74,7 @@ export function openMatchOnLoad(g: Game, dueMatchId: string | null | undefined):
 
 /** Nachricht nach dem Nachsimulieren eines abgebrochenen Spiels. */
 export function noteMatchFinishedOnLoad(g: Game, label: string): void {
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: g.calendar.currentDate, category: 'match', from: 'Ironman',
     subject: 'Abgebrochenes Spiel wurde zu Ende gespielt',
     shortText: `${label}: Das Spiel lief beim Verlassen noch und wurde zu Ende simuliert.`,

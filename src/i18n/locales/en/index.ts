@@ -2,6 +2,7 @@
 import type { Dict } from '../../engine';
 import _common from './common.json';
 import _components from './components.json';
+import _editor from './editor.json';
 import _mgr_skills from './mgr-skills.json';
 import _screens from './screens.json';
 import _shell from './shell.json';
@@ -17,5 +18,5 @@ import _views_stats from './views-stats.json';
 import _views_training from './views-training.json';
 import _views_transfers from './views-transfers.json';
 import _views_youth from './views-youth.json';
-const dicts: Dict[] = [_common, _components, _mgr_skills, _screens, _shell, _ui, _views_club, _views_finance, _views_misc, _views_office, _views_private, _views_squad, _views_staff, _views_stats, _views_training, _views_transfers, _views_youth];
+const dicts: Dict[] = [_common, _components, _editor, _mgr_skills, _screens, _shell, _ui, _views_club, _views_finance, _views_misc, _views_office, _views_private, _views_squad, _views_staff, _views_stats, _views_training, _views_transfers, _views_youth];
 export default dicts;

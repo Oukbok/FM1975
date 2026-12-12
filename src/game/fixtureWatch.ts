@@ -26,6 +26,7 @@ import { inEuroCup, mayPlayOn } from './euroFixture';
 import { forecastWeather } from './matchWeather';
 import type { Game } from './state';
 import type { IndoorState } from './winterShared';
+import { personOf } from './person';
 
 type Kind = 'liga' | 'pokal' | 'europapokal' | 'halle';
 export interface Commitment { date: string; kind: Kind }
@@ -202,7 +203,7 @@ function weekendRepair(g: Game, today: string): void {
     relocate(g, m, best, why, today, false);
     if (m.involvesPlayerClub) {
       const opp = m.homeClubId === g.managedClubId ? m.awayClubId : m.homeClubId;
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'match', from: 'Spielausschuss',
         subject: `Spielverlegung: ${m.matchday}. Spieltag gegen ${nameOf(g, opp)}`,
         shortText: `Neu: ${fmt(best)} statt ${fmt(from)}.`,
@@ -257,7 +258,7 @@ function weatherCheck(g: Game, day: string, today: string): void {
     const own = m.involvesPlayerClub;
     if (!own) continue; // fremde Absagen: Spielplan/Presse zeigen das Nachholspiel
     const t = POSTPONE_TEXT[reason];
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'match', from: 'Spielausschuss',
       subject: `Spielabsage (${t.short}): ${nameOf(g, m.homeClubId)} – ${nameOf(g, m.awayClubId)}`,
       shortText: `Nachholspiel ${fmt(to)}.`,

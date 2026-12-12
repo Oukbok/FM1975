@@ -13,7 +13,12 @@
 // Formation stimmt, wie genau die Zahlen sind und wie viel im Bericht steht.
 // Liest nur: Taktik des Gegners (`club.tactics`, KI-Trainer setzen sie), voraussichtliche
 // Elf (engine/match/team.ts `resolveLineup`), Tabelle. Kein Zufall – fester Wert aus hash01.
-// Nur Anzeige, keine Wirkung auf die Match-Engine.
+// Wirkung (Wunsch Pascal 12/2026): Wer den Bericht vor dem Spiel liest und Taktik/Aufstellung auf die
+// Empfehlungen abstimmt, bekommt einen kleinen Bonus im Spiel (`prepBonusOf`, wie die Mannschaftsversammlung
+// über `cond` in der Match-Engine). Höchstwert je Stufe und Fachwissen Analyse: Tribüne 0,3–0,5 %,
+// Video 0,45–0,75 %, Daten 0,6–1 %; anteilig nach erfüllten Empfehlungen. Gemessen (test:medreport):
+// 1 % Tagesform ≈ +0,03 bis +0,1 Punkte je Spiel – über eine Saison höchstens ein paar Punkte. Gelesen wird je Manager
+// (`humans[id].oppReport`, game/humanData.ts).
 // =============================================================================
 import { getFormation, FORMATIONS } from '../data/formations';
 import { positionGroup } from '../engine/positions';
@@ -21,8 +26,10 @@ import { yearOf } from '../engine/economy';
 import { eraRules } from '../engine/match/era';
 import { resolveLineup } from '../engine/match/team';
 import { hash01 } from '../engine/transferMarket';
-import type { AttributeKey, Club, Player, Position } from '../types';
+import { effectShare } from '../engine/staffPeople';
+import type { AttributeKey, Club, Player, Position, Tactics } from '../types';
 import { ATTRIBUTE_LABELS_DE } from '../types';
+import { humanData, humanDataPeek } from './humanData';
 import { ensureStaff } from './staffGame';
 import type { Game } from './state';
 import { teamSkill } from './trainerTeam';
@@ -48,6 +55,10 @@ export interface ReportNumber {
   bar?: number;
 }
 
+/** Empfehlung mit Prüfung gegen die eigene Taktik (Bonus, `tipFits`). */
+export type TipKey = 'deep' | 'quick' | 'secure' | 'wide' | 'air' | 'free';
+export interface ReportTip { key: TipKey; text: string }
+
 export interface OppReport {
   tier: ReportTier;
   title: string;
@@ -63,6 +74,10 @@ export interface OppReport {
   setPiece?: string;
   numbers?: ReportNumber[];
   advice?: string[];
+  /** Empfehlungen mit Schlüssel (gleiche Texte wie `advice`) – Grundlage des Bonus. */
+  tips: ReportTip[];
+  /** Fachwissen Analyse des Stabs (0–20) beim Erstellen. */
+  skill: number;
   /** Voraussichtliche Elf nach Mannschaftsteilen (Tor, Abwehr, Mittelfeld, Angriff). */
   xi: { id: string; name: string; pos: Position }[][];
 }
@@ -133,7 +148,9 @@ export function buildOppReport(g: Game, oppId: string): OppReport | null {
   const staff = ensureStaff(g);
   const roles = new Set(staff.map((m) => m.roleId));
   const tier = reportTierOf(year, roles);
-  const skill = teamSkill(staff, 'analyse', year); // 0–20
+  // Fachwissen Analyse: Mitarbeiterwerte sind 1–99 (PR #348); hier auf 0–20 über die gemeinsame Wirkungskurve
+  // (engine/staffPeople.ts `effectShare`: 20 ≙ nichts, 84 ≙ voll), sonst stünde jeder Bericht auf dem Höchstwert.
+  const skill = Math.round(20 * Math.min(1, effectShare(teamSkill(staff, 'analyse', year))) * 10) / 10;
   const seed = `${oppId}|${g.calendar.currentDate}|rep`;
   const pick = (ids: string[]) => ids.map((id) => staff.find((m) => m.roleId === id)).find(Boolean);
   const writer = tier === 3 ? pick(['datenanalyst', 'spielanalyst', 'dateningenieur'])
@@ -220,27 +237,81 @@ export function buildOppReport(g: Game, oppId: string): OppReport | null {
     ];
   }
 
-  // Empfehlung (ab Stufe 2, auf der Tribüne nur mit viel Wissen).
-  let advice: string[] | undefined;
-  if (tier >= 2 || depth >= 5) {
-    const t = club.tactics;
-    const a: string[] = [];
-    if ((t?.defensiveLine ?? 50) >= 62) a.push('Hohe Abwehrlinie: schnelle Spieler und Pässe in die Tiefe.');
-    if ((t?.pressing ?? 50) >= 65) a.push('Sie pressen früh: schnell spielen, auch mal lang über die erste Linie.');
-    if (t?.style === 'counter' || t?.style === 'defensive') a.push('Sie lauern auf Konter: hinten absichern, Geduld im Aufbau.');
-    if ((t?.widthFocus ?? 50) >= 62) a.push('Viel über außen: Flügel doppeln, Flanken früh verhindern.');
-    const defs = xi.filter((x) => positionGroup(x.pos) === 'DEF');
-    const air = defs.length ? defs.reduce((s, x) => s + attr(x.p, 'heading') + attr(x.p, 'jumping'), 0) / defs.length / 2 : 60;
-    if (air < 55) a.push('Schwach in der Luft: hohe Flanken und Standards suchen.');
-    if (!a.length) a.push('Kein klares Muster: eigene Stärken ausspielen.');
-    advice = a.slice(0, tier === 3 ? 3 : 2);
-  }
+  // Empfehlung: immer mindestens eine (Wunsch Pascal: Bericht vor jedem Spiel mit Wirkung); Umfang je Stufe.
+  const t = club.tactics;
+  const tips: ReportTip[] = [];
+  const say = (key: TipKey, old: string, now: string) => tips.push({ key, text: tier === 1 ? old : now });
+  if ((t?.defensiveLine ?? 50) >= 62) say('deep', 'Stehen hinten weit aufgerückt: schnell spielen, lange Bälle hinter die Abwehr.', 'Hohe Abwehrlinie: hohes Tempo und Pässe in die Tiefe.');
+  if ((t?.pressing ?? 50) >= 65) say('quick', 'Gehen früh drauf: nicht lange fackeln, auch mal lang nach vorn.', 'Sie pressen früh: schnell spielen, nicht kurz aufbauen, auch mal lang über die erste Linie.');
+  if (t?.style === 'counter' || t?.style === 'defensive') say('secure', 'Warten auf Konter: hinten nicht zu weit aufrücken, nicht blind anrennen.', 'Sie lauern auf Konter: hinten absichern, Abwehrlinie nicht zu hoch, nicht stürmisch anlaufen.');
+  if ((t?.widthFocus ?? 50) >= 62) say('wide', 'Kommen viel über außen: selbst breit spielen, die Flügel binden.', 'Viel über außen: selbst über die Flügel spielen und ihre Außen binden.');
+  const defs = xi.filter((x) => positionGroup(x.pos) === 'DEF');
+  const air = defs.length ? defs.reduce((s, x) => s + attr(x.p, 'heading') + attr(x.p, 'jumping'), 0) / defs.length / 2 : 60;
+  if (air < 55) say('air', 'Hinten schwach in der Luft: hohe Flanken schlagen.', 'Schwach in der Luft: hohe Flanken und Standards suchen.');
+  if (!tips.length) say('free', 'Kein klares Muster: eigenes Spiel machen.', 'Kein klares Muster: eigene Stärken ausspielen.');
+  const nTips = tier === 3 ? 3 : tier === 2 ? 2 : depth >= 5 ? 2 : 1;
+  tips.splice(nTips);
+  const advice = tips.map((x) => x.text);
 
   const groups: ('GK' | 'DEF' | 'MID' | 'ATT')[] = ['GK', 'DEF', 'MID', 'ATT'];
   const lines = groups.map((gr) => xi.filter((x) => positionGroup(x.pos) === gr).map(({ p, pos }) => ({ id: p.id, name: tier === 1 ? p.lastName : p.fullName, pos })));
 
   return {
     tier, title: REPORT_TITLE[tier], by, basis, formation,
-    style: styleLines(club, tier, Math.round(depth)), danger, weak, setPiece, numbers, advice, xi: lines,
+    style: styleLines(club, tier, Math.round(depth)), danger, weak, setPiece, numbers, advice, tips, skill, xi: lines,
   };
+}
+
+// -----------------------------------------------------------------------------
+// WIRKUNG: Vorbereitung auf den Gegner (Bonus im Spiel)
+// -----------------------------------------------------------------------------
+
+/** Passt die eigene Taktik zur Empfehlung? */
+export function tipFits(key: TipKey, t: Tactics | undefined): boolean {
+  if (!t) return key === 'free';
+  const tempo = t.tempo ?? 50, line = t.defensiveLine ?? 50, width = t.widthFocus ?? 50, build = t.buildup ?? 'mixed';
+  switch (key) {
+    case 'deep': return tempo >= 60;
+    case 'quick': return build !== 'short' && tempo >= 55;
+    case 'secure': return t.style !== 'attacking' && line <= 50;
+    case 'wide': return width >= 60;
+    case 'air': return t.crossStyle === 'high';
+    case 'free': return true;
+  }
+}
+
+/** Höchster Bonus (Anteil auf die Tagesform aller Spieler) je Stufe und Fachwissen Analyse (0–20). */
+export function prepMax(tier: ReportTier, skill: number): number {
+  const s = clamp(skill, 0, 20);
+  return tier === 3 ? 0.006 + s * 0.0002 : tier === 2 ? 0.0045 + s * 0.00015 : 0.003 + s * 0.0001;
+}
+
+export interface PrepFit { done: number; total: number; tips: (ReportTip & { ok: boolean })[]; max: number; bonus: number }
+
+/** Wie gut die eigene Taktik zum Bericht passt (Anzeige + Bonus, ohne „gelesen“-Prüfung). */
+export function prepFitOf(r: OppReport, t: Tactics | undefined): PrepFit {
+  const tips = r.tips.map((x) => ({ ...x, ok: tipFits(x.key, t) }));
+  const done = tips.filter((x) => x.ok).length, total = tips.length;
+  const max = prepMax(r.tier, r.skill);
+  return { done, total, tips, max, bonus: total ? (max * done) / total : 0 };
+}
+
+/** Bericht für dieses Spiel schon gezeigt (gelesen oder übersprungen)? */
+export function reportSeen(g: Game, matchId: string): boolean {
+  return humanDataPeek(g)?.oppReport?.matchId === matchId;
+}
+/** Bericht als gezeigt merken; `read` = wirklich gelesen (nur dann gibt es den Bonus). Gelesen bleibt gelesen. */
+export function markReport(g: Game, matchId: string, read: boolean): void {
+  const h = humanData(g);
+  const prev = h.oppReport?.matchId === matchId ? h.oppReport.read : false;
+  h.oppReport = { matchId, read: prev || read };
+}
+
+/** Bonus des eigenen Vereins für dieses Spiel (0, wenn der Bericht nicht gelesen wurde). */
+export function prepBonusOf(g: Game, matchId: string, oppId: string): number {
+  const e = humanDataPeek(g)?.oppReport;
+  if (!e || e.matchId !== matchId || !e.read) return 0;
+  const r = buildOppReport(g, oppId);
+  if (!r) return 0;
+  return Math.round(prepFitOf(r, g.clubs[g.managedClubId]?.tactics).bonus * 10000) / 10000;
 }

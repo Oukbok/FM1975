@@ -178,7 +178,7 @@ export function youthScoutDaily(g: Game, today: string): void {
     (s.youthLog ??= []).unshift({ club: t.club, clubName: t.clubName, staffName: t.staffName, end: today, k: t.k, n: rows.length, top: top.map((x) => x.r.id) });
     if (s.youthLog.length > LOG_KEEP) s.youthLog.length = LOG_KEEP;
     const line = ({ r, e }: typeof top[number]) => `• ${r.name} (${r.pos}, ${r.age} Jahre) – Potenzial etwa ${String(e.st).replace('.', ',')} Sterne`;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'transfer', from: 'Scouting',
       subject: `Jugend-Sichtung: ${t.clubName}`,
       shortText: `${t.staffName} hat ${rows.length} von ${all.length} Jugendspielern von ${t.clubName} gesehen.`,

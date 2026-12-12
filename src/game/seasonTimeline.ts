@@ -45,7 +45,7 @@ export function fireTimelineForSeason(g: Game, season: string, dateISO: string, 
     applyTimelineEffect(g, ev);
     if (!silent) {
       const meta = TIMELINE_TYPE_META[ev.type];
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: dateISO, category: 'milestone', from: 'Fußball-Chronik',
         subject: `${ev.year}: ${ev.title}`,
         shortText: `${meta.label}-Meilenstein ${ev.season}: ${ev.title}.`,

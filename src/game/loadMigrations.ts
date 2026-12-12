@@ -144,7 +144,7 @@ export function prepareLoadedGame(g: Game): void {
   const ds = cachedDataset(dsId);
   applyDataset(ds);
   if (dsId !== BUILTIN_ID && !ds) {
-    g.messages.unshift(makeMessage({
+    personOf(g).messages.unshift(makeMessage({
       date: g.calendar.currentDate, category: 'general', from: 'System',
       subject: 'Datensatz nicht gefunden',
       shortText: `„${g.datasetName ?? dsId}“ ist auf diesem Rechner nicht installiert.`,
@@ -278,7 +278,7 @@ export function prepareLoadedGame(g: Game): void {
       );
       addCupCalendarEvents(g.calendar, cup);
       g.cup = cup;
-      pushMessage(g.messages, cupDrawMessage(cup, g.clubs, g.managedClubId, curDate));
+      pushMessage(personOf(g).messages, cupDrawMessage(cup, g.clubs, g.managedClubId, curDate));
     } catch (err) {
       console.error('Pokal-Nachrüstung fehlgeschlagen:', err);
     }
@@ -299,7 +299,7 @@ export function prepareLoadedGame(g: Game): void {
         const ec = g.euroCups[comp];
         if (!ec) continue;
         const dmsg = euroDrawMessage(comp, ec, g.clubs, euroClubs, g.managedClubId, 0, g.calendar.currentDate);
-        if (dmsg) pushMessage(g.messages, dmsg);
+        if (dmsg) pushMessage(personOf(g).messages, dmsg);
       }
     } catch (err) {
       console.error('Europapokal-Nachrüstung fehlgeschlagen:', err);
@@ -523,7 +523,7 @@ export function fixStaleContracts(g: Game): void {
 /** Menü „Statistiken“ → „Wettbewerbe“ (Wunsch Pascal 12/2026): Pfadangaben „Statistiken › …“ in
  *  gespeicherten Nachrichten umschreiben. Idempotent (der neue Name enthält den alten nicht). */
 export function migrateMenuPaths(g: Game): void {
-  for (const m of (g.messages ?? []) as unknown as Record<string, unknown>[]) {
+  for (const m of (personOf(g).messages ?? []) as unknown as Record<string, unknown>[]) {
     for (const k of ['subject', 'shortText', 'bodyText']) {
       const v = m[k];
       if (typeof v === 'string' && v.includes('Statistiken ›')) m[k] = v.split('Statistiken ›').join('Wettbewerbe ›');

@@ -280,7 +280,7 @@ function weeklyRoles(g: Game, club: Club, squad: Player[], today: string): void 
     if (r.sat < 25 && t.share.avail >= 12 && r.out !== g.season && pe.ehrgeiz >= 55 && pe.loyalitaet < 60 && p.age >= 20 && p.age <= 33) {
       r.out = g.season;
       moraleJolt(g, p, -5, `Unzufrieden mit dem Kaderstatus (${roleLabel(r.r)})`, today);
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'contract', from: p.fullName, relatedId: p.id,
         subject: `${p.lastName} ist mit seinem Kaderstatus unzufrieden`,
         shortText: `Er spielt ${pct(t.share.minShare)} der möglichen Minuten – als ${roleLabel(r.r)} erwartet er ${pct(roleNeed(r.r, roleYear(g)))}.`,
@@ -299,7 +299,7 @@ function midSeasonReminders(g: Game, squad: Player[], today: string): void {
     if (s.avail < 8 || s.minShare >= need * 0.8) continue;
     r.mid = g.season;
     p.contract.satisfaction = clamp((p.contract.satisfaction ?? 60) - 4, 0, 100);
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'contract', from: p.fullName, relatedId: p.id,
       subject: `${p.lastName} erinnert an den zugesagten Kaderstatus`,
       shortText: `Zugesagt: ${roleLabel(r.r)} (${pct(need)} der Minuten). Bisher: ${pct(s.minShare)}.`,
@@ -334,7 +334,7 @@ function settleRoles(g: Game, club: Club, squad: Player[], today: string): void 
     const pe = personaOf(p);
     const out = pe.loyalitaet < 55 || pe.ehrgeiz >= 65;
     if (out) r.out = g.season;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'contract', from: p.fullName, relatedId: p.id,
       subject: `Zusage nicht gehalten: ${p.lastName} als ${roleLabel(r.r)}`,
       shortText: `${pct(s.minShare)} der möglichen Minuten statt mindestens ${pct(roleNeed(r.r, roleYear(g)) * 0.85)}.`,
