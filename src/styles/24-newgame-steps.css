@@ -50,13 +50,14 @@
 
 /* ---- 2 Realismus ----------------------------------------------------------- */
 .ng-realism { display: grid; grid-template-rows: minmax(0, 1fr) auto; gap: var(--ng-gap); }
-.ng-rcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ng-gap); min-height: 0; }
+/* Bild und Text teilen sich die Zeilen aller drei Karten (subgrid): Bilder gleich hoch, Titel auf einer Linie */
+.ng-rcards { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(120px, 0.8fr) auto; column-gap: var(--ng-gap); min-height: 0; }
 .ng-rcard {
-  display: grid; grid-template-rows: minmax(120px, 0.8fr) auto; min-height: 0; padding: 0; overflow: hidden; text-align: left; cursor: pointer;
+  display: grid; grid-row: span 2; grid-template-rows: subgrid; row-gap: 0; min-height: 0; padding: 0; overflow: hidden; text-align: left; cursor: pointer;
   border: 1px solid rgba(var(--ink-rgb), 0.12); border-radius: var(--ng-r); background: rgba(var(--panel-rgb), 0.75); color: var(--text); font: inherit;
-  transition: border-color 0.15s, transform 0.2s;
+  transition: border-color 0.15s;
 }
-.ng-rcard:hover { border-color: rgba(var(--ink-rgb), 0.35); transform: translateY(-2px); }
+.ng-rcard:hover { border-color: rgba(var(--ink-rgb), 0.35); }
 .ng-rcard-art { position: relative; display: block; min-height: 0; background: center / cover no-repeat, linear-gradient(160deg, rgba(var(--ink-rgb), 0.07), rgba(var(--bg-rgb), 0.5)); border-bottom: 1px solid rgba(var(--ink-rgb), 0.08); }
 .ng-curve { position: absolute; inset: 18% 8% 18% 8%; width: 84%; height: 64%; }
 .ng-curve path { fill: none; stroke-linecap: round; vector-effect: non-scaling-stroke; }
@@ -66,7 +67,8 @@
 .ng-rcard-body b { font: 600 36px/1.05 var(--font-display); letter-spacing: 1px; text-transform: uppercase; color: var(--text-hi); }
 .ng-rcard-body em { font-style: normal; font-size: 19px; font-weight: 600; color: var(--text); }
 .ng-rcard-body small { font-size: var(--fs-l); line-height: 1.5; color: var(--text-2); }
-.ng-rcard-body .ng-tag { background: color-mix(in srgb, var(--ng-accent) 22%, transparent); color: var(--ng-accent); }
+/* „Empfohlen“ liegt auf dem Bild, damit der Text aller Karten gleich hoch beginnt */
+.ng-rcard-art .ng-tag { position: absolute; top: 16px; left: 16px; background: var(--navy); color: var(--navy-ink); }
 .ng-rbottom { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr); gap: var(--ng-gap); }
 .ng-scope { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
 .ng-scopebtn {

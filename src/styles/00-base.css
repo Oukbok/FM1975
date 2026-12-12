@@ -707,7 +707,7 @@ h1, h2, h3, h4, h5, h6 { font-weight: 700; letter-spacing: -0.2px; }
   transition: transform 0.12s ease, box-shadow 0.12s ease, border-color 0.12s ease;
 }
 .cal-sheet.clickable { cursor: pointer; }
-.cal-sheet.clickable:hover { transform: translateY(-2px); box-shadow: 0 4px 12px rgba(var(--shade-rgb), 0.45); }
+.cal-sheet.clickable:hover { box-shadow: 0 4px 12px rgba(var(--shade-rgb), 0.45); }
 
 /* Kopfstreifen (Monat / HEUTE) */
 .cal-sheet-head {
@@ -849,7 +849,6 @@ button.active {
 }
 .card.hoverable:hover {
   border-color: rgba(var(--accent-rgb), 0.4);
-  transform: translateY(-2px);
   box-shadow: var(--shadow-lg);
 }
 

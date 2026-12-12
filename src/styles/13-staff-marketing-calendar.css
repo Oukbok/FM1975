@@ -135,7 +135,7 @@
 .cal-free .cal-dom { color: var(--green); }
 /* Anspringbares Event (Normalmodus) bzw. wählbarer Starttag (Planungsmodus). */
 .cal-jumpable, .cal-selectable { cursor: pointer; }
-.cal-jumpable:hover, .cal-selectable:hover { border-color: var(--accent); background: var(--accent-soft); transform: translateY(-1px); }
+.cal-jumpable:hover, .cal-selectable:hover { border-color: var(--accent); background: var(--accent-soft); }
 .cal-blocked { background: rgba(var(--red-rgb), 0.08); border-color: rgba(var(--red-rgb), 0.25); }
 .cal-today { box-shadow: inset 0 0 0 2px var(--accent); }
 .cal-today .cal-dom { color: var(--accent-fg); }

@@ -65,7 +65,7 @@
 .lp-boxes:has(> .lp-box:nth-child(4)) .lp-box * { white-space: normal; }
 .lp-boxes:has(> .lp-box:nth-child(4)) .lp-box b { font-size: 17px; letter-spacing: 0.5px; }
 .lp-boxes:has(> .lp-box:nth-child(4)) .lp-box small { font-size: var(--fs-s); }
-.lp-box:hover { border-color: var(--text-4); transform: translateY(-1px); }
+.lp-box:hover { border-color: var(--text-4); }
 .lp-box b { font: 500 24px var(--font-display); letter-spacing: 1px; text-transform: uppercase; }
 .lp-box small { font-size: var(--fs-m); color: var(--text-3); }
 .lp-flow { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 10px; margin-top: 4px; }
