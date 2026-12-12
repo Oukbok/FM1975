@@ -27,6 +27,7 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { GameChange, gameChangesFor } from './briefingChanges';
 import { Game } from './state';
 import { personOf } from './person';
+import { t as tt, tr } from '../i18n';
 
 /** Eckdaten „Deine Ausgangslage“ zum Saisonstart (Geld nominal in der Währung der Zeit). */
 export interface BriefingSituation {
@@ -117,7 +118,7 @@ function pickHighlights(b: Omit<SeasonBriefing, 'highlights'>): BriefingHighligh
     for (const it of b.football) add({ icon: topicMeta(it.topic).icon, kicker: 'Fußball', title: it.title, text: it.text });
     return out;
   }
-  for (const d of b.ended) add({ icon: topicMeta(d.topic).icon, kicker: 'Ab jetzt wie heute', title: d.title, text: `Vorbei. Jetzt: ${d.today}` });
+  for (const d of b.ended) add({ icon: topicMeta(d.topic).icon, kicker: 'Ab jetzt wie heute', title: d.title, text: tt('Vorbei. Jetzt: {0}', tr(d.today)) });
   for (const c of b.inGame.filter((x) => x.major)) add({ icon: c.icon, kicker: 'Neu im Spiel', title: c.title, text: shorten(c.text) });
   for (const it of b.football.filter((x) => x.inGame)) add({ icon: topicMeta(it.topic).icon, kicker: 'Im Spiel', title: it.title, text: it.inGame! });
   for (const d of b.started) add({ icon: topicMeta(d.topic).icon, kicker: 'Neu anders als heute', title: d.title, text: d.then });
