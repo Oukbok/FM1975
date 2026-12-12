@@ -11,14 +11,15 @@ import type { Hint } from './lineupOps';
 import { TakerGrid } from './TakerOrders';
 import { instrLabel, type InstrKey } from '../tactics/instructions';
 
-export const STYLE_DE: Record<string, string> = { defensive: 'Defensiv', balanced: 'Ausgewogen', attacking: 'Offensiv', counter: 'Konter' };
+export const STYLE_DE: Record<string, string> = { defensive: 'Defensiv', balanced: 'Ausgewogen', attacking: 'Offensiv', counter: 'Konter', veryAttacking: 'Sehr offensiv' };
 export const STYLE_DESC: Record<string, string> = {
   defensive: 'Sicherheit zuerst: tief stehen, wenig Risiko im Spielaufbau.',
   balanced: 'Gleichgewicht zwischen Angriff und Abwehr.',
   attacking: 'Viele Spieler im Angriff, früher Druck aufs gegnerische Tor.',
   counter: 'Ball erobern und schnell über wenige Stationen umschalten.',
+  veryAttacking: 'Alles nach vorn: viele Angriffe, Dauerdruck, hinten offen.',
 };
-export const STYLES = ['defensive', 'balanced', 'attacking', 'counter'] as const;
+export const STYLES = ['counter', 'defensive', 'balanced', 'attacking', 'veryAttacking'] as const;
 
 export function TacticHead({ t, xiAvg, suitAvg, familiar, xiCount, year, cohesion, onEdit }: {
   t: Tactics; formation: Formation;

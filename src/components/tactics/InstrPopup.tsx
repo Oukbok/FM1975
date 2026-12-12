@@ -28,7 +28,7 @@ function previewDots(t: Tactics, year: number, k: InstrKey): Dot[] {
     return againstSpots(t, year, f.slots).map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'against', pos: s.position }));
   }
   const st = instructionState(t, year);
-  const spread = 1 + (st.width.i - 2) * 0.06, push = st.style.i === 2 ? -5 : st.style.i === 0 ? 4 : st.style.i === 3 ? 5 : 0;
+  const spread = 1 + (st.width.i - 2) * 0.06, push = [5, 4, 0, -5, -9][st.style.i] ?? 0;
   return f.slots.map((s) => s.position === 'TW' ? { id: s.id, x: s.x, y: s.y, kind: 'with' as const, pos: s.position }
     : { id: s.id, x: Math.max(4, Math.min(96, 50 + (s.x - 50) * spread)), y: Math.max(8, s.y + push * (1 - s.y / 100)), kind: 'with' as const, pos: s.position });
 }

@@ -19,9 +19,14 @@ export function symbolSvg(key: InstrKey, lv: number): string {
   switch (key) {
     case 'style': { // Mentalität mit Ball
       s = frame;
-      if (lv === 3) { s += `<path d="M20 50 C 20 34, 44 38, 44 14" ${o} stroke-width="2.8"/>` + ah(44, 14, 90) + `<line x1="13" y1="44" x2="19" y2="40" ${o} stroke-width="1.8" ${faint}/><line x1="13" y1="36" x2="20" y2="33" ${o} stroke-width="1.8" ${faint}/>` + pdot(20, 52); break; }
-      if (lv === 0) { s += `<line x1="16" y1="34" x2="48" y2="34" ${o} stroke-width="3"/>`; [22, 32, 42].forEach(x => { s += pdot(x, 50, 2.8) + arrow(x, 47, x, 39, 2.4, '', 6); }); break; }
-      const n = [1, 2, 3][lv], len = [10, 18, 28][lv];
+      // Stufen: 0 Konter, 1 Defensiv, 2 Ausgewogen, 3 Offensiv, 4 Sehr offensiv (Wunsch Pascal 12.12.2026)
+      if (lv === 0) { s += `<path d="M20 50 C 20 34, 44 38, 44 14" ${o} stroke-width="2.8"/>` + ah(44, 14, 90) + `<line x1="13" y1="44" x2="19" y2="40" ${o} stroke-width="1.8" ${faint}/><line x1="13" y1="36" x2="20" y2="33" ${o} stroke-width="1.8" ${faint}/>` + pdot(20, 52); break; }
+      if (lv === 1) { s += `<line x1="16" y1="34" x2="48" y2="34" ${o} stroke-width="3"/>`; [22, 32, 42].forEach(x => { s += pdot(x, 50, 2.8) + arrow(x, 47, x, 39, 2.4, '', 6); }); break; }
+      if (lv === 4) { // fast alle nach vorn: fünf lange Pfeile bis an den Strafraum, die Mittellinie bleibt leer zurück
+        s += `<line x1="16" y1="40" x2="48" y2="40" ${o} stroke-width="1.6" stroke-dasharray="3 3" ${faint}/>`;
+        [[15, 46, 22], [23.5, 49, 30], [32, 51, 36], [40.5, 49, 30], [49, 46, 22]].forEach(([x, y0, len]) => { s += arrow(x, y0, x, y0 - len, 2.4, '', 6.5) + pdot(x, y0 + 3.6, 2.4); });
+        break; }
+      const n = lv, len = [18, 28][lv - 2];
       const xs = n === 1 ? [32] : n === 2 ? [25, 39] : [20, 32, 44];
       xs.forEach((x, i) => { const y0 = 48 - (n === 3 && i === 1 ? 4 : 0); s += arrow(x, y0, x, y0 - len) + pdot(x, y0 + 4, 2.6); });
       break; }
