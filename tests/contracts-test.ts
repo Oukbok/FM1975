@@ -3,6 +3,7 @@
 import { createNewGame } from '../src/game/newGame';
 import { demandFor, offerContract, handleContractExpiry, contractReminders } from '../src/game/contracts';
 import { Game } from '../src/game/state';
+import { personOf } from '../src/game/person';
 
 let seed = 7;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -70,9 +71,9 @@ import('../src/game/aiOffers').then(async ({ rollAiOffers, monthlySquadHarmony }
       g4.calendar.currentDate = `${y}-${md}`;
       rollAiOffers(g4, g4.calendar.currentDate);
     }
-    offers = g4.messages.filter((m) => m.eventRef?.type === 'ai_offer').length;
+    offers = personOf(g4).messages.filter((m) => m.eventRef?.type === 'ai_offer').length;
   }
-  const m = g4.messages.find((x) => x.eventRef?.type === 'ai_offer');
+  const m = personOf(g4).messages.find((x) => x.eventRef?.type === 'ai_offer');
   console.log(`KI-Angebote: ${offers}${m ? ' – ' + m.subject : ''}`);
   if (!m) fail('Kein KI-Angebot in 14 Jahren');
   const pid = m.eventRef!.playerId!;

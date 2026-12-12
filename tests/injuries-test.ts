@@ -10,6 +10,7 @@ import { INJURY_BY_ID, INJURY_DEFS, careOptions } from '../src/data/injuryCatalo
 import { buildInjury, healInjury, pickDiagnosis, recurChance, sampleDays, dueRecurrence } from '../src/engine/injuries';
 import { chooseEventOption } from '../src/game/eventsGame';
 import '../src/game/injuryDaily';
+import { personOf } from '../src/game/person';
 
 let seed = 4711;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -86,7 +87,7 @@ let guard = 0;
 const decisions = new Set<string>();
 while (g.calendar.currentDate < `${Number(start.slice(0, 4)) + 1}-05-31` && guard++ < 400) {
   processDay(g, HEADLESS_UI);
-  for (const m of g.messages) {
+  for (const m of personOf(g).messages) {
     if (m.eventRef && !m.eventRef.resolved && (m.eventRef.type === 'verletzung_behandlung' || m.eventRef.type === 'verletzung_frueh')) {
       decisions.add(m.eventRef.type);
       chooseEventOption(g, m, m.choices![m.choices!.length - 1].id);
@@ -99,7 +100,7 @@ const lc = Object.values(g.clubs).filter((c) => g.table.rows.some((r) => r.clubI
 const perClub = lc.map((c) => c.playerIds.reduce((a, id) => a + (g.players[id]?.history?.injuries ?? []).filter((x) => x.date >= from).length, 0));
 const avg = perClub.reduce((a, b) => a + b, 0) / perClub.length;
 expect(avg >= 25 && avg <= 55, `Verletzungen je Verein und Saison ${avg.toFixed(1)}`);
-const msgs = g.messages.filter((m) => m.category === 'injury');
+const msgs = personOf(g).messages.filter((m) => m.category === 'injury');
 expect(msgs.some((m) => m.subject.startsWith('Arztbericht')) || msgs.length > 0, 'Arzt meldet sich');
 expect(decisions.has('verletzung_frueh'), 'Früher zurückholen wurde angeboten');
 ok(`Saison: Ø ${avg.toFixed(1)} Verletzungen je Verein, ${msgs.length} Arzt-Nachrichten im Postfach, Entscheidungen ${[...decisions].join(', ')}`);

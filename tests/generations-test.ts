@@ -9,6 +9,7 @@ import { ensurePrivate, privOn } from '../src/game/private/privateState';
 import { ensureCareer } from '../src/game/careerState';
 import { ensureStaff } from '../src/game/staffGame';
 import type { Game } from '../src/game/state';
+import { personOf } from '../src/game/person';
 
 let fails = 0;
 const ok = (cond: unknown, label: string) => { console.log(`${cond ? 'OK  ' : 'FEHL'} ${label}`); if (!cond) fails++; };
@@ -22,15 +23,15 @@ const load = (): Game => {
 };
 const setAge = (g: Game, age: number) => {
   const y = Number(g.calendar.currentDate.slice(0, 4)) - age - 1;
-  g.manager.birthYear = y; g.manager.birthDate = `${y}-01-10`;
+  personOf(g).manager.birthYear = y; personOf(g).manager.birthDate = `${y}-01-10`;
   if (privOn(g)) { const st = ensurePrivate(g); st.persons[st.selfId].birth = `${y}-01-10`; }
 };
-const privOff = (g: Game) => { (g as { privateOff?: boolean }).privateOff = true; g.manager.name ??= 'Karl Vorgänger'; };
+const privOff = (g: Game) => { personOf(g).privateOff = true; personOf(g).manager.name ??= 'Karl Vorgänger'; };
 
 const g = load();
 const privStart = privOn(g);
 privOff(g);
-console.log(`Privatleben ${privOn(g) ? 'an' : 'aus'}, Manager ${g.manager.name}, Alter ${managerAge(g)}`);
+console.log(`Privatleben ${privOn(g) ? 'an' : 'aus'}, Manager ${personOf(g).manager.name}, Alter ${managerAge(g)}`);
 const s = legacyScore(g);
 console.log(`Vermächtnis ${s.total}: ${s.seasons} Saisons, ${s.pieces} Stücke (${s.piecePts}), ${s.players} Spieler`);
 ok(s.total > 0 && s.seasons >= 20 && s.players > 30, 'Vermächtnis aus Saisons, Museum und Album');
@@ -46,16 +47,16 @@ ok(s.total > 0 && s.seasons >= 20 && s.players > 30, 'Vermächtnis aus Saisons, 
   ok(!list.some((x) => x.kind === 'extern'), 'Von außen erst ab 70');
   const pick = list.find((x) => x.kind === 'cotrainer') ?? list.find((x) => x.kind === 'legende');
   if (pick) {
-    const old = g.manager.name;
+    const old = personOf(g).manager.name;
     const rep0 = ensureCareer(g).rep;
     const staff0 = ensureStaff(g).length;
     const msg = handOverTo(g, pick);
     console.log(`  ${msg} Ansehen ${Math.round(rep0)} → ${Math.round(ensureCareer(g).rep)}`);
-    ok(g.manager.name === pick.name || g.manager.name.endsWith(pick.name.split(' ').at(-1)!), `Neuer Manager ${g.manager.name}`);
+    ok(personOf(g).manager.name === pick.name || personOf(g).manager.name.endsWith(pick.name.split(' ').at(-1)!), `Neuer Manager ${personOf(g).manager.name}`);
     ok(legacyGens(g).length === 1 && legacyGens(g)[0].n === old && legacyGens(g)[0].score === s.total, 'Amtszeit festgehalten');
     ok(managerAge(g) === pick.age || Math.abs(managerAge(g) - pick.age) <= 1, `Alter des Nachfolgers ${managerAge(g)}`);
     if (pick.kind === 'cotrainer') ok(ensureStaff(g).length === staff0 - 1, 'Co-Trainer verlässt das Trainerteam');
-    ok(g.messages.some((m) => m.subject.startsWith('Das Vermächtnis')), 'Nachricht zum Vermächtnis');
+    ok(personOf(g).messages.some((m) => m.subject.startsWith('Das Vermächtnis')), 'Nachricht zum Vermächtnis');
     ok(legacyScore(g).total < 10, `Neue Amtszeit beginnt bei ${legacyScore(g).total}`);
     ok(handOverTo(g, pick).includes('nicht möglich'), 'Zweite Übergabe an denselben geht nicht');
   } else ok(false, 'Weder Co-Trainer noch Legende im Stand');
@@ -63,7 +64,7 @@ ok(s.total > 0 && s.seasons >= 20 && s.players > 30, 'Vermächtnis aus Saisons, 
   const h = load();
   privOff(h);
   setAge(h, 69);
-  const asks = () => h.messages.filter((m) => m.subject === 'Wie lange noch?').length;
+  const asks = () => personOf(h).messages.filter((m) => m.subject === 'Wie lange noch?').length;
   generationsYearly(h, h.calendar.currentDate);
   generationsYearly(h, h.calendar.currentDate);
   ok(asks() === 1, 'Vorstand fragt mit 68 einmal nach');

@@ -26,7 +26,6 @@ import { ensureEnvironment } from './environmentGame';
 import { CHOICE_HANDLERS } from './eventsGame';
 import { Game } from './state';
 import { simAiOnly } from './simHuman';
-import { clubMgmt } from './clubMgmt';
 import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -301,7 +300,7 @@ function maybeWorldCupEuphoria(g: Game, today: string): void {
   const r = seeded(`wm|${year}|${g.managedClubId}`);
   if (r() >= 0.5) return;
   const factor = 1.05 + Math.round(r() * 5) / 100;
-  clubMgmt(g).euphoria = { from: today, to: `${year + 1}-06-30`, factor };
+  g.euphoria = { from: today, to: `${year + 1}-06-30`, factor };
   applyEuphoria(g);
   pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'media', from: 'Sportpresse', subject: 'WM-Euphorie im ganzen Land',
@@ -311,6 +310,6 @@ function maybeWorldCupEuphoria(g: Game, today: string): void {
 }
 
 export function applyEuphoria(g: Game): void {
-  setAttendanceEuphoria(clubMgmt(g).euphoria ?? null);
+  setAttendanceEuphoria(g.euphoria ?? null);
 }
 

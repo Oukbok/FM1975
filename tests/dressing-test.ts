@@ -25,6 +25,7 @@ import {
 import { holdTalk, talkTopics } from '../src/game/playerTalk';
 import { personaOf } from '../src/engine/persona';
 import { joltsOf } from '../src/game/moraleJolt';
+import { personOf } from '../src/game/person';
 
 const seasons = Number(process.argv[2] ?? 30);
 const SEED = Number(process.env.SEED ?? 1975);
@@ -52,7 +53,7 @@ function newGame(club = process.env.CLUB ?? 'mgl'): Game {
 function answerIncidents(g: Game): number {
   let n = 0;
   const club = g.clubs[g.managedClubId];
-  for (const m of g.messages) {
+  for (const m of personOf(g).messages) {
     const ref = m.eventRef;
     if (!ref || ref.resolved || !ref.type.startsWith('kabine_')) continue;
     const dr = roomOf(club);

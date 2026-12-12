@@ -29,6 +29,8 @@ import { STAFF_BY_ID, staffAvailable } from '../src/data/staff';
 import { staffAiChecks } from './staff-ai-checks';
 import { trackWorldHeads, worldCoachChecks, worldCoachLongChecks } from './world-coaches-checks';
 import { worldHeads } from '../src/game/worldCoaches';
+import { clubMgmt } from '../src/game/clubMgmt';
+import { personOf } from '../src/game/person';
 
 const SEASONS = Number(process.argv[2] ?? 40);
 let seed = 1975;
@@ -251,7 +253,7 @@ if (topQ <= lowQ) fail('große Vereine haben kein besseres Trainerteam');
   const first = g.fixtures.filter((m) => m.involvesPlayerClub).sort((a, b) => a.date.localeCompare(b.date))[0];
   const infos = weekInfos(g, mondayOf(first.date));
   const mi = infos.find((i) => i.date === first.date)!;
-  if (mi.locks.slot1 !== 'match' || effectiveDay(g.trainingPlan.days[mi.idx], mi).slot1 !== null) fail('Spieltag nicht gesperrt');
+  if (mi.locks.slot1 !== 'match' || effectiveDay(clubMgmt(g).trainingPlan.days[mi.idx], mi).slot1 !== null) fail('Spieltag nicht gesperrt');
   const nextDay = addDaysISO(first.date, 1);
   const after = weekInfos(g, mondayOf(nextDay)).find((i) => i.date === nextDay && !i.fixture && i.locks.slot1 === 'regen');
   if (!after) fail('Tag nach dem Spiel ohne Regeneration');
@@ -268,45 +270,45 @@ if (topQ <= lowQ) fail('große Vereine haben kein besseres Trainerteam');
   {
     const today = g.calendar.currentDate;
     const mon2 = addDaysISO(mondayOf(today), 14);
-    applyTemplate(g.trainingPlan, 'standard', 1975);
+    applyTemplate(clubMgmt(g).trainingPlan, 'standard', 1975);
     setWeekTemplate(g, mon2, 'schonung');
     const ws = seasonWeeks(g);
     const w2 = ws.find((w) => w.monday === mon2), w3 = ws.find((w) => w.monday === addDaysISO(mon2, 7)), w0 = ws[0];
     if (!w2?.scheduled || w2.tplId !== 'schonung' || w3?.tplId !== 'schonung' || w0.tplId !== 'standard') fail(`Vormerkung in der Vorschau falsch: ${w0.tplId}/${w2?.tplId}/${w3?.tplId}`);
     if (applyScheduledTemplate(g, addDaysISO(mon2, -1)) !== null) fail('Vormerkung zu früh angewandt');
-    if (applyScheduledTemplate(g, addDaysISO(mon2, 1)) !== 'schonung' || matchingTemplate(g.trainingPlan.days, 1975) !== 'schonung' || g.trainingPlan.schedule) fail('Vormerkung nicht angewandt/aufgeräumt');
+    if (applyScheduledTemplate(g, addDaysISO(mon2, 1)) !== 'schonung' || matchingTemplate(clubMgmt(g).trainingPlan.days, 1975) !== 'schonung' || clubMgmt(g).trainingPlan.schedule) fail('Vormerkung nicht angewandt/aufgeräumt');
     setWeekTemplate(g, mondayOf(today), 'standard');
-    if (matchingTemplate(g.trainingPlan.days, 1975) !== 'standard' || g.trainingPlan.schedule) fail('Laufende Woche lädt die Vorlage nicht sofort');
+    if (matchingTemplate(clubMgmt(g).trainingPlan.days, 1975) !== 'standard' || clubMgmt(g).trainingPlan.schedule) fail('Laufende Woche lädt die Vorlage nicht sofort');
     console.log(`Langfristig: ${ws.length} Wochen bis Saisonende, Vormerkung ok`);
   }
   // Migration: unbekannter und zu neuer Baustein
-  g.trainingPlan.days[0].slot1 = 'gibtsnicht';
-  g.trainingPlan.days[0].slot2 = 'videoanalyse';
+  clubMgmt(g).trainingPlan.days[0].slot1 = 'gibtsnicht';
+  clubMgmt(g).trainingPlan.days[0].slot2 = 'videoanalyse';
   migrateTrainingPlan(g);
-  if (g.trainingPlan.days[0].slot1 !== null || g.trainingPlan.days[0].slot2 !== 'taktik') fail(`Plan-Migration falsch: ${JSON.stringify(g.trainingPlan.days[0])}`);
-  for (const d of g.trainingPlan.days) for (const v of [d.slot1, d.slot2, d.extra]) if (v && !BLOCKS_BY_ID[v]) fail('ungültiger Baustein nach Migration');
+  if (clubMgmt(g).trainingPlan.days[0].slot1 !== null || clubMgmt(g).trainingPlan.days[0].slot2 !== 'taktik') fail(`Plan-Migration falsch: ${JSON.stringify(clubMgmt(g).trainingPlan.days[0])}`);
+  for (const d of clubMgmt(g).trainingPlan.days) for (const v of [d.slot1, d.slot2, d.extra]) if (v && !BLOCKS_BY_ID[v]) fail('ungültiger Baustein nach Migration');
   // Alte Spielstände: Mitarbeiter ohne Fachgebiete, kein Markt
   const old = fresh();
   delete old.staffWorld;
-  for (const m of old.staff ?? []) { delete m.skills; delete m.pot; delete m.contractEnd; }
+  for (const m of clubMgmt(old).staff ?? []) { delete m.skills; delete m.pot; delete m.contractEnd; }
   migrateStaffPeople(old);
   migrateStaffPeople(old);
-  if (!old.staffWorld || (old.staff ?? []).some((m) => !finite(m) || !m.contractEnd)) fail('Migration alter Spielstände unvollständig');
+  if (!old.staffWorld || (clubMgmt(old).staff ?? []).some((m) => !finite(m) || !m.contractEnd)) fail('Migration alter Spielstände unvollständig');
   // Spielstand mit acht Fachgebieten und Bewerbern je Rolle (v1): Fähigkeiten ergänzen, Qualität der Stelle bleibt, einmalige Nachricht
   const v1 = fresh();
   const NEW = ['fuehrung', 'scouting', 'wirtschaft', 'medien', 'organisation'] as const;
   const strip = (m: StaffMember) => { for (const k of NEW) { delete m.skills![k]; delete m.pot![k]; } delete m.traits; delete m.bg; };
-  v1.staff = v1.staff!.filter((m) => m.roleId !== 'cheftrainer');
-  v1.staff.forEach(strip);
+  clubMgmt(v1).staff = clubMgmt(v1).staff!.filter((m) => m.roleId !== 'cheftrainer');
+  clubMgmt(v1).staff.forEach(strip);
   v1.staffWorld!.people.forEach(strip);
   (v1.staffWorld as any).v = 1;
   const q0 = new Map(v1.staffWorld!.people.filter((m) => m.clubId).map((m) => [m.id, m.quality]));
-  const msgs = v1.messages.length;
+  const msgs = personOf(v1).messages.length;
   migrateStaffPeople(v1);
   migrateStaffPeople(v1);
-  if (v1.staffWorld!.v !== 2 || !v1.staffWorld!.people.every(finite) || !v1.staff.every(finite)) fail('Umstellung auf 13 Fähigkeiten unvollständig');
+  if (v1.staffWorld!.v !== 2 || !v1.staffWorld!.people.every(finite) || !clubMgmt(v1).staff.every(finite)) fail('Umstellung auf 13 Fähigkeiten unvollständig');
   for (const m of v1.staffWorld!.people) if (q0.has(m.id) && Math.abs(m.quality - q0.get(m.id)!) > 2.5) fail(`Qualität bei der Umstellung verschoben: ${m.roleId} ${q0.get(m.id)} → ${m.quality}`);
-  if (v1.messages.length !== msgs + 1) fail('Umstellung: genau eine erklärende Nachricht erwartet');
+  if (personOf(v1).messages.length !== msgs + 1) fail('Umstellung: genau eine erklärende Nachricht erwartet');
   if (ownCoaching(v1).head || ownCoaching(v1).penalty >= 0) fail('alter Spielstand ohne Cheftrainer: Abzug fehlt');
 }
 

@@ -224,7 +224,7 @@ export function youthFollowUps(g: Game, today: string, jl: StaffMember): void {
 /** Angebote anderer Vereine für Talente ohne Folgevertrag: halten (Vertrag) oder ziehen lassen. */
 export function answerYouthOffers(g: Game, jl: StaffMember): void {
   const q = taskSkill(jl, 'youth');
-  for (const m of [...g.messages]) {
+  for (const m of [...personOf(g).messages]) {
     const ref = m.eventRef;
     if (!ref || ref.resolved || ref.type !== FOLLOW_OFFER || !ref.playerId) continue;
     const p = g.youthPlayers[ref.playerId] ?? g.players[ref.playerId];

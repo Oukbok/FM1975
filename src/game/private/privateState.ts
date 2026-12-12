@@ -109,8 +109,8 @@ export interface PrivateState {
 
 type G = Game & { private?: PrivateState; privateOff?: boolean };
 
-export const privOn = (g: Game) => !(g as G).privateOff;
-export const privOf = (g: Game): PrivateState | undefined => (g as G).private;
+export const privOn = (g: Game) => !personOf(g).privateOff;
+export const privOf = (g: Game): PrivateState | undefined => personOf(g).private;
 
 const clamp = (v: number, lo = 0, hi = 100) => Math.max(lo, Math.min(hi, v));
 export { clamp };
@@ -186,9 +186,9 @@ const FALLBACK_MANAGER = 'Felix Morgenroth';
  * Name aus dem Privatleben bzw. Ersatzname; Vor-/Nachname der eigenen Person folgen dem Managernamen.
  */
 export function migrateManagerName(g: Game): void {
-  const m = g.manager as (Game['manager'] & { firstName?: string; lastName?: string }) | undefined;
+  const m = personOf(g).manager as (import('../state').PersonFields['manager'] & { firstName?: string; lastName?: string }) | undefined;
   if (!m) return;
-  const st = (g as G).private;
+  const st = personOf(g).private;
   const self = st?.persons?.[st.selfId];
   if (!m.name) {
     const fromSelf = self?.first ? [self.first, self.last].filter(Boolean).join(' ') : '';
@@ -206,7 +206,7 @@ export function migrateManagerName(g: Game): void {
 
 /** Privatleben anlegen (neues Spiel, alter Spielstand). */
 export function ensurePrivate(g: Game): PrivateState {
-  const gg = g as G;
+  const gg = personOf(g);
   if (gg.private?.v === 1) {
     const st = gg.private;
     st.told ??= {}; st.log ??= [];

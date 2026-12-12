@@ -5,6 +5,7 @@
 import { createNewGame } from '../src/game/newGame';
 import { bookLanguageCourse, canBookCourse, languageStatus, languagesWeekly, langYears } from '../src/game/languages';
 import { bindHarmony } from '../src/game/harmonyGame';
+import { personOf } from '../src/game/person';
 
 let seed = 11;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -33,20 +34,20 @@ const y1 = langYears(g, p, later(365));
 delete p.langCourse; const y0 = langYears(g, p, later(365)); p.langCourse = today;
 if (!(y1 > y0 * 1.5)) fail(`Kurs beschleunigt nicht (${y0.toFixed(2)} → ${y1.toFixed(2)})`);
 // Wochen vorspulen, bis er Deutsch spricht
-const n0 = g.messages.length;
+const n0 = personOf(g).messages.length;
 let week = 0;
 for (; week < 52 * 4 && !p.languages?.includes('Deutsch'); week++) languagesWeekly(g, later(week * 7));
 if (!p.languages?.includes('Deutsch')) fail('lernt nie Deutsch');
-const msgs = g.messages.length - n0;
+const msgs = personOf(g).messages.length - n0;
 if (msgs !== 1) fail(`erwartet 1 Nachricht, bekommen ${msgs}`);
 if (p.langCourse) fail('Kurs nach dem Lernen nicht beendet');
 if (languageStatus(g, p).learning) fail('lernt nach dem Lernen weiter');
-console.log(`Niederländer spricht nach ${week} Wochen (mit Kurs) Deutsch; Nachricht: ${g.messages[0].subject}`);
+console.log(`Niederländer spricht nach ${week} Wochen (mit Kurs) Deutsch; Nachricht: ${personOf(g).messages[0].subject}`);
 // Alte Stände: wer längst spricht, bekommt keine Nachricht
 const q = g.players[club.playerIds[1]];
 q.nationality = 'ENG'; q.history = { ...(q.history ?? {} as any), transfers: [{ date: '1965-07-01' } as any], stations: [] } as any; delete q.languages;
-const m1 = g.messages.length;
+const m1 = personOf(g).messages.length;
 languagesWeekly(g, today);
 if (!q.languages?.includes('Deutsch')) fail('Altbestand nicht eingetragen');
-if (g.messages.length !== m1) fail('Altbestand löst Nachricht aus');
+if (personOf(g).messages.length !== m1) fail('Altbestand löst Nachricht aus');
 console.log('Sprachen OK');

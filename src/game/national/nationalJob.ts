@@ -75,7 +75,7 @@ export interface NationalOffer { nat: string; date: string; key: string }
 type G = Game & { nationalJob?: NationalJob; nationalSackable?: boolean; nationalOffer?: NationalOffer; nationalDeclined?: Record<string, string> };
 
 /** Entlassung möglich (Option im Assistenten, fehlt = an). */
-export const sackable = (g: Game) => (g as G).nationalSackable !== false;
+export const sackable = (g: Game) => personOf(g).nationalSackable !== false;
 
 export const SACK_TRUST = 20;
 /** Tage zwischen Entscheidung der Qualifikation und Nominierung des Turnierkaders. */
@@ -88,7 +88,7 @@ export const tKey = (t: { kind: TournamentKind; year: number }) => `${t.kind} ${
 export const tLong = (t: { kind: TournamentKind; year: number }) => `${natTournamentName(t.kind, t.year)} ${t.year}`;
 export const emptyRec = (): NjRec => ({ p: 0, w: 0, d: 0, l: 0, gf: 0, ga: 0 });
 
-export function nationalJob(g: Game): NationalJob | undefined { return (g as G).nationalJob; }
+export function nationalJob(g: Game): NationalJob | undefined { return personOf(g).nationalJob; }
 /** Laufende Amtszeit (nicht beendet). */
 export function activeJob(g: Game): NationalJob | null { const j = nationalJob(g); return j && !j.ended ? j : null; }
 
@@ -172,7 +172,7 @@ export function startNationalJob(g: Game, nat: string, date = g.calendar.current
     ...(old ? { prev: [...(old.prev ?? []), { ...old, prev: undefined }] } : {}),
   };
   job.history.push({ key: tKey(def), date, what: 'start', goal: goal.label, result: 'Amtsantritt', delta: 0, trust: job.trust, text: `Vertrag bis zum Ende der ${tLong(def)}.` });
-  (g as G).nationalJob = job;
+  personOf(g).nationalJob = job;
   pushMessage(personOf(g).messages, makeMessage({
     date, category: 'general', from: 'Verband', subject: `Du bist Nationaltrainer: ${natName(nat)}`,
     shortText: `Vertrag bis zum Ende der ${tLong(def)} · Ziel: ${goal.label}`,
@@ -406,7 +406,7 @@ export const repNeeded = (r: number) => Math.round(42 + Math.max(0, 30 - r) * 1.
 
 /** Nach einem Turnier: Verbände mit verfehltem Ziel suchen einen Nachfolger; passt dein Ansehen, fragen sie dich. */
 export function nationalVacancies(g: Game, t: Tournament, today: string): void {
-  const gg = g as G;
+  const gg = personOf(g);
   if (activeJob(g) || gg.nationalOffer || !personOf(g).career) return;
   const def = defOfKey(tKey(t));
   if (!def) return;
@@ -441,7 +441,7 @@ export function nationalVacancies(g: Game, t: Tournament, today: string): void {
 }
 
 CHOICE_HANDLERS.nt_offer = (g, ref, choice) => {
-  const gg = g as G;
+  const gg = personOf(g);
   const nat = String(ref.data?.nat ?? '');
   delete gg.nationalOffer;
   if (choice !== 'accept') { (gg.nationalDeclined ??= {})[nat] = g.calendar.currentDate; return { text: 'Du hast abgesagt.' }; }

@@ -13,6 +13,7 @@ import {
 import { createOwnMatchSim, findOwnMatchDue } from '../src/game/ownMatch';
 import { processDay, type DayUi } from '../src/game/day';
 import type { Game } from '../src/game/state';
+import { personOf } from '../src/game/person';
 
 let seed = 1975;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -113,13 +114,13 @@ const rngOf = (v: number) => () => v;
   const g = load();
   const row = g.table.rows.find((r) => r.clubId === g.managedClubId)!;
   row.form = ['L', 'L', 'L', 'L'];
-  const mine = () => g.messages.filter((m) => m.from === 'Co-Trainer' && /versammlung/i.test(m.shortText)).length;
+  const mine = () => personOf(g).messages.filter((m) => m.from === 'Co-Trainer' && /versammlung/i.test(m.shortText)).length;
   const n0 = mine();
   meetingHintDaily(g, g.calendar.currentDate);
   meetingHintDaily(g, g.calendar.currentDate);
   const n1 = mine();
   const occ = meetingOccasion(g);
-  ok(occ.kind === 'spiel' ? n1 - n0 <= 1 : n1 - n0 === 1, `Hinweis einmal (${n1 - n0} neue Nachricht: ${g.messages[0].subject})`);
+  ok(occ.kind === 'spiel' ? n1 - n0 <= 1 : n1 - n0 === 1, `Hinweis einmal (${n1 - n0} neue Nachricht: ${personOf(g).messages[0].subject})`);
 }
 
 console.log(fails ? `${fails} Fehler` : 'Mannschaftsversammlung: alles in Ordnung.');

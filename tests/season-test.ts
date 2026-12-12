@@ -19,6 +19,7 @@ import { Game } from '../src/game/state';
 import type { Match } from '../src/types';
 import { execFileSync } from 'node:child_process';
 import { createHash } from 'node:crypto';
+import { personOf } from '../src/game/person';
 
 // --- Umgebung: localStorage für engine/save.ts, fester Zufall ---------------
 const store = new Map<string, string>();
@@ -118,7 +119,7 @@ const plain = (g: Game) => JSON.parse(JSON.stringify(g));
  * Platzkategorien von Auslandsvereinen (nur Anzeige), Briefing-/Budget-Fenster (beim Laden bewusst aus),
  * Aufstellungs-Verweise auf Spieler außerhalb des Kaders (game/tacticsRefsMigration.ts).
  */
-const LOAD_OK = [/^\.(players|youthPlayers)\.[^.]+\.persona$/, /^\.players\.[^.]+\.shirtNumber$/, /^\.players\.[^.]+\.history\.attributeSnapshots$/, /^\.clubs\.(w_|eu_)[^.]+\.stadium\.seating$/, /^\.(briefing|budget)\.pending$/];
+const LOAD_OK = [/^\.(players|youthPlayers)\.[^.]+\.persona$/, /^\.players\.[^.]+\.shirtNumber$/, /^\.players\.[^.]+\.history\.attributeSnapshots$/, /^\.clubs\.(w_|eu_)[^.]+\.stadium\.seating$/, /^\.(briefing|budget|mgmt\.[^.]+\.budget)\.pending$/];
 function checkLoad(g: Game, when: string): void {
   const loadedG = saveAndLoad(g);
   const ref = plain(g) as Game;
@@ -228,7 +229,7 @@ for (let season = 0; season < SEASONS; season++) {
 
   // Oberflächen-Rückrufe wie im Spiel
   ok(seen.due > 0 && seen.ownMatch > 0, `Eigene Spiele über die Vorschau-Pause: ${seen.due} angehalten, ${seen.ownMatch} Spielberichte`);
-  ok(seen.seasonEnd === 1 && g.messages.some((m) => m.subject === 'Die Saison ist beendet!'), `Saisonende verarbeitet (Nachricht + Autospeichern-Rückruf am 29.6.)`);
+  ok(seen.seasonEnd === 1 && personOf(g).messages.some((m) => m.subject === 'Die Saison ist beendet!'), `Saisonende verarbeitet (Nachricht + Autospeichern-Rückruf am 29.6.)`);
   ok(seen.rating >= 2, `Bewertungsrunden als Fenster: ${seen.rating}`);
   console.log(`     Fenster: Auslosungen ${seen.draws}, Trainingslager ${seen.camps}, Transferbilanzen ${seen.windows}`);
 

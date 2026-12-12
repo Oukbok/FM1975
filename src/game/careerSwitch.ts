@@ -31,7 +31,7 @@ import { ensureYouthTeams } from './youthTeams';
 import { spRecord } from './seasonPromisesGame';
 import { careerLog, clubNameOf, currentStint, ensureCareer, JobOffer, managerWageFor, startStint, stintRecord } from './careerState';
 import { Game } from './state';
-import { clubMgmt } from './clubMgmt';
+import { clubMgmt, setManagedClub } from './clubMgmt';
 import { personOf } from './person';
 
 /** Offene Entscheidungen, die mit dem Wechsel hinfällig werden (Karriere-Angebote bleiben). */
@@ -153,7 +153,7 @@ export function switchClubNow(g: Game, newId: string, offer: JobOffer | null, re
   const date = g.calendar.currentDate;
   const fromName = clubNameOf(g, g.managedClubId);
   detachFromClub(g, date, reason);
-  g.managedClubId = newId;
+  setManagedClub(g, newId); // Vereinsdaten ziehen mit um (game/clubMgmt.ts)
   adoptClub(g, date, offer, { midSeason: true, reason, fromName });
   return true;
 }
@@ -174,7 +174,7 @@ export function careerSeasonSwitchStart(g: Game): { fromName: string; offer: Job
   const st = currentStint(g);
   st.rec = addRecord(st.rec, { ...leagueRecordSince(g, st.clubId, st.from, st.rec?.upTo), upTo: g.calendar.currentDate });
   detachFromClub(g, g.calendar.currentDate, mv.reason);
-  g.managedClubId = mv.clubId;
+  setManagedClub(g, mv.clubId); // Vereinsdaten ziehen mit um (game/clubMgmt.ts)
   return { fromName, offer: mv };
 }
 

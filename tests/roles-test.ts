@@ -20,6 +20,7 @@ import { giveSeasonPromises, pendingSeasonPromises } from '../src/game/seasonPro
 import type { Game } from '../src/game/state';
 import { autoFillLineup } from '../src/engine/lineupAI';
 import type { Player } from '../src/types';
+import { personOf } from '../src/game/person';
 
 let seed = 1975;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -143,7 +144,7 @@ for (let s = 0; s < seasons; s++) {
     if (bench.clubId === club.id) expect(bench.role!.h!.at(-1)![5] === 2 || bench.role!.h!.at(-1)![5] === 0, 'Gebrochene Starspieler-Zusage nicht als verfehlt gewertet');
     if (best.clubId === club.id && !best.injury) expect(best.role!.h!.at(-1)![5] !== 2 || roleShare(best.role!.c).avail < 8, 'Gehaltene Stammspieler-Zusage als verfehlt gewertet');
     expect(trustOf(g) < trust0 + 3 || bench.clubId !== club.id, 'Gebrochene Zusage kostet keine Glaubwürdigkeit');
-    expect(g.messages.some((m) => /Zusage nicht gehalten|erinnert an die zugesagte Rolle/.test(m.subject)), 'Keine Nachricht zur verfehlten Zusage');
+    expect(personOf(g).messages.some((m) => /Zusage nicht gehalten|erinnert an die zugesagte Rolle/.test(m.subject)), 'Keine Nachricht zur verfehlten Zusage');
   }
   startNextSeason(g);
   processDay(g, HEADLESS_UI);

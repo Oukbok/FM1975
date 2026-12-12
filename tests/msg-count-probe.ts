@@ -6,6 +6,7 @@ import { createNewGame } from '../src/game/newGame';
 import { prepareLoadedGame } from '../src/game/loadMigrations';
 import { processDay, HEADLESS_UI } from '../src/game/day';
 import type { Game } from '../src/game/state';
+import { personOf } from '../src/game/person';
 
 let seed = 4711;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -20,12 +21,12 @@ if (name === 'neu') {
   g = (JSON.parse(txt.startsWith('LZ1:') ? decompressFromUTF16(txt.slice(4))! : txt) as { game: Game }).game;
   prepareLoadedGame(g);
 }
-const seen = new Set(g.messages.map((m) => m.id));
-const fresh: typeof g.messages = [];
+const seen = new Set(personOf(g).messages.map((m) => m.id));
+const fresh: import('../src/types').InboxMessage[] = [];
 const clearXI = () => { const t = g.clubs[g.managedClubId]?.tactics; if (t?.startingXI?.length) { t.startingXI = []; t.lineupMap = undefined; } };
 const start = g.calendar.currentDate;
 // Posteingang hält nur 80 (pushMessage) – deshalb nach jedem Tag einsammeln
-for (let d = 0; d < days; d++) { clearXI(); processDay(g, HEADLESS_UI); for (const m of g.messages) if (!seen.has(m.id)) { seen.add(m.id); fresh.push(m); } }
+for (let d = 0; d < days; d++) { clearXI(); processDay(g, HEADLESS_UI); for (const m of personOf(g).messages) if (!seen.has(m.id)) { seen.add(m.id); fresh.push(m); } }
 const pat = (s: string) => s.replace(/\d+([.,]\d+)*/g, '0').replace(/[A-ZÄÖÜ][a-zäöüß]+(?: [A-ZÄÖÜ][a-zäöüß]+)*/g, (w) => (/^(Monatsabschluss|Trainingsbericht|Länderspiele|Spieltag|Auslosung|Kontostand|DM|Mio|Tsd)$/.test(w) ? w : '§'));
 const by = new Map<string, { n: number; ex: string; act: number }>();
 for (const m of fresh) {

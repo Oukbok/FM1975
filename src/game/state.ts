@@ -55,7 +55,6 @@ export interface Game {
   pointSystem: PointSystem;
   managedClubId: string;
   season: string;
-  manager: ManagerProfile;
   difficulty: Difficulty;
   /** Entwicklung der anderen Vereine: frei (off) oder an der echten Geschichte orientiert (game/historicSteer.ts); fehlt = off. */
   historyMode?: import('./historicSteer').HistoryMode;
@@ -68,13 +67,8 @@ export interface Game {
   /** Zukünftige Regeländerungen (fiktive Chronik-Einträge ab 2027/28 mit Wirkung, data/timeline.ts); fehlt = an. */
   futureRules?: boolean;
   injuriesEnabled: boolean;
-  messages: InboxMessage[];
-  /** Pressekonferenzen je Manager (game/pressConf/, Schlüssel `managerKey`): Verlauf gegen Wiederholung, offene Wetten, wartende Runde nach dem Spiel; fehlt = noch keine. */
-  pressConf?: Record<string, import('./pressConf/types').PressConfState>;
   /** Meldungen nur für die Zeitung, nicht im Posteingang (game/newsWire.ts); fehlt = leer. */
   newsWire?: InboxMessage[];
-  /** Wochen-Trainingsplan des Manager-Vereins (7 Tage × 3 Slots). */
-  trainingPlan: WeeklyTrainingPlan;
   /** Landespokal-Wettbewerb (parallel zur 1. Liga). */
   cup: CupState;
   /** Europapokal-Wettbewerbe (optional -> abwaertskompatibel mit Alt-Saves). */
@@ -87,24 +81,6 @@ export interface Game {
   firedMilestones: string[];
   /** Freigeschaltete Features (durch Meilensteine, z. B. "champions_league"). */
   unlockedFeatures: string[];
-  /** IDs der aktuell angestellten Mitarbeiter (Block p11, Bereich „Mitarbeiter"). */
-  hiredStaff: string[];
-  /** Mitarbeiter 2.0: angestellte Personen (Rollen-IDs bleiben in hiredStaff gespiegelt). */
-  staff?: StaffMember[];
-  /** Trainingsphilosophie je Saisonphase. */
-  trainingFocus?: Partial<Record<SeasonPhase, TrainingFocus>>;
-  /** Förderspieler (max. 3) mit besonderer Aufmerksamkeit im Training. */
-  foerderSpieler?: string[];
-  /** Eigene Jugendspieler, die mit den Profis mittrainieren (game/youthProTraining.ts): ID → Beginn, Ende (fehlt = dauerhaft). */
-  /** Gesendete Hinweise zu Jugendspielern ohne Folgevertrag (game/youthFollowUp.ts): Schlüssel „2025-S“/„2025-R“. */
-  youthNotes?: string[];
-  youthProTraining?: Record<string, import('./youthProTraining').ProTrainingEntry>;
-  /** Stand der Entwicklungspunkte beim letzten Monatsbericht (Spieler-ID → Punkte). */
-  devReportSnapshot?: Record<string, number>;
-  /** Angesprochene fremde Talente: Spieler-ID → Saison (Startjahr). */
-  youthApproaches?: Record<string, number>;
-  /** Vereinsumfeld des eigenen Vereins (Fans, Mitglieder, Medien, Leitbild). */
-  environment?: ClubEnvironment;
   /** Liga-Gleichgewicht: Verschiebung des Jugend-Potenzials (Sterne) + Verlauf (game/leagueBalance.ts). */
   /** Spieler-Archiv (Karriereende, game/archive.ts). */
   archive?: import('./archive').ArchivedPlayer[];
@@ -114,20 +90,10 @@ export interface Game {
   youthRace?: import('./youthInvest').YouthRaceLog;
   /** Monat der letzten Nachwuchs-Buchung (game/youthInvest.ts). */
   youthInvestTick?: string;
-  /** Glaubwürdigkeit deiner Versprechen (0–100, Start 70; game/promises.ts). */
-  promiseTrust?: number;
   /** Fällige Raten und Erfolgsprämien aus Transfers (1975-Basis). */
   transferInstallments?: { due: string; amount: number; from: string; to: string; name: string; kind: 'rate' | 'bonus' | 'euro' | 'friendly'; playerId?: string }[];
   /** Vertragsverhandlung 2.0: Liga-Ebene/Klassenerhalt-Prämien (game/contractClausesGame.ts). */
   contracts2?: import('./contractClausesGame').Contracts2State;
-  /** Verhandlungen mit Mitarbeitern am Verhandlungstisch (game/staffTalk.ts), je Person. */
-  staffTalks?: Record<string, import('./staffTalk').StaffTalkState>;
-  /** Verhandlungen mit Sponsoren am Verhandlungstisch (game/sponsorTalk.ts), je Angebot bzw. `naming:<Firma>`. */
-  sponsorTalks?: Record<string, import('./sponsorTalk').SponsorTalkState>;
-  /** Laufende Transferverhandlungen (game/transferTalks.ts). */
-  transferTalks?: import('./transferTalks').TransferTalk[];
-  /** Leihgespräche (du leihst aus, game/loanTalks.ts). */
-  loanTalks?: import('./loanTalks').LoanTalk[];
   /** Sperrzeiten der Vereinsereignisse (Typ → Datum). */
   eventCooldowns?: Record<string, string>;
   /** WM-Euphorie: Zuschauer-Faktor für einen Zeitraum. */
@@ -140,16 +106,6 @@ export interface Game {
   /** Datensatz, mit dem dieses Spiel begonnen wurde. */
   datasetId?: string;
   datasetName?: string;
-  /** Marketing-Budget je Bereich: Bereichs-ID → Anzahl Einheiten (0 = aus). */
-  marketing: Record<string, number>;
-  /** Werbung 2.0: tatsächliche Wirkung je Werbeziel, läuft den Reglern hinterher (game/marketingGame.ts). */
-  marketingFx?: Partial<Record<'att' | 'members' | 'merch' | 'reg' | 'nat' | 'intl', number>>;
-  /** Werbung 2.0: Markenpunkte, die die Werbung derzeit in `club.brand` gelegt hat. */
-  marketingBrand?: Partial<Record<'reg' | 'nat' | 'intl', number>>;
-  /** Geplante Aktivitäten (Trainingslager, Freundschaftsspiele, Teambuilding). */
-  activities: PlannedActivity[];
-  /** Ergebnis-Fenster geplanter Termine (Teambuilding, Fanclubbesuche; game/calendarPlanFinish.ts), ältestes zuerst. */
-  planResults?: import('./calendarPlans').PlanResult[];
   /** Mehrstufiges Ligasystem (Ebenen/Staffeln oberhalb der Spielerliga). */
   leagues: LeagueSystem;
   /** Aggregierte Nicht-Spieler-Vereine (2. Liga usw.), rein per Stärke simuliert. */
@@ -177,8 +133,6 @@ export interface Game {
   wmRound?: { due: string; year: number; only: Record<string, { apps: number; goals: number; res?: string }> };
   /** Saison-Briefings: Archiv (Saison + Ausgangslage) und offenes Popup (game/seasonBriefing.ts). */
   briefing?: import('./seasonBriefing').BriefingLog;
-  /** Saisonbudget: Pläne je Saison (Prognose, Budgets, Bilanz) und offenes Popup (game/budgetPlan.ts). */
-  budget?: import('./budgetPlan').BudgetState;
   /** Transferprotokoll je Fenster (game/transferLog.ts); fehlt = alter Spielstand. */
   transferLog?: import('./transferLog').TransferLog;
   /** Transferarchiv je Saison (game/clubTransfers.ts, Reiter „Transfers“ im Vereinsprofil). */
@@ -189,8 +143,6 @@ export interface Game {
   aiSquadLog?: import('./aiSquadLog').AiSquadLogEntry[];
   /** Spielende nach dem Abstieg aus der untersten Liga (game/relegationGame.ts): Karrierebilanz; gesetzt = kein Weiterspielen. */
   over?: import('./relegationGame').GameOver;
-  /** Deine Managerkarriere: Ansehen, Trainer-Historie, Vorstandsdruck, Managerbilanz (game/careerGame.ts). */
-  career?: import('./careerState').CareerState;
   /** Starspieler: an/aus und erschienene (game/legendsGame.ts). Fehlt = keine. */
   legends2?: import('./legendsGame').LegendsState;
   /** Startjahr der Karriere (Weltdaten); fehlt = 1975. */
@@ -227,33 +179,13 @@ export interface Game {
   faceNameV?: number;
   /** Nationalitäten zum Spieldatum nachgezogen (game/nationSync.ts): 1 = Einheimische der Auslandsvereine einmalig zugeordnet. */
   natV?: number;
-  /** Einzel-Scouting und Berichte (game/scoutingGame.ts). */
-  scouting?: import('./scoutingGame').ScoutingState;
-  /** Alte Beobachtungsliste (Spieler-IDs); beim Laden zur Standardliste von `watchLists` (game/watchlist.ts). */
-  watchlist?: string[];
-  /** Beobachtungslisten (Standardliste `std` + eigene, je höchstens 60 IDs, auch Weltspieler; game/watchlist.ts); fehlt = leere Standardliste. */
-  watchLists?: import('./watchlist').WatchList[];
-  /** Jugendcamps im Ausland + KI-Zähler (game/youthCamps.ts); fehlt = keine. */
-  youthCamps?: import('./youthCamps').YouthCampsState;
-  /** Privatleben: Familie, Freizeit, Vermögen, Generationen (game/private/). */
-  private?: import('./private/privateState').PrivateState;
-  /** Gespeicherte Aufstellungen (components/lineup/SavedLineups.tsx). */
-  savedLineups?: import('../components/lineup/SavedLineups').SavedLineup[];
   /** Spielticker der letzten eigenen Spiele für den Spielbericht (game/matchTicker.ts); fehlt = bisheriges Layout. */
   matchTickers?: import('./matchTicker').MatchTicker[];
-  /** Gespeicherte Taktiken (Anweisungen ohne Aufstellung, components/tactics/savedTactics.ts; höchstens 12). */
-  savedTactics?: import('../components/tactics/savedTactics').SavedTactic[];
-  /** Privatleben beim Start abgeschaltet. */
-  privateOff?: boolean;
-  /** Nationaltrainer (game/national/nationalJob.ts): laufende/letzte Amtszeit; fehlt = nie Nationaltrainer. */
-  nationalJob?: NationalJob;
-  /** Entlassung als Nationaltrainer möglich (Option im Assistenten); fehlt = an. */
-  nationalSackable?: boolean;
-  /** Nur Nationaltrainer ohne Verein (game/national/nationalOnly.ts): der Verein `managedClubId` läuft unsichtbar über die KI. */
-  nationalOnly?: boolean;
-  /** Offenes Angebot eines Verbandes / abgelehnte Angebote (Nation → Datum). */
-  nationalOffer?: NationalOffer;
-  nationalDeclined?: Record<string, string>;
+  /**
+   * Daten je menschlich geführtem Verein (Mehrspieler, game/clubMgmt.ts): Vereins-ID → Bündel.
+   * Lesen/Schreiben nur über `clubMgmt(g)`. Daten der Person liegen in `humans[id]` (`personOf(g)`).
+   */
+  mgmt?: Record<string, ClubMgmtFields>;
 }
 
 /** Heimatland des Spielstands (fehlt = Deutschland). */
@@ -290,3 +222,88 @@ export const playerLevel = (g: { leagues?: { playerDivision?: { tier: number } }
   const t = g.leagues?.playerDivision?.tier ?? 1;
   return t > 100 && t < 109 ? t - 100 : t;
 };
+
+
+/** Daten des menschlich geführten Vereins (gespeichert je Verein in `Game.mgmt`, Zugriff `clubMgmt(g)`). */
+export interface ClubMgmtFields {
+  /** Mitarbeiter 2.0: angestellte Personen (Rollen-IDs bleiben in hiredStaff gespiegelt). */
+  staff?: StaffMember[];
+  /** IDs der aktuell angestellten Mitarbeiter (Block p11, Bereich „Mitarbeiter"). */
+  hiredStaff: string[];
+  /** Wochen-Trainingsplan des Manager-Vereins (7 Tage × 3 Slots). */
+  trainingPlan: WeeklyTrainingPlan;
+  /** Trainingsphilosophie je Saisonphase. */
+  trainingFocus?: Partial<Record<SeasonPhase, TrainingFocus>>;
+  /** Saisonbudget: Pläne je Saison (Prognose, Budgets, Bilanz) und offenes Popup (game/budgetPlan.ts). */
+  budget?: import('./budgetPlan').BudgetState;
+  /** Marketing-Budget je Bereich: Bereichs-ID → Anzahl Einheiten (0 = aus). */
+  marketing: Record<string, number>;
+  /** Werbung 2.0: tatsächliche Wirkung je Werbeziel, läuft den Reglern hinterher (game/marketingGame.ts). */
+  marketingFx?: Partial<Record<'att' | 'members' | 'merch' | 'reg' | 'nat' | 'intl', number>>;
+  /** Werbung 2.0: Markenpunkte, die die Werbung derzeit in `club.brand` gelegt hat. */
+  marketingBrand?: Partial<Record<'reg' | 'nat' | 'intl', number>>;
+  /** Geplante Aktivitäten (Trainingslager, Freundschaftsspiele, Teambuilding). */
+  activities: PlannedActivity[];
+  /** Ergebnis-Fenster geplanter Termine (Teambuilding, Fanclubbesuche; game/calendarPlanFinish.ts), ältestes zuerst. */
+  planResults?: import('./calendarPlans').PlanResult[];
+  /** Vereinsumfeld des eigenen Vereins (Fans, Mitglieder, Medien, Leitbild). */
+  environment?: ClubEnvironment;
+  /** Jugendcamps im Ausland + KI-Zähler (game/youthCamps.ts); fehlt = keine. */
+  youthCamps?: import('./youthCamps').YouthCampsState;
+  /** Förderspieler (max. 3) mit besonderer Aufmerksamkeit im Training. */
+  foerderSpieler?: string[];
+  /** Eigene Jugendspieler, die mit den Profis mittrainieren (game/youthProTraining.ts): ID → Beginn, Ende (fehlt = dauerhaft). */
+  /** Gesendete Hinweise zu Jugendspielern ohne Folgevertrag (game/youthFollowUp.ts): Schlüssel „2025-S“/„2025-R“. */
+  youthNotes?: string[];
+  youthProTraining?: Record<string, import('./youthProTraining').ProTrainingEntry>;
+  /** Angesprochene fremde Talente: Spieler-ID → Saison (Startjahr). */
+  youthApproaches?: Record<string, number>;
+  /** Stand der Entwicklungspunkte beim letzten Monatsbericht (Spieler-ID → Punkte). */
+  devReportSnapshot?: Record<string, number>;
+}
+
+/** Daten der Person (gespeichert in `humans[id]`, Zugriff `personOf(g)`). */
+export interface PersonFields {
+  manager: ManagerProfile;
+  /** Deine Managerkarriere: Ansehen, Trainer-Historie, Vorstandsdruck, Managerbilanz (game/careerGame.ts). */
+  career?: import('./careerState').CareerState;
+  /** Privatleben: Familie, Freizeit, Vermögen, Generationen (game/private/). */
+  private?: import('./private/privateState').PrivateState;
+  /** Privatleben beim Start abgeschaltet. */
+  privateOff?: boolean;
+  /** Nationaltrainer (game/national/nationalJob.ts): laufende/letzte Amtszeit; fehlt = nie Nationaltrainer. */
+  nationalJob?: NationalJob;
+  /** Offenes Angebot eines Verbandes / abgelehnte Angebote (Nation → Datum). */
+  nationalOffer?: NationalOffer;
+  nationalDeclined?: Record<string, string>;
+  /** Entlassung als Nationaltrainer möglich (Option im Assistenten); fehlt = an. */
+  nationalSackable?: boolean;
+  /** Nur Nationaltrainer ohne Verein (game/national/nationalOnly.ts): der Verein `managedClubId` läuft unsichtbar über die KI. */
+  nationalOnly?: boolean;
+  /** Glaubwürdigkeit deiner Versprechen (0–100, Start 70; game/promises.ts). */
+  promiseTrust?: number;
+  /** Einzel-Scouting und Berichte (game/scoutingGame.ts). */
+  scouting?: import('./scoutingGame').ScoutingState;
+  /** Alte Beobachtungsliste (Spieler-IDs); beim Laden zur Standardliste von `watchLists` (game/watchlist.ts). */
+  watchlist?: string[];
+  /** Beobachtungslisten (Standardliste `std` + eigene, je höchstens 60 IDs, auch Weltspieler; game/watchlist.ts); fehlt = leere Standardliste. */
+  watchLists?: import('./watchlist').WatchList[];
+  /** Gespeicherte Taktiken (Anweisungen ohne Aufstellung, components/tactics/savedTactics.ts; höchstens 12). */
+  savedTactics?: import('../components/tactics/savedTactics').SavedTactic[];
+  /** Gespeicherte Aufstellungen (components/lineup/SavedLineups.tsx). */
+  savedLineups?: import('../components/lineup/SavedLineups').SavedLineup[];
+  /** Pressekonferenzen je Manager (game/pressConf/, Schlüssel `managerKey`): Verlauf gegen Wiederholung, offene Wetten, wartende Runde nach dem Spiel; fehlt = noch keine. */
+  pressConf?: Record<string, import('./pressConf/types').PressConfState>;
+  /** Laufende Transferverhandlungen (game/transferTalks.ts). */
+  transferTalks?: import('./transferTalks').TransferTalk[];
+  /** Leihgespräche (du leihst aus, game/loanTalks.ts). */
+  loanTalks?: import('./loanTalks').LoanTalk[];
+  /** Verhandlungen mit Mitarbeitern am Verhandlungstisch (game/staffTalk.ts), je Person. */
+  staffTalks?: Record<string, import('./staffTalk').StaffTalkState>;
+  /** Verhandlungen mit Sponsoren am Verhandlungstisch (game/sponsorTalk.ts), je Angebot bzw. `naming:<Firma>`. */
+  sponsorTalks?: Record<string, import('./sponsorTalk').SponsorTalkState>;
+  messages: InboxMessage[];
+}
+
+/** Alte, flache Form des Spielstands (vor dem Mehrspieler-Umbau 12/2026): nur für Migration und Spielstart. */
+export type FlatGame = Game & Partial<ClubMgmtFields> & Partial<PersonFields>;

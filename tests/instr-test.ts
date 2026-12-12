@@ -17,6 +17,7 @@ import { PLAYER_INSTRUCTIONS, focusLink, piGet, piSet, playerInstrFor, playerIns
 import { applySaved, saveTactic } from '../src/components/tactics/savedTactics';
 import { prepareLoadedGame } from '../src/game/loadMigrations';
 import type { Club, PlayerInstr, PlayerInstrKey, Position, Tactics } from '../src/types';
+import { personOf } from '../src/game/person';
 
 const N = Number(process.argv[2] ?? 500);
 let fails = 0;
@@ -69,7 +70,7 @@ check(ROLE_BY_ID && Object.values(ROLE_BY_ID).every((r) => r.text.length > 15), 
   const back = applySaved({ ...base }, s);
   check(back.buildup === 'mixed' && back.playerInstr?.[zm.id]?.tk === 1 && !('oppFocus' in back) && !('oppFocus' in s) && back.playerInstr !== withAll.playerInstr, 'gespeicherte Taktik nimmt Gemischt und Einzelanweisungen mit, den Fokus nicht');
   check(instrPatchOf(withAll, YEAR).buildup === 'mixed', 'Anweisungs-Satz kennt Gemischt');
-  g.savedTactics = [];
+  personOf(g).savedTactics = [];
 }
 
 // --- 3) Aufbau Gemischt: zwischen Kurz und Lang ----------------------------------------------

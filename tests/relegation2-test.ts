@@ -27,6 +27,7 @@ import { CalendarEngine } from '../src/engine/calendar';
 import { COUNTRY_BY_CC } from '../src/data/world/countries';
 import { worldStructureFor } from '../src/data/world/structure';
 import type { Game } from '../src/game/state';
+import { personOf } from '../src/game/person';
 
 const store = new Map<string, string>();
 (globalThis as any).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); }, key: (i: number) => [...store.keys()][i] ?? null, get length() { return store.size; } };
@@ -130,7 +131,7 @@ async function main(): Promise<void> {
     tick(g); // Tag danach: Paarungen
     const rec = recsOf(g)[0];
     ok(rec.res && rec.ent.includes(own) && rec.ent.length === 2, `Teilnehmer: ${rec.ent.map((id) => name(g, id)).join(' – ')}`);
-    ok(g.messages.some((m) => m.category === 'board' && /Relegation: Es geht um die Klasse/.test(m.subject)), 'Nachricht des Vorstands zur Relegation');
+    ok(personOf(g).messages.some((m) => m.category === 'board' && /Relegation: Es geht um die Klasse/.test(m.subject)), 'Nachricht des Vorstands zur Relegation');
     const fx = ownFixtureOn(g, g.calendar.events.find((e) => e.matchId === rec.ties[0].legs[0].id)!);
     ok(!!fx && fx.opp === rec.ent.find((x) => x !== own) && fx.home, `Kalender: ${fx?.comp} gegen ${fx && name(g, fx.opp)} (H)`);
     const before = ownPlayed;

@@ -13,6 +13,8 @@
 // verleihen, Kabine zusammenhalten, Disziplin wahren, Geld nicht verschenken).
 // Was hier fehlt, entscheidet er wie die Standardwahl.
 // =============================================================================
+import { clubMgmt } from '../src/game/clubMgmt';
+import { personOf } from '../src/game/person';
 import { champRecent } from './simManagerBoard';
 import { chooseEventOption } from '../src/game/eventsGame';
 import type { Game } from '../src/game/state';
@@ -76,7 +78,7 @@ function decide(g: Game, m: InboxMessage): string | null {
     }
     // --- Andere Vereine wollen einen Mitarbeiter (game/staffPoach.ts) -------------------------
     case 'staff_poach': {
-      const s = g.staff?.find((x) => x.id === ref.playerId);
+      const s = clubMgmt(g).staff?.find((x) => x.id === ref.playerId);
       const wish = Number(d.wish ?? 0);
       if (!s) return 'ablehnen';
       const key = s.roleId === 'cheftrainer' || s.roleId === 'cotrainer' || s.roleId === 'chefscout' || s.roleId === 'mannschaftsarzt';
@@ -132,7 +134,7 @@ function decide(g: Game, m: InboxMessage): string | null {
 /** Täglich: offene Entscheidungen ab dem Tag nach dem Eingang beantworten. */
 export function managerInboxDaily(g: Game): void {
   const today = g.calendar.currentDate;
-  for (const m of g.messages) {
+  for (const m of personOf(g).messages) {
     const ref = m.eventRef;
     if (!ref || ref.resolved || !m.choices?.length || m.date >= today) continue;
     const c = decide(g, m) ?? ref.defaultChoice ?? m.choices[0].id;

@@ -24,6 +24,7 @@ import { Game } from '../src/game/state';
 import { severanceOf, willMove } from '../src/game/trainerTeam';
 import { interestBoost, transferPlayerOffer } from '../src/game/transferPlayerTalk';
 import { clubOffer, sellerLevers, sellerStance, startTalk, stanceFor, transferTalkDaily, TransferTalk } from '../src/game/transferTalks';
+import { personOf } from '../src/game/person';
 
 let seed = 23;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -120,11 +121,11 @@ const pickTarget = (g: Game, n = 2) => {
   ok(!!fr && !!eu && new Date(fr.due + 'T00:00:00Z').getUTCDay() === 2 && fr.due > g3.calendar.currentDate, `Ablösespiel angesetzt (${fr?.due}), Europapokal-Nachschlag vorgemerkt`);
   if (fr) {
     const seller = g3.clubs[t3.sellerId];
-    const bal = seller.finances.balance, msgs = g3.messages.length;
+    const bal = seller.finances.balance, msgs = personOf(g3).messages.length;
     const fresh0 = g3.clubs[g3.managedClubId].playerIds.map((id) => g3.players[id].frische ?? 100).reduce((a, b) => a + b, 0);
     transferTalkDaily(g3, fr.due);
     const fresh1 = g3.clubs[g3.managedClubId].playerIds.map((id) => g3.players[id].frische ?? 100).reduce((a, b) => a + b, 0);
-    ok(seller.finances.balance > bal && g3.messages.length === msgs + 1 && fresh1 < fresh0 && !(g3.transferInstallments ?? []).some((d) => d.kind === 'friendly'), 'Ablösespiel gespielt: Einnahmen beim Verkäufer, Nachricht, etwas Frische weg');
+    ok(seller.finances.balance > bal && personOf(g3).messages.length === msgs + 1 && fresh1 < fresh0 && !(g3.transferInstallments ?? []).some((d) => d.kind === 'friendly'), 'Ablösespiel gespielt: Einnahmen beim Verkäufer, Nachricht, etwas Frische weg');
   }
   void own;
 }
@@ -196,7 +197,7 @@ const pickTarget = (g: Game, n = 2) => {
   // Zu wenig → Gegenvorschlag, der ihm reicht.
   const low: StaffTerms = { ...base, factor: Math.round(d.reservation * 0.88 * 100) / 100 };
   const r1 = submitStaffOffer(g, row.m.id, low);
-  const st = g.staffTalks![row.m.id];
+  const st = personOf(g).staffTalks![row.m.id];
   ok(!r1.ok && !r1.done && st.round === 1 && st.patience < st.start && st.hist.length === 1, `Zu wenig: Geduld ${st.patience}/${st.start}, Gegenvorschlag Faktor ${st.ask.factor}`);
   ok(staffAnswer(st.ask, d, ctx, st.ask, 2).accepted, 'Sein Gegenvorschlag reicht ihm selbst');
   // Einigung mit Vertragspunkten: Abfindung begrenzt + Abwerbeschutz gegen mehr Gehalt, Fortbildung, Handgeld.
@@ -227,8 +228,8 @@ const pickTarget = (g: Game, n = 2) => {
   const other = staffMarket(g, { role: 'masseur', onlyFree: true }).filter((r) => willMove(g, r.m))[0];
   const vo = staffTalkView(g, other.m.id, 'masseur')!;
   let n = 0;
-  while (g.staffTalks![other.m.id].status === 'open' && n++ < 8) submitStaffOffer(g, other.m.id, { ...vo.ask!, factor: Math.round(vo.ask!.factor * 0.5 * 100) / 100 });
-  const so = g.staffTalks![other.m.id];
+  while (personOf(g).staffTalks![other.m.id].status === 'open' && n++ < 8) submitStaffOffer(g, other.m.id, { ...vo.ask!, factor: Math.round(vo.ask!.factor * 0.5 * 100) / 100 });
+  const so = personOf(g).staffTalks![other.m.id];
   ok(so.status === 'failed' && !!so.blockedUntil && n <= 3 && typeof openStaffTalk(g, other.m.id, 'masseur') === 'string', `Dreiste Angebote: Abbruch nach ${n} Runden, Sperre bis ${so.blockedUntil}`);
   ok(staffTalkView(g, other.m.id, 'masseur')!.status === 'blocked', 'Gesperrtes Gespräch wird als gesperrt angezeigt');
   // Verlängerung eines eigenen Mitarbeiters im letzten Vertragsjahr.
@@ -240,7 +241,7 @@ const pickTarget = (g: Game, n = 2) => {
   ok(re.ok && mine.contractEnd! > '1976-06-30' && mine.salaryFactor === ve.ask!.factor, `Forderung übernommen → ${re.text}`);
   // Abbrechen von dir aus.
   const third = staffMarket(g, { role: 'zeugwart', onlyFree: true }).filter((r) => willMove(g, r.m))[0];
-  if (third) { staffTalkView(g, third.m.id, 'zeugwart'); cancelStaffTalk(g, third.m.id); ok(g.staffTalks![third.m.id].status === 'failed', 'Gespräch von dir beendet'); }
+  if (third) { staffTalkView(g, third.m.id, 'zeugwart'); cancelStaffTalk(g, third.m.id); ok(personOf(g).staffTalks![third.m.id].status === 'failed', 'Gespräch von dir beendet'); }
 }
 
 // ---------------------------------------------------------------- 4) Sponsor
@@ -265,7 +266,7 @@ const pickTarget = (g: Game, n = 2) => {
   // Zu viel → Gegenvorschlag, den er selbst annimmt; nie schlechter als sein Erstangebot.
   const greedy: SponsorTerms = { ...open, value: Math.round(d.limit * 1.15 / 500) * 500 };
   const r1 = submitSponsorDemand(g, o.id, greedy);
-  const st = g.sponsorTalks![o.id];
+  const st = personOf(g).sponsorTalks![o.id];
   ok(!r1.done && st.round === 1 && st.patience < st.start && st.ask.value >= open.value && st.ask.value <= greedy.value, `Zu viel: Gegenvorschlag ${st.ask.value} (Erstangebot ${open.value}, Forderung ${greedy.value}), Geduld ${st.patience}/${st.start}`);
   ok(sponsorAnswer(st.ask, b, ctx, st.ask, 2).accepted, 'Sein Gegenvorschlag reicht ihm selbst');
   ok(own.commerce!.dealOffers!.find((x) => x.id === o.id)!.annualValue === st.ask.value && own.commerce!.dealOffers!.find((x) => x.id === o.id)!.rounds === 1, 'Karteikarte zeigt den aktuellen Stand (Betrag, Runden)');
@@ -278,12 +279,12 @@ const pickTarget = (g: Game, n = 2) => {
   const o2 = own.commerce!.dealOffers!.find((x) => x.slot !== 'brust' && !x.renewal)!;
   const v2 = sponsorTalkView(g, o2.id)!;
   let n = 0;
-  while (g.sponsorTalks![o2.id].status === 'open' && n++ < 6) submitSponsorDemand(g, o2.id, { ...v2.ask!, value: v2.ask!.value * 3 });
-  const s2 = g.sponsorTalks![o2.id];
+  while (personOf(g).sponsorTalks![o2.id].status === 'open' && n++ < 6) submitSponsorDemand(g, o2.id, { ...v2.ask!, value: v2.ask!.value * 3 });
+  const s2 = personOf(g).sponsorTalks![o2.id];
   ok(s2.status === 'failed' && n <= 3 && !own.commerce!.dealOffers!.some((x) => x.id === o2.id) && typeof openSponsorTalk(g, o2.id) === 'string', `Dreiste Forderungen: Abbruch nach ${n} Runden, Angebot zurückgezogen (${o2.partner})`);
   // Abbrechen von dir aus: Angebot bleibt.
   const o3 = own.commerce!.dealOffers!.find((x) => !x.renewal);
-  if (o3) { sponsorTalkView(g, o3.id); cancelSponsorTalk(g, o3.id); ok(g.sponsorTalks![o3.id].status === 'failed' && own.commerce!.dealOffers!.some((x) => x.id === o3.id), 'Von dir beendet: Angebot bleibt bestehen'); }
+  if (o3) { sponsorTalkView(g, o3.id); cancelSponsorTalk(g, o3.id); ok(personOf(g).sponsorTalks![o3.id].status === 'failed' && own.commerce!.dealOffers!.some((x) => x.id === o3.id), 'Von dir beendet: Angebot bleibt bestehen'); }
   // Namensrechte (ab 2000): Einigung über acceptNaming, Abbruch sperrt die Firma.
   g.calendar.currentDate = '2003-08-01'; g.season = '2003/04';
   own.namingRights = undefined;
@@ -299,8 +300,8 @@ const pickTarget = (g: Game, n = 2) => {
   const k2 = namingKey(no2[0].sponsor);
   const vn2 = sponsorTalkView(g, k2)!;
   let m = 0;
-  while (g.sponsorTalks![k2].status === 'open' && m++ < 6) submitSponsorDemand(g, k2, { ...vn2.ask!, value: vn2.ask!.value * 3 });
-  ok(g.sponsorTalks![k2].status === 'failed' && !currentNamingOffers(g).some((x) => x.sponsor === no2[0].sponsor), `Namensrechte: nach dem Abbruch meldet sich ${no2[0].sponsor} vorerst nicht`);
+  while (personOf(g).sponsorTalks![k2].status === 'open' && m++ < 6) submitSponsorDemand(g, k2, { ...vn2.ask!, value: vn2.ask!.value * 3 });
+  ok(personOf(g).sponsorTalks![k2].status === 'failed' && !currentNamingOffers(g).some((x) => x.sponsor === no2[0].sponsor), `Namensrechte: nach dem Abbruch meldet sich ${no2[0].sponsor} vorerst nicht`);
 }
 
 console.log(fails ? `\n${fails} Prüfung(en) fehlgeschlagen` : '\nVerhandlungstisch: alle Prüfungen bestanden.');

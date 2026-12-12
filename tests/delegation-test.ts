@@ -20,6 +20,8 @@ import { quickHire } from '../src/game/trainerTeam';
 import { FOLLOW_OFFER } from '../src/game/youthFollowUp';
 import type { InboxMessage } from '../src/types';
 import { Game } from '../src/game/state';
+import { clubMgmt } from '../src/game/clubMgmt';
+import { personOf } from '../src/game/person';
 
 const store = new Map<string, string>();
 (globalThis as any).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); }, key: () => null, length: 0, clear: () => store.clear() };
@@ -42,14 +44,14 @@ function run(delegate: boolean) {
   ensureStaff(g);
   for (const t of DELEG_TASKS) if (!responsibleFor(g, t.id)) for (const r of t.roles) if (quickHire(g, r).ok) break;
   if (delegate) for (const t of DELEG_TASKS) setDelegMode(g, t.id, 'staff');
-  const seen = new Set<InboxMessage>(g.messages);
+  const seen = new Set<InboxMessage>(personOf(g).messages);
   const fresh: InboxMessage[] = [];
-  const collect = () => { for (const m of g.messages) if (!seen.has(m)) { seen.add(m); fresh.push(m); } };
+  const collect = () => { for (const m of personOf(g).messages) if (!seen.has(m)) { seen.add(m); fresh.push(m); } };
   let pressStaff = 0, pressMajor = 0, pressSelf = 0;
   const handle = (due: ReturnType<typeof findOwnMatchDue>) => {
-    const before = g.messages[0];
+    const before = personOf(g).messages[0];
     const c = dueConference(g, due);
-    if (g.messages[0] !== before && /Pressetermin übernommen/.test(g.messages[0].subject)) pressStaff++;
+    if (personOf(g).messages[0] !== before && /Pressetermin übernommen/.test(personOf(g).messages[0].subject)) pressStaff++;
     if (!c) return;
     if (c.major) pressMajor++; else pressSelf++;
     finishConference(g, c, c.questions.map(() => 0), false);
@@ -64,7 +66,7 @@ function run(delegate: boolean) {
     collect();
     // Angebote anderer Vereine: mit Jugendleiter höchstens einen Tag offen
     if (delegate) {
-      const stale = g.messages.filter((m) => m.eventRef?.type === FOLLOW_OFFER && !m.eventRef.resolved && m.date < g.calendar.currentDate);
+      const stale = personOf(g).messages.filter((m) => m.eventRef?.type === FOLLOW_OFFER && !m.eventRef.resolved && m.date < g.calendar.currentDate);
       if (stale.length) ok(false, `${g.calendar.currentDate}: Angebot für ein A-Jugend-Talent liegt noch offen`);
     }
   }
@@ -76,7 +78,7 @@ const a = run(true);
 console.log(`     Stab: ${DELEG_TASKS.map((t) => { const m = responsibleFor(a.g, t.id); return `${t.label} → ${m ? `${m.name} (${taskLevel(m, t.id)})` : '–'}`; }).join(' · ')}`);
 ok(DELEG_TASKS.every((t) => delegMode(a.g, t.id) === 'staff'), 'Einstellung gespeichert (je Manager in game.humans)');
 ok(!!(a.g as any).humans?.h1?.delegate, 'Ablage unter humans.h1.delegate');
-const friendlies = (a.g.activities ?? []).filter((x) => x.type === 'friendly');
+const friendlies = (clubMgmt(a.g).activities ?? []).filter((x) => x.type === 'friendly');
 const own = new Set(a.g.fixtures.filter((f) => f.homeClubId === a.g.managedClubId || f.awayClubId === a.g.managedClubId).map((f) => f.date));
 const planned = a.fresh.filter((m) => /eingeplant/.test(m.subject) && /Co-Trainer/.test(m.from));
 console.log(`     Testspiele vom Co-Trainer: ${planned.length} (${planned.map((m) => m.shortText).join(' | ')})`);

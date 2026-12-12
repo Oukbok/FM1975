@@ -15,6 +15,7 @@ import { useFloatTip } from '../status/StatusTip';
 import SuspensionCard from '../status/SuspensionCard';
 import { LeaderMark } from './LeaderMark';
 import { fmtDay } from '../../ui/format';
+import { clubMgmt } from '../../game/clubMgmt';
 import { worldClubInfo } from '../../game/worldPool';
 
 type Tone = 'neutral' | 'neg' | 'warn';
@@ -38,7 +39,7 @@ export function profileMarks(p: Player, club: Club | undefined, g: Game | undefi
         text: `Gehört zur ${team}, ist zurzeit zu den Profis abgestellt (bis ${fmtDay(p.youthCall.until)}) und spielt dort mit.` });
     } else {
       out.push({ key: 'youth', icon: 'youth', tone: 'neutral', title: 'Jugendspieler', text: `Spielt noch in der ${team} und hat keinen Profivertrag.` });
-      const pt = g?.youthProTraining?.[p.id];
+      const pt = (g ? clubMgmt(g).youthProTraining : undefined)?.[p.id];
       if (pt) out.push({ key: 'protrain', icon: 'training', tone: 'neutral', title: 'Trainiert mit den Profis',
         text: pt.until ? `Trainiert bis ${fmtDay(pt.until)} mit den Profis, spielt aber weiter in der Jugend.` : 'Trainiert dauerhaft mit den Profis, spielt aber weiter in der Jugend.' });
     }
