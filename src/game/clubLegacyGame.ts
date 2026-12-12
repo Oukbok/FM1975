@@ -10,6 +10,7 @@ import { isLeagueClub } from '../engine/clubEconomy';
 import { brandRatio, setBrandRatioMedian } from '../engine/clubBrand';
 import { recordBook } from './clubRecords';
 import { Game } from './state';
+import { isHumanClub } from './humanData';
 
 const startOfSeason = (s: string) => Number(s.slice(0, 4));
 
@@ -83,7 +84,7 @@ export function bindReachRef(g: Game, recompute = true): void {
 function measureRef(g: Game): Game['finRef'] {
   if ((g.leagues?.playerDivision?.tier ?? 1) !== 1) return undefined;
   const year = startOfSeason(g.season);
-  const ai = Object.values(g.clubs).filter((c) => isLeagueClub(c) && c.id !== g.managedClubId);
+  const ai = Object.values(g.clubs).filter((c) => isLeagueClub(c) && !isHumanClub(g, c.id));
   if (ai.length < 6) return undefined;
   const med = (xs: number[]) => { const t = [...xs].sort((a, b) => a - b); return (t[(t.length - 1) >> 1] + t[t.length >> 1]) / 2; };
   const r3 = (v: number) => Math.round(v * 1000) / 1000;

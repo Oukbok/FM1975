@@ -7,6 +7,7 @@ import type { Player } from '../types';
 import type { Game } from './state';
 import { assignShirtNumbers, renumberSquad } from './squads';
 import { numberWorldPool, worldEntry, WP_FIELD as W } from './worldPool';
+import { isHumanClub } from './humanData';
 
 /** Spielbeginn: jeder Kader nach Position (noch hat niemand eine Nummer gewählt). */
 export function startShirtNumbers(g: Game): void {
@@ -20,7 +21,7 @@ export function startShirtNumbers(g: Game): void {
 export function migrateShirtNumbers(g: Game): void {
   const year = shirtSeasonOf(g.calendar.currentDate);
   for (const c of Object.values(g.clubs)) {
-    if (!g.shirtsV && c.id !== g.managedClubId) renumberSquad(c, g.players, year);
+    if (!g.shirtsV && !isHumanClub(g, c.id)) renumberSquad(c, g.players, year);
     else assignShirtNumbers(c, g.players, year);
   }
   g.shirtsV = 1;

@@ -26,6 +26,7 @@ import { aiStaffAnnual } from './staffAi';
 import { aiRunsOwnStaff } from './staffWorld';
 import { freezeRetired } from './formerPlayers';
 import { memberMonthlySalary } from '../engine/staffPeople';
+import { isHumanClub, humanClubIds } from './humanData';
 
 /** Leistungswert 0..1 der Vorsaison je Verein (für die TV-Verteilung). */
 export type PerfMap = Record<string, number>;
@@ -53,7 +54,7 @@ export function closeFinancialSeason(g: Game, oldSeason: string, date: string): 
       euroPoints: euroPts[c.id] ?? 0,
       euroTitle: euroWinners.has(c.id),
     }, year, c.id === g.managedClubId);
-    if (c.id !== g.managedClubId) driftAttendance(c, p, tier);
+    if (!isHumanClub(g, c.id)) driftAttendance(c, p, tier);
     // Erfolgsprämien, Mindestplatzierung, Jugend-Klausel der Sponsoren (game/sponsorGame.ts).
     sponsorSeasonClose(g, c, {
       position: pos || n, size: n, tier, cupWinner: g.cup?.winnerClubId === c.id,
@@ -108,7 +109,7 @@ export function openFinancialSeason(g: Game, newSeason: string, date: string, pr
 
   // KI-Haushalte (Überschüsse investieren, Schulden abbauen).
   const news = runAiEconomy({
-    clubs: g.clubs, players: g.players, managedClubId: g.managedClubId, season: newSeason, date, year,
+    clubs: g.clubs, players: g.players, managedClubId: g.managedClubId, humanClubIds: humanClubIds(g), season: newSeason, date, year,
     rng: Math.random, autoManageMine: !!(g as any).simAutoManage, manualStadiumMine: !!(g as any).simManualBuild, skipInvest: true, tier,
     staffAnnual: withOwnStaff(g, aiStaffAnnual(g, year), year), // Stab als fester Posten im Personalrahmen (game/staffAi.ts)
     room: (c, p) => aiForeignRoom(g, c, p), // Ausländerregel der KI (game/aiForeign.ts)
@@ -176,7 +177,7 @@ export function bookEuroStartFees(g: Game, date: string): void {
       // Vereine bis knapp das Doppelte (FC Bayern 2024/25: 106 Mio. € bis zum Viertelfinale).
       const pillar = comp === 'ec' && year >= 2000 ? 1 + 0.8 * (c.brand?.international ?? 0) / 100 : 1;
       const fee = Math.round(START_FEE[comp] * economyScale(year) * euroMoneyFactor(comp, year) * euroStartFactor(comp, year) * pillar);
-      book(c.finances, date, fee, 'prize_money', `${euroCompLabel(comp)} - Startgeld`, c.id === g.managedClubId);
+      book(c.finances, date, fee, 'prize_money', `${euroCompLabel(comp)} - Startgeld`, isHumanClub(g, c.id));
     }
   }
 }

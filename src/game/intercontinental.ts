@@ -29,6 +29,7 @@ import { continentalWinner, ctStrengthAt, nationalRanking } from './continents';
 import { addTitleRecord, type TitleKind } from './clubRecords';
 import { clubStrength, drawClubName } from './cupDraw';
 import { IC_STAGE_DE, icKoRule, playIc, resolveIc, type IcGroup, type IcMatch, type IcStage } from './intercontinentalPlay';
+import { isHumanClub } from './humanData';
 
 export interface IcEvent {
   key: IcKey; name: string; season: string; format: IcFormat;
@@ -337,7 +338,7 @@ function finish(g: Game, ev: IcEvent, date: string): void {
     if (!c || id.startsWith('w_') || id.startsWith('eu_')) continue;
     const wins = ev.matches.filter((m) => m.played && (m.winner === id || (!m.winner && m.st.startsWith('G') && ((m.home === id && m.hg! > m.ag!) || (m.away === id && m.ag! > m.hg!))))).length;
     const amt = pz.start + pz.round * wins + (id === ev.winner ? pz.win : 0);
-    book(c.finances, date, Math.round(amt * k), 'prize_money', `Prämie ${ev.name}`, id === g.managedClubId);
+    book(c.finances, date, Math.round(amt * k), 'prize_money', `Prämie ${ev.name}`, isHumanClub(g, id));
   }
   const mid = g.managedClubId;
   const home = homeCountryKey(g);

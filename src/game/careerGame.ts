@@ -33,6 +33,7 @@ import { boardPressureDaily } from './boardPressure';
 import { headCoachSeasonEnd, syncHeadCoach } from './headCoaches';
 import { ensureMgr, mgrSeasonEnd } from './managerLog';
 import { Game, homeCountryOf } from './state';
+import { isHumanClub } from './humanData';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r5k = (v: number) => Math.round(v / 5000) * 5000;
@@ -173,7 +174,7 @@ function sackedTodayOffer(g: Game, today: string, rng: () => number): void {
   for (const row of g.table.rows) {
     const club = g.clubs[row.clubId];
     const h = club?.coachHistory?.[club.coachHistory.length - 1];
-    if (!club || club.id === g.managedClubId || !h || h.to !== today || h.reason !== 'entlassen' || h.human) continue;
+    if (!club || isHumanClub(g, club.id) || !h || h.to !== today || h.reason !== 'entlassen' || h.human) continue;
     const level = jobLevel(g, club.id);
     if (level < l0 + 2 || c.rep < level - 4 || c.declined[club.id] === g.season || rng() >= 0.5) continue;
     pushOffer(g, makeOffer(g, club.id, 'sofort', `${club.name} hat sich heute von Trainer ${h.name} getrennt.`, today));

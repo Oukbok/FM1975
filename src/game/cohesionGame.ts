@@ -19,6 +19,7 @@ import { seasonYearOf } from '../engine/match/era';
 import { blockFactorFn } from './trainerTeam';
 import { ownFixtures } from './trainingWeek';
 import type { Game } from './state';
+import { isHumanClub } from './humanData';
 
 /** Gewicht der Trainingsbausteine fürs Einüben (1 = volle taktische Einheit). */
 export const COHESION_BLOCKS: Record<string, number> = { taktik: 1, spielform: 0.8, pressing: 0.6, videoanalyse: 0.5, standards: 0.15 };
@@ -68,7 +69,7 @@ export function cohesionDaily(g: Game, today: string): void {
   }
   if (new Date(`${today}T00:00:00Z`).getUTCDay() !== 1) return;
   for (const c of Object.values(g.clubs)) {
-    if (c.id === g.managedClubId || !c.tactics) continue;
+    if (isHumanClub(g, c.id) || !c.tactics) continue;
     ensureCohesion(g, c, year);
     practice(c.cohesion!, c.tactics, year, 0.07, 0.035);
   }

@@ -9,6 +9,7 @@
 //  • „Früher zurückholen“: bei langen Ausfällen bietet der Arzt kurz vor Schluss an,
 //    die Reha abzukürzen – auf Kosten einer höheren Rückfallgefahr.
 // =============================================================================
+import { aiMedMissStrikes } from './aiMedical';
 import { BODY_PART_LABEL, INJURY_BY_ID, careOptions } from '../data/injuryCatalog';
 import { CalendarEngine } from '../engine/calendar';
 import { recordInjury } from '../engine/history';
@@ -29,10 +30,12 @@ const EARLY_MIN_TOTAL = 21;
 
 const weekday = (iso: string) => new Date(iso + 'T00:00:00Z').getUTCDay(); // 0 = Sonntag
 
-function setInjury(p: Player, inj: Injury): void {
+function setInjury(p: Player, inj: Injury, g?: Game): void {
   p.injury = inj;
   p.availability = 'injured';
   recordInjury(p, inj);
+  // Übersehenes Problem eines KI-Neuzugangs bricht auf → Fehlkauf in der Presse (game/aiMedical.ts).
+  if (g && p.medMiss && (inj.recur || inj.totalDays >= 28)) aiMedMissStrikes(g, p, !!inj.recur);
 }
 
 
@@ -49,7 +52,7 @@ export function injuryDaily(g: Game, today: string): void {
       for (const id of c.playerIds) {
         const p = g.players[id];
         if (!p || p.injury) continue;
-        if (Math.random() < trainingRisk(p, f)) setInjury(p, rollInjury('training', today, p));
+        if (Math.random() < trainingRisk(p, f)) setInjury(p, rollInjury('training', today, p), g);
       }
     }
   }
@@ -59,7 +62,7 @@ export function injuryDaily(g: Game, today: string): void {
       const p = g.players[id];
       if (!p?.injuryRecur) continue;
       const inj = dueRecurrence(p, today);
-      if (inj) setInjury(p, inj);
+      if (inj) setInjury(p, inj, g);
     }
   }
   ownReports(g, today);

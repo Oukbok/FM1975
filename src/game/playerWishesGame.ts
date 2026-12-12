@@ -29,6 +29,7 @@ import { Game } from './state';
 import { agentFor, agentTerms, relOf } from './agents';
 import { hash01 } from '../engine/transferMarket';
 import { clubSquadSize } from './squadSizeGame';
+import { isHumanClub } from './humanData';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -180,7 +181,7 @@ export function clubWants(g: Game, p: Player, c: Club): boolean {
  * brauchen; er wählt nach seinen Wünschen (Größe, Stammplatz, Heimat …).
  */
 export function freeAgentDestination(g: Game, p: Player, exclude: string, rng: () => number): Club | null {
-  const cands = Object.values(g.clubs).filter((c) => isLeagueClub(c) && c.id !== exclude && c.id !== g.managedClubId && clubWants(g, p, c) && aiForeignRoom(g, c, p));
+  const cands = Object.values(g.clubs).filter((c) => isLeagueClub(c) && c.id !== exclude && !isHumanClub(g, c.id) && clubWants(g, p, c) && aiForeignRoom(g, c, p));
   return preferredClub(g, p, cands, rng);
 }
 
@@ -293,7 +294,7 @@ export function buyBackDaily(g: Game, today: string, transfer: (p: Player, from:
     if (!bb) continue;
     if (bb.until < today) { p.contract.buyBack = undefined; continue; }
     const from = g.clubs[p.clubId], to = g.clubs[bb.clubId];
-    if (!from || !to || to.id === g.managedClubId || to.id === from.id) continue;
+    if (!from || !to || isHumanClub(g, to.id) || to.id === from.id) continue;
     if (p.contract.transferValue < bb.fee * 1.25 || to.finances.transferBudget < bb.fee) continue;
     const name = p.fullName;
     p.contract.buyBack = undefined;
