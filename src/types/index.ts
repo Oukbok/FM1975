@@ -2327,6 +2327,8 @@ export interface NewGameOptions {
   /** Nur Nationaltrainer, ohne Verein (game/national/nationalOnly.ts); `managedClubId` ist dann ein
    *  unsichtbarer Platzhalter-Verein, den die KI führt. Verlangt `nationalTeam`. */
   nationalOnly?: boolean;
+  /** Hot Seat (game/hotseat.ts): weitere Menschen mit eigenem Verein (gleiche Liga). */
+  extraHumans?: { clubId: string; manager: ManagerProfile; privateLife?: boolean }[];
 }
 
 // -----------------------------------------------------------------------------

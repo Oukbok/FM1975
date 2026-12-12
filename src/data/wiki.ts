@@ -1019,6 +1019,31 @@ Endet die Amtszeit (Abstieg aus der untersten Liga), gibt es kein *Letzten Spiel
 Ironman-Stände tragen in *Spiel laden* das Etikett **Ironman**. Weiterspielen geht wie gewohnt über den Startbildschirm. Andere Partien können einen Ironman-Stand nicht überschreiben; löschen kannst du ihn.`,
   },
   {
+    id: 'hotseat',
+    category: 'save',
+    title: 'Multiplayer (Hot Seat)',
+    keywords: ['multiplayer', 'hot seat', 'mehrspieler', 'mitspieler', 'zwei spieler', 'am zug', 'übergabe', 'zug weitergeben'],
+    body: `## Was ist Hot Seat?
+Zwei bis vier Manager spielen **abwechselnd an einem Rechner**, jeder mit **eigenem Verein**. Du startest es im Hauptmenü über **Multiplayer**.
+
+## Spielstart
+Zuerst wählt ihr die Zahl der Manager. Startjahr, Realismus, Land und Feinschliff gelten für alle.
+- Charakter, Fähigkeiten und Verein wählt **jeder Manager selbst** über die Reiter oben (Manager 1, Manager 2 …).
+- Ein Verein, den schon jemand gewählt hat, ist für die anderen **ausgegraut**.
+- Vorerst spielen alle Manager **in derselben Liga** – der Liga des ersten Managers.
+
+## Wer ist am Zug?
+Oben in der Kopfleiste steht **Am Zug** mit dem Namen. Bei stehender Zeit gibst du dort den Zug von Hand an einen anderen Manager weiter. Ein **Übergabe-Bildschirm** deckt das Spiel ab, bis der nächste Manager auf *Zug übernehmen* klickt – so sieht niemand, was der andere offen hatte.
+
+## Die Zeit läuft für alle
+Die Zeit läuft, bis ein Manager handeln muss: sein **eigenes Spiel** steht an oder eine **Entscheidung** im Postfach ist offen. Dann hält sie **für alle** an und der Übergabe-Bildschirm ruft diesen Manager. Hat er gespielt oder entschieden, geht es mit *Weiter* weiter.
+- Jeder Manager hat sein **eigenes Postfach**, eigenes Budget, eigenen Stab und eigene Fähigkeiten.
+- Spielen zwei Manager gegeneinander, stellt der Manager am Zug seine Mannschaft auf; der Gegner spielt mit seiner gespeicherten Aufstellung.
+
+## Saisonwechsel
+Steigt nur ein Manager auf oder ab, bleibt er vorerst bei den anderen in der Liga; ein anderer Verein wechselt an seiner Stelle.`,
+  },
+  {
     id: 'league-system',
     category: 'save',
     title: 'Übersicht Ligensystem',

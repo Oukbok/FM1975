@@ -267,5 +267,14 @@
 "Begleitete erste Saison: kurze Hinweise des Co-Trainers. Vorgabe für neue Spiele, im Spiel jederzeit änderbar.": "Guided first season: short tips from your assistant manager. Default for new games, can be changed in-game at any time.",
 "Begleitete erste Saison": "Guided first season",
 "Dein Co-Trainer sagt dir in der ersten Saison kurz, was gerade wichtig ist. Jederzeit abschaltbar.": "In your first season your assistant manager tells you briefly what matters right now. Can be switched off at any time.",
-"Abschluss@season": "Wrap-up"
+"Abschluss@season": "Wrap-up",
+"Am Zug": "Your turn",
+"Übergabe": "Handover",
+"Zug übernehmen": "Take over",
+"Zug an": "Pass to",
+"Zug weitergeben geht nur bei stehender Zeit": "You can only pass the turn while time is paused",
+"Zug an einen anderen Manager weitergeben": "Pass the turn to another manager",
+"Dein Spiel steht an. Die Zeit hält für alle an, bis du es gespielt hast.": "Your match is up. Time stops for everyone until you have played it.",
+"Eine Entscheidung wartet auf dich. Die Zeit hält für alle an, bis du sie getroffen hast.": "A decision is waiting for you. Time stops for everyone until you have made it.",
+"Du bist jetzt am Zug.": "It's your turn now."
 }

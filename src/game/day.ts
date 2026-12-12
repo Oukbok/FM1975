@@ -123,6 +123,7 @@ import { finishActivities, monthlyFinanceClose } from './dayFinance';
 import { setCompetitionDate } from '../data/competitions/overrides';
 import { clubMgmt } from './clubMgmt';
 import { forEachHuman } from './humanData';
+import { humanDueToAct } from './hotseat';
 import { personOf } from './person';
 
 export type { DayUi } from './dayUi';
@@ -184,6 +185,10 @@ function processDayInner(g: Game, ui: DayUi): boolean {
   if (ui.onOwnMatchDue) {
     const due = findOwnMatchDue(g);
     if (due && !isPrepared(due)) { ui.onOwnMatchDue(due); return false; }
+  }
+  if (ui.onHumanDue) {
+    const other = humanDueToAct(g); // Hot Seat: Halt für alle, wenn ein anderer Mensch dran ist (game/hotseat.ts)
+    if (other) { ui.onHumanDue(other.id, other.reason); return false; }
   }
   setTransferDate(today);
   seasonPromisesFitness(g, today); // „Wer nicht fit ist, spielt nicht“: Frische der Startelf vor dem Anpfiff

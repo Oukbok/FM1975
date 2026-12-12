@@ -4186,5 +4186,21 @@
  "Was die Trainer vor Ort sehen, bleibt eine Einschätzung, bis das Talent bei dir ist. Die **Stärke** steht als Spanne von etwa ±3 bis ±5 Punkten da, und der wahre Wert liegt nicht unbedingt in der Mitte. Die **einzelnen Fähigkeiten** sind noch ungenauer, verdeckte Werte wie Ausdauer oder Entscheidungen am meisten. Erst nach der Übernahme siehst du die genauen Zahlen.": "What the coaches on site see remains an estimate until the talent is with you. **Strength** is shown as a range of about ±3 to ±5 points, and the true value isn't necessarily in the middle. The **individual abilities** are even less precise, hidden values such as stamina or decisions most of all. Only after taking him on do you see the exact numbers.",
  "Große Vereine (hohes Ansehen) haben ab 1995 mit wachsender Wahrscheinlichkeit eigene Camps oder Daten-Abos: Sie bekommen gelegentlich ein zusätzliches ausländisches Talent im Jahr.": "Big clubs (high standing) increasingly have their own camps or data subscriptions from 1995: they occasionally get an extra foreign talent a year.",
  "Spielerberater": "Players' agents",
- "Suche": "Search"
+ "Suche": "Search",
+ "Multiplayer (Hot Seat)": "Multiplayer (hot seat)",
+ "Was ist Hot Seat?": "What is hot seat?",
+ "Zwei bis vier Manager spielen **abwechselnd an einem Rechner**, jeder mit **eigenem Verein**. Du startest es im Hauptmenü über **Multiplayer**.": "Two to four managers play **in turns at one computer**, each with **their own club**. You start it from the main menu via **Multiplayer**.",
+ "Spielstart": "Starting a game",
+ "Zuerst wählt ihr die Zahl der Manager. Startjahr, Realismus, Land und Feinschliff gelten für alle.": "First you choose the number of managers. Start year, realism, country and final settings apply to everyone.",
+ "Charakter, Fähigkeiten und Verein wählt **jeder Manager selbst** über die Reiter oben (Manager 1, Manager 2 …).": "Each manager picks **their own** character, skills and club via the tabs at the top (Manager 1, Manager 2 …).",
+ "Ein Verein, den schon jemand gewählt hat, ist für die anderen **ausgegraut**.": "A club that someone has already chosen is **greyed out** for the others.",
+ "Vorerst spielen alle Manager **in derselben Liga** – der Liga des ersten Managers.": "For now all managers play **in the same league** – the first manager's league.",
+ "Wer ist am Zug?": "Whose turn is it?",
+ "Oben in der Kopfleiste steht **Am Zug** mit dem Namen. Bei stehender Zeit gibst du dort den Zug von Hand an einen anderen Manager weiter. Ein **Übergabe-Bildschirm** deckt das Spiel ab, bis der nächste Manager auf *Zug übernehmen* klickt – so sieht niemand, was der andere offen hatte.": "The top bar shows **Your turn** with the name. While time is paused, you can pass the turn to another manager there. A **handover screen** covers the game until the next manager clicks *Take over* – so nobody sees what the other had open.",
+ "Die Zeit läuft für alle": "Time runs for everyone",
+ "Die Zeit läuft, bis ein Manager handeln muss: sein **eigenes Spiel** steht an oder eine **Entscheidung** im Postfach ist offen. Dann hält sie **für alle** an und der Übergabe-Bildschirm ruft diesen Manager. Hat er gespielt oder entschieden, geht es mit *Weiter* weiter.": "Time runs until a manager has to act: **their own match** is due or a **decision** in their inbox is open. Then it stops **for everyone** and the handover screen calls up that manager. Once they have played or decided, *Continue* carries on.",
+ "Jeder Manager hat sein **eigenes Postfach**, eigenes Budget, eigenen Stab und eigene Fähigkeiten.": "Every manager has **their own inbox**, budget, staff and skills.",
+ "Spielen zwei Manager gegeneinander, stellt der Manager am Zug seine Mannschaft auf; der Gegner spielt mit seiner gespeicherten Aufstellung.": "When two managers play each other, the manager whose turn it is picks their team; the opponent plays with their saved line-up.",
+ "Saisonwechsel": "End of season",
+ "Steigt nur ein Manager auf oder ab, bleibt er vorerst bei den anderen in der Liga; ein anderer Verein wechselt an seiner Stelle.": "If only one manager is promoted or relegated, they stay in the league with the others for now; another club moves in their place."
 }

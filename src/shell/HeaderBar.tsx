@@ -24,7 +24,7 @@ export interface HeaderMenu {
 }
 
 export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg, menu, running, seasonOver, due, prematchOn, mustRead,
-  onOpenPrematch, onQuickSim, onStartText, onReadMail, onContinue, cats = MENU_STRUCTURE, view = 'club', natCode, onView, natOnly }: {
+  onOpenPrematch, onQuickSim, onStartText, onReadMail, onContinue, cats = MENU_STRUCTURE, view = 'club', natCode, onView, natOnly, hotseat }: {
   g: Game; settings: AppSettings; onSettings: (s: AppSettings) => void; screen: Screen; setScreen: (s: Screen) => void; saveMsg: string; menu: HeaderMenu;
   running: boolean; seasonOver: boolean; due: OwnMatchInfo | null; prematchOn: boolean; mustRead: boolean;
   onOpenPrematch: () => void; onQuickSim: () => void; onStartText: () => void; onReadMail: () => void; onContinue: () => void;
@@ -32,6 +32,8 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
   cats?: MainCat[]; view?: 'club' | 'national'; natCode?: string; onView?: (v: 'club' | 'national') => void;
   /** Nur Nationaltrainer (game/national/nationalOnly.ts): Nation (auch zwischen zwei Ämtern) – kein Verein, kein Kontostand. */
   natOnly?: string;
+  /** Hot Seat (game/hotseat.ts): alle Menschen + Zug weitergeben (nur bei stehender Zeit). */
+  hotseat?: { roster: { id: string; name: string; clubId: string; active: boolean }[]; onPass: (id: string) => void };
 }) {
   const myClub = g.clubs[g.managedClubId];
   const league = natOnly === undefined && myClub ? ownLeague(g) : null;
@@ -48,6 +50,17 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
   }, [menuOpen]);
   useEffect(() => { if (running) setMenuOpen(false); }, [running]);
   const pick = (fn: () => void) => () => { setMenuOpen(false); fn(); };
+  // Hot Seat: Liste „Zug weitergeben“ (öffnet per Klick, Klick außerhalb schließt).
+  const [turnOpen, setTurnOpen] = useState(false);
+  const turnRef = useRef<HTMLDivElement | null>(null);
+  useEffect(() => {
+    if (!turnOpen) return;
+    const onDocClick = (e: MouseEvent) => { if (turnRef.current && !turnRef.current.contains(e.target as Node)) setTurnOpen(false); };
+    document.addEventListener('mousedown', onDocClick);
+    return () => document.removeEventListener('mousedown', onDocClick);
+  }, [turnOpen]);
+  useEffect(() => { if (running) setTurnOpen(false); }, [running]);
+  const meHs = hotseat?.roster.find((r) => r.active);
   // Aktive Hauptkategorie für die Navigation.
   const navMatched = cats.find((c) => c.dash === screen || c.subs.some((s) => s.screen === screen));
   // Abstieg aus der untersten Liga ohne neuen Verein: der Saisonwechsel führt zum Abschluss-Bildschirm (game/relegationGame.ts).
@@ -100,6 +113,25 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
             <span className="hd-club-name">{natName(natCode)}</span>
           </button>
         </> : null}
+        {hotseat && meHs && <>
+          <div className="hd-turn" ref={turnRef}>
+            <button type="button" className="hd-turn-btn" disabled={running} aria-haspopup="true" aria-expanded={turnOpen}
+              title={running ? 'Zug weitergeben geht nur bei stehender Zeit' : 'Zug an einen anderen Manager weitergeben'} onClick={() => setTurnOpen((o) => !o)}>
+              <Icon name="person" size={22} /><span className="hd-turn-lbl">Am Zug</span><span translate="no">{meHs.name}</span>
+            </button>
+            {turnOpen && (
+              <div className="menu-dropdown hd-turn-menu" role="menu">
+                {hotseat.roster.filter((r) => !r.active).map((r) => (
+                  <button key={r.id} className="menu-dd-item" role="menuitem" onClick={() => { setTurnOpen(false); hotseat.onPass(r.id); }}>
+                    {g.clubs[r.clubId] ? <ClubCrest club={g.clubs[r.clubId]} size={26} /> : null}
+                    <span>Zug an <span translate="no">{r.name}</span></span>
+                  </button>
+                ))}
+              </div>
+            )}
+          </div>
+          <span className="hd-sep" aria-hidden="true" />
+        </>}
         {natOnly === undefined && <>{natCode && onView ? <span className="hd-sep" aria-hidden="true" /> : null}
         <div className="hd-balance">
           <span className="hd-balance-ico"><Icon name="finances" /></span>
