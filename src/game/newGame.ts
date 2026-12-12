@@ -71,6 +71,7 @@ import { applyTimelineEffect, fireTimelineForSeason } from './season';
 import { FlatGame, Game, hashSeed, migrateCommerce } from './state';
 import { bundleClubMgmt, clubMgmt } from './clubMgmt';
 import { bundlePerson, personOf } from './person';
+import { registerHumans, startHumans } from './hotseat';
 import { nationalWelcome, startNationalOnly } from './national/nationalOnly';
 import { initSponsorship } from './sponsorGame';
 import { InboxMessage, NewGameOptions, YOUTH_ENTRY_AGE } from '../types';
@@ -327,6 +328,7 @@ function createNewGameInner(opts: NewGameOptions): Game {
   bundleClubMgmt(flat);
   bundlePerson(flat);
   const g0: Game = flat;
+  registerHumans(g0, opts.extraHumans); // Hot Seat: weitere Menschen gleich eintragen (KI lässt ihre Vereine aus)
   // Nur Nationaltrainer: Platzhalter-Verein läuft über die KI (game/national/nationalOnly.ts) – vor Budget/Briefing.
   if (opts.nationalOnly && opts.nationalTeam) startNationalOnly(g0);
   applyHomeModules(g0); // jetzt mit der Stadt des eigenen Vereins (Währung des Nachfolgestaats, data/currencySuccessors.ts)
@@ -431,6 +433,7 @@ function createNewGameInner(opts: NewGameOptions): Game {
   // Kader beim Spielstart voll bekannt, als kenne man den Verein schon länger (Wunsch Pascal 12/2026).
   const own = g0.clubs[g0.managedClubId];
   if (own) { markKnown(g0, own.playerIds); refreshOwnEstimates(g0); }
+  startHumans(g0, opts.extraHumans); // Hot Seat: Stab, Budget, Kader-Kenntnis, Begrüßung der weiteren Menschen
   bindTransferLog(g0); // Wechsel vor dem ersten Tag (Neuzugänge voll bekannt, Transferprotokoll)
   return g0;
 }

@@ -19,6 +19,10 @@
   --navy-fg: var(--navy);
   --navy-mark: var(--navy);   /* Balken, Punkte, Marken ohne Schrift */
   --navy-on: var(--navy);     /* gewählte kleine Knöpfe/Reiter mit heller Schrift */
+  /* Taktik-Symbole je Stufe (Wahl Pascal 12.12.2026, Mockup D): links Hellblau, rechts Lila, Feld grau */
+  --tsym-from: oklch(0.66 0.13 232);
+  --tsym-to: oklch(0.50 0.18 308);
+  --tsym-frame: #b6b3ab;
   --navy-ink: #ffffff;
   --navy-ink-2: rgba(255, 255, 255, 0.72);
   --navy-ink-3: rgba(255, 255, 255, 0.45);   /* gedimmt auf Dunkelblau (offene Schritte) */

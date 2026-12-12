@@ -26,6 +26,7 @@ import { other } from './types';
 import { NEUTRAL_TRAITS, teamworkBias, workRateF } from './traits';
 import { aiFocus, dBias, linkMarks, wantsMarks } from './instr';
 import { minutesHunger } from '../squadRoles';
+import { aiHalftimeTalk } from './aiTalk';
 
 export function mulberry32(seed: number): () => number {
   let a = seed >>> 0;
@@ -388,6 +389,8 @@ export class MatchSim {
       this.minute = 45;
       this.emit('halftime');
       for (const t of [this.home, this.away]) for (const m of onPitch(t)) m.energy = Math.min(100, m.energy + 6);
+      // KI-Trainer halten ihre Halbzeitansprache (aiTalk.ts); der Mensch spricht im Wechsel-Bildschirm.
+      for (const t of [this.home, this.away]) if (!t.human) aiHalftimeTalk(this, t);
       return;
     }
     if (this.period === 2 || this.period === 4) {

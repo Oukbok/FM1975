@@ -1124,6 +1124,8 @@ export type FinanceCategory =
   | 'operations'
   /** Zinsen (Kredite, Überziehung, Fan-Anleihe). */
   | 'interest'
+  /** Ertragsteuern auf den Gewinn der Vorsaison (engine/clubTax.ts). */
+  | 'taxes'
   /** Finanzierung ohne Ergebniswirkung: Kreditauszahlung, Tilgung (engine/credit.ts, Seite Bilanz). */
   | 'financing'
   | 'other';
@@ -1179,8 +1181,13 @@ export interface ClubFinances {
     operations?: number;
     /** Zinsen für Kredite, Fan-Anleihen und Überziehung (fehlt in alten Ständen = 0). */
     interest?: number;
+    /** Ertragsteuern auf den Gewinn der Vorsaison (engine/clubTax.ts; fehlt in alten Ständen = 0). */
+    taxes?: number;
     other: number;
   };
+
+  /** Steuerlicher Verlustvortrag (nominal, engine/clubTax.ts); fehlt = 0. */
+  taxLoss?: number;
 
   /** Finanzierung der laufenden Saison ohne Ergebniswirkung (Kreditauszahlung `in`, Tilgung `out`; optional). */
   financing?: { in: number; out: number };
@@ -2328,6 +2335,8 @@ export interface NewGameOptions {
   /** Nur Nationaltrainer, ohne Verein (game/national/nationalOnly.ts); `managedClubId` ist dann ein
    *  unsichtbarer Platzhalter-Verein, den die KI führt. Verlangt `nationalTeam`. */
   nationalOnly?: boolean;
+  /** Hot Seat (game/hotseat.ts): weitere Menschen mit eigenem Verein (gleiche Liga). */
+  extraHumans?: { clubId: string; manager: ManagerProfile; privateLife?: boolean }[];
 }
 
 // -----------------------------------------------------------------------------

@@ -28,8 +28,8 @@ const BG_PERKS: Record<ManagerBackground, string[]> = {
 /** Wo die Werdegang-Punkte gelten (feste Sätze für die Übersetzung; Werte in BG_POINTS). */
 const BG_WHERE: Record<ManagerBackground, string> = {
   legend: 'Frei verteilbar',
-  ex_pro: 'Nur für Training',
-  tactician: 'Nur für Mannschaft',
+  ex_pro: 'Frei verteilbar',
+  tactician: 'Frei verteilbar',
   rookie: 'Frei verteilbar, 25 % mehr Erfahrung',
 };
 
@@ -188,7 +188,7 @@ export function StepCharacter({ d, set }: { d: NewGameDraft; set: (p: Partial<Ne
         </div>
         <div className="ng-rep-help">
           <h3 className="ng-h">Was der Werdegang bringt</h3>
-          <p>Dein Werdegang gibt dir Fähigkeitspunkte zusätzlich zu den Punkten der Schwierigkeit. Du verteilst sie im nächsten Schritt auf deine Fähigkeiten wie Training, Taktik oder Verhandlung. Manche Werdegänge binden ihre Punkte an einen Bereich.</p>
+          <p>Dein Werdegang gibt dir Fähigkeitspunkte zusätzlich zu den Punkten der Schwierigkeit. Du verteilst sie im nächsten Schritt auf deine Fähigkeiten wie Training, Taktik oder Verhandlung. Alle Punkte sind frei verteilbar.</p>
           <p>Deinen Ruf wählst du nicht. Er beginnt nach der Größe deines Vereins und wächst mit Erfolgen. Du siehst ihn unter Privat › Karriere. Er bestimmt, wer dir Angebote macht, und hilft in Verhandlungen, wirkt aber nicht auf deine Fähigkeiten.</p>
         </div>
       </section>

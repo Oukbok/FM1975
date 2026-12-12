@@ -1,4 +1,5 @@
 import { leagueName } from '../data/leagueNames';
+import { keepHumansTogether } from './hotseat';
 import { worldPoolBusy } from './worldPool';
 import { returnAllYouthCalls } from './youthCall';
 import { retireLibero } from './liberoEra';
@@ -303,6 +304,7 @@ function startNextSeasonInner(g: Game): void {
     for (const d of orders) membership[d.id] = { ids: ddrNew[d.id] ?? d.orderedIds, meta: { id: d.id, name: d.name, tier: d.tier, group: d.group } };
   }
 
+  keepHumansTogether(g, membership); // Hot Seat: alle Menschen bleiben in der Spielerliga (game/hotseat.ts)
   const playerDivId = Object.keys(membership).find((k) => membership[k].ids.includes(g.managedClubId))
     || res.divisions[0].meta.id;
   const playerIds = membership[playerDivId].ids;

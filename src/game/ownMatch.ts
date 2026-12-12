@@ -102,7 +102,7 @@ function findOwnMatchDueRaw(g: Game): OwnMatchInfo | null {
     if (ev.type === 'matchday' && ev.matchId) {
       const m0 = g.fixtures.find((m) => m.id === ev.matchId);
       if (!m0 || m0.status !== 'scheduled') continue;
-      const m = g.fixtures.find((x) => x.matchday === m0.matchday && x.involvesPlayerClub && x.status === 'scheduled' && x.date <= today);
+      const m = g.fixtures.find((x) => x.matchday === m0.matchday && (x.homeClubId === mid || x.awayClubId === mid) && x.status === 'scheduled' && x.date <= today);
       if (!m) continue;
       return {
         kind: 'liga', homeId: m.homeClubId, awayId: m.awayClubId, date: m.date, competition: 'Liga', knockout: false,

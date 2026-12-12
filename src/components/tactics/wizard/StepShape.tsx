@@ -96,8 +96,8 @@ export function StepShape({ c, mode, onPick }: { c: WizCtx; mode: 'off' | 'def';
             const lv = shapeLevels(x.f);
             const fam = famOf(g, x.f.id);
             const dots: Dot[] = mode === 'off' || x.id === SAME_DEF
-              ? x.f.slots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: mode === 'off' ? 'with' : 'against' }))
-              : x.f.slots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'against' }));
+              ? x.f.slots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: mode === 'off' ? 'with' : 'against', pos: s.position }))
+              : x.f.slots.map((s) => ({ id: s.id, x: s.x, y: s.y, kind: 'against', pos: s.position }));
             return (
               <button key={x.id} type="button" className={`twz-shape${on ? ' on' : ''}`} data-formation={x.id} aria-pressed={on} onClick={() => onPick(x.id)}>
                 <ShapePitch dots={dots} />

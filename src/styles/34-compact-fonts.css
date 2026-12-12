@@ -643,10 +643,13 @@
 [data-fs] .ng-diff.ng-diff-s small { font-size: var(--fs-m); }
 [data-fs] .ng-skill-left b { font-size: 54px; }
 [data-fs] .ng-skill-left span { font-size: var(--fs-m); }
-[data-fs] .ng-skill-name b { font-size: 19px; }
-[data-fs] .ng-skill-name small,
-[data-fs] .ng-skill-fx { font-size: var(--fs-m); }
-[data-fs] .ng-skill-lv { font-size: 22px; }
+[data-fs] .ng-skill-area-lbl { font-size: 17.6px; }
+[data-fs] .ng-skill-name b { font-size: 23px; }
+[data-fs] .ng-skill-name small { font-size: var(--fs-l); }
+[data-fs] .ng-skill-big b { font-size: 64px; }
+[data-fs] .ng-skill-big span { font-size: var(--fs-m); }
+[data-fs] .ng-skill-fx { font-size: var(--fs-l); }
+[data-fs] .ng-skill-fx span { font-size: 17.6px; }
 [data-fs] .ng-root .rad.ng-indoor-opt { font-size: 19px; }
 [data-fs] .ng-indoor-txt b { font-size: 19px; }
 [data-fs] .ng-indoor-txt small { font-size: 17.6px; }
@@ -1889,8 +1892,6 @@
 [data-fs] .twz-shape .sh { font-size: 17.6px; }
 [data-fs] .twz-shape .twz-ul li { font-size: 17.6px; }
 [data-fs] .twz-pair .twz-sec { font-size: 17.6px; }
-[data-fs] .shp-pos { font-size: 5.6px; }
-[data-fs] .shp-name { font-size: 6.1px; }
 
 /* 28-tactics-r4.css */
 [data-fs] .tsp-hint { font-size: 17.6px; }
@@ -3451,3 +3452,15 @@
 [data-fs][data-ui] .sf-kpi span,
 [data-fs][data-ui] .sf-kpi i { font-size: var(--fs-m); }
 [data-fs][data-ui="narrow"] .dz-news > .inbox-filter .seg3 > * { font-size: var(--fs-s); }
+
+/* 33-hotseat.css */
+[data-fs] .hs-kicker { font-size: 22px; }
+[data-fs] .hs-name { font-size: 64px; }
+[data-fs] .hs-club { font-size: 28px; }
+[data-fs] .hs-reason { font-size: 18px; }
+[data-fs] .hs-go { font-size: 24px; }
+[data-fs] .hd-turn-btn { font-size: 17.6px; }
+[data-fs] .hd-turn-lbl { font-size: 17.6px; }
+[data-fs] .ng-persons button { font-size: 18px; }
+[data-fs] .ng-persons small { font-size: 17.6px; }
+[data-fs] .ng-players-rules { font-size: 17.6px; }

@@ -112,6 +112,16 @@ export function switchActiveHuman(g: Game, id: string): void {
   g.managedClubId = next.clubId;
   delete next.clubId;
   if (id === HUMAN_ID) delete (g as G).activeHuman; else (g as G).activeHuman = id;
+  retagOwnFixtures(g);
+}
+
+/** Markierung „eigenes Spiel“ (Spielplan, Pokal, Europapokal) auf den Verein des Menschen am Zug setzen. */
+export function retagOwnFixtures(g: Game): void {
+  const mid = g.managedClubId;
+  const own = (t: { homeClubId: string; awayClubId: string; involvesPlayerClub: boolean }) => { t.involvesPlayerClub = t.homeClubId === mid || t.awayClubId === mid; };
+  for (const m of g.fixtures ?? []) own(m);
+  for (const r of g.cup?.rounds ?? []) for (const t of r.ties) own(t);
+  for (const cup of Object.values(g.euroCups ?? {})) for (const r of cup?.rounds ?? []) for (const t of r.ties) own(t);
 }
 
 /** `fn` aus Sicht eines Menschen ausführen (Tagesablauf je Mensch), danach wieder wie vorher. */

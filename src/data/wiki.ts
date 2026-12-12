@@ -977,7 +977,7 @@ Beim Start erscheint ein Menü mit:
 - **Spiel verlassen** – schließt/entkoppelt die laufende Partie.
 
 ## Neues Spiel in sieben Schritten
-1. **Charakter:** Vor- und Nachname, Geburtsdatum (Alter am 1. Juli des Startjahres), Herkunft (Nationalität, optional eine zweite), **Aussehen** (Gesicht würfeln, mit Pfeilen zu früheren Gesichtern zurück – ein Charakter-Editor folgt), **Werdegang** mit deinen zusätzlichen Fähigkeitspunkten (Trainer-Legende 4 frei, Ex-Profi 5 für Training, Taktik-Fuchs 5 für Mannschaft, Newcomer 3 frei und mehr Erfahrung; Artikel Manager-Fähigkeiten) und deine Spielidee. **Herzensverein** und **„Niemals trainieren würde ich“** sind Profilangaben; den „Niemals“-Verein bietet dir im Karrieremodus keiner an.
+1. **Charakter:** Vor- und Nachname, Geburtsdatum (Alter am 1. Juli des Startjahres), Herkunft (Nationalität, optional eine zweite), **Aussehen** (Gesicht würfeln, mit Pfeilen zu früheren Gesichtern zurück – ein Charakter-Editor folgt), **Werdegang** mit deinen zusätzlichen Fähigkeitspunkten (Trainer-Legende, Ex-Profi und Taktik-Fuchs je 4, Newcomer 3 und mehr Erfahrung, alle frei verteilbar; Artikel Manager-Fähigkeiten) und deine Spielidee. **Herzensverein** und **„Niemals trainieren würde ich“** sind Profilangaben; den „Niemals“-Verein bietet dir im Karrieremodus keiner an.
 2. **Realismus:** Historisch, **Lebendige Geschichte** (Standard) oder Frei – und ob nur die Ligen oder Ligen und Vereine der Geschichte folgen (Artikel „Realismus: Historisch, Lebendige Geschichte, Frei“).
 3. **Epoche:** das Startjahr (1975–2027) mit Bild und Text der Epoche, den Regeln der Saison im Heimatland (Punkte je Sieg, Auswechslungen, Ausländerregel, Vertragsende mit/ohne Ablöse, Rückpassregel, Währung, geteiltes Deutschland) und „Was dich erwartet“ aus der Chronik. Unten wählst du den **Spielmodus**: Normal oder **Ironman** (ein Spielstand, kein Neuladen, Artikel „Ironman-Modus“).
 4. **Land:** alle spielbaren Länder des Startjahres nach Ligaruf; rechts das gewählte Land mit Ligaruf, Ligensystem, Währung und Regeln (bei mehreren Datensätzen auch die Wahl des Datensatzes). Eine Simulationstiefe gibt es nicht: Alle Länder spielen Spieltag für Spieltag, deine Liga Minute für Minute – das kostet auch auf schwachen Rechnern nur Millisekunden je Tag.
@@ -1017,6 +1017,31 @@ Endet die Amtszeit (Abstieg aus der untersten Liga), gibt es kein *Letzten Spiel
 
 ## Spielstände
 Ironman-Stände tragen in *Spiel laden* das Etikett **Ironman**. Weiterspielen geht wie gewohnt über den Startbildschirm. Andere Partien können einen Ironman-Stand nicht überschreiben; löschen kannst du ihn.`,
+  },
+  {
+    id: 'hotseat',
+    category: 'save',
+    title: 'Multiplayer (Hot Seat)',
+    keywords: ['multiplayer', 'hot seat', 'mehrspieler', 'mitspieler', 'zwei spieler', 'am zug', 'übergabe', 'zug weitergeben'],
+    body: `## Was ist Hot Seat?
+Zwei bis vier Manager spielen **abwechselnd an einem Rechner**, jeder mit **eigenem Verein**. Du startest es im Hauptmenü über **Multiplayer**.
+
+## Spielstart
+Zuerst wählt ihr die Zahl der Manager. Startjahr, Realismus, Land und Feinschliff gelten für alle.
+- Charakter, Fähigkeiten und Verein wählt **jeder Manager selbst** über die Reiter oben (Manager 1, Manager 2 …).
+- Ein Verein, den schon jemand gewählt hat, ist für die anderen **ausgegraut**.
+- Vorerst spielen alle Manager **in derselben Liga** – der Liga des ersten Managers.
+
+## Wer ist am Zug?
+Oben in der Kopfleiste steht **Am Zug** mit dem Namen. Bei stehender Zeit gibst du dort den Zug von Hand an einen anderen Manager weiter. Ein **Übergabe-Bildschirm** deckt das Spiel ab, bis der nächste Manager auf *Zug übernehmen* klickt – so sieht niemand, was der andere offen hatte.
+
+## Die Zeit läuft für alle
+Die Zeit läuft, bis ein Manager handeln muss: sein **eigenes Spiel** steht an oder eine **Entscheidung** im Postfach ist offen. Dann hält sie **für alle** an und der Übergabe-Bildschirm ruft diesen Manager. Hat er gespielt oder entschieden, geht es mit *Weiter* weiter.
+- Jeder Manager hat sein **eigenes Postfach**, eigenes Budget, eigenen Stab und eigene Fähigkeiten.
+- Spielen zwei Manager gegeneinander, stellt der Manager am Zug seine Mannschaft auf; der Gegner spielt mit seiner gespeicherten Aufstellung.
+
+## Saisonwechsel
+Steigt nur ein Manager auf oder ab, bleibt er vorerst bei den anderen in der Liga; ein anderer Verein wechselt an seiner Stelle.`,
   },
   {
     id: 'league-system',
@@ -4339,6 +4364,24 @@ Zum Saisonstart prüft der Verband **alle Vereine**: Schulden (negativer Kontost
 - über 60 %: **3 Punkte Abzug**, über 90 %: **6**, über 120 %: **9** – sichtbar in der Tabelle.
 - Wer schon in der Vorsaison einen Abzug hatte und über 150 % liegt, steigt **zum Saisonende zwangsweise ab** (landet auf dem letzten Platz).
 - Dazu kommen die Lizenzauflagen (Transfersperre) wie bisher.`,
+  },
+  {
+    id: 'finance-taxes',
+    category: 'environment',
+    title: 'Steuern auf den Gewinn',
+    keywords: ['steuer', 'steuern', 'ertragsteuer', 'körperschaftsteuer', 'gewerbesteuer', 'gewinn', 'verlustvortrag', 'finanzamt', 'steuerbescheid', 'bilanz'],
+    body: `## Finanzen › Steuern
+Profifußball ist auch beim eingetragenen Verein ein **steuerpflichtiger Geschäftsbetrieb**. Zum Saisonstart versteuert jeder Ligaverein – deiner wie alle KI-Vereine – den **Gewinn der Vorsaison** (Ergebnis vor Steuern, Ablösen zählen im Jahr der Zahlung). Die Finanzabteilung schickt dir den Steuerbescheid ins Postfach.
+
+**Steuersatz** (Körperschaft- und Gewerbesteuer zusammen, gemittelt über die großen Fußballländer):
+- bis 1989: 50 %
+- 1990–2000: 45 %
+- 2001–2007: 38 %
+- ab 2008: 30 %
+
+**Verlustvortrag:** Eine Saison mit Verlust kostet keine Steuern. Der Verlust wird vorgetragen und mit späteren Gewinnen verrechnet, bis er aufgebraucht ist. Wer investiert (Transfers, Ausbau), zahlt also weniger – wer nur hortet, gibt einen Teil ans Finanzamt ab.
+
+In der **Bilanz** stehen die Steuern als eigener Posten „Steuern“.`,
   },
   {
     id: 'finance-credit',
