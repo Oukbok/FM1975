@@ -7,8 +7,9 @@
 // {p} = Spieler dieser Mannschaft, {d} = Spieler des Gegners.
 // =============================================================================
 import type { Grammar } from './grammar';
+import { TACTIC_MORE } from './tacticsMore';
 
-export const TACTIC_TEXT: Grammar = {
+const TACTIC_BASE: Grammar = {
   // Jede Zeile ist eine kleine Spielhandlung mit Ausgang (Wunsch Pascal 7.12.2026: keine nichtssagenden
   // Zustandssätze wie „{p} bekommt die langen Bälle“) – wer tut was, und was wird daraus. Prüfung:
   // tests/ticker-scenes-test.ts (Handelnder + Ergebnis je Zeile).
@@ -299,3 +300,8 @@ export const TACTIC_TEXT: Grammar = {
     '{tn} schiebt mit einer zusätzlichen Spitze heraus, {d} spielt zurück zu {k}. Der schlägt lang, Kopfball {p}.',
   ],
 };
+
+/** Grundsätze + Zusatz-Varianten (tacticsMore.ts), je Anweisung mindestens zehn. */
+export const TACTIC_TEXT: Grammar = Object.fromEntries(
+  Object.entries(TACTIC_BASE).map(([k, v]) => [k, [...v, ...(TACTIC_MORE[k] ?? [])]]),
+);
