@@ -38,7 +38,7 @@
   all: unset; box-sizing: border-box; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; padding: 14px 16px;
   border: 1px solid var(--border); border-radius: var(--r-s); background: var(--elevated); cursor: pointer;
 }
-.ed-st-tile:hover { border-color: var(--navy); }
+.ed-st-tile:hover { border-color: var(--navy-fg); }
 .ed-st-tile:focus-visible { outline: 2px solid var(--focus-ring); }
 .ed-st-tl { font-family: var(--font-display); font-weight: 600; font-size: 13.5px; letter-spacing: 1px; text-transform: uppercase; color: var(--text-3); }
 .ed-st-tile > b { font-family: var(--font-display); font-weight: 600; font-size: 34px; line-height: 1.1; color: var(--text); }

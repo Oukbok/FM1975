@@ -72,7 +72,7 @@
 
 /* --- Karten-Kopfzeile --- */
 .dxh { display: flex; align-items: center; gap: 9px; padding-bottom: 9px; margin-bottom: 12px; border-bottom: 1px solid var(--border-soft); }
-.dxh-ico { display: inline-flex; color: var(--accent); flex: 0 0 auto; }
+.dxh-ico { display: inline-flex; color: var(--accent-fg); flex: 0 0 auto; }
 .dxh-ico svg { width: 27px; height: 27px; }
 .dxh-title { font-size: 24px; font-weight: 800; letter-spacing: 0.6px; color: var(--text); text-transform: uppercase; }
 .dxh-right { margin-left: auto; font-size: var(--fs-l); font-weight: 700; color: var(--text-3); white-space: nowrap; text-transform: uppercase; letter-spacing: 0.4px; }
@@ -106,7 +106,7 @@
 .dxt-row.zone-eu td.dxt-pos { color: var(--gold); box-shadow: inset 3px 0 0 var(--gold); }
 .dxt-row.zone-rel td.dxt-pos { color: var(--red); box-shadow: inset 3px 0 0 var(--red); }
 .dxt-row.me { background: var(--accent-soft); }
-.dxt-row.me td.dxt-club { color: var(--accent); }
+.dxt-row.me td.dxt-club { color: var(--accent-fg); }
 /* Klickbare Tabellenzeilen -> Vereinsprofil. Hover wird auf der td-Ebene
    gemalt, damit er AUCH auf Sonderplaetzen (zone-cl/eu/rel) und der eigenen
    Zeile funktioniert (deren Zeilen-Hintergrund sonst den generischen
@@ -114,7 +114,7 @@
 .dxt-row { cursor: pointer; }
 .dxt-row:hover td { background: var(--panel-hover); color: var(--text); }
 .dxt-row.me:hover td { background: rgba(var(--accent-rgb), 0.16); }
-.dxt-row:hover td.dxt-club { color: var(--accent); }
+.dxt-row:hover td.dxt-club { color: var(--accent-fg); }
 .dxt-legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 12px; padding-top: 10px; border-top: 1px solid var(--border-soft); font-size: var(--fs-l); color: var(--text-3); }
 .dxt-legend span { display: inline-flex; align-items: center; gap: 6px; }
 .lg-dot { width: 9px; height: 9px; border-radius: var(--r-s); display: inline-block; }
@@ -126,7 +126,7 @@
 .dxf-top { display: flex; align-items: stretch; justify-content: space-between; gap: 12px; margin-bottom: 10px; }
 .dxf-balance { display: flex; flex-direction: column; gap: 4px; justify-content: center; min-width: 0; flex: 1 1 auto; background: rgba(var(--ink-rgb), 0.03); border: 1px solid var(--border); border-radius: var(--r-l); padding: 12px 14px; }
 .dxf-balance-lbl { font-size: var(--fs-l); color: var(--text-3); text-transform: uppercase; letter-spacing: 0.4px; }
-.dxf-balance-val { font-size: 31px; font-weight: 900; color: var(--accent); line-height: 1.05; white-space: nowrap; }
+.dxf-balance-val { font-size: 31px; font-weight: 900; color: var(--accent-fg); line-height: 1.05; white-space: nowrap; }
 .dxf-balance-val.neg { color: var(--red); }
 .dxf-stats { display: flex; flex-direction: column; gap: 5px; flex: 0 0 auto; min-width: 148px; background: rgba(var(--ink-rgb), 0.03); border: 1px solid var(--border); border-radius: var(--r-l); padding: 8px 12px; }
 .dxf-stat { display: flex; align-items: center; justify-content: space-between; gap: 14px; }
@@ -193,9 +193,9 @@
 .cns-dsep > span { display: block; height: 1px; background: var(--border); }
 /* Info-Gruppe im Stil des Vergleichsblocks, aber zentriert (keine Gegenüberstellung). */
 .cns-meta { display: flex; flex-direction: column; align-items: center; gap: 5px; }
-.cns-meta-type { font-size: var(--fs-m); font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: var(--accent); text-align: center; }
+.cns-meta-type { font-size: var(--fs-m); font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; color: var(--accent-fg); text-align: center; }
 .cns-meta-row { display: flex; align-items: center; justify-content: center; gap: 10px; font-size: var(--fs-xl); font-weight: 600; color: var(--text); text-align: center; }
-.cns-meta-ico { display: inline-flex; align-items: center; color: var(--accent); flex: 0 0 auto; }
+.cns-meta-ico { display: inline-flex; align-items: center; color: var(--accent-fg); flex: 0 0 auto; }
 /* Direktvergleich der beiden Vereine im "Naechstes Spiel"-Block */
 .cns-cmp { display: flex; flex-direction: column; gap: 4px; margin-top: 5px; margin-bottom: 8px; }
 .cns-cmp-row { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 10px; padding: 2px 0; border-bottom: 1px solid rgba(var(--ink-rgb), 0.05); }
@@ -204,7 +204,7 @@
 .cns-cmp-v { font-size: var(--fs-xl); font-weight: 800; color: var(--text-2); }
 .cns-cmp-row > .cns-cmp-v:first-child { text-align: right; }
 .cns-cmp-row > .cns-cmp-v:last-child { text-align: left; }
-.cns-cmp-v.better { color: var(--accent); }
+.cns-cmp-v.better { color: var(--accent-fg); }
 .cns-form { display: flex; gap: 4px; }
 .cns-cmp-row > .cns-form:first-child { justify-content: flex-end; }
 .cns-cmp-row > .cns-form:last-child { justify-content: flex-start; }
@@ -239,7 +239,7 @@
 .cnw-text { font-size: var(--fs-m); color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; margin-top: 1px; }
 .cnw-date { flex: 0 0 auto; color: var(--text-3); font-size: var(--fs-m); font-variant-numeric: tabular-nums; align-self: flex-start; padding-top: 2px; }
 /* Ungelesen: Betreff türkis + kleiner Punkt-Hinweis via Icon-Akzent. */
-.cnw-row.is-unread .cnw-subj { color: var(--accent); }
+.cnw-row.is-unread .cnw-subj { color: var(--accent-fg); }
 
 /* --- Kader (Trikot + Positionszaehler + Donut-Ringe) --- */
 .ckd2-top { display: flex; align-items: center; gap: 20px; padding: 6px 0 18px; }

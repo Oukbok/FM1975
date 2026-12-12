@@ -52,7 +52,7 @@
   border: 1px solid var(--border); background: var(--panel-2); color: var(--text-2);
   font-size: var(--fs-s); font-weight: 700; letter-spacing: 0.3px;
 }
-.ce-mode.is-active { border-color: var(--accent); color: var(--accent); }
+.ce-mode.is-active { border-color: var(--accent); color: var(--accent-fg); }
 .ce-kit-upload { display: flex; flex-direction: column; gap: 7px; align-items: flex-start; }
 .ce-kit-reset { align-self: flex-start; margin-top: 2px; }
 .ce-note { font-size: var(--fs-s); color: var(--text-3); margin: 4px 2px 0; }
@@ -60,10 +60,10 @@
   display: flex; align-items: center; justify-content: flex-end; gap: 10px;
   padding: 14px 22px 18px; border-top: 1px solid var(--border);
 }
-.ce-saved { margin-right: auto; color: var(--accent); font-weight: 700; font-size: var(--fs-l); }
+.ce-saved { margin-right: auto; color: var(--accent-fg); font-weight: 700; font-size: var(--fs-l); }
 
 /* --- Link-Button in Karten --- */
-.dxlink { margin-top: auto; align-self: flex-start; padding: 12px 2px 0; background: none; border: none; color: var(--accent); font-size: var(--fs-xl); font-weight: 700; cursor: pointer; }
+.dxlink { margin-top: auto; align-self: flex-start; padding: 12px 2px 0; background: none; border: none; color: var(--accent-fg); font-size: var(--fs-xl); font-weight: 700; cursor: pointer; }
 .dxlink:hover { text-decoration: underline; }
 
 /* --- Footer (drei Bereiche: links / mitte / rechts) --- */

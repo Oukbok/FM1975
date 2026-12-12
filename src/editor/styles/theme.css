@@ -32,7 +32,7 @@ body { background: var(--ed-desk); }
 /* ---- Felder ------------------------------------------------------------------- */
 .ed-in { height: 32px; padding: 0 9px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--elevated); color: var(--text); font-size: 13.5px; }
 textarea.ed-in { height: auto; padding: 6px 9px; }
-.ed-in:focus { border-color: var(--navy); box-shadow: 0 0 0 2px var(--ed-focus-soft); }
+.ed-in:focus { border-color: var(--navy-fg); box-shadow: 0 0 0 2px var(--ed-focus-soft); }
 button.sel3.sel3.ed-sel { height: 32px; min-height: 32px; border-color: var(--border); background: var(--elevated); border-radius: var(--r-s); }
 .ed-label { font-size: 12.5px; font-weight: 600; color: var(--text-2); }
 .ed-hint { color: var(--text-3); line-height: 1.4; }
@@ -40,7 +40,7 @@ button.sel3.sel3.ed-sel { height: 32px; min-height: 32px; border-color: var(--bo
 
 /* ---- Erklärtexte, Seitenkästen, Karten: Papier statt grauer Fläche ------------ */
 .ed-explain { background: var(--ed-paper); border: 1px solid var(--ed-line); border-radius: var(--r-s); }
-.ed-section code, .ed-explain code { color: var(--navy); }
+.ed-section code, .ed-explain code { color: var(--navy-fg); }
 .ed-side, .ed-card, .ed-comp-list, .ed-comp-main { background: var(--ed-paper); border: 0; border-radius: var(--r-s); box-shadow: var(--ed-box-shadow); }
 .ed-stat { background: var(--ed-paper); border-color: var(--ed-line); }
 .ed-issue { background: var(--ed-paper); }

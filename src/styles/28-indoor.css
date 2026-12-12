@@ -74,7 +74,7 @@
   min-height: 0; min-width: 0; overflow: hidden; border-radius: var(--radius); padding: 16px 20px;
   background: var(--panel); border: 1px solid var(--border); box-shadow: var(--sheet-shadow);
 }
-.ix-center { border-top: 4px solid var(--navy); padding: 20px 28px 22px; display: grid; }
+.ix-center { border-top: 4px solid var(--navy-fg); padding: 20px 28px 22px; display: grid; }
 .ix-right { display: grid; grid-template-rows: auto minmax(0, 1fr); }
 .ix-scroll { min-height: 0; overflow-y: auto; overflow-x: hidden; }
 /* Abschnittskopf = dunkelblauer Balken wie die Boxköpfe der Spielseiten (feste Höhe) */
@@ -90,8 +90,8 @@
 .ix-h-note { margin-left: auto; font-family: var(--font-ui); text-transform: none; letter-spacing: 0; font-weight: 500; font-size: 15px; color: var(--navy-ink-2); overflow: hidden; text-overflow: ellipsis; }
 /* Unterköpfe im Spielplan (Vorrunde, Halbfinale …): dunkelblaue Schrift mit Linie */
 .ix-sched .ix-h {
-  height: auto; padding: 0 0 5px; border-radius: 0; background: none; color: var(--navy);
-  border-bottom: 2px solid var(--navy); font-size: 17px;
+  height: auto; padding: 0 0 5px; border-radius: 0; background: none; color: var(--navy-fg);
+  border-bottom: 2px solid var(--navy-fg); font-size: 17px;
 }
 .ix-k { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-l); letter-spacing: 1.2px; text-transform: uppercase; color: var(--text-3); }
 
@@ -99,7 +99,7 @@
 .ix-club { display: inline-flex; align-items: center; gap: 10px; min-width: 0; max-width: 100%; }
 .ix-crest { display: inline-flex; align-items: center; justify-content: center; flex: none; }
 .ix-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; min-width: 0; }
-.ix-club.me .ix-name { color: var(--accent); font-weight: 700; }
+.ix-club.me .ix-name { color: var(--accent-fg); font-weight: 700; }
 .ix-club.open .ix-name { color: var(--text-4); font-style: italic; }
 .ix-club.open .ix-crest { border: 1px dashed var(--border); border-radius: 50%; }
 
@@ -116,7 +116,7 @@
   min-height: 42px; padding: 0 6px 0 12px; border-bottom: 1px solid var(--border-soft); font-size: var(--fs-l);
 }
 .ix-srow.me { background: var(--rl-me-bg); }
-.ix-srow.cur { background: rgba(var(--ink-rgb), 0.07); outline: 2px solid var(--navy); outline-offset: -2px; }
+.ix-srow.cur { background: rgba(var(--ink-rgb), 0.07); outline: 2px solid var(--navy-fg); outline-offset: -2px; }
 .ix-srow.fresh { animation: ix-flash 1.1s ease-out; }
 @keyframes ix-flash { from { background: var(--sel-bg); } to { background: transparent; } }
 .ix-sno { color: var(--text-4); font-size: var(--fs-m); }
@@ -185,14 +185,14 @@ tr.on .ix-pick-box { background: var(--accent); border-color: var(--accent); }
 
 /* --- Nächstes Spiel --- */
 .ix-next { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto auto; gap: 14px; }
-.ix-nx-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-bottom: 2px solid var(--navy); padding-bottom: 8px; }
-.ix-nx-stage { font-family: var(--font-display); font-weight: 700; font-size: 26px; letter-spacing: 1px; text-transform: uppercase; color: var(--navy); }
+.ix-nx-head { display: flex; align-items: baseline; justify-content: space-between; gap: 16px; border-bottom: 2px solid var(--navy-fg); padding-bottom: 8px; }
+.ix-nx-stage { font-family: var(--font-display); font-weight: 700; font-size: 26px; letter-spacing: 1px; text-transform: uppercase; color: var(--navy-fg); }
 /* Gerahmtes Hallenbild: dunkle Halle, darauf heller Text (Tokens der dunkelblauen Flächen) */
 .ix-nx-teams, .ix-cer-l {
   --text: var(--navy-ink); --text-2: var(--navy-ink-2); --text-3: var(--navy-ink-2); --text-4: var(--navy-ink-2);
   --ink-rgb: var(--navy-ink-rgb);
   color: var(--text); background: var(--navy-2);
-  border: 1px solid var(--navy); box-shadow: var(--sheet-shadow);
+  border: 1px solid var(--navy-fg); box-shadow: var(--sheet-shadow);
 }
 .ix-nx-teams {
   position: relative; overflow: hidden; min-height: 0; border-radius: var(--radius);
@@ -220,7 +220,7 @@ tr.on .ix-pick-box { background: var(--accent); border-color: var(--accent); }
 .ix-match { min-height: 0; display: grid; grid-template-rows: auto minmax(0, 1fr) auto; gap: 14px; }
 /* Kopf und Liste aus dem großen Textmodus (.tm-*, 28-textmode2.css), hier nur Abweichungen. */
 .ix-stage { padding: 12px 22px 8px; background: var(--paper-sheet); border-top: 3px solid var(--navy); }
-.ix-stage .tm-comp { color: var(--navy); font-weight: 700; }
+.ix-stage .tm-comp { color: var(--navy-fg); font-weight: 700; }
 .ix-stage .tm-bar { background: var(--panel-2); }
 .ix-stage .tm-bar-score { background: var(--elevated); }
 .ix-stage .tm-bar-score > div { color: var(--text-hi); }
@@ -287,7 +287,7 @@ tr.on .ix-pick-box { background: var(--accent); border-color: var(--accent); }
 .ix-esq-meta { display: flex; align-items: center; gap: 10px; margin: 0 0 8px; font-size: 15px; white-space: nowrap; overflow: hidden; }
 .ix-esq-meta b { color: var(--text-hi); font-weight: 700; }
 .ix-sq-tag { flex: none; padding: 2px 8px; border-radius: var(--r-m); border: 1px solid var(--border); background: rgba(var(--ink-rgb), 0.05); font-size: var(--fs-m); font-weight: 600; color: var(--text-2); }
-.ix-esq-sub { display: flex; justify-content: space-between; margin: 10px 0 2px; padding-bottom: 3px; border-bottom: 1px solid var(--navy); font-size: var(--fs-s); font-weight: 700; color: var(--navy); text-transform: uppercase; letter-spacing: 0.6px; }
+.ix-esq-sub { display: flex; justify-content: space-between; margin: 10px 0 2px; padding-bottom: 3px; border-bottom: 1px solid var(--navy-fg); font-size: var(--fs-s); font-weight: 700; color: var(--navy-fg); text-transform: uppercase; letter-spacing: 0.6px; }
 .ix-esq-sub:first-child { margin-top: 0; }
 .ix-esq-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 44px; align-items: center; gap: 8px; font-size: 17px; }
 .ix-esq-name { display: flex; align-items: center; gap: 6px; min-width: 0; }
@@ -297,7 +297,7 @@ tr.on .ix-pick-box { background: var(--accent); border-color: var(--accent); }
 /* Etikett Hallenspezialist (Hallenruf, game/indoorRecords.ts) */
 .ix-hs {
   flex: none; display: inline-block; margin-left: 6px; padding: 1px 6px; border-radius: var(--r-m); vertical-align: middle;
-  border: 1px solid var(--navy); color: var(--navy); background: color-mix(in srgb, var(--navy) 9%, transparent);
+  border: 1px solid var(--navy-fg); color: var(--navy-fg); background: color-mix(in srgb, var(--navy) 9%, transparent);
   font-family: var(--font-ui); font-size: var(--fs-xs); font-weight: 700; letter-spacing: 0.3px; line-height: 1.5;
 }
 .ix-pick-drill { font-size: var(--fs-m); }

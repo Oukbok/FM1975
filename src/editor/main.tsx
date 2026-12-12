@@ -26,9 +26,15 @@ import './styles/origins.css';
 import './styles/press.css';
 import './styles/start.css';
 import './styles/pick.css';
+import '../styles/35-dark.css';
 import EditorApp from './EditorApp';
 import { initI18n } from '../i18n';
 import { loadSettings } from '../engine/save';
+import { applyTheme } from '../ui/theme';
+
+// Darstellung Hell/Dunkel wie im Spiel (ui/theme.ts); ändert sie sich im Spiel, zieht der Editor nach.
+applyTheme(loadSettings().colorMode);
+window.addEventListener('storage', () => applyTheme(loadSettings().colorMode));
 
 // Sprache wie im Spiel (src/i18n).
 void initI18n(loadSettings().language).finally(() => ReactDOM.createRoot(document.getElementById('root')!).render(

@@ -42,7 +42,7 @@
 .rl-row.me, .rl-row.mine { background: var(--rl-me-bg); }
 .rl-row.me .rl-name, .rl-row.mine .rl-name,
 .rl-row.me .rl-club > span, .rl-row .rl-club.me > span,
-.rl-row.me .cmp-team-name, .rl-row.mine .cmp-team-name { color: var(--accent); font-weight: 700; }
+.rl-row.me .cmp-team-name, .rl-row.mine .cmp-team-name { color: var(--accent-fg); font-weight: 700; }
 
 /* Kleinere Boxen: gleicher Stil, etwas kleiner */
 .rl-sm { --rl-fs: 16px; --rl-py: 6px; --rl-px: 10px; --rl-crest: 22px; }
@@ -65,7 +65,7 @@
 .dtable .muted { color: var(--text-3); }
 .dtable tbody tr.me, .dtable tbody tr.mine { background: var(--rl-me-bg); }
 .dtable tbody tr.me:hover { background: rgba(var(--ink-rgb), 0.06); }
-.dtable tbody tr.me .rl-name, .dtable tbody tr.me .cmp-team-name { color: var(--accent); font-weight: 700; }
+.dtable tbody tr.me .rl-name, .dtable tbody tr.me .cmp-team-name { color: var(--accent-fg); font-weight: 700; }
 .dtable.rl-sm td { height: 38px; }
 /* Spielerlisten ohne Wappen: etwas flacher, gleicher Charakter */
 .dtable.rl-players td { height: 40px; }
@@ -115,7 +115,7 @@
 .cmp-statlist .cmp-stat .cmp-val, .cmp-statbox .cmp-stat .cmp-val { font-family: var(--font-display); font-weight: 600; font-size: var(--fs-xl); color: var(--text); }
 .cmp-stat.clickable:hover { background: var(--rl-hover); }
 .cmp-stat.me { background: var(--rl-me-bg); }
-.cmp-stat.me .cmp-pname, .cmp-stat.me .cmp-pname .cmp-team-name { color: var(--accent); font-weight: 700; }
+.cmp-stat.me .cmp-pname, .cmp-stat.me .cmp-pname .cmp-team-name { color: var(--accent-fg); font-weight: 700; }
 
 /* ---- Gruppen-/Ligaphasen-Tabellen (components/competition/GroupTables) ----- */
 .gt-head { padding: 8px 14px; }
@@ -125,7 +125,7 @@
 .gt-pts { font-family: inherit; font-weight: 700; font-size: inherit; color: var(--text); }
 .gt-row.me { background: var(--rl-me-bg); }
 .gt-row.out .gt-club span { color: var(--text-2); }
-.gt-row.me .gt-club span { color: var(--accent); font-weight: 700; }
+.gt-row.me .gt-club span { color: var(--accent-fg); font-weight: 700; }
 
 /* ---- Zentrale: Tabellen-Box (.dxt) – nur Stil, Zeilenhöhen/Boxhöhe unverändert ---- */
 .dxt-row td.dxt-club { font-weight: 500; }
@@ -135,7 +135,7 @@
 .dxt-row.me:hover td { background: rgba(var(--ink-rgb), 0.06); }
 .dxt-row:hover td { background: var(--rl-hover); }
 .dxt-row:hover td.dxt-club { color: var(--text); }
-.dxt-row.me:hover td.dxt-club { color: var(--accent); }
+.dxt-row.me:hover td.dxt-club { color: var(--accent-fg); }
 .dxt-row td.dxt-club > svg, .dxt-row td.dxt-club > img { width: 20px; height: 20px; }
 
 /* ---- Aufstellung: Kaderliste (components/lineup/SquadList) – .rl-sm-Maße ---- */

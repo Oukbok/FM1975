@@ -87,7 +87,7 @@
 /* --- Akademie: Nachwuchs-Investitionen (views/squad/AcademyView.tsx) --- */
 .ac-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 0 18px; }
 .ac-card { display: flex; align-items: center; gap: 10px; padding: 6px 2px; border-bottom: 1px solid var(--border-soft); min-width: 0; }
-.ac-ico { color: var(--accent); display: inline-flex; flex: 0 0 auto; }
+.ac-ico { color: var(--accent-fg); display: inline-flex; flex: 0 0 auto; }
 .ac-main { flex: 1 1 auto; min-width: 0; }
 .ac-main .dnote { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
 .ac-name { display: flex; align-items: center; gap: 8px; white-space: nowrap; }

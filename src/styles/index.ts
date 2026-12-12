@@ -140,4 +140,5 @@ import './33-picked.css'; // gewählte Auswahl-Boxen: Navy gefüllt, Schrift hel
 import './33-row-highlight.css'; // markierte Zeilen + eigener Verein: Navy gefüllt (Wahl Pascal 11.12.2026)
 import './33-compact.css'; // kleine Flächen (Steam Deck, 1366×768) über [data-ui] am Spielrahmen
 import './33-tables.css'; // Tabellen einpassen: enge Zellen, Kurzköpfe, Spalten nach data-pri (ui/stableTables.ts)
+import './35-dark.css'; // Dark Mode „Nachtholz“, nur mit data-theme="dark" an <html> (ui/theme.ts)
 import './34-compact-fonts.css'; // zuletzt, erzeugt: node scripts/compact-fonts.mjs (läuft im Build)

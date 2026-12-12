@@ -46,7 +46,7 @@
   font-size: var(--fs-s); font-weight: 700; color: var(--text-3); text-transform: uppercase; letter-spacing: .6px;
   padding: 0 2px 6px; border-bottom: 1px solid var(--border-soft); margin-bottom: 6px;
 }
-.rb-col.on .rb-head { color: var(--accent); border-color: var(--accent); }
+.rb-col.on .rb-head { color: var(--accent-fg); border-color: var(--accent); }
 .rb-ties { flex: 1 1 auto; display: grid; grid-template-columns: minmax(0, 1fr); min-height: calc(var(--rb-rows, 1) * var(--rb-slot, 48px)); }
 /* Fester Platz je Begegnung (Wunsch Pascal 12/2026): Kasten mittig im Platz, feste Höhe – beim Blättern der
    Saisons springt nichts, nur eine andere Rundengröße ändert den Baum. */
@@ -153,14 +153,14 @@
 .md-day + .md-day { margin-top: 10px; }
 .md-date { font-size: var(--fs-s); letter-spacing: 0.6px; text-transform: uppercase; color: var(--text-3); padding: 4px 0; }
 .md-row { display: grid; grid-template-columns: minmax(0, 1fr) 58px minmax(0, 1fr); align-items: center; gap: 8px; min-height: 44px; border-bottom: 1px solid var(--border-soft); }
-.md-row.me .cmp-team-name { color: var(--club-accent, var(--accent)); font-weight: 700; }
+.md-row.me .cmp-team-name { color: var(--accent-fg); font-weight: 700; }
 .md-home { display: flex; justify-content: flex-end; min-width: 0; }
 .md-home .cmp-team { flex-direction: row-reverse; text-align: right; }
 .md-away { display: flex; min-width: 0; }
 .md-home .cmp-team, .md-away .cmp-team { min-width: 0; max-width: 100%; }
 .md-row .cmp-team-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 600; }
 .md-score { display: flex; flex-direction: column; align-items: stretch; text-align: center; }
-.md-score b { background: var(--navy); color: var(--navy-ink); font-family: var(--font-display); font-size: 17px; line-height: 26px; border-radius: var(--r-s) var(--r-s) 0 0; }
+.md-score b { background: var(--navy-on); color: var(--navy-ink); font-family: var(--font-display); font-size: 17px; line-height: 26px; border-radius: var(--r-s) var(--r-s) 0 0; }
 .md-score small { background: rgba(var(--ink-rgb), 0.38); color: var(--navy-ink); font-size: var(--fs-s); line-height: 17px; border-radius: 0 0 var(--r-s) var(--r-s); }
 .md-score b:only-child { border-radius: var(--r-s); }
 .ind-team { display: inline-flex; align-items: center; gap: 6px; min-width: 0; }

@@ -15,7 +15,7 @@
 .cfx-head button:disabled { cursor: default; }
 .cfx-head .cfx-sort.on { color: var(--text); }
 .cfx-head .cfx-sort.on::after { content: ''; display: inline-block; margin-left: 4px; vertical-align: 2px; border: 4px solid transparent; border-top-color: currentColor; border-bottom: 0; }
-.cfx-head .cfx-live em { display: block; font-style: normal; font-size: var(--fs-xs); letter-spacing: 0.8px; color: var(--accent); line-height: 1; }
+.cfx-head .cfx-live em { display: block; font-style: normal; font-size: var(--fs-xs); letter-spacing: 0.8px; color: var(--accent-fg); line-height: 1; }
 .cfx-head .cfx-slothead { color: var(--text-2); }
 
 .cfx-rank { font-weight: 700; color: var(--text); }
@@ -33,9 +33,9 @@ button.cfx-season { all: unset; box-sizing: border-box; text-align: right; color
 button.cfx-season:hover, button.cfx-season.on { background: rgba(var(--ink-rgb), 0.08); color: var(--text); text-decoration: underline; text-underline-offset: 3px; }
 .cfx-row .cfx-live { background: rgba(var(--accent-rgb), 0.07); color: var(--text); font-weight: 600; }
 button.cfx-season.cfx-live { padding: 3px 4px; }
-.cfx-sum { font-weight: 700; color: var(--accent); }
+.cfx-sum { font-weight: 700; color: var(--accent-fg); }
 .cfx-head .cfx-sum { color: var(--text-3); }
-.cfx-head .cfx-sum.on { color: var(--accent); }
+.cfx-head .cfx-sum.on { color: var(--accent-fg); }
 .cfx-dim { color: var(--text-3); }
 .cfx-slot { font-weight: 700; color: var(--text); }
 .cfx-slot.none { color: var(--text-4); font-weight: 400; }
@@ -49,7 +49,7 @@ button.cfx-season.cfx-live { padding: 3px 4px; }
 .cfx-row.cfx-z4 { background: rgba(var(--green-rgb), 0.03); }
 .cfx-row.cfx-z5 { background: rgba(var(--green-rgb), 0.018); }
 .cfx-row.me { background: var(--accent-soft); }
-.cfx-row.me .cfx-land { color: var(--club-accent, var(--accent)); }
+.cfx-row.me .cfx-land { color: var(--accent-fg); }
 
 /* Fuß: Zonen-Legende, Kürzel, Regeln */
 .cfx-foot { flex: none; padding: 8px 14px 9px 16px; border-top: 1px solid var(--border); display: flex; flex-direction: column; gap: 6px; }
@@ -87,5 +87,5 @@ button.cfx-season.cfx-live { padding: 3px 4px; }
 .cfx-st.in { color: var(--pos); }
 .cfx-st.won { color: var(--gold); font-weight: 700; }
 .cfx-psum { flex: none; display: flex; justify-content: space-between; align-items: baseline; padding: 9px 14px 6px 16px; border-top: 1px solid var(--border); font-size: var(--fs-m); color: var(--text-2); }
-.cfx-psum b { font-size: 17px; color: var(--accent); font-variant-numeric: tabular-nums; }
+.cfx-psum b { font-size: 17px; color: var(--accent-fg); font-variant-numeric: tabular-nums; }
 .cfx-pnote { flex: none; padding: 4px 16px 12px; font-size: var(--fs-s); color: var(--text-3); line-height: 1.4; }

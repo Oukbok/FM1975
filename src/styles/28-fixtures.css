@@ -28,7 +28,7 @@
 .fxp-nocrest { width: 66px; height: 66px; }
 .fxp-score { flex: 0 0 auto; padding: 8px 18px; border-radius: var(--r-m); background: rgba(var(--ink-rgb), .07); font-family: var(--font-display); font-size: var(--fs-3xl); font-weight: 600; color: var(--text-2); }
 .fxp-go { flex: 0 0 auto; display: inline-flex; align-items: center; justify-content: center; gap: 10px; height: 56px; width: 300px; padding: 0 18px; border-radius: 6px; cursor: pointer;
-  background: var(--panel); border: 1px solid var(--navy); color: var(--navy);
+  background: var(--panel); border: 1px solid var(--navy-fg); color: var(--navy-fg);
   font-family: var(--font-ui); font-size: 19px; font-weight: 600; white-space: nowrap; }
 .fxp-go:hover { background: var(--panel-hover); }
 .fxp-go svg { color: currentColor; }
@@ -55,8 +55,8 @@
 .fxp-res.r-L { color: var(--neg); background: color-mix(in srgb, var(--neg) 14%, transparent); }
 .fxp-res.r-D { color: var(--text); }
 .fxp-rep { height: 26px; min-width: 66px; padding: 0 10px; font-size: var(--fs-s); overflow: visible; }
-.fxp-table tr.fxp-next td { color: var(--club-accent, var(--accent)); }
-.fxp-table tr.fxp-next .fxp-opp { color: var(--club-accent, var(--accent)); font-weight: 700; }
+.fxp-table tr.fxp-next td { color: var(--accent-fg); }
+.fxp-table tr.fxp-next .fxp-opp { color: var(--accent-fg); font-weight: 700; }
 .fxp-table tbody tr.me { background: var(--rl-me-bg); }
 
 /* Saisonbilanz */
@@ -85,7 +85,7 @@
 .fxp-cstat { display: flex; align-items: center; gap: 8px; min-width: 0; font-size: var(--fs-m); }
 .fxp-cstat b { font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .fxp-pill { flex: 0 0 auto; padding: 1px 7px; border-radius: var(--r-s); font-size: var(--fs-xs); font-weight: 800; letter-spacing: .05em; text-transform: uppercase; border: 1px solid currentColor; }
-.fxp-pill.s-live { color: var(--club-accent, var(--accent)); }
+.fxp-pill.s-live { color: var(--accent-fg); }
 .fxp-pill.s-won { color: var(--pos); background: color-mix(in srgb, var(--pos) 12%, transparent); }
 .fxp-pill.s-out { color: var(--text-3); }
 .fxp-pill.s-wait { color: var(--text-3); border-style: dashed; }

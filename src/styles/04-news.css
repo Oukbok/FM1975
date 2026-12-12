@@ -38,7 +38,7 @@
 }
 .msg-date { margin-left: auto; font-size: var(--fs-xs); color: var(--text-3); }
 .msg-subject { font-weight: 700; font-size: var(--fs-s); margin-bottom: 2px; }
-.msg-item.unread .msg-subject { color: var(--accent); }
+.msg-item.unread .msg-subject { color: var(--accent-fg); }
 .unread-dot {
   display: inline-block;
   width: 7px; height: 7px;

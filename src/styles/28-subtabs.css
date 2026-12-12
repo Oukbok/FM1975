@@ -28,7 +28,7 @@
 .sub3-tabs .tab:disabled { color: var(--text-4); cursor: default; opacity: .6; }
 .sub3-tabs .tab:disabled:hover { color: var(--text-4); border-color: var(--border); }
 .sub3-n { font-family: var(--font-ui); font-size: 14px; font-weight: 700; letter-spacing: 0; color: var(--text); }
-.sub3-tabs .tab.active .sub3-n { color: var(--accent); }
+.sub3-tabs .tab.active .sub3-n { color: var(--accent-fg); }
 /* Aktionen der Seite rechts in der Leiste (statt in einem eigenen Box-Kopf, siehe DashBox `bare`) */
 .sub3-page-n { font-size: var(--fs-m); white-space: nowrap; }
 .sub3-right > .itip { margin: 0 6px 0 0; }
