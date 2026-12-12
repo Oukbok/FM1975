@@ -1,4 +1,5 @@
 import { AppSettings, SaveMeta, listSaves, storageAvailable } from '../engine/save';
+import { tr } from '../i18n';
 import { desktopApi } from '../engine/saveStore';
 import { versionLabel } from '../engine/appVersion';
 import { NewGameOptions } from '../types';
@@ -66,7 +67,7 @@ export function MainMenu({ settings, onNewGame, onLoad, onUpdateSettings }: {
     // "Spiel verlassen": Tab/Fenster schließen; sonst Hinweis.
     window.open('', '_self');
     window.close();
-    setTimeout(() => alert('Du kannst den Tab jetzt schließen. Dein Fortschritt ist gespeichert, sofern du gespeichert hast.'), 50);
+    setTimeout(() => alert(tr('Du kannst den Tab jetzt schließen. Dein Fortschritt ist gespeichert, sofern du gespeichert hast.')), 50);
   };
 
   return (

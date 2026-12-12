@@ -18,6 +18,7 @@ import { CalendarEngine } from '../engine/calendar';
 import { economyScale, yearOf } from '../engine/economy';
 import { book, bookTransfer } from '../engine/finances';
 import { recordTransfer } from '../engine/history';
+import { isLeagueClub } from '../engine/clubEconomy';
 import { type LoanDeal, type LoanTerms, loanStats } from '../engine/loanDeal';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { loanRulesFor } from '../data/loanRules';
@@ -26,6 +27,8 @@ import { isHomegrown } from './clubHonours';
 import { homeCountryOf, type Game } from './state';
 import { repairSquadLists } from './squads';
 import { noteLoan } from './transferLog';
+import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 const seasonYearOf = (g: Game) => parseInt(g.season.slice(0, 4), 10);
 /** Leihregeln der laufenden Saison im Heimatland. */
@@ -60,6 +63,7 @@ export function loanCount(g: Game, clubId: string): { out: number; in: number } 
 /** Darf `p` von `from` an `to` verliehen werden? Grund, falls nicht. */
 export function loanLimitBlocker(g: Game, p: Player, from: Club, to: Club): string | null {
   const r = loanRulesNow(g);
+  if (!r.sameLeague && isLeagueClub(from) && isLeagueClub(to)) return 'Leihen innerhalb derselben Liga sind hier noch nicht erlaubt (in England erst ab 2003).';
   if (p.loan) return r.sublet === 'banned' || p.loan.deal?.noSublet ? 'Er ist selbst nur ausgeliehen – weiterverleihen ist ausgeschlossen.' : 'Er ist selbst nur ausgeliehen.';
   if (r.samePair != null) {
     const pair = Object.values(g.players).filter((x) => x.loan && ((x.loan.fromClubId === from.id && x.clubId === to.id) || (x.loan.fromClubId === to.id && x.clubId === from.id))).length;
@@ -91,8 +95,8 @@ export function makeLoan(g: Game, p: Player, from: Club, to: Club, today: string
   if (t.fee > 0) {
     to.finances.transferBudget -= t.fee;
     from.finances.transferBudget += t.fee;
-    bookTransfer(to, t.fee, true, `${p.fullName} (Leihgebühr)`, today, to.id === g.managedClubId);
-    bookTransfer(from, t.fee, false, `${p.fullName} (Leihgebühr)`, today, from.id === g.managedClubId);
+    bookTransfer(to, t.fee, true, `${p.fullName} (Leihgebühr)`, today, isHumanClub(g, to.id));
+    bookTransfer(from, t.fee, false, `${p.fullName} (Leihgebühr)`, today, isHumanClub(g, from.id));
   }
   if (from.tactics?.startingXI?.includes(p.id)) from.tactics.startingXI = from.tactics.startingXI.filter((id) => id !== p.id);
   recordTransfer(p, from.name, to.name, Math.round(t.fee * economyScale(yearOf(today))), today, 'loan');
@@ -116,7 +120,7 @@ export function returnLoan(g: Game, p: Player, today: string, why: string): void
   recordTransfer(p, holder?.name ?? '', parent.name, 0, today, 'back');
   if (parent.id === g.managedClubId || holder?.id === g.managedClubId) {
     const mine = parent.id === g.managedClubId;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'transfer', from: 'Sportdirektor', relatedId: p.id,
       subject: mine ? `${p.fullName} kehrt zurück` : `${p.fullName} verlässt uns`,
       shortText: `${why} ${nOf(st.apps, 'Einsatz', 'Einsätze')} für ${holder?.shortName ?? 'den Leihverein'}.`,
@@ -134,8 +138,8 @@ export function buyLoaned(g: Game, p: Player, fee: number, today: string, label:
   if (!holder || !parent) return;
   holder.finances.transferBudget -= fee;
   parent.finances.transferBudget += fee;
-  bookTransfer(holder, fee, true, `${p.fullName} (${label})`, today, holder.id === g.managedClubId);
-  bookTransfer(parent, fee, false, `${p.fullName} (${label})`, today, parent.id === g.managedClubId);
+  bookTransfer(holder, fee, true, `${p.fullName} (${label})`, today, isHumanClub(g, holder.id));
+  bookTransfer(parent, fee, false, `${p.fullName} (${label})`, today, isHumanClub(g, parent.id));
   recordTransfer(p, parent.name, holder.name, Math.round(fee * economyScale(yearOf(today))), today);
 }
 
@@ -164,7 +168,7 @@ function settleOne(g: Game, p: Player, today: string): void {
     const nominal = Math.round(d.penalty * economyScale(yearOf(today)));
     book(holder.finances, today, -nominal, 'transfer_expense', `Leihe ${p.fullName}: Strafzahlung Einsatzgarantie`, mineIn);
     book(parent.finances, today, nominal, 'transfer_income', `Leihe ${p.fullName}: Strafzahlung Einsatzgarantie`, mineOut);
-    if (mineIn || mineOut) pushMessage(g.messages, makeMessage({
+    if (mineIn || mineOut) pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'transfer', from: 'Sportdirektor', relatedId: p.id,
       subject: `Einsatzgarantie verfehlt: ${p.fullName}`,
       shortText: `${st.apps} statt ${d.minApps} Pflichtspiele – ${fmtPrice(d.penalty)} Strafzahlung.`,
@@ -174,7 +178,7 @@ function settleOne(g: Game, p: Player, today: string): void {
   if (d.obligation && obligationMet(g, p, holder)) {
     const fee = d.obligation.fee;
     buyLoaned(g, p, fee, today, 'Kaufpflicht');
-    if (mineIn || mineOut) pushMessage(g.messages, makeMessage({
+    if (mineIn || mineOut) pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'transfer', from: 'Sportdirektor', relatedId: p.id,
       subject: `Kaufpflicht greift: ${p.fullName} bleibt bei ${holder.name}`,
       shortText: `Bedingung erfüllt – ${fmtPrice(fee)} Ablöse.`,
@@ -211,8 +215,8 @@ function wageShares(g: Game, today: string): void {
     if (!holder || !parent) continue;
     const nominal = Math.round(p.contract.weeklyWage * 4.33 * (1 - d.share) * scale);
     if (nominal <= 0) continue;
-    book(parent.finances, today, -nominal, 'wages', `Leihe ${p.fullName}: Gehaltsanteil`, parent.id === g.managedClubId);
-    book(holder.finances, today, nominal, 'other', `Leihe ${p.fullName}: Gehaltsanteil vom Stammverein`, holder.id === g.managedClubId);
+    book(parent.finances, today, -nominal, 'wages', `Leihe ${p.fullName}: Gehaltsanteil`, isHumanClub(g, parent.id));
+    book(holder.finances, today, nominal, 'other', `Leihe ${p.fullName}: Gehaltsanteil vom Stammverein`, isHumanClub(g, holder.id));
   }
 }
 

@@ -7,6 +7,7 @@ import { COUNTRY_BY_CC } from '../../data/world/countries';
 import { jobNationFor } from '../../game/national/jobNations';
 import { countryInfo } from '../../data/countryFlags';
 import { RestTip, infoRest } from '../../ui/RestTip';
+import { InfoTip } from '../../ui/InfoTip';
 import { clubBandVars, type CareerOffer, type NewGameDraft } from './draft';
 
 // Schritt 5: Verein — oben Art des Einstiegs (Verein wählen / Karriere von unten / nur Nationaltrainer) + „Zusätzlich Nationaltrainer“;
@@ -31,14 +32,14 @@ function ClubDetail({ c, leagueName }: { c: ClubPreview; leagueName: string }) {
       </div>
       <div className="ng-detail-grid">
         <div className="ng-stat"><span>Liga</span><b>{leagueName}</b></div>
-        <div className="ng-stat"><span>Kaderstärke</span><b>{c.rank}. von {c.size}</b></div>
-        <div className="ng-stat"><span>Ansehen</span><StarRating lo={repStars(c.reputation)} hi={repStars(c.reputation)} size={18} label="Ansehen" /></div>
+        <div className="ng-stat"><span>Kaderstärke <InfoTip k="ngKaderstaerke" /></span><b>{c.rank}. von {c.size}</b></div>
+        <div className="ng-stat"><span>Ansehen <InfoTip k="ansehen" /></span><StarRating lo={repStars(c.reputation)} hi={repStars(c.reputation)} size={18} label="Ansehen" /></div>
         <div className="ng-stat"><span>Finanzkraft</span><StarRating lo={c.finance} hi={c.finance} size={18} label="Finanzkraft" /></div>
       </div>
       <div className="ng-meter"><i style={{ width: `${pct}%` }} /></div>
       <div className="ng-kv"><span>Stadion</span><b>{c.stadium}</b></div>
       <div className="ng-kv"><span>Plätze</span><b>{c.capacity.toLocaleString('de-DE')}</b></div>
-      <div className="ng-kv"><span>Ziel des Vorstands</span><b>{c.expectation}</b></div>
+      <div className="ng-kv"><span>Ziel des Vorstands <InfoTip k="saisonziel" /></span><b>{c.expectation}</b></div>
       <div className="ng-kv"><span>Rivalen</span><b>{c.rivals.length ? c.rivals.join(', ') : 'keine in der Region'}</b></div>
       <div className="ng-kits">
         <div><KitImage club={c.club} which="home" size={104} /><small>Heim</small></div>

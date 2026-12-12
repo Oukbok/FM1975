@@ -30,6 +30,8 @@ import { eraRules } from '../engine/match/era';
 import { moraleJolt } from './moraleJolt';
 import type { Game } from './state';
 import type { SPStatus } from './seasonPromisesGame';
+import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const pct = (x: number) => `${Math.round(x * 100)} %`;
@@ -112,7 +114,7 @@ export function squadPlanOf(g: Game, club: Club): SquadPlan {
   const year = roleYear(g);
   const fit: Record<string, Player> = {};
   for (const p of squad) fit[p.id] = { ...p, injury: null as unknown as Player['injury'], suspensionMatches: 0, availability: 'available', frische: 100 } as Player;
-  const human = club.id === g.managedClubId && !(g as Game & { simAutoManage?: boolean }).simAutoManage && (club.tactics?.startingXI?.length ?? 0) >= 11;
+  const human = isHumanClub(g, club.id) && !(g as Game & { simAutoManage?: boolean }).simAutoManage && (club.tactics?.startingXI?.length ?? 0) >= 11;
   const lu = resolveLineup(club, fit, human, eraRules(year).benchSize, { year, league: true, plan: true });
   const plan: SquadPlan = { xi: new Set(lu.xi.map((x) => x.p.id)), bench: lu.bench.map((p) => p.id), key };
   PLAN.set(club, plan);
@@ -172,7 +174,7 @@ export function migrateRoles(g: Game): void {
 
 /** Rollen gibt es nur im eigenen Profikader: Abgänge (Verkauf, Leihe, Jugend) verlieren sie. */
 function dropForeignRoles(g: Game): void {
-  for (const p of Object.values(g.players)) if (p.role && (p.clubId !== g.managedClubId || p.isYouth)) delete p.role;
+  for (const p of Object.values(g.players)) if (p.role && (!isHumanClub(g, p.clubId) || p.isYouth)) delete p.role;
 }
 
 // -----------------------------------------------------------------------------
@@ -278,7 +280,7 @@ function weeklyRoles(g: Game, club: Club, squad: Player[], today: string): void 
     if (r.sat < 25 && t.share.avail >= 12 && r.out !== g.season && pe.ehrgeiz >= 55 && pe.loyalitaet < 60 && p.age >= 20 && p.age <= 33) {
       r.out = g.season;
       moraleJolt(g, p, -5, `Unzufrieden mit dem Kaderstatus (${roleLabel(r.r)})`, today);
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'contract', from: p.fullName, relatedId: p.id,
         subject: `${p.lastName} ist mit seinem Kaderstatus unzufrieden`,
         shortText: `Er spielt ${pct(t.share.minShare)} der möglichen Minuten – als ${roleLabel(r.r)} erwartet er ${pct(roleNeed(r.r, roleYear(g)))}.`,
@@ -297,7 +299,7 @@ function midSeasonReminders(g: Game, squad: Player[], today: string): void {
     if (s.avail < 8 || s.minShare >= need * 0.8) continue;
     r.mid = g.season;
     p.contract.satisfaction = clamp((p.contract.satisfaction ?? 60) - 4, 0, 100);
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'contract', from: p.fullName, relatedId: p.id,
       subject: `${p.lastName} erinnert an den zugesagten Kaderstatus`,
       shortText: `Zugesagt: ${roleLabel(r.r)} (${pct(need)} der Minuten). Bisher: ${pct(s.minShare)}.`,
@@ -319,24 +321,24 @@ function settleRoles(g: Game, club: Club, squad: Player[], today: string): void 
     if (r.h.length > 8) r.h.splice(0, r.h.length - 8);
     if (!isRolePromise(r.src) || v === 'excused') continue;
     if (v === 'kept') {
-      g.promiseTrust = clamp((g.promiseTrust ?? 70) + 2, 0, 100);
+      personOf(g).promiseTrust = clamp((personOf(g).promiseTrust ?? 70) + 2, 0, 100);
       r.sat = clamp(r.sat + 5, 0, 100);
       moraleJolt(g, p, 3, `Zusage eingehalten: ${roleLabel(r.r)}`, today);
       continue;
     }
     broken++;
-    g.promiseTrust = clamp((g.promiseTrust ?? 70) - 8, 0, 100);
+    personOf(g).promiseTrust = clamp((personOf(g).promiseTrust ?? 70) - 8, 0, 100);
     p.contract.satisfaction = clamp((p.contract.satisfaction ?? 60) - 15, 0, 100);
     r.sat = clamp(r.sat - 10, 0, 100);
     moraleJolt(g, p, -12, `Zusage gebrochen: ${roleLabel(r.r)}`, today);
     const pe = personaOf(p);
     const out = pe.loyalitaet < 55 || pe.ehrgeiz >= 65;
     if (out) r.out = g.season;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'contract', from: p.fullName, relatedId: p.id,
       subject: `Zusage nicht gehalten: ${p.lastName} als ${roleLabel(r.r)}`,
       shortText: `${pct(s.minShare)} der möglichen Minuten statt mindestens ${pct(roleNeed(r.r, roleYear(g)) * 0.85)}.`,
-      bodyText: `${p.fullName}: „Ich sollte ${roleLabel(r.r)} sein. Gespielt habe ich ${pct(s.minShare)} der Minuten, die möglich waren.“\n\nSeine Zufriedenheit und Moral sinken${out ? ', er will den Verein verlassen' : ''}. Deine Glaubwürdigkeit sinkt auf ${g.promiseTrust}. Der Kaderstatus bleibt für die neue Saison vereinbart – oder du sprichst mit ihm darüber.`,
+      bodyText: `${p.fullName}: „Ich sollte ${roleLabel(r.r)} sein. Gespielt habe ich ${pct(s.minShare)} der Minuten, die möglich waren.“\n\nSeine Zufriedenheit und Moral sinken${out ? ', er will den Verein verlassen' : ''}. Deine Glaubwürdigkeit sinkt auf ${personOf(g).promiseTrust}. Der Kaderstatus bleibt für die neue Saison vereinbart – oder du sprichst mit ihm darüber.`,
     }));
   }
   if (broken >= 2) for (const p of squad) if (p.role && isRolePromise(p.role.src)) p.contract.satisfaction = clamp((p.contract.satisfaction ?? 60) - 2, 0, 100);

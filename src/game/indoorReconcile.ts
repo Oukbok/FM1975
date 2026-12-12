@@ -18,6 +18,7 @@ import { BreakCache, indoorHoliday } from './indoorWindow';
 import type { Game } from './state';
 import { modernIndoor } from './indoorMode';
 import { IndoorTournament, IndoorWinter, daysBetween, ownCampDays } from './winterShared';
+import { personOf } from './person';
 
 const span = (t: IndoorTournament, date = t.date) => Array.from({ length: t.days }, (_, i) => CalendarEngine.addDays(date, i));
 
@@ -39,7 +40,7 @@ export function reconcileIndoor(g: Game, cur: IndoorWinter, today: string, sub: 
       if (nd) {
         const old = t.date;
         t.date = nd;
-        for (const m of g.messages) {
+        for (const m of personOf(g).messages) {
           if (m.eventRef?.type === 'indoor_invite' && m.eventRef.data?.tid === t.id && !m.eventRef.resolved) {
             const dl = CalendarEngine.addDays(nd, -2);
             m.eventRef.deadline = dl > today ? dl : today;
@@ -53,7 +54,7 @@ export function reconcileIndoor(g: Game, cur: IndoorWinter, today: string, sub: 
       // Kein Ausweichtermin: Teilnahme absagen – ohne Ärger, der Spielplan geht vor.
       t.clubIds = t.clubIds.filter((id) => id !== mid);
       t.own = undefined;
-      for (const m of g.messages) {
+      for (const m of personOf(g).messages) {
         if (m.eventRef?.type !== 'indoor_invite' || m.eventRef.data?.tid !== t.id || m.eventRef.resolved) continue;
         m.eventRef.resolved = 'decline';
         m.actionRequired = false;
@@ -98,5 +99,5 @@ function newDate(g: Game, cur: IndoorWinter, t: IndoorTournament, today: string,
 }
 
 function note(g: Game, today: string, subject: string, shortText: string, bodyText: string): void {
-  pushMessage(g.messages, makeMessage({ date: today, category: 'cup', from: 'Spielausschuss', subject, shortText, bodyText }));
+  pushMessage(personOf(g).messages, makeMessage({ date: today, category: 'cup', from: 'Spielausschuss', subject, shortText, bodyText }));
 }

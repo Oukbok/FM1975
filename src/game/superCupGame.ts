@@ -30,6 +30,8 @@ import { addTitleRecord } from './clubRecords';
 import { clubStrength, drawClubName } from './cupDraw';
 import { findIcMatch, icMatchday, isIcMatchId, setupIntercontinental } from './intercontinental';
 import { findRelMatch, isRelMatchId, relMatchday } from './relegationHome';
+import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 export type ScStage = 'QF' | 'SF' | 'F' | 'L1' | 'L2';
 export interface ScMatch {
@@ -187,7 +189,7 @@ export function setupSuperCups(g: Game, s: ScSeeds): void {
   const mine = st.events.filter((e) => e.teams.includes(g.managedClubId));
   for (const ev of mine) {
     const first = ev.matches.find((m) => m.home === g.managedClubId || m.away === g.managedClubId || (m.from && ev.teams.indexOf(g.managedClubId) < 2));
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: g.calendar.currentDate, category: 'cup', from: ev.key === 'uefa' ? 'Europaverband' : 'Verband',
       subject: `${ev.name} ${ev.season}: Du bist dabei`,
       shortText: first ? `${ROUND_DE[first.stage]} am ${CalendarEngine.formatDate(first.date)}` : 'Termine im Kalender.',
@@ -302,7 +304,7 @@ function playScMatch(g: Game, ev: ScEvent, m: ScMatch, today: string): void {
 function prize(g: Game, club: string, amount: number, text: string, date: string): void {
   const c = g.clubs[club];
   if (!c || amount <= 0) return;
-  book(c.finances, date, Math.round(amount * economyScale(yearOf(date))), 'prize_money', text, club === g.managedClubId);
+  book(c.finances, date, Math.round(amount * economyScale(yearOf(date))), 'prize_money', text, isHumanClub(g, club));
 }
 
 function finish(g: Game, ev: ScEvent, date: string): void {
@@ -322,7 +324,7 @@ function finish(g: Game, ev: ScEvent, date: string): void {
   for (const id of ev.teams) prize(g, id, SUPER_PRIZE.start, `Antrittsgeld ${ev.name}`, date);
   const mid = g.managedClubId;
   const mine = ev.teams.includes(mid);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date, category: 'cup', from: ev.key === 'uefa' ? 'Europaverband' : 'Verband', relatedId: f.match?.id,
     subject: shared ? `${ev.name}: ${drawClubName(g, f.home)} und ${drawClubName(g, f.away)} teilen sich den Titel`
       : ev.winner === mid ? `${ev.name} gewonnen!` : `${ev.name} ${ev.season}: ${drawClubName(g, ev.winner!)}`,

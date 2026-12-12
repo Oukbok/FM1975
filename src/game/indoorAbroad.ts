@@ -17,6 +17,7 @@ import { placePoints } from './indoorMasters';
 import { PoolClub, aiSquad, countryTopClubs, homeLeagueClubs, weightedPick, worldTopClubs } from './indoorPool';
 import { Game, homeCountryKey, homeCountryOf, playerLevel } from './state';
 import { IndoorTournament, IndoorWinter, competitiveDays, daysBetween, indoorState, ownCampDays } from './winterShared';
+import { isHumanClub } from './humanData';
 
 type Rng = () => number;
 
@@ -138,7 +139,7 @@ export function abroadSubstitute(g: Game, cur: IndoorWinter, t: IndoorTournament
   const bc = new BreakCache(g);
   const busy = new Set([...cur.tournaments, ...(cur.abroad ?? []), ...(cur.masters ? [cur.masters] : [])]
     .filter((x) => x.date === t.date).flatMap((x) => x.clubIds));
-  const sub = countryTopClubs(g, t.cc ?? '').find((p) => p.id !== g.managedClubId && !busy.has(p.id) && !t.clubIds.includes(p.id) && bc.fits(p.id, t.date, t.days));
+  const sub = countryTopClubs(g, t.cc ?? '').find((p) => !isHumanClub(g, p.id) && !busy.has(p.id) && !t.clubIds.includes(p.id) && bc.fits(p.id, t.date, t.days));
   if (sub) { t.clubIds.push(sub.id); t.squads[sub.id] = aiSquad(g, sub.id, cur.winterYear, rng); }
   return sub?.id;
 }

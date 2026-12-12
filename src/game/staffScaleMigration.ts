@@ -14,6 +14,7 @@
 // =============================================================================
 import type { StaffMember } from '../engine/staffPeople';
 import type { Game } from './state';
+import { clubMgmt } from './clubMgmt';
 
 export const STAFF_SCALE = 99;
 
@@ -46,7 +47,7 @@ function convCoachOf(c: WithCoach | undefined): void {
 /** Idempotent: nur Spielstände ohne Markierung werden umgestellt. */
 export function migrateStaffScale(g: Game): void {
   if (g.staffScale === STAFF_SCALE) return;
-  for (const m of g.staff ?? []) convPerson(m);
+  for (const m of clubMgmt(g).staff ?? []) convPerson(m);
   for (const m of g.staffWorld?.people ?? []) convPerson(m);
   for (const c of g.coachPool ?? []) { convVals(c.sm?.skills); convVals(c.sm?.pot); }
   const x = g as Game & { euroClubs?: Record<string, WithCoach>; simClubs?: Record<string, WithCoach> };

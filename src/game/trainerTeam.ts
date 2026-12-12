@@ -40,6 +40,8 @@ import { goalOf } from './dressingRoomGame';
 import { poachFee, poachView } from './staffPoach';
 import { anyClubName } from './staffLean';
 import { fmtDM } from '../ui/format';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -104,7 +106,7 @@ export function demandOf(g: Game, m: StaffMember, roleId = m.roleId): number {
   }
   f *= 1 - honourFx(g.managedClubId, 'coachAppeal') / 2; // Ruhige Hand: Leute kommen günstiger
   if (m.home === g.managedClubId) f *= 0.9; // früherer Spieler des Vereins kommt dir entgegen
-  if (hasTrait(m, 'treu') && (g.staff ?? []).includes(m)) f *= 0.95;
+  if (hasTrait(m, 'treu') && (clubMgmt(g).staff ?? []).includes(m)) f *= 0.95;
   return Math.round(clamp(f, 0.4, 8) * 100) / 100;
 }
 
@@ -199,7 +201,7 @@ export function offerContract(g: Game, personId: string, offerFactor: number, ye
   syncQuality(hired);
   if (hired.skills) hired.specialty = specialtyOfSkills(hired.skills, roleId);
   staff.push(hired);
-  g.hiredStaff = staff.map((x) => x.roleId);
+  clubMgmt(g).hiredStaff = staff.map((x) => x.roleId);
   syncHeadCoach(g);
   return { ok: true, member: hired, text: [`${m.name} ist neuer ${roleLabel(roleId)} (bis ${hired.contractEnd!.slice(0, 4)}).`, ...lines].join(' ') };
 }
@@ -222,7 +224,7 @@ export function dismiss(g: Game, memberId: string): string {
   book(club.finances, g.calendar.currentDate, -sev, 'staff_wages', `Abfindung ${m.name}`, true);
   closeHeadCoach(g, m.id, 'entlassen');
   staff.splice(staff.indexOf(m), 1);
-  g.hiredStaff = staff.map((x) => x.roleId);
+  clubMgmt(g).hiredStaff = staff.map((x) => x.roleId);
   toMarket(g, m);
   return `${m.name} wurde entlassen (Abfindung bezahlt).`;
 }
@@ -287,7 +289,7 @@ export function reassign(g: Game, memberId: string, roleId: string): string {
   m.salaryFactor = Math.round(Math.max(demandOf(g, m, roleId), unit > 0 ? before / unit : m.salaryFactor) * 100) / 100;
   const up = (STAFF_BY_ID[roleId]?.costClass ?? 'K1') > (STAFF_BY_ID[oldRole]?.costClass ?? 'K1');
   m.loyalty = clamp(m.loyalty + (up ? 8 : -4), 0, 100);
-  g.hiredStaff = staff.map((x) => x.roleId);
+  clubMgmt(g).hiredStaff = staff.map((x) => x.roleId);
   syncHeadCoach(g);
   const now = Math.round(roleFit(m.skills, roleId, m.quality));
   return `${m.name} ist jetzt ${roleLabel(roleId)} (Eignung ${now}, vorher ${roleLabel(oldRole)} ${oldLevel}).`;
@@ -366,7 +368,7 @@ export function ownStaffSeason(g: Game, date: string, rng: () => number = Math.r
       book(club.finances, date, -sum, 'staff_wages', `Erfolgsprämie ${m.name}`, true);
       paid.push(`• ${m.name} (${roleLabel(m.roleId)}): ${months} ${months === 1 ? 'Monatsgehalt' : 'Monatsgehälter'}`);
     }
-    if (paid.length) pushMessage(g.messages, makeMessage({
+    if (paid.length) pushMessage(personOf(g).messages, makeMessage({
       date, category: 'board', from: 'Geschäftsstelle', subject: 'Saisonziel erreicht: Erfolgsprämien für Mitarbeiter',
       shortText: `${paid.length} ${paid.length === 1 ? 'Prämie' : 'Prämien'} ausgezahlt.`,
       bodyText: `Das Saisonziel („${goal.label}“) ist erreicht. Die vereinbarten Erfolgsprämien wurden ausgezahlt:\n\n${paid.join('\n')}`,
@@ -392,15 +394,15 @@ export function ownStaffSeason(g: Game, date: string, rng: () => number = Math.r
       }
     }
   }
-  g.hiredStaff = staff.map((x) => x.roleId);
+  clubMgmt(g).hiredStaff = staff.map((x) => x.roleId);
   if (gone.length) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date, category: 'board', from: 'Geschäftsstelle', subject: 'Mitarbeiter: Vertragsenden',
       shortText: gone[0].slice(2), bodyText: gone.join('\n') + '\n\nOffene Stellen besetzt du unter Training › Trainerteam bzw. Verein › Mitarbeiter.',
     }));
   }
   if (grown.length) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date, category: 'training', from: 'Geschäftsstelle', subject: 'Deine Mitarbeiter nach der Saison',
       shortText: `${grown.length} ${grown.length === 1 ? 'Mitarbeiter hat' : 'Mitarbeiter haben'} sich verändert.`,
       bodyText: 'Wie Spieler entwickeln sich auch deine Mitarbeiter: Jüngere lernen im Beruf dazu, Ältere lassen nach. Eignung für die eigene Stelle, vorher → jetzt:\n\n' + grown.join('\n')

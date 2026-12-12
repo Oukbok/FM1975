@@ -7,7 +7,7 @@ export const MANAGER_SKILLS_WIKI: WikiArticle = {
   id: 'manager-skills',
   category: 'core',
   title: 'Deine Fähigkeiten als Manager',
-  keywords: ['fähigkeiten', 'fähigkeitspunkte', 'punkte', 'level', 'erfahrung', 'xp', 'meilenstein', 'meilensteine', 'erfolge', 'bronze', 'silber', 'gold', 'platin', 'angriffstraining', 'abwehrtraining', 'athletik', 'taktik', 'menschenführung', 'jugendarbeit', 'verhandlung', 'marketing', 'startpunkte'],
+  keywords: ['fähigkeiten', 'fähigkeitspunkte', 'punkte', 'level', 'erfahrung', 'xp', 'meilenstein', 'meilensteine', 'erfolge', 'bronze', 'silber', 'gold', 'platin', 'angriffstraining', 'abwehrtraining', 'athletik', 'taktik', 'menschenführung', 'jugendarbeit', 'verhandlung', 'marketing', 'startpunkte', 'stufe 10', 'fenster'],
   body: `## Acht Fähigkeiten, Stufe 1 bis 10
 Unter **Privat › Fähigkeiten** siehst du, was du als Manager kannst. Jede Fähigkeit hat zehn Kästchen, von dunkelrot (Stufe 1) bis dunkelgrün (Stufe 10). **Stufe 4 ist neutral.** Darunter schadet eine Fähigkeit etwas, darüber hilft sie, und jede höhere Stufe bringt mehr als die davor.
 
@@ -32,6 +32,12 @@ Beim Spielstart beginnt jede Fähigkeit auf Stufe 2. Im Schritt **Fähigkeiten**
 - **Meilensteine:** Wie Erfolge. Jeder gibt einmal einen Punkt mit Rang: **Bronze** bis Stufe 6, **Silber** bis 7, **Gold** bis 9, **Platin** bis 10. Manche Punkte gelten nur in ihrem Bereich (zum Beispiel ein Eigengewächs als Nationalspieler für Training), Titel sind frei. **Stufe 10 gibt es nur mit Platin**, also nur für große internationale Titel. Titel bringen zusätzlich Erfahrung.
 
 Vergebene Punkte bleiben, umverteilen geht nicht.
+
+## Fenster beim Punktgewinn
+Sobald du einen neuen Punkt bekommst, öffnet sich das Fenster **Neuer Fähigkeitspunkt**. Links steht, wofür du ihn bekommen hast (Meilenstein mit Rang oder Erfahrung aus Spielen) und wo er gilt. Rechts verteilst du ihn gleich. Was du nicht setzt, wartet unter Privat › Fähigkeiten.
+
+## Alles auf Stufe 10?
+Für alle acht Fähigkeiten auf 10 brauchst du acht Platin-, sechzehn Gold- und acht Silberpunkte. Das schafft nur eine Ausnahmekarriere über Jahrzehnte: mehrere Europapokalsiege, Meisterserien, ein interkontinentaler Vereinstitel und viele Jahre beim Verein. Einige der dafür nötigen Meilensteine sind verborgen, bis du sie erreichst. Die meisten Laufbahnen enden mit einigen Fähigkeiten auf 7 bis 9.
 
 ## Wer die Arbeit macht, zählt
 Gibst du Vertragsverlängerungen an deinen Stab ab (**Aufgaben an Mitarbeiter übertragen**), verhandelt er mit seinem eigenen Können, deine Verhandlung wirkt dann nicht.

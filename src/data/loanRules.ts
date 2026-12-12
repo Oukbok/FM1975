@@ -21,6 +21,10 @@
 //      nicht gegen den Verein antreten, dem sie gehören. Das Einführungsjahr nennt der
 //      Artikel nicht; im Spiel gilt die Regel in England ab 1992/93 (Gründung der
 //      Premier League, Annahme).
+//  [6] FourFourTwo, „A bizarre history of loans“: Die Football League erlaubte Leihen ab
+//      1966 nur zwischen Vereinen verschiedener Ligen (anfangs höchstens zwei je Saison);
+//      die Beschränkung auf verschiedene Ligen fiel 2003. Im Spiel: England bis 2002/03
+//      keine Leihen innerhalb derselben Liga.
 //  [5] Wilke (2024), „Leihtransfers im Profifußball“ (Ostfalia, Abschlussarbeit): Leihen
 //      in den 1990ern „noch nicht verbreitet“; Bundesliga 75 Leihen 2003/04, 228 zwanzig
 //      Jahre später; Leihgebühr als Anzahlung, Kaufoption meist in Höhe des Marktwerts,
@@ -56,6 +60,8 @@ export interface LoanRules {
   clauses: { option: boolean; obligation: boolean; minApps: boolean; recall: boolean };
   /** Leihgebühren sind üblich (vorher meist nur Gehaltsübernahme). */
   feeCommon: boolean;
+  /** Leihen zwischen zwei Vereinen derselben Liga erlaubt (England erst ab 2003/04 [6]). */
+  sameLeague: boolean;
   /** Erklärsätze für Seite und Wiki. */
   notes: string[];
 }
@@ -90,6 +96,7 @@ export function loanRulesFor(year: number, cc = 'ger'): LoanRules {
   const national = year >= 2025 ? 6 : null;
   const maxLoans = national ?? fifaCap;
   const parentPlay: ParentPlay = cc === 'eng' && year >= 1992 ? 'banned' : 'clause';
+  const sameLeague = !(cc === 'eng' && year < 2003);
   const notes: string[] = [];
   notes.push(year < 1985 ? 'Leihen sind selten – die meisten Vereine geben Spieler lieber ganz ab oder behalten sie.'
     : year < 1995 ? 'Leihen kommen vor, sind aber noch nicht verbreitet.'
@@ -101,13 +108,14 @@ export function loanRulesFor(year: number, cc = 'ger'): LoanRules {
   if (maxLoans != null) notes.push(`Höchstens ${maxLoans} ver- bzw. ausgeliehene Profis je Verein, höchstens 3 zwischen denselben Vereinen; Spieler bis 21 und Eigengewächse zählen nicht mit.`);
   else notes.push('Keine Höchstzahl für Leihspieler.');
   notes.push(year >= 2022 ? 'Weiterverleihen ist verboten (Weltverband).' : 'Weiterverleihen ist erlaubt, wenn der Vertrag es nicht ausschließt.');
+  if (!sameLeague) notes.push('Ligaregel: Leihen sind nur zwischen Vereinen verschiedener Ligen erlaubt, nicht innerhalb derselben Liga (bis 2003).');
   notes.push(parentPlay === 'banned' ? 'Ligaregel: Leihspieler dürfen nicht gegen ihren Stammverein spielen.'
     : 'Leihspieler dürfen gegen ihren Stammverein spielen – ausschließen lässt sich das nur per Absprache.');
   return {
     year, frequency: loanFrequency(year), maxLoans, samePair: fifa ? 3 : null, exemptAge: fifa ? 21 : null,
     maxSeasons: year >= 2022 ? 1 : year >= 1990 ? 2 : 1, sublet: fifa ? 'banned' : 'clause', parentPlay,
     clauses: { option: year >= LOAN_CLAUSE_FROM.option, obligation: year >= LOAN_CLAUSE_FROM.obligation, minApps: year >= LOAN_CLAUSE_FROM.minApps, recall: year >= LOAN_CLAUSE_FROM.recall },
-    feeCommon: year >= LOAN_CLAUSE_FROM.fee, notes,
+    feeCommon: year >= LOAN_CLAUSE_FROM.fee, sameLeague, notes,
   };
 }
 
@@ -117,5 +125,6 @@ export const LOAN_SOURCES: string[] = [
   'Mitgliederversammlung des Ligaverbands (Dezember 2025): nationale Leihbegrenzung von sechs Spielern, U21 mit Local-Player-Status ausgenommen.',
   '1. Liga 2023/24 (Fall eines verliehenen Verteidigers gegen seinen Stammverein): keine Ligaregel gegen Einsätze gegen den Stammverein.',
   '1. Liga Englands, Regel M.6: Leihspieler dürfen nicht gegen den Stammverein spielen (Einführungsjahr im Spiel angenommen: 1992/93).',
+  'Football League (England): Leihen ab 1966 nur zwischen Vereinen verschiedener Ligen, diese Beschränkung fiel 2003.',
   'Wilke (2024), Leihtransfers im Profifußball: 75 Erstliga-Leihen 2003/04, 228 im Jahr 2023/24; Kaufoption meist zum Marktwert, Kaufpflicht an Einsätze/Klassenerhalt gebunden, Gehalt anteilig.',
 ];

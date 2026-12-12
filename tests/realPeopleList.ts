@@ -27,7 +27,7 @@ export const POLITICS: string[] = [
   'Pistorius', 'Wagenknecht', 'Weidel', 'Gauland', 'Höcke', 'Kühnert',
   // Welt
   'Breschnew', 'Andropow', 'Tschernenko', 'Gorbatschow', 'Gorbi', 'Jelzin', 'Putin', 'Medwedew', 'Chruschtschow', 'Nixon', 'Gerald Ford',
-  'Jimmy Carter', 'Reagan', 'George (?:H\\. ?W\\. |W\\. )?Bush', 'Präsident Bush', 'Clinton', 'Obama', 'Trump', 'Biden', 'Kennedy', 'Thatcher',
+  'Jimmy Carter', 'Reagan', 'George (?:H\\. ?W\\. |W\\. )?Bush', 'Präsident Bush', 'Clinton', 'Obama', 'Trump', 'Biden', 'Kennedy(?!;)',  /* „;“ dahinter = Vorname in einer Kaderzeile (h-…;Kennedy;…), dort ein üblicher Vorname */ 'Thatcher',
   'Tony Blair', 'Boris Johnson', 'Mitterrand', 'Giscard', 'Chirac', 'Sarkozy', 'Hollande', 'Macron', 'Berlusconi', 'Andreotti', 'General Franco',
   'Marschall Tito', 'Ceau[sș]escu', 'Wa[lł][eę]sa', 'Jaruzelski', 'Václav Havel', 'Dubček', 'Kádár', 'Orbán', 'Erdo[gğ]an', 'Milo[sš]evi[cć]', 'Saddam',
   'Ch?omeini', 'Gaddafi', 'Arafat', 'Rabin', 'Mandela', 'Fidel Castro', 'Pinochet', 'Videla', 'Mao Zedong', 'Deng Xiaoping', 'Xi Jinping',

@@ -28,6 +28,7 @@ import { Amount, Balance, Mood, Row, TalkLog } from './NegParts';
 import { Outcome, type OutcomeData } from './Outcome';
 import { PositionBar } from './PositionBar';
 import { type TermRow, TermsTable } from './TermsTable';
+import { personOf } from '../../game/person';
 
 export interface SponsorReq { kind: 'sponsor'; offerId?: string; naming?: string }
 
@@ -85,7 +86,7 @@ export function SponsorTalk({ g, req, onClose, onChange }: { g: Game; req: Spons
     const snap = v;
     const r = submitSponsorDemand(g, key, offer, locks);
     if (r.done) {
-      const s2 = g.sponsorTalks?.[key] ?? snap.st;
+      const s2 = personOf(g).sponsorTalks?.[key] ?? snap.st;
       const o0 = Math.max(1, s2?.open0 ?? 1);
       setFrozen({ ...snap, st: s2, hist: (s2?.hist ?? []).map(([o, a]) => [o / o0, a / o0] as [number, number]) });
       setResult({ ok: r.ok, text: r.text });
@@ -173,7 +174,7 @@ export function SponsorTalk({ g, req, onClose, onChange }: { g: Game; req: Spons
     const camp = deal ? termsClauses(deal, b).find((c) => c.kind === 'camp') : undefined;
     const stamp = naming ? 'Verkauft' : b.renewal ? 'Verlängert' : 'Unterschrieben';
     outcome = ended === 'agreed' && deal ? {
-      ok: true, stamp, date: today, parties: [g.manager?.name ?? 'Manager', partner],
+      ok: true, stamp, date: today, parties: [personOf(g).manager?.name ?? 'Manager', partner],
       title: naming ? `${partner} gibt dem Stadion den Namen` : `${partner} wird ${slotDef?.name ?? 'Partner'}`,
       text: result?.text ?? st.endNote ?? '', terms: termRows(deal), recap,
       next: [

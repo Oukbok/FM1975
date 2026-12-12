@@ -24,6 +24,7 @@ import type { Club, CupState, Player } from '../types';
 import { recordBook } from './clubRecords';
 import type { Game } from './state';
 import { openCoachEntry } from './headCoaches';
+import { personOf } from './person';
 
 /** Saisonprofil eines Vereins (kompakt). */
 export interface HonourFacts {
@@ -389,7 +390,7 @@ export function honoursSeasonEnd(g: Game, season: string): void {
   if (st.log.length > 60) st.log.splice(0, st.log.length - 60);
   bindHonours(g, true);
   if (news.length) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: g.calendar.currentDate, category: 'board', from: 'Vereinschronik',
       subject: `Vereinsauszeichnungen ${season}`,
       shortText: news[0],

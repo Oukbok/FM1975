@@ -42,6 +42,8 @@ import { moraleJolt } from './moraleJolt';
 import { yearsAtClub } from './playerWishesGame';
 import { type Game, homeCountryOf } from './state';
 import { summerWindow } from './winterShared';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const mine = (g: Game): Club => g.clubs[g.managedClubId];
@@ -102,7 +104,7 @@ export function tourOffers(g: Game): TourOffer[] {
 
 /** Zeitraum für die Tournee: Sommerfenster der laufenden Saison. */
 export const tourWindow = (g: Game) => summerWindow(g);
-export const tourInSeason = (g: Game) => (g.activities ?? []).find((a) => a.type === 'tour' && seasonOfDate(a.startDate) === g.season);
+export const tourInSeason = (g: Game) => (clubMgmt(g).activities ?? []).find((a) => a.type === 'tour' && seasonOfDate(a.startDate) === g.season);
 /** Noch planbar? (frühester Start morgen, Ende vor Fensterschluss). */
 export function tourOpen(g: Game, days = 4): boolean {
   const w = tourWindow(g);
@@ -117,7 +119,7 @@ export function tourPhoto(def: TourDef, year: number): string | null {
 // Weihnachtsfeier
 // -----------------------------------------------------------------------------
 export const xmasWindow = (g: Game) => ({ from: `${y0(g)}-12-01`, to: `${y0(g)}-12-23` });
-export const xmasInSeason = (g: Game) => (g.activities ?? []).find((a) => a.type === 'xmas' && seasonOfDate(a.startDate) === g.season);
+export const xmasInSeason = (g: Game) => (clubMgmt(g).activities ?? []).find((a) => a.type === 'xmas' && seasonOfDate(a.startDate) === g.season);
 export const xmasOpen = (g: Game) => g.calendar.currentDate < xmasWindow(g).to;
 export const SPONSOR_GUEST_BASE = 4000;
 export const nominalBase = (g: Game, base: number) => Math.round(base * economyScale(yearOf(g.calendar.currentDate)) / 100) * 100;
@@ -158,7 +160,7 @@ function postScandal(g: Game, p: Player, today: string, trip: boolean, sponsors:
   const y = yearOf(today);
   const s = scandalText(y, p.lastName, trip);
   const club = mine(g);
-  if (g.environment) g.environment.fanMood = clamp(g.environment.fanMood - 2, 0, 100);
+  if (clubMgmt(g).environment) clubMgmt(g).environment.fanMood = clamp(clubMgmt(g).environment.fanMood - 2, 0, 100);
   club.boardConfidence = clamp((club.boardConfidence ?? 60) - (sponsors ? 3 : 1), 0, 100);
   const m = makeMessage({
     date: today, category: 'media', from: s.source === 'Lokalzeitung' || s.source === 'Boulevardzeitung' ? s.source : 'Pressestelle', subject: s.head,
@@ -172,7 +174,7 @@ function postScandal(g: Game, p: Player, today: string, trip: boolean, sponsors:
     { id: 'suspendieren', label: 'Eine Woche suspendieren', hint: 'hart, der Vorstand ist zufrieden' },
   ];
   m.eventRef = { type: TYPE_SCANDAL, playerId: p.id, deadline: CalendarEngine.addDays(today, 7), defaultChoice: 'strafe' };
-  pushMessage(g.messages, m);
+  pushMessage(personOf(g).messages, m);
   return s.head;
 }
 CHOICE_HANDLERS[TYPE_SCANDAL] = (g, ref, choice) => {
@@ -209,7 +211,7 @@ function injure(g: Game, p: Player, today: string): boolean {
   return true;
 }
 function fanMood(g: Game, d: number): [number, number] {
-  const env = g.environment;
+  const env = clubMgmt(g).environment;
   if (!env) return [0, 0];
   const before = Math.round(env.fanMood);
   env.fanMood = clamp(env.fanMood + d, 0, 100);
@@ -385,19 +387,19 @@ export function finishXmas(g: Game, club: Club, act: PlannedActivity, plan: Plan
 // Erinnerungen: Einladungen zur Tournee (1. Juli), Weihnachtsfeier (1. November)
 // -----------------------------------------------------------------------------
 export function tripRemindersMonthly(g: Game, today: string): void {
-  if ((g as { simAutoManage?: boolean }).simAutoManage || g.nationalOnly) return;
+  if ((g as { simAutoManage?: boolean }).simAutoManage || personOf(g).nationalOnly) return;
   const mon = today.slice(5, 7);
   if (mon === '07' && !tourInSeason(g) && tourOpen(g)) {
     const offers = tourOffers(g);
     if (!offers.length) return;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'board', from: 'Kaufmännischer Leiter', subject: `${offers.length === 1 ? 'Eine Einladung' : `${offers.length} Einladungen`} zur Sommertournee`,
       shortText: offers.map((o) => `${o.name} (${fmtDM(o.fee)})`).join(' · '),
       bodyText: `Für die Vorbereitung liegen Einladungen vor:\n\n${offers.map((o) => `• ${o.name}: ${o.where}. ${o.days} Tage, ${o.games} Spiele, Antrittsgeld ${fmtDM(o.fee)}, Verletzungsgefahr ${LEVEL[o.injRisk]}.`).join('\n')}\n\nGeld bringt die Reise sicher, aber auch Müdigkeit und Risiken. Planen unter Kalender › Planen › Sommertournee.`,
     }));
   }
   if (mon === '11' && !xmasInSeason(g)) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'board', from: 'Mannschaftsrat', subject: 'Weihnachtsfeier noch nicht geplant',
       shortText: 'Die Mannschaft fragt, wo dieses Jahr gefeiert wird.',
       bodyText: 'Die Spieler fragen nach der Weihnachtsfeier. Ein schöner Abend stärkt Stimmung und Zusammenhalt vor der Winterpause, eine wilde Party birgt aber auch Risiken. Planen unter Kalender › Planen › Weihnachtsfeier (1. bis 23. Dezember).',

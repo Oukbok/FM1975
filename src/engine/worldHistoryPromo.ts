@@ -80,11 +80,15 @@ export function historicPromotion(w: WorldState, euroClubs: Record<string, EuroC
     if (!victim) break;
     if (!ensureClub(w, euroClubs, c, cc, q, endYear, euroClubs[victim]?.strength)) { victims.unshift(victim); continue; }
     // Aufsteiger aus dem Pool an die Stelle des sportlichen Aufsteigers.
-    removeEverywhere(c, q);
-    t1[t1.indexOf(victim)] = q;
-    // Der ersetzte Verein bleibt zweitklassig: er nimmt den Platz des schwächsten Vereins der 2. Liga, der geht in den Unterbau.
     const t2 = c.tiers[1];
-    if (t2.length) {
+    const i2 = t2.indexOf(q);
+    t1[t1.indexOf(victim)] = q;
+    // Kam der historische Aufsteiger aus der 2. Liga, nimmt der ersetzte Verein einfach seinen Platz ein
+    // (sonst schrumpfte die 2. Liga bei leerem Unterbau um einen Verein, z. B. Niederlande 1976/77).
+    if (i2 < 0) removeEverywhere(c, q);
+    if (i2 >= 0) t2[i2] = victim;
+    else if (t2.length) {
+      // Der ersetzte Verein bleibt zweitklassig: er nimmt den Platz des schwächsten Vereins der 2. Liga, der geht in den Unterbau.
       let wi = 0;
       for (let i = 1; i < t2.length; i++) if ((euroClubs[t2[i]]?.strength ?? 0) < (euroClubs[t2[wi]]?.strength ?? 0)) wi = i;
       (c.pool ??= []).push(t2[wi]);

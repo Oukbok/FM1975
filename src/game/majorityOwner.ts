@@ -28,6 +28,7 @@ import { book, totalExpense, totalIncome, weeklyWageBill } from '../engine/finan
 import { makeMessage, pushMessage } from '../engine/messages';
 import { hashStr } from '../engine/leagues';
 import { goalOf } from './dressingRoomGame';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 export const MAJORITY_AT = 50;
@@ -47,7 +48,7 @@ export function ownerKindFor(name: string): OwnerKind {
 }
 
 function say(g: Game, from: string, subject: string, shortText: string, bodyText: string) {
-  pushMessage(g.messages, makeMessage({ date: g.calendar.currentDate, category: 'board', from, subject, shortText, bodyText }));
+  pushMessage(personOf(g).messages, makeMessage({ date: g.calendar.currentDate, category: 'board', from, subject, shortText, bodyText }));
 }
 
 const dayDiff = (a: string, b: string) => Math.round((Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000);

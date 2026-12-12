@@ -8,7 +8,7 @@ import { activeDatasetChoice, datasetFileName, downloadDataset, freeDatasetId, l
 import { loadWork, loadWorkState, saveWork, saveWorkState } from './store';
 import { HomeSection, type Msg } from './sections/Home';
 import { checkDataset, Issue } from './validate';
-import { upgradeDataset } from '../data/dataset/upgrade';
+import { tidyDataset, upgradeDataset } from '../data/dataset/upgrade';
 import { ClubsSection } from './sections/Clubs';
 import { EuropeSection } from './sections/Europe';
 import { CompetitionsSection } from './sections/Competitions';
@@ -84,7 +84,9 @@ export default function EditorApp() {
     Promise.all([loadWork(), loadWorkState()]).then(([w, st]) => {
       const d = w ?? freshFromBuiltin(); dsRef.current = d; hist.current = new EditHistory(() => JSON.stringify(dsRef.current));
       // Alte Kopie: neue Spieldaten ergänzen (data/dataset/upgrade.ts), Arbeitskopie gleich sichern.
+      const tidied = w ? tidyDataset(d) : 0; // Kurven/leere Bildeinträge nach den Regeln von 12/2026
       const added = w ? upgradeDataset(d, builtinDataset()) : 0;
+      if (tidied && !added) void saveWork(d);
       if (added) { void saveWork(d); setMsg({ kind: 'info', text: `Datensatz um ${added.toLocaleString('de-DE')} neue Einträge des Spiels ergänzt (z. B. Starspieler, Vereine, Saisons). Deine Änderungen bleiben erhalten.` }); }
       dirtyRef.current = !!(w && st.dirty); setDirtyS(dirtyRef.current); setDs(d);
     });

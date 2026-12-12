@@ -719,6 +719,7 @@ export interface Player {
   loan?: {
     fromClubId: string; until: string; optionFee: number; wage: number;
     /** Leihe ohne Kaufoption (KI-Leihen, game/aiLoans.ts). */ noOption?: boolean;
+    /** Stammverein ist ein Weltverein (Leihe aus dem Ausland bzw. höherklassig, game/aiLoansIn.ts). */ world?: boolean;
     /** Bedingungen und Bilanz der Leihe (engine/loanDeal.ts); fehlt = alte Leihe ohne Zusatzbedingungen. */
     deal?: import('../engine/loanDeal').LoanDeal;
   };
@@ -752,6 +753,8 @@ export interface Player {
   injuryRecur?: { c: string; d: string };
   /** Karriereende wegen einer Verletzung (ISO der Rückkehr): hört im Sommer auf (game/squads.ts). */
   injuryCareerEnd?: string;
+  /** Medizincheck eines KI-Käufers hat ein verdecktes Problem übersehen (game/aiMedical.ts): Verein c, Tag d; die Presse meldet den Fehlkauf, wenn es aufbricht. */
+  medMiss?: { c: string; d: string };
   /**
    * Scouting-Einschätzung des Potenzials als Sterne-RANGE (Minimum).
    * Solange der Spieler jung/unerfahren ist, liefert das Scouting nur einen
@@ -2279,6 +2282,8 @@ export type Difficulty = 'easy' | 'normal' | 'hard';
 /** Gesammelte Optionen für ein neues Spiel (aus dem Erstellungs-Screen). */
 export interface NewGameOptions {
   managedClubId: string;
+  /** Begleitete erste Saison (game/coachGuide.ts); fehlt = an. App.tsx legt den Zustand an. */
+  coachGuide?: boolean;
   manager: ManagerProfile;
   difficulty: Difficulty;
   /** Realistische Kader (an) oder zufälligere Streuung (aus). */
@@ -2297,6 +2302,8 @@ export interface NewGameOptions {
   realism?: 'historic' | 'standard' | 'free';
   /** Starspieler (game/legendsGame.ts), Standard an. */
   legends?: boolean;
+  /** Menge der vorgefertigten Starspieler (game/starAmount.ts); fehlt = alle. Weggelassene ersetzt ein erzeugter Star gleicher Stärke. */
+  starAmount?: 'all' | 'most' | 'some' | 'none';
   /** Zukünftige Regeländerungen (fiktive Chronik ab 2027/28, data/timeline.ts), Standard an. */
   futureRules?: boolean;
   /** Hallenturniere in Deutschland (game/indoorMode.ts): fehlt = historisch. */

@@ -27,6 +27,7 @@ import { setCupTied } from '../engine/registration';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { CalendarEngine } from '../engine/calendar';
 import { pickReserveXI, reserveState } from './reserveTeam';
+import { personOf } from './person';
 
 export const RESERVE_CUP_PREFIX = 'amr-';
 export interface CupTieState { season: string; amateurs: string[]; pros: string[] }
@@ -163,5 +164,5 @@ export function ownReserveCupMessage(g: Game, cup: CupState, tie: CupTie, roundN
     body = `${roundName}, Landespokal ${cup.season}:\n\n${line}\n\nDeine zweite Mannschaft trat mit ihrem eigenen Kader an (Aufstellung wie am Liga-Sonntag, aufgefüllt mit Vertragsamateuren). `
       + (won ? 'Sie steht in der nächsten Runde.' : 'Für sie ist der Pokal in dieser Saison beendet.');
   }
-  pushMessage(g.messages, makeMessage({ date: match.date, category: 'cup', from: 'Trainer der Amateure', subject, shortText: short, bodyText: body + tied, relatedId: match.id }));
+  pushMessage(personOf(g).messages, makeMessage({ date: match.date, category: 'cup', from: 'Trainer der Amateure', subject, shortText: short, bodyText: body + tied, relatedId: match.id }));
 }

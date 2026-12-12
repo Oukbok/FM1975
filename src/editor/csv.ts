@@ -58,7 +58,7 @@ export function fromCell(col: Col, s: string): { ok: boolean; v: unknown } {
     return Number.isFinite(n) ? { ok: true, v: n } : { ok: false, v: undefined };
   }
   if (t === 'bool') return { ok: true, v: /^(ja|1|true|x|wahr)$/i.test(raw) || undefined };
-  if (t === 'list') return { ok: true, v: raw.split(',').map((x) => x.trim()).filter(Boolean) };
+  if (t === 'list' || t === 'multi') return { ok: true, v: raw.split(',').map((x) => x.trim()).filter(Boolean) };
   if (t === 'select' && col.options && !col.options.some((o) => o.value === raw)) {
     const byLabel = col.options.find((o) => o.label.toLowerCase() === raw.toLowerCase());
     return byLabel ? { ok: true, v: byLabel.value } : { ok: false, v: undefined };

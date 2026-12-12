@@ -30,11 +30,13 @@ import { fmtPrice } from '../ui/format';
 import { leagueClubs } from './season';
 import { Game } from './state';
 import { checkBudget, noteBudgetSpend } from './budgetPlan';
+import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const sim = (g: Game) => !!(g as any).simAutoManage;
 /** Wird der Verein vom Spieler gesteuert (sonst KI-Regeln)? */
-export const playerControlled = (g: Game, c: Club) => c.id === g.managedClubId && !sim(g);
+export const playerControlled = (g: Game, c: Club) => isHumanClub(g, c.id) && !sim(g);
 
 function hash01(s: string): number {
   let h = 2166136261;
@@ -177,7 +179,7 @@ export function monthlyYouthInvest(g: Game, today: string): void {
       inv.levels[b.key] = Math.max(inv.levels[b.key] ?? 0, b.target);
       inv.builds.splice(inv.builds.indexOf(b), 1);
       if (mine && !sim(g)) {
-        pushMessage(g.messages, makeMessage({
+        pushMessage(personOf(g).messages, makeMessage({
           date: today, category: 'training', from: 'Leiter Jugendakademie',
           subject: `Nachwuchs: ${BLOCK_BY_KEY[b.key].levels[b.target].name} ist fertig`,
           shortText: `${BLOCK_BY_KEY[b.key].name} ab sofort auf neuer Stufe.`,
@@ -236,7 +238,7 @@ export function youthInvestSeasonStart(g: Game, today: string): void {
         const fine = 60000;
         book(club.finances, today, -Math.round(fine * economyScale(year)), 'other', 'Lizenzauflage: Leistungszentrum fehlt', true);
         inv.reputation = Math.max(0, inv.reputation - 5);
-        pushMessage(g.messages, makeMessage({
+        pushMessage(personOf(g).messages, makeMessage({
           date: today, category: 'board', from: 'Lizenzierungsausschuss',
           subject: 'Lizenzauflage: Leistungszentrum unvollständig',
           shortText: `Geldstrafe ${fmtPrice(fine)} – das Nachwuchsleistungszentrum fehlt.`,
@@ -245,7 +247,7 @@ export function youthInvestSeasonStart(g: Game, today: string): void {
         }));
       }
     } else if (duty != null && year === duty - 1 && playerControlled(g, club)) {
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'board', from: 'Lizenzierungsausschuss',
         subject: `Ab ${duty}: Leistungszentrum wird Pflicht`,
         shortText: 'Nach dem EM-Aus 2000 verlangt die Liga eigene Nachwuchsleistungszentren.',
@@ -328,7 +330,7 @@ function raceMessage(g: Game, today: string, log: YouthRaceLog): void {
   const lost = log.entries.filter((e) => e.known && e.to !== g.managedClubId);
   if (!mine.length && !lost.length) return;
   const line = (e: YouthRaceEntry) => `• ${e.name} (${e.pos}, ${e.age}${e.foreign ? ', Ausland' : ''}${e.home ? ', aus unserer Stadt' : ''})`;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'training', from: 'Leiter Jugendakademie',
     subject: `Talentwettbewerb: ${mine.length} Zusage(n), ${lost.length} Absage(n)`,
     shortText: mine.length ? `${mine[0].name} kommt in unsere Akademie.` : `${lost[0].name} geht zu ${lost[0].toName}.`,

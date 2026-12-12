@@ -32,6 +32,7 @@ import { InfoTip } from '../../ui/InfoTip';
 import { clubObj } from './pool/poolParts';
 import { CharacterScale } from '../../components/player/CharacterScale';
 import type { CharacterLevel } from '../../game/characterView';
+import { personOf } from '../../game/person';
 
 /** Positionen als eckige Marken: volle Spieler wie PosBadge (bis zwei), sonst die Hauptposition. */
 function PosMarks({ p, pos }: { p?: Player; pos: string }) {
@@ -116,7 +117,7 @@ export function MarketInfoBox({ g, id, row, info, onChange }: { g: Game; id: str
   const [msg, setMsg] = useState<{ id: string; text: string } | null>(null);
   const [tick, setTick] = useState(0);
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  const b = useMemo(() => marketInfoFor(g, id, row, info), [g, id, row, info, tick, g.calendar.currentDate, g.scouting?.jobs.length, g.scouting?.queue?.length, (g.transferTalks ?? []).length]);
+  const b = useMemo(() => marketInfoFor(g, id, row, info), [g, id, row, info, tick, g.calendar.currentDate, personOf(g).scouting?.jobs.length, personOf(g).scouting?.queue?.length, (personOf(g).transferTalks ?? []).length]);
   if (!b) return <div className="mib mib-empty">Wähle links einen Spieler.</div>;
   const note = msg?.id === b.id ? msg.text : b.note;
   const refresh = () => { setTick((n) => n + 1); onChange(); };

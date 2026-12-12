@@ -12,7 +12,7 @@ import { spanAround, poolRows, knowCtx } from '../src/game/playerPool';
 import { ATTR_CLASS, OV_EXACT } from '../src/data/attrKnowledge';
 import { bestEleven, moneyAround, moneyKnowledge, valueSpan, wageSpan, MONEY_EXACT, trueMoney } from '../src/game/knownMoney';
 import { skillOf } from '../src/engine/positionSkill';
-import { rowForPlayer } from '../src/game/knowledge';
+import { isOwn, rowForPlayer } from '../src/game/knowledge';
 
 type Ok = (c: unknown, msg: string) => void;
 const KEYS = Object.keys(ATTR_CLASS) as (keyof PlayerAttributes)[];
@@ -89,7 +89,8 @@ export function checkSpans(g: Game, ok: Ok, foreign: Player[], own: Player[]): v
   {
     const ctx = knowCtx(g);
     let bad = 0, league = 0, leagueTight = 0, other = 0, otherSpan = 0, mono = 0;
-    for (const p of foreign.slice(0, 400)) {
+    // Eigene, aber verliehene Spieler gelten als eigene (genauer Wert, unten geprüft), nicht als fremde.
+    for (const p of foreign.filter((x) => !isOwn(g, x)).slice(0, 400)) {
       const r = rowForPlayer(g, p);
       const t = trueMoney(g, r);
       const v = valueSpan(g, p, ctx), w = wageSpan(g, p, ctx);

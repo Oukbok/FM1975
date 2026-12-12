@@ -35,6 +35,8 @@ import { sellAbroad } from './aiOffers';
 import { clearContractExtras } from './contractClausesGame';
 import { clubSquadSize } from './squadSizeGame';
 import { delegatedTo } from './delegation';
+import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -90,7 +92,7 @@ export function offerContract(g: Game, playerId: string, wage: number, years: nu
     p.contract.talks = undefined;
     logRenewal(g, p, club.id, today);
     moraleJolt(g, p, 6, 'Vertrag verlängert', today); // Kabine: sofortiger Moral-Sprung (game/moraleJolt.ts)
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'contract', from: 'Sportdirektor',
       subject: `${p.fullName} verlängert bis ${p.contract.expiryDate.slice(0, 4)}`,
       shortText: `Neues Gehalt: ${fmtWage(p.contract.weeklyWage)}.`,
@@ -114,7 +116,7 @@ export function offerContract(g: Game, playerId: string, wage: number, years: nu
 // -----------------------------------------------------------------------------
 /** Neuer Verein für einen eigenen Spieler (Vertragsende/Vorvertrag): nach seinen Wünschen. */
 function pickBuyer(g: Game, p: Player, exclude: string, seed: string): Club | null {
-  const cands = Object.values(g.clubs).filter((c) => c.id !== exclude && c.id !== g.managedClubId && !c.guest && !isForeignId(c.id)
+  const cands = Object.values(g.clubs).filter((c) => c.id !== exclude && !isHumanClub(g, c.id) && !c.guest && !isForeignId(c.id)
     && Math.abs((c.reputation ?? 60) - p.overall) <= 14 && c.playerIds.length < clubSquadSize(g, c).max + 2 && aiForeignRoom(g, c, p));
   if (!cands.length) return null;
   let i = 0;
@@ -244,7 +246,7 @@ export function handleContractExpiry(g: Game, today: string): void {
   }
   if (left.length || renewed.length) repairSquadLists(g);
   if (left.length) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'contract', from: 'Sportdirektor',
       subject: `${left.length} Spieler mit Vertragsende verlassen uns`,
       shortText: bosman ? (isRuleNews(1996, year) ? 'Ablösefrei – nach dem Bosman-Urteil gibt es keine Entschädigung mehr.' : 'Ablösefrei – nach Vertragsende gibt es keine Entschädigung.') : `Ablöse-Einnahmen: ${fmtPrice(income)}.`,
@@ -256,7 +258,7 @@ export function handleContractExpiry(g: Game, today: string): void {
     }));
   }
   if (renewed.length) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'contract', from: 'Sportdirektor',
       subject: `${renewed.length} Vertr${renewed.length === 1 ? 'ag' : 'äge'} verlängert`,
       shortText: 'Diese Spieler fanden keinen neuen Verein und bleiben.',
@@ -279,7 +281,7 @@ export function contractReminders(g: Game, today: string): void {
   if ((md === '01-02' || md === '04-01') && expiring.length && !delegatedTo(g, 'contracts')) {
     const bosman = bosmanActive(`${endYear}-07-01`);
     expiring.sort((a, b) => b.overall - a.overall);
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'contract', from: 'Sportdirektor', relatedId: expiring[0].id, // wichtigster zuerst → Knopf „Verhandlungstisch“
       subject: `${expiring.length} Vertr${expiring.length === 1 ? 'ag läuft' : 'äge laufen'} im Sommer aus`,
       shortText: bosman ? 'Ohne Verlängerung gehen sie ablösefrei.' : 'Ohne Verlängerung gehen sie – gegen Ablöse.',
@@ -298,7 +300,7 @@ export function contractReminders(g: Game, today: string): void {
       const buyer = pickBuyer(g, p, club.id, p.id + 'pre' + today);
       if (!buyer) continue;
       p.contract.preContractClubId = buyer.id;
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'transfer', from: 'Sportdirektor',
         subject: `${p.fullName} unterschreibt Vorvertrag bei ${buyer.name}`,
         shortText: 'Er wechselt im Sommer ablösefrei.',

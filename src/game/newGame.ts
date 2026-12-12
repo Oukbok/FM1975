@@ -394,7 +394,7 @@ function createNewGameInner(opts: NewGameOptions): Game {
   settleWorldStart(g0, year); // später Start: Welt im Gleichgewicht, bevor die Weltkader entstehen (game/worldStartSettle.ts)
   ensureOverseas(g0, year); // Stärke-Zuschlag der Investoren
   ensureWorldPool(g0); // Weltspieler aller Vereine ohne vollen Kader (Spielerpool)
-  initLegends(g0, opts.legends !== false); // Starspieler weltweit (still, game/legendsGame.ts) – braucht Weltpool/Weltjugend
+  initLegends(g0, opts.legends !== false, opts.starAmount); // Starspieler weltweit (still, game/legendsGame.ts) – braucht Weltpool/Weltjugend
   trimStartSquads(g0); // Kadergröße der Epoche je Verein, echte Spieler bleiben (game/squadSizeGame.ts)
   ensureRoles(g0); // Rollen im Kader des eigenen Vereins (game/squadRolesGame.ts)
   initIndoorMode(g0, opts.indoorMode); // Hallenturniere: historisch / halb historisch / durchgängig (game/indoorMode.ts)

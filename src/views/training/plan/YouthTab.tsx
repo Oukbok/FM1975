@@ -18,6 +18,7 @@ import {
 } from '../../../game/youthProTraining';
 import { DashBox, DashPage, Kpi } from '../../../ui/DashPage';
 import { ScoutStarBar } from '../../shared';
+import { clubMgmt } from '../../../game/clubMgmt';
 
 const pct = (v: number) => `${v > 0 ? '+' : v < 0 ? '−' : '±'}${Math.abs(Math.round(v * 100))} %`;
 const byTalent = (a: Player, b: Player) => (b.scoutedPotentialMax ?? b.potentialStars) - (a.scoutedPotentialMax ?? a.potentialStars) || b.overall - a.overall;
@@ -42,7 +43,7 @@ export function YouthTab({ g, refresh }: { g: Game; refresh: () => void }) {
   const selP = sel ? g.youthPlayers[sel] ?? g.players[sel] : null;
 
   const Row = ({ p, kind }: { p: Player; kind: 'train' | 'call' }) => {
-    const e = g.youthProTraining?.[p.id];
+    const e = clubMgmt(g).youthProTraining?.[p.id];
     const art = kind === 'call' ? `Verfügbar gemacht · ${youthCallLeft(p, today)}` : e?.until ? `Mittraining · ${proTrainingLeft(g, p.id)}` : 'Mittraining · dauerhaft';
     return (
       <tr data-pid={p.id}>

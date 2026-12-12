@@ -13,9 +13,10 @@ import { ClubTalk } from './ClubTalk';
 import { MedicalTalk } from './MedicalTalk';
 import type { NegStep } from './NegFrame';
 import { PlayerTalk } from './PlayerTalk';
+import { personOf } from '../../game/person';
 
 export function TransferFlow({ g, talkId, onClose, onChange }: { g: Game; talkId: string; onClose: () => void; onChange: () => void }) {
-  const t: TransferTalk | undefined = (g.transferTalks ?? []).find((x) => x.id === talkId);
+  const t: TransferTalk | undefined = (personOf(g).transferTalks ?? []).find((x) => x.id === talkId);
   // Beim Öffnen im Vereinsgespräch: die Einigung dort erst zeigen, dann per Knopf weiter.
   const [atClub, setAtClub] = useState(() => t?.phase === 'club');
   const [, force] = useState(0);

@@ -521,8 +521,8 @@ export const SEASONS_1975: SeasonBriefingEntry[] = [
     society: [
       {
         topic: 'kultur',
-        title: 'Wimbledonsieger mit 17',
-        text: 'Am 7. Juli 1985 gewinnt ein 17-Jähriger aus Leimen als jüngster Spieler aller Zeiten Wimbledon. In Deutschland bricht ein Tennis-Boom aus.',
+        title: 'Tennis-Wunder mit 17',
+        text: 'Am 7. Juli 1985 gewinnt ein 17-Jähriger aus Leimen als jüngster Spieler aller Zeiten das berühmteste Rasenturnier der Welt in London. In Deutschland bricht ein Tennis-Boom aus.',
       },
       {
         topic: 'kultur',
@@ -1120,7 +1120,7 @@ export const SEASONS_1975: SeasonBriefingEntry[] = [
       {
         topic: 'kultur',
         title: 'Deutscher Toursieger',
-        text: 'Im Juli 1997 gewinnt ein 23-jähriger Rostocker als erster Deutscher die Tour de France. Radsport boomt.',
+        text: 'Im Juli 1997 gewinnt ein 23-jähriger Rostocker als erster Deutscher die große Frankreich-Rundfahrt der Radprofis. Radsport boomt.',
       },
       {
         topic: 'kultur',

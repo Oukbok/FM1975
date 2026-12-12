@@ -60,7 +60,8 @@ export function buildScript(g: Game, rec: DrawRecord, clubs: Record<string, Show
       if (rec.opponents) {
         const o = rec.opponents[b.id];
         const big = [...o.home, ...o.away].map((id) => clubs[id]).sort((x, y) => y.strength - x.strength)[0];
-        perBall.push({ text: c.mine ? `${c.name} – dein Verein. Acht Gegner, der stärkste: ${big?.name ?? ''}.` : `${c.name}: ${o.home.length + o.away.length} Gegner, darunter ${big?.name ?? ''}.`, tone: c.mine ? 'mine' : 'neutral' });
+        const lc = ctx({ n: c.name, cnt: String(o.home.length + o.away.length), big: big?.name ?? '' });
+        perBall.push({ text: sp.say(c.mine ? 'league_mine' : 'league_plain', lc), tone: c.mine ? 'mine' : 'neutral' });
         continue;
       }
       const gi = b.group ?? 0;
@@ -69,9 +70,8 @@ export function buildScript(g: Game, rec: DrawRecord, clubs: Record<string, Show
       const gname = groupsOf[gi]?.name ?? '';
       const mates = already.map((id) => clubs[id]);
       const strong = mates.length && mates.every((m) => m.strength >= 72) && c.strength >= 72;
-      const text = c.mine ? `${c.name} – dein Verein kommt in Gruppe ${gname}${mates.length ? `, zu ${mates.map((m) => m.name).join(', ')}` : ''}.`
-        : mates.some((m) => m.mine) ? `${c.name} kommt in Gruppe ${gname} – ein Gegner für ${me}.`
-        : strong ? `${c.name} in Gruppe ${gname} – das wird eine schwere Gruppe.` : `${c.name} kommt in Gruppe ${gname}.`;
+      const gc = ctx({ n: c.name, grp: gname, mates: mates.map((m) => m.name).join(', ') });
+      const text = sp.say(c.mine ? (mates.length ? 'group_mine' : 'group_mine_open') : mates.some((m) => m.mine) ? 'group_rival' : strong ? 'group_hard' : 'group_plain', gc);
       perBall.push({ text, tone: c.mine || mates.some((m) => m.mine) ? 'mine' : strong ? 'hot' : 'neutral' });
       continue;
     }

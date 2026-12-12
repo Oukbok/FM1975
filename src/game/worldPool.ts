@@ -37,6 +37,7 @@ import { noteWorldRetirees } from './worldCoaches';
 import { FIXED_SHIRTS_FROM, numberSquad } from '../engine/shirtNumbers';
 import { worldSummerWindow, worldWinterWindow } from './worldTransfers';
 import { fallbackClub, isWorldYouthId, removeWorldYouth, syncWorldYouth, worldYouthClub, worldYouthEntry, worldYouthOf, worldYouthRev, worldYouthSeason, youthAsWP } from './worldYouth';
+import { isHumanClub } from './humanData';
 
 /** [id, Verein, Vorname, Nachname, Nation, Ethnie, Geburtsjahr, Position, Stärke, Potenzial, Fuß 0 r/1 l/2 b, Größe, Jugend 0/1, Rückennummer?] */
 export type WP = [string, string, string, string, string, string, number, Position, number, number, number, number, number, number?];
@@ -102,7 +103,7 @@ export interface WorldClubInfo {
 export function worldClubs(g: Game): Map<string, WorldClubInfo> {
   const out = new Map<string, WorldClubInfo>();
   // Volle Kader zählen nur für deutsche (bzw. Heimat-)Vereine; alte Europapokal-Kader von 1975 (`w_*`) ersetzt der Weltpool.
-  const real = (id: string) => (g.clubs[id]?.playerIds.length ?? 0) >= 11 && !g.clubs[id]?.guest && (!isForeignId(id) || id === g.managedClubId); // Gastvereine (game/worldSquad.ts) behalten ihre Weltspieler
+  const real = (id: string) => (g.clubs[id]?.playerIds.length ?? 0) >= 11 && !g.clubs[id]?.guest && (!isForeignId(id) || isHumanClub(g, id)); // Gastvereine (game/worldSquad.ts) behalten ihre Weltspieler
   for (const s of Object.values(g.simClubs ?? {})) {
     if (real(s.id) || s.tier >= 200 || s.tier >= 100 || s.id === `res-${g.managedClubId}`) continue; // deine zweite Mannschaft = deine Spieler // Länder Spiel für Spiel = Auslandsvereine (unten), DDR-Ligen haben volle Kader
     out.set(s.id, { id: s.id, name: s.name, shortName: s.shortName, city: s.city, country: 'Deutschland', level: s.tier, strength: s.strength, colors: s.colors });
@@ -658,7 +659,7 @@ export function worldClubInfo(g: Game, id: string): WorldClubInfo | undefined {
 /** Vollwertigen Weltspieler wieder entfernen (Verhandlung beendet, kein Wechsel). */
 export function dropWorldPlayer(g: Game, id: string): void {
   const p = g.players[id] as (Player & { world?: boolean }) | undefined;
-  if (p?.world && p.clubId !== g.managedClubId && !g.clubs[p.clubId]?.playerIds.includes(id)) delete g.players[id];
+  if (p?.world && !isHumanClub(g, p.clubId) && !g.clubs[p.clubId]?.playerIds.includes(id)) delete g.players[id];
 }
 
 /** Wechsel vollzogen: Eintrag aus dem Weltpool nehmen. */

@@ -29,6 +29,8 @@ import { continentalWinner, ctStrengthAt, nationalRanking } from './continents';
 import { addTitleRecord, type TitleKind } from './clubRecords';
 import { clubStrength, drawClubName } from './cupDraw';
 import { IC_STAGE_DE, icKoRule, playIc, resolveIc, type IcGroup, type IcMatch, type IcStage } from './intercontinentalPlay';
+import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 export interface IcEvent {
   key: IcKey; name: string; season: string; format: IcFormat;
@@ -285,7 +287,7 @@ export function setupIntercontinental(g: Game, s: IcSeeds): void {
       g.calendar.events.push({ id: `icev_${m.id}`, date: m.date, type: 'super_cup', title: `${name}: ${IC_STAGE_DE[m.st]}`, description: `${name} ${g.season}`, matchId: m.id, processed: false, requiresAction: false });
     }
     const first = ev.matches.find((m) => m.home === mid || m.away === mid) ?? ev.matches[0];
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: g.calendar.currentDate, category: 'cup', from: 'Weltverband', subject: `${name} ${g.season}: Du bist dabei`,
       shortText: `${IC_STAGE_DE[first.st]} am ${CalendarEngine.formatDate(first.date)}`,
       bodyText: `${b.note ? `${b.note}.\n\n` : ''}${s.ec === mid || s.ecRu === mid ? 'Als Europapokalsieger' : 'Als einer der besten Vereine Europas (Rangliste der letzten Jahre)'} spielst du ${plan.key === 'wp' ? 'den' : plan.key === 'icup' ? 'den' : 'die'} ${name} ${g.season}. Teilnehmer: ${ev.teams.map((id) => drawClubName(g, id)).join(', ')}.\n\nDie Termine stehen im Kalender – Wettbewerbe › International › Welt zeigt Modus und Turnierbaum.`,
@@ -337,14 +339,14 @@ function finish(g: Game, ev: IcEvent, date: string): void {
     if (!c || id.startsWith('w_') || id.startsWith('eu_')) continue;
     const wins = ev.matches.filter((m) => m.played && (m.winner === id || (!m.winner && m.st.startsWith('G') && ((m.home === id && m.hg! > m.ag!) || (m.away === id && m.ag! > m.hg!))))).length;
     const amt = pz.start + pz.round * wins + (id === ev.winner ? pz.win : 0);
-    book(c.finances, date, Math.round(amt * k), 'prize_money', `Prämie ${ev.name}`, id === g.managedClubId);
+    book(c.finances, date, Math.round(amt * k), 'prize_money', `Prämie ${ev.name}`, isHumanClub(g, id));
   }
   const mid = g.managedClubId;
   const home = homeCountryKey(g);
   const local = ev.teams.filter((id) => g.clubs[id] && !id.startsWith('w_') && !id.startsWith('eu_') && countryOfId(g, id) === home);
   if (!local.length) return;
   const mine = ev.teams.includes(mid);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date, category: 'cup', from: 'Weltverband', relatedId: mine ? f.match?.id : undefined,
     subject: ev.winner === mid ? `${ev.name} gewonnen!` : `${ev.name} ${ev.season}: ${drawClubName(g, ev.winner!)}`,
     shortText: `${drawClubName(g, ev.winner!)} – ${drawClubName(g, ev.runnerUp!)} ${score}`,

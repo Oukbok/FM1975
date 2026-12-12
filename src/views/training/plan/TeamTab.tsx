@@ -30,6 +30,7 @@ import { useBlockDrag } from './useBlockDrag';
 import type { PlanTab } from './model';
 import type { DaySlots } from '../../../types';
 import Select from '../../../ui/Select';
+import { clubMgmt } from '../../../game/clubMgmt';
 
 const SLOT_SHORT: Record<SlotKey, string> = { slot1: 'Vormittag', slot2: 'Nachmittag', extra: 'Abend' };
 let lastKind: BlockKind = 'fit';
@@ -52,7 +53,7 @@ export function TeamTab({ g, refresh, onTab }: { g: Game; refresh: () => void; o
   const [weekOff, setWeekOff] = useState(0);
   const [kind, setKindState] = useState<BlockKind>(lastKind);
   const setKind = (k: BlockKind) => { lastKind = k; setKindState(k); };
-  const plan = g.trainingPlan;
+  const plan = clubMgmt(g).trainingPlan;
   const dnd = useBlockDrag(plan, refresh);
   const year = yearOf(g.calendar.currentDate);
   const today = g.calendar.currentDate;
