@@ -7,7 +7,7 @@ import { fullName, type NewGameDraft } from './draft';
 
 /** Felder, die jeder Manager selbst wählt. */
 export const PERSONAL_KEYS = [
-  'firstName', 'lastName', 'birthDay', 'birthMonth', 'birthYear', 'nationality', 'nationality2', 'avatarSeed', 'faceKey', 'faceUpload',
+  'firstName', 'lastName', 'birthDay', 'birthMonth', 'birthYear', 'nationality', 'nationality2', 'avatarSeed', 'faceKey', 'faceUpload', 'sex',
   'favoriteClubId', 'avoidClubId', 'style', 'background', 'skills', 'story', 'privateLife', 'clubId',
 ] as const satisfies readonly (keyof NewGameDraft)[];
 const PERSONAL = new Set<string>(PERSONAL_KEYS);
@@ -23,7 +23,7 @@ export function splitPersonal(p: Partial<NewGameDraft>): [Partial<NewGameDraft>,
 export function personDefaults(d: NewGameDraft): Partial<NewGameDraft> {
   return {
     firstName: '', lastName: '', birthDay: 1, birthMonth: 1, birthYear: d.birthYear, nationality: d.nationality, nationality2: '',
-    avatarSeed: Math.random().toString(36).slice(2, 8), faceKey: undefined, faceUpload: undefined,
+    avatarSeed: Math.random().toString(36).slice(2, 8), faceKey: undefined, faceUpload: undefined, sex: undefined,
     favoriteClubId: '', avoidClubId: '', style: 'balanced', background: 'ex_pro', story: d.story, privateLife: d.privateLife, clubId: '',
   };
 }

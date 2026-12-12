@@ -2262,6 +2262,8 @@ export interface ManagerProfile {
   faceKey?: string;
   /** Hochgeladenes eigenes Profilbild (Data-URL 512 × 600). */
   faceUpload?: string;
+  /** Stand der Managerbilder, zu dem `faceKey` gehört (2 = 20 Männer 01–20 + 20 Frauen 21–40, 12/2026); fehlt = alter Satz. */
+  faceSet?: number;
   // --- Profilangaben aus dem Assistenten „Neues Spiel“ (optional, ohne Spielwirkung) ---
   firstName?: string;
   lastName?: string;
