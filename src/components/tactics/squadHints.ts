@@ -93,7 +93,7 @@ export function squadHints(patch: InstrPatch, base: Tactics, year: number, xi: X
     else if (r.g.length) out.push({ con: `Im Zentrum fehlt ein Ballverteiler, ${nm(r.g[0])} ist noch der beste`, w: 3 });
   }
   // Konter: Tempo vorn
-  if (i('style') === 3 || i('tempo') >= 3) {
+  if (i('style') === 0 || i('tempo') >= 3) {
     const r = rank(xi, FRONT, (a) => pace(a));
     const fast = r.g.filter((x) => r.v(x) >= r.mean + 4).slice(0, 2);
     if (fast.length) out.push({ pro: `${and(fast)} ${fast.length > 1 ? 'sind' : 'ist'} schnell genug für Bälle in die Tiefe`, w: 3 });

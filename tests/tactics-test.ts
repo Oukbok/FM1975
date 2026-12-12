@@ -116,6 +116,14 @@ check(COHESION_WEIGHTS.formation === 0.4 && COHESION_WEIGHTS.instructions === 0.
   check(cohesionOf(old, t0, 1985, t0.formation, xi).lineup === Math.round(800 / 11) && cohesionOf(old, t0, 1985).lineup === 70, 'Altstand: co.xi zählt als letztes Spiel, ohne Elf gilt co.s');
   noteMatch(old, t0, 1985, xi);
   check(old.xi === undefined && old.xis!.length === 2 && old.xis![1].join('') === g2.join(''), 'Altstand: co.xi wandert beim nächsten Spiel nach co.xis');
+  // Altstand ohne „Sehr offensiv“: vier Mentalitäts-Einträge, gilt weiter als gültig, Einüben ergänzt den fünften
+  const four: Cohesion = initCohesion({ ...t0, style: 'attacking' }, 1985);
+  four.p.st = four.p.st.slice(0, 4);
+  const va: Tactics = { ...t0, style: 'veryAttacking' };
+  const gapBefore = instructionGap(four, va, 1985).parts.find((x) => x.key === 'st')!.gap;
+  for (let i = 0; i < 40; i++) practice(four, va, 1985, 0.2, 0.05);
+  check(four.p.st.length === 5 && gapBefore === 1 && practicedTactics(four).style === 'veryAttacking' && cohesionOf(four, va, 1985).total > 0,
+    `Altstand mit 4 Mentalitäten: Abstand zu Sehr offensiv ${gapBefore} → eingeübt ${practicedTactics(four).style}`);
 }
 check(cohesionFactor(80) === 1 && cohesionFactor(100) > 1.01 && cohesionFactor(40) < 0.97, 'Wirkung: 80 neutral, 100 knapp +2 %, 40 gut −3 %');
 

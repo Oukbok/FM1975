@@ -120,8 +120,8 @@ function styleLines(club: Club, tier: ReportTier, depth: number): string[] {
   const out: string[] = [];
   const st = t.style;
   out.push(tier === 1
-    ? st === 'defensive' ? 'Stehen hinten dicht und warten ab.' : st === 'attacking' ? 'Rennen von Anfang an nach vorn.' : st === 'counter' ? 'Lauern auf Fehler und kontern schnell.' : 'Spielen ordentlich, ohne großes Risiko.'
-    : st === 'defensive' ? 'Tiefer Block, wenig Risiko im Spiel nach vorn.' : st === 'attacking' ? 'Offensive Grundordnung, viele Spieler vor dem Ball.' : st === 'counter' ? 'Konterspiel: Ballgewinn, dann sofort in die Tiefe.' : 'Ausgewogene Grundordnung, Angriffe mit Maß.');
+    ? st === 'defensive' ? 'Stehen hinten dicht und warten ab.' : st === 'veryAttacking' ? 'Werfen alles nach vorn, hinten wird es luftig.' : st === 'attacking' ? 'Rennen von Anfang an nach vorn.' : st === 'counter' ? 'Lauern auf Fehler und kontern schnell.' : 'Spielen ordentlich, ohne großes Risiko.'
+    : st === 'defensive' ? 'Tiefer Block, wenig Risiko im Spiel nach vorn.' : st === 'veryAttacking' ? 'Sehr offensiv: fast alle vor dem Ball, Räume hinter der Abwehr.' : st === 'attacking' ? 'Offensive Grundordnung, viele Spieler vor dem Ball.' : st === 'counter' ? 'Konterspiel: Ballgewinn, dann sofort in die Tiefe.' : 'Ausgewogene Grundordnung, Angriffe mit Maß.');
   const press = t.pressing ?? 50;
   if (depth >= 2) out.push(tier === 1
     ? press >= 65 ? 'Gehen früh drauf, lassen einen kaum zur Ruhe kommen.' : press <= 35 ? 'Lassen einen in der eigenen Hälfte in Ruhe.' : 'Greifen erst an der Mittellinie an.'
@@ -244,6 +244,7 @@ export function buildOppReport(g: Game, oppId: string): OppReport | null {
   if ((t?.defensiveLine ?? 50) >= 62) say('deep', 'Stehen hinten weit aufgerückt: schnell spielen, lange Bälle hinter die Abwehr.', 'Hohe Abwehrlinie: hohes Tempo und Pässe in die Tiefe.');
   if ((t?.pressing ?? 50) >= 65) say('quick', 'Gehen früh drauf: nicht lange fackeln, auch mal lang nach vorn.', 'Sie pressen früh: schnell spielen, nicht kurz aufbauen, auch mal lang über die erste Linie.');
   if (t?.style === 'counter' || t?.style === 'defensive') say('secure', 'Warten auf Konter: hinten nicht zu weit aufrücken, nicht blind anrennen.', 'Sie lauern auf Konter: hinten absichern, Abwehrlinie nicht zu hoch, nicht stürmisch anlaufen.');
+  if (t?.style === 'veryAttacking') say('deep', 'Werfen alles nach vorn: hinten ist Platz, schnell kontern.', 'Sehr offensiv, Räume hinter der Kette: Ball erobern und sofort in die Tiefe.');
   if ((t?.widthFocus ?? 50) >= 62) say('wide', 'Kommen viel über außen: selbst breit spielen, die Flügel binden.', 'Viel über außen: selbst über die Flügel spielen und ihre Außen binden.');
   const defs = xi.filter((x) => positionGroup(x.pos) === 'DEF');
   const air = defs.length ? defs.reduce((s, x) => s + attr(x.p, 'heading') + attr(x.p, 'jumping'), 0) / defs.length / 2 : 60;
@@ -273,7 +274,7 @@ export function tipFits(key: TipKey, t: Tactics | undefined): boolean {
   switch (key) {
     case 'deep': return tempo >= 60;
     case 'quick': return build !== 'short' && tempo >= 55;
-    case 'secure': return t.style !== 'attacking' && line <= 50;
+    case 'secure': return t.style !== 'attacking' && t.style !== 'veryAttacking' && line <= 50;
     case 'wide': return width >= 60;
     case 'air': return t.crossStyle === 'high';
     case 'free': return true;

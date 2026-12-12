@@ -210,7 +210,7 @@ if (MODE === 'tactics') {
     ['Aufbau lang', { buildup: 'long' }], ['Tempo 0', { tempo: 0 }], ['Tempo 100', { tempo: 100 }],
     ['Pressing 0', { pressing: 0 }], ['Pressing 100', { pressing: 100 }], ['Linie 0 (tief)', { defensiveLine: 0 }], ['Linie 100 (hoch)', { defensiveLine: 100 }],
     ['Härte 0', { tackleHardness: 0 }], ['Härte 100', { tackleHardness: 100 }], ['Einsatz 0', { effort: 0 }], ['Einsatz 100', { effort: 100 }],
-    ['Abseitsfalle an', { offsideTrap: true }], ['Stil Offensiv', { style: 'attacking' }], ['Stil Defensiv', { style: 'defensive' }], ['Stil Konter', { style: 'counter' }],
+    ['Abseitsfalle an', { offsideTrap: true }], ['Stil Offensiv', { style: 'attacking' }], ['Stil Defensiv', { style: 'defensive' }], ['Stil Konter', { style: 'counter' }], ['Stil Sehr offensiv', { style: 'veryAttacking' }],
     ['Aufbau gemischt', { buildup: 'mixed' }], ['Gegen Ball offensiv', { defStyle: 'attacking' }], ['Gegen Ball defensiv', { defStyle: 'defensive' }],
     ['Raumdeckung', { marking: 'zone' }], ['Gegenpressing', { counterPress: true }],
     ['Gegen Ball 5-4-1', { defFormation: '5-4-1' }], ['Gegen Ball 4-3-3', { defFormation: '4-3-3' }],

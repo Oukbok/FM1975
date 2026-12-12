@@ -386,7 +386,7 @@ export const INFO_TEXTS = {
   },
   mentalitaet: {
     title: 'Mentalität',
-    text: 'Grundhaltung deiner Elf. Offensiv bringt mehr Angriffe, öffnet aber Räume; defensiv steht sicherer, schafft weniger Chancen; Konter lauert auf Ballgewinne und schnelle Wege nach vorn.',
+    text: 'Grundhaltung deiner Elf. Offensiv bringt mehr Angriffe, öffnet aber Räume; defensiv steht sicherer, schafft weniger Chancen; Konter lauert auf Ballgewinne und schnelle Wege nach vorn; sehr offensiv wirft fast alle nach vorn, hinten wird es offen.',
     wiki: 'tactics',
   },
   abseitsfalle: {

@@ -30,7 +30,7 @@ import { clubMgmt } from '../game/clubMgmt';
 // eigene Übersicht mehr (Wunsch Pascal), ihr Hauptpunkt öffnet die erste Unterseite.
 // =============================================================================
 export const TAC_STYLE_DE: Record<string, string> = {
-  defensive: 'Defensiv', balanced: 'Ausgewogen', attacking: 'Offensiv', counter: 'Konter',
+  defensive: 'Defensiv', balanced: 'Ausgewogen', attacking: 'Offensiv', counter: 'Konter', veryAttacking: 'Sehr offensiv',
 };
 
 // --- SPIELTAG ---------------------------------------------------------------
