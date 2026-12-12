@@ -1559,5 +1559,8 @@
 "{0} + {1} Punkte": "{0} + {1} points",
 "Werdegang {0}: {1} Punkte nur für {2}, davon noch {3} offen.": "Background {0}: {1} points for {2} only, {3} of them still open.",
 "Werdegang {0}: {1} Punkte, frei verteilbar.": "Background {0}: {1} points, freely distributable.",
-"Verteile deine Fähigkeitspunkte. Wie viele du hast, hängt von Schwierigkeit und Werdegang ab.": "Distribute your skill points. How many you have depends on the difficulty and your background."
+"Verteile deine Fähigkeitspunkte. Wie viele du hast, hängt von Schwierigkeit und Werdegang ab.": "Distribute your skill points. How many you have depends on the difficulty and your background.",
+"Dein Werdegang gibt dir Fähigkeitspunkte zusätzlich zu den Punkten der Schwierigkeit. Du verteilst sie im nächsten Schritt auf deine Fähigkeiten wie Training, Taktik oder Verhandlung. Alle Punkte sind frei verteilbar.": "Your background gives you skill points on top of the points from the difficulty. You distribute them in the next step across your skills such as training, tactics or negotiation. All points are freely distributable.",
+"Jetzt": "Now",
+"von 10": "of 10"
 }

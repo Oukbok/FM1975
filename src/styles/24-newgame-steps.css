@@ -247,18 +247,27 @@
 .ng-skill-left { display: flex; flex-direction: column; align-items: center; min-width: 150px; flex: none; }
 .ng-skill-left b { font: 600 54px/1 var(--font-display); color: var(--text); }
 .ng-skill-left span { font-size: var(--fs-m); color: var(--text-3); text-align: center; }
-.ng-skill-area { gap: 18px; overflow: hidden; }
-.ng-skill-row { display: flex; flex-direction: column; gap: 6px; }
-.ng-skill-name { display: flex; flex-direction: column; gap: 2px; }
-.ng-skill-name b { font: 500 19px var(--font-display); letter-spacing: 1px; text-transform: uppercase; color: var(--text); }
-.ng-skill-name small, .ng-skill-fx { font-size: var(--fs-m); color: var(--text-3); line-height: 1.35; }
-.ng-skill-fx { min-height: 2.7em; }
+/* Kartenraster 4 × 2 (Mockup 04, Wahl Pascal 12.12.2026) */
+.ng-skill-grid { grid-column: 1 / -1; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); grid-template-rows: repeat(2, minmax(0, 1fr)); gap: 0; padding: 0; overflow: hidden; }
+.ng-skill-card { display: flex; flex-direction: column; gap: 10px; min-width: 0; min-height: 0; padding: 22px 26px; border-right: 1px solid var(--border-soft); border-bottom: 1px solid var(--border-soft); overflow: hidden; }
+.ng-skill-card:nth-child(4n) { border-right: 0; }
+.ng-skill-card:nth-child(n + 5) { border-bottom: 0; }
+.ng-skill-area-lbl { font: 500 13px var(--font-display); letter-spacing: 2px; text-transform: uppercase; color: var(--text-3); }
+.ng-skill-name { display: flex; flex-direction: column; gap: 4px; }
+.ng-skill-name b { font: 500 23px var(--font-display); letter-spacing: 1px; text-transform: uppercase; color: var(--text); }
+.ng-skill-name small { font-size: var(--fs-l); color: var(--text-2); line-height: 1.35; min-height: 2.7em; }
+.ng-skill-big { display: flex; align-items: baseline; gap: 8px; }
+.ng-skill-big b { font: 600 64px/1 var(--font-display); color: var(--text); }
+.ng-skill-big span { font-size: var(--fs-m); color: var(--text-3); }
 .ng-skill-ctl { display: flex; align-items: center; gap: 10px; }
-.ng-skill-ctl .stepbox { --sb-size: 18px; gap: 4px; }
-.ng-skill-btn { display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: var(--r-s); border: 1px solid var(--border); background: transparent; color: var(--text-2); cursor: pointer; }
+.ng-skill-ctl .stepbox { --sb-size: 30px; gap: 6px; }
+.ng-skill-btn { display: inline-flex; align-items: center; justify-content: center; flex: none; width: 42px; height: 42px; border-radius: var(--r-s); border: 1px solid var(--border); background: transparent; color: var(--text-2); cursor: pointer; }
 .ng-skill-btn:disabled { opacity: 0.35; cursor: default; }
 .ng-skill-btn:not(:disabled):hover { border-color: var(--text-3); color: var(--text); }
-.ng-skill-lv { font: 600 22px var(--font-display); min-width: 2ch; text-align: right; color: var(--text); }
+.ng-skill-fx { display: grid; grid-template-columns: 90px minmax(0, 1fr); gap: 10px; align-items: baseline; font-size: var(--fs-l); line-height: 1.35; }
+.ng-skill-fx span { font: 500 13px var(--font-display); letter-spacing: 1.5px; text-transform: uppercase; color: var(--text-3); }
+.ng-skill-fx b { font-weight: 600; color: var(--text); }
+.ng-skill-next b { font-weight: 400; color: var(--text-3); }
 
 /* ---- Feinschliff ----------------------------------------------------------- */
 .ng-options { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: var(--ng-gap); }

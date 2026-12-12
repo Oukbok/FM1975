@@ -126,7 +126,11 @@ export function mgrSkillsPeek(g: Game, id = HUMAN_ID): MgrSkillState | undefined
 /** Zustand anlegen: Spielstart mit Verteilung aus dem Assistenten, sonst alle auf der Grundstufe und volle Start- und Werdegang-Punkte auf dem Konto. */
 export function ensureMgrSkills(g: Game, id = HUMAN_ID): MgrSkillState {
   const h = humanData(g, id);
-  if (h.skills?.v === 1) return h.skills;
+  if (h.skills?.v === 1) {
+    // Seit 12.12.2026 sind alle Punkte frei (Wunsch Pascal): Bereichsbindung alter Stände entfernen (idempotent).
+    for (const p of h.skills.bank) if (p.area) delete p.area;
+    return h.skills;
+  }
   const pts = startPointsFor(g.difficulty);
   const m = personOf(g).manager;
   const bonus = startBonusFor(m?.background);
@@ -154,7 +158,8 @@ export function mgrLog(st: MgrSkillState, d: string, t: string): void {
 
 /** Kann dieser Punkt auf diese Fähigkeit? */
 export function pointFits(p: MgrPoint, k: MgrSkill, level: number): boolean {
-  if (p.area && AREA_OF[k] !== p.area) return false;
+  // Bereichsbindung gilt seit 12.12.2026 nicht mehr (alle Punkte frei), nur die Stufengrenze des Rangs.
+  void k;
   return level < Math.min(MGR_MAX, RANK_CAP[p.rank]);
 }
 
