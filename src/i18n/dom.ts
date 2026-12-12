@@ -24,8 +24,16 @@ let observer: MutationObserver | null = null;
 
 const skipped = (el: Element | null) => !!el && !!el.closest(SKIP_SEL);
 
-function tr(src: string): string | null {
+/** Doppeldeutige Wörter (Abschluss = Fähigkeit oder Saisonende): `data-tx="attr"` an einem
+ *  Vorfahren wählt zuerst den Eintrag „Wort@attr“ im Wörterbuch. */
+const ctxOf = (el: Element | null) => (el ? el.closest('[data-tx]')?.getAttribute('data-tx') ?? null : null);
+
+function tr(src: string, ctx?: string | null): string | null {
   const k = src.trim();
+  if (ctx) {
+    const hit = lookupText(`${k}@${ctx}`);
+    if (hit != null) return src.replace(k, hit);
+  }
   if (AMBIGUOUS.has(k)) return null;
   return lookupText(src);
 }
@@ -42,24 +50,25 @@ function setText(t: Text, v: string) {
 
 function doElementTexts(p: Element) {
   const kids = p.childNodes;
+  const ctx = ctxOf(p);
   let allText = kids.length > 1;
   for (let i = 0; allText && i < kids.length; i++) if (kids[i].nodeType !== 3) allText = false;
   if (allText) {
     const texts = Array.from(kids) as Text[];
     const srcs = texts.map(srcOf);
     const joined = srcs.join('');
-    const out = tr(joined);
+    const out = tr(joined, ctx);
     if (out != null) {
       setText(texts[0], out);
       for (let i = 1; i < texts.length; i++) setText(texts[i], '');
       return;
     }
-    texts.forEach((t, i) => setText(t, tr(srcs[i]) ?? srcs[i]));
+    texts.forEach((t, i) => setText(t, tr(srcs[i], ctx) ?? srcs[i]));
     return;
   }
   for (let i = 0; i < kids.length; i++) {
     const k = kids[i];
-    if (k.nodeType === 3) { const s = srcOf(k as Text); setText(k as Text, tr(s) ?? s); }
+    if (k.nodeType === 3) { const s = srcOf(k as Text); setText(k as Text, tr(s, ctx) ?? s); }
   }
 }
 

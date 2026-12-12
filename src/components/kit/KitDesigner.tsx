@@ -110,7 +110,7 @@ export default function KitDesigner({ value, onChange, crest, reset, clubColors,
       </div>
 
       <div className="kt-col">
-        <div className="kt-sec">Form</div>
+        <div className="kt-sec" data-tx="kit">Form</div>
         <Field label="Schnitt">
           <Seg size="s" fill value={k.cut} onChange={(v) => set({ cut: v as KitCut })}
             options={KIT_CUTS.map((c) => ({ v: c.key, label: c.label }))} aria-label="Schnitt" />

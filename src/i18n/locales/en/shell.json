@@ -78,7 +78,7 @@
 "Pitchside Legacy": "Pitchside Legacy",
 "SAISON {0}": "SEASON {0}",
 "Fußball-Chronik": "Football Chronicle",
-"Abschluss": "Wrap-up",
+"Abschluss": "Deal",
 "Neue Saison": "New Season",
 "Pause": "Pause",
 "Weiter": "Continue",
@@ -164,7 +164,7 @@
 "Freizeit": "Leisure",
 "Vermögen": "Wealth",
 "Nationalteam": "National Team",
-"Beobachten": "Scout",
+"Beobachten": "Watch",
 "Suchen (/)": "Search (/)",
 "Suchen": "Search",
 "Suche wird geladen …": "Loading search …",
@@ -266,5 +266,6 @@
 "Kurze Hinweise unten rechts, was gerade wichtig ist. Laufen bis zum Saisonende, gelten für diesen Spielstand.": "Short tips at the bottom right on what matters right now. Run until the end of the season, apply to this save.",
 "Begleitete erste Saison: kurze Hinweise des Co-Trainers. Vorgabe für neue Spiele, im Spiel jederzeit änderbar.": "Guided first season: short tips from your assistant manager. Default for new games, can be changed in-game at any time.",
 "Begleitete erste Saison": "Guided first season",
-"Dein Co-Trainer sagt dir in der ersten Saison kurz, was gerade wichtig ist. Jederzeit abschaltbar.": "In your first season your assistant manager tells you briefly what matters right now. Can be switched off at any time."
+"Dein Co-Trainer sagt dir in der ersten Saison kurz, was gerade wichtig ist. Jederzeit abschaltbar.": "In your first season your assistant manager tells you briefly what matters right now. Can be switched off at any time.",
+"Abschluss@season": "Wrap-up"
 }
