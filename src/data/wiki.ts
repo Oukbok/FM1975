@@ -542,7 +542,7 @@ Zum Saisonende stellt die Redaktion für deine Liga und jede 1. Liga im Ausland 
     title: 'Ligen, Pokale, Historie & Bestenlisten',
     keywords: ['tabelle', 'historie', 'archiv', 'saison', 'torschützen', 'vorlagen', 'scorer', 'gelb', 'rot', 'weiße weste', 'zu null', 'turnierbaum', 'runden', 'bundesliga', '1963', 'pool', 'amateur'],
     body: `## Eine Seite für jeden Wettbewerb
-Unter **Wettbewerbe › Liga, Pokal und International** siehst du jeden Wettbewerb im gleichen Aufbau: links groß die **Tabelle** (umschaltbar Gesamt / Heim / Auswärts / Form) bzw. beim Pokal der **Turnierbaum** oder die **Rundenliste** mit Rundenwahl, rechts die **Statistik** und darunter Saisonbilanz bzw. „Dein Weg“. Oben wählst du **Land**, **Saison** und **Wettbewerb**: alle Ligen aller Ebenen, Landespokal und Europapokale; DDR und Auslandsligen über die Länderwahl.
+Unter **Wettbewerbe › Liga, Pokal und International** siehst du jeden Wettbewerb im gleichen Aufbau: links groß die **Tabelle** (umschaltbar Gesamt / Heim / Auswärts / Form) bzw. beim Pokal der **Turnierbaum** oder die **Rundenliste** mit Rundenwahl, rechts die **Statistik** und darunter die Saisonbilanz. **Pokale** sind anders aufgebaut: links oben die **Trophäe** mit Sieger bzw. „Noch … im Rennen“, Finaltermin und Vorjahressieger, darunter die Bestenlisten, rechts groß der Turnierbaum. Wer eine Runde übersteht, ist im Baum dezent dunkelblau hinterlegt, deine eigenen Spiele kräftig. Genauso sehen **WM, EM, Kontinental- und weitere Turniere** aus: links das Foto mit Sieger, Terminen und Modus, darunter Torjäger, Siegerliste und Titel je Land, rechts Gruppen und K.-o.-Runde; wer aus der Gruppe weiterkommt, ist dunkelblau hinterlegt. Oben wählst du **Land**, **Saison** und **Wettbewerb**: alle Ligen aller Ebenen, Landespokal und Europapokale; DDR und Auslandsligen über die Länderwahl.
 
 Rechts oben stehen bei Ligen die **Reliefkarte des Landes** und die Box **Titelträger**: amtierender Meister und Pokalsieger (aus der Vorsaison), der Sieger des Gipfelpokals der Saison sowie Rekordmeister und Rekordpokalsieger bis zur Vorsaison. Darunter beginnen **Begegnungen** und **Bestenlisten** auf Höhe von Tabellenplatz 7; ihre Zeilen haben dieselbe Höhe wie die Tabellenzeilen und liegen mit ihnen auf einer Linie. Die **Bestenlisten** stehen in einer Box mit Reitern. Bei Pokalen ist der Turnierbaum breiter; in einer **Ligaphase oder Gruppenphase** siehst du links die Tabellen und rechts die Begegnungen des gewählten Spieltags.
 
@@ -4454,8 +4454,8 @@ Die Mitgliederzahl ist echt: Sie wächst mit Erfolg, guter Stimmung und der Fank
 - Der Vorstand setzt jede Saison ein Ziel nach der Kaderstärke (Meisterschaft, Europa-Pokal-Platz, Mittelfeld, Klassenerhalt; in unteren Ligen Aufstieg).
 - **Entlassen wirst du nicht** – aber das Vertrauen bestimmt, wie viel vom finanziellen Polster der Vorstand als **Transferbudget** freigibt (40–90 %). Unter 30 und 15 gibt es Warnungen.
 
-## Die Fankurve
-Unter **Verein → Fans** zeigt eine gezeichnete Stehtribüne, wie es um deine Anhänger steht: Je besser Stimmung und Auslastung, desto mehr Fans (6 bis 32 Figuren). Stimmung und die letzten fünf Spiele bestimmen das Gemüt – jubelnd mit erhobenen Armen, Schal oder Fahne, gelassen oder enttäuscht mit verschränkten Armen. Bei Euphorie hängen Fahnen und ein Spruchband, bei großem Ärger ein Protestbanner. Die Ausstattung folgt der Epoche: Kutte und Wollmütze in den 70ern und 80ern, Schals ab den 90ern, Handys ab 2010.`,
+## Verein → Fans: Überblick
+Links steht das **Leitbild der Fans** auf einem Foto: was den Anhängern wichtig ist, wie gut du es erfüllst, Tradition, Stimmung und Medien-Druck als Balken, dazu die Fankultur der Epoche. Oben rechts zeigen Fotokarten die letzten sechs **Heimspiele** mit Ergebnis, Zuschauern und Auslastung (fehlen noch Spiele, stehen die nächsten Heimspiele blass mit der erwarteten Kulisse daneben). Darunter die zwei heißesten **Rivalitäten** (ein Klick öffnet den Reiter Rivalitäten) und die **Mitglieder** mit ihrer Entwicklung der letzten Jahre.`,
   },
   {
     id: 'environment-rivals',
@@ -5496,7 +5496,7 @@ und verzichten öfter auf das Hallenfinale – wie 1988, als zehn qualifizierte 
     title: 'Landespokal — Überblick & Format',
     keywords: ['pokal', 'dfb', 'ko', 'knockout', 'runde', 'finale', 'amateure', 'turnierbaum', 'bracket'],
     body: `## Landespokal
-Parallel zur 1. Liga läuft der **Landespokal** als reiner **K.-o.-Wettbewerb**. Er hat eine eigene Seite (**Pokal** in der Navigation) mit Turnierbaum, deinem eingefärbten Pokalweg und der Preisgeld-Leiter.
+Parallel zur 1. Liga läuft der **Landespokal** als reiner **K.-o.-Wettbewerb**. Er hat eine eigene Seite (Wettbewerbe › Nationale Pokale) mit Trophäe, Turnierbaum (deine Spiele eingefärbt) und Bestenlisten.
 
 ## Teilnehmerfeld — bis zu 64 Mannschaften
 Das Feld folgt dem **Pokal deines Landes** in seiner Epoche (siehe *Landespokale der Welt*):

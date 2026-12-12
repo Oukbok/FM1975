@@ -21,7 +21,7 @@ Ergänzt das Vereinsumfeld (`engine/environment.ts`, `game/environmentGame.ts`: 
 - Abgang: Rivale −12, anderer Verein im Land −6 (+ Rivalität), Ausland −4, vereinslos −3, Karriereende +3 (× Gewicht).
 
 ## Oberfläche
-- Verein › Fans hat drei Reiter (`ui/SubTabs.tsx`, Schlüssel `fans-tab`): Überblick (`views/club/FansView.tsx`, Box „Identität & Rivalen“ zeigt die vier heißesten), Rivalitäten (`views/club/fans/RivalryTab.tsx`: Liste mit Hitze-Balken, Geschichte, direkter Vergleich `h2hOf`), Fanszene (`views/club/fans/FanSceneTab.tsx`). CSS `styles/28-fans.css` (`.fx-*`).
+- Verein › Fans hat drei Reiter (`ui/SubTabs.tsx`, Schlüssel `fans-tab`): Überblick (`views/club/fans/FansOverview.tsx`, Foto-Stil seit 12.12.2026: Leitbild-Bühne, Heimspiele als Fotokarten, die zwei heißesten Rivalen, Mitglieder-Säulen), Rivalitäten (`views/club/fans/RivalryTab.tsx`: Liste mit Hitze-Balken, Geschichte, direkter Vergleich `h2hOf`), Fanszene (`views/club/fans/FanSceneTab.tsx`). CSS `styles/28-fans.css` (`.fx-*`).
 - i-Hilfen `rivalitaet`, `direkterVergleich`, `fanszene`, `publikumsliebling`; Wiki `environment-rivals`.
 
 ## Test

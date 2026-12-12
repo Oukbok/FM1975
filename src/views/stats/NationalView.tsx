@@ -41,12 +41,14 @@ function Score({ m, today }: { m: NtMatch; today: string }) {
 }
 
 export function MatchLine({ m, today, label }: { m: NtMatch; today: string; label?: string }) {
+  // Sieger dezent Navy hinterlegt (Wunsch Pascal 12.12.2026); Gruppenspiele ohne Sieger-Hervorhebung.
+  const w = label || m.date > today || isGroupStage(m.stage) ? null : m.ga > m.gb ? m.a : m.gb > m.ga ? m.b : m.pw ?? null;
   return (
     <div className="nt-mrow">
       <span className="nt-date">{m.date.slice(8, 10)}.{m.date.slice(5, 7)}.</span>
-      <span className="nt-team r"><NatName nat={m.a}>{natName(m.a)}</NatName> <NatFlag nat={m.a} /></span>
+      <span className={`nt-team r ${w === m.a ? 'won' : ''}`}><NatName nat={m.a}>{natName(m.a)}</NatName> <NatFlag nat={m.a} /></span>
       <Score m={m} today={today} />
-      <span className="nt-team"><NatFlag nat={m.b} /> <NatName nat={m.b}>{natName(m.b)}</NatName>{m.pw && m.date <= today ? ` (${natName(m.pw)})` : ''}</span>
+      <span className={`nt-team ${w === m.b ? 'won' : ''}`}><NatFlag nat={m.b} /> <NatName nat={m.b}>{natName(m.b)}</NatName>{m.pw && m.date <= today ? ` (${natName(m.pw)})` : ''}</span>
       {label && <span className="nt-lab">{label}</span>}
     </div>
   );
@@ -66,6 +68,9 @@ export function TournamentBox({ t, today, home, mine }: { t: Tournament; today: 
   const frFirst = t.matches.find((m) => /^(FR|ZR)\d/.test(m.stage));
   const groups = t.groups.filter((gr) => !isLaterGroup(gr.name) || preDone);
   const single = t.groups.length === 1;
+  // Wer aus der Gruppe weiterkommt (Teilnehmer der ersten Runde danach), ist dezent Navy hinterlegt (Wunsch Pascal 12.12.2026).
+  const next = stages[0] ? t.matches.filter((m) => m.stage === stages[0]) : [];
+  const adv = new Set(next.flatMap((m) => [m.a, m.b]));
   return (
     <div className={`nt-tourn ${t.groups.length ? '' : 'ko-only'}`}>
       {groups.length > 0 && <div className="nt-groups">
@@ -73,7 +78,7 @@ export function TournamentBox({ t, today, home, mine }: { t: Tournament; today: 
           <div key={gr.name} className="nt-group">
             <div className="dsec">{isLaterGroup(gr.name) ? gr.name.replace(/ ([A-Z])$/, ', Gruppe $1') : single ? 'Tabelle' : `Gruppe ${gr.name}`}</div>
             {groupTable(t, gr, today).map((r, i) => (
-              <div key={r.c} className={`nt-grow ${r.c === home || r.c === mine ? 'me' : ''}`}>
+              <div key={r.c} className={`nt-grow ${r.c === home || r.c === mine ? 'me' : ''} ${adv.has(r.c) ? 'adv' : ''}`}>
                 <span className="rl-rank">{i + 1}</span><NatFlag nat={r.c} /><span className="nt-gname"><NatName nat={r.c}>{natName(r.c)}</NatName>{r.c === mine && <i className="ntj-tag">Dein Team</i>}</span>
                 <span>{r.p}</span><span>{r.gf}:{r.ga}</span><b>{r.pts}</b>
               </div>
