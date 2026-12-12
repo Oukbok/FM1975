@@ -184,8 +184,8 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
         // nicht „Weiter“ setzen – processGameDay hält am Spieltag sofort an, es passierte nichts.
         if (!runningRef.current && spaceDueRef.current) { spaceDueRef.current(); return; }
         // Offene Entscheidung: Leertaste springt wie der rote Brief zur Nachricht (Wunsch Pascal).
-        if (!runningRef.current && !automatedRun() && pendingDecisions(g.messages ?? []).length > 0) { jumpToDecision(); return; }
-        setRunning((r) => (r ? false : automatedRun() || pendingDecisions(g.messages ?? []).length === 0));
+        if (!runningRef.current && !automatedRun() && pendingDecisions(personOf(g).messages ?? []).length > 0) { jumpToDecision(); return; }
+        setRunning((r) => (r ? false : automatedRun() || pendingDecisions(personOf(g).messages ?? []).length === 0));
       }
     };
     window.addEventListener('keydown', onKey);
@@ -249,7 +249,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
     : prematchOn ? () => q.setPrematchClosed(null)
     : () => { if ((settings.lastMatchMode ?? 'text') === 'sim') quickSim(); else startText(); };
   // Wichtige Nachrichten (offene Entscheidungen): „Weiter“ gesperrt, Knopf verweist auf die Nachrichten.
-  const mustRead = !running && !seasonOver && !automatedRun() && pendingDecisions(g.messages ?? []).length > 0;
+  const mustRead = !running && !seasonOver && !automatedRun() && pendingDecisions(personOf(g).messages ?? []).length > 0;
 
   // Szenen-Seiten (gezeichnetes Bild füllt alles unter der Menüleiste): ohne Footer und Hintergrundfoto.
   const isScene = screen === 'stadium';

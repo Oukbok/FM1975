@@ -246,7 +246,7 @@ export function completeLoanTalk(g: Game, t: LoanTalk): string {
   t.phase = 'done';
   const text = `${p.fullName} spielt bis ${CalendarEngine.formatDate(terms.until)} auf Leihbasis für dich.`;
   say(t, today, 'info', text);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'transfer', from: 'Sportdirektor', relatedId: p.id, subject: `Leihe perfekt: ${p.fullName}`, shortText: text,
     bodyText: `${text} Er kommt von ${lender.name}; sein Vertrag dort läuft weiter. Du trägst ${Math.round(terms.share * 100)} % seines Gehalts (${fmtWage(p.contract.weeklyWage * terms.share)}).${terms.minApps ? ` Zugesagt sind ${terms.minApps} Pflichtspiele – sonst ${fmtPrice(terms.penalty ?? 0)} Strafzahlung.` : ''}${terms.noParent ? ` Gegen ${lender.shortName ?? lender.name} darf er nicht spielen.` : ''}`,
   }));

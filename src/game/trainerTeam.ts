@@ -41,6 +41,7 @@ import { poachFee, poachView } from './staffPoach';
 import { anyClubName } from './staffLean';
 import { fmtDM } from '../ui/format';
 import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -367,7 +368,7 @@ export function ownStaffSeason(g: Game, date: string, rng: () => number = Math.r
       book(club.finances, date, -sum, 'staff_wages', `Erfolgsprämie ${m.name}`, true);
       paid.push(`• ${m.name} (${roleLabel(m.roleId)}): ${months} ${months === 1 ? 'Monatsgehalt' : 'Monatsgehälter'}`);
     }
-    if (paid.length) pushMessage(g.messages, makeMessage({
+    if (paid.length) pushMessage(personOf(g).messages, makeMessage({
       date, category: 'board', from: 'Geschäftsstelle', subject: 'Saisonziel erreicht: Erfolgsprämien für Mitarbeiter',
       shortText: `${paid.length} ${paid.length === 1 ? 'Prämie' : 'Prämien'} ausgezahlt.`,
       bodyText: `Das Saisonziel („${goal.label}“) ist erreicht. Die vereinbarten Erfolgsprämien wurden ausgezahlt:\n\n${paid.join('\n')}`,
@@ -395,13 +396,13 @@ export function ownStaffSeason(g: Game, date: string, rng: () => number = Math.r
   }
   clubMgmt(g).hiredStaff = staff.map((x) => x.roleId);
   if (gone.length) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date, category: 'board', from: 'Geschäftsstelle', subject: 'Mitarbeiter: Vertragsenden',
       shortText: gone[0].slice(2), bodyText: gone.join('\n') + '\n\nOffene Stellen besetzt du unter Training › Trainerteam bzw. Verein › Mitarbeiter.',
     }));
   }
   if (grown.length) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date, category: 'training', from: 'Geschäftsstelle', subject: 'Deine Mitarbeiter nach der Saison',
       shortText: `${grown.length} ${grown.length === 1 ? 'Mitarbeiter hat' : 'Mitarbeiter haben'} sich verändert.`,
       bodyText: 'Wie Spieler entwickeln sich auch deine Mitarbeiter: Jüngere lernen im Beruf dazu, Ältere lassen nach. Eignung für die eigene Stelle, vorher → jetzt:\n\n' + grown.join('\n')

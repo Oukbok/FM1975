@@ -174,7 +174,7 @@ function postScandal(g: Game, p: Player, today: string, trip: boolean, sponsors:
     { id: 'suspendieren', label: 'Eine Woche suspendieren', hint: 'hart, der Vorstand ist zufrieden' },
   ];
   m.eventRef = { type: TYPE_SCANDAL, playerId: p.id, deadline: CalendarEngine.addDays(today, 7), defaultChoice: 'strafe' };
-  pushMessage(g.messages, m);
+  pushMessage(personOf(g).messages, m);
   return s.head;
 }
 CHOICE_HANDLERS[TYPE_SCANDAL] = (g, ref, choice) => {
@@ -392,14 +392,14 @@ export function tripRemindersMonthly(g: Game, today: string): void {
   if (mon === '07' && !tourInSeason(g) && tourOpen(g)) {
     const offers = tourOffers(g);
     if (!offers.length) return;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'board', from: 'Kaufmännischer Leiter', subject: `${offers.length === 1 ? 'Eine Einladung' : `${offers.length} Einladungen`} zur Sommertournee`,
       shortText: offers.map((o) => `${o.name} (${fmtDM(o.fee)})`).join(' · '),
       bodyText: `Für die Vorbereitung liegen Einladungen vor:\n\n${offers.map((o) => `• ${o.name}: ${o.where}. ${o.days} Tage, ${o.games} Spiele, Antrittsgeld ${fmtDM(o.fee)}, Verletzungsgefahr ${LEVEL[o.injRisk]}.`).join('\n')}\n\nGeld bringt die Reise sicher, aber auch Müdigkeit und Risiken. Planen unter Kalender › Planen › Sommertournee.`,
     }));
   }
   if (mon === '11' && !xmasInSeason(g)) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'board', from: 'Mannschaftsrat', subject: 'Weihnachtsfeier noch nicht geplant',
       shortText: 'Die Mannschaft fragt, wo dieses Jahr gefeiert wird.',
       bodyText: 'Die Spieler fragen nach der Weihnachtsfeier. Ein schöner Abend stärkt Stimmung und Zusammenhalt vor der Winterpause, eine wilde Party birgt aber auch Risiken. Planen unter Kalender › Planen › Weihnachtsfeier (1. bis 23. Dezember).',

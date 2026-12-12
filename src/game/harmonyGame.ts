@@ -43,6 +43,7 @@ import { personaOf } from '../engine/persona';
 import { homeNat } from './registrationGame';
 import type { Game } from './state';
 import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 /** Höchstens so viele Harmonie-Nachrichten je Saison (eigener Verein). */
 export const MAX_MESSAGES = 4;
@@ -228,7 +229,7 @@ export function addHarmonyEvent(g: Game, club: Club, a: Player, b: Player, kind:
     if (reg.has(a.id) && reg.has(b.id)) {
       n[1]++;
       const text = (kind === 's' ? FEUD_NEWS : FRIEND_NEWS)[cause](a, b);
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'general', from: 'Co-Trainer', relatedId: a.id,
         subject: kind === 's' ? `Streit: ${a.lastName} und ${b.lastName}` : `Freundschaft: ${a.lastName} und ${b.lastName}`,
         shortText: kind === 's' ? 'Zwischen zwei Spielern knirscht es.' : 'Zwei Spieler verstehen sich besonders gut.',

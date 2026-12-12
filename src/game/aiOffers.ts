@@ -40,6 +40,7 @@ import { aiForeignRoom } from './aiForeign';
 import { leaguePower } from './worldInvestors';
 import { aliasPlayer } from './formerPlayers';
 import { clubSquadSize } from './squadSizeGame';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const OFFER_DAYS = new Set(['07-08', '07-22', '08-05', '08-19', '01-06', '01-20']);
@@ -88,7 +89,7 @@ export function rollAiOffers(g: Game, today: string): void {
   if (!OFFER_DAYS.has(today.slice(5)) || (g as any).simAutoManage) return;
   const own = g.clubs[g.managedClubId];
   if (!own) return;
-  const open = g.messages.filter((m) => m.eventRef?.type === OFFER_TYPE && !m.eventRef.resolved).length;
+  const open = personOf(g).messages.filter((m) => m.eventRef?.type === OFFER_TYPE && !m.eventRef.resolved).length;
   if (open >= 2) return;
   const year = Number(today.slice(0, 4));
   const squad = squadOf(g, own);
@@ -125,7 +126,7 @@ export function rollAiOffers(g: Game, today: string): void {
       if (abroad) sellAbroad(g, p, own, buyerName, clause, today, abroad.id);
       else transferPlayer(g, p, own, g.clubs[buyerId], clause, today);
       repairSquadLists(g);
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'transfer', from: 'Sportdirektor', subject: `${buyerName} zieht die Ausstiegsklausel für ${name}`,
         shortText: `${fmtPrice(clause)} – der Wechsel ist nicht aufzuhalten.`,
         bodyText: `${buyerName} hat die vertraglich festgelegte Ausstiegsklausel von ${fmtPrice(clause)} gezahlt. ${name} verlässt uns.`,
@@ -151,7 +152,7 @@ export function rollAiOffers(g: Game, today: string): void {
     const ref: MessageEventRef = { type: OFFER_TYPE, playerId: p.id, deadline: CalendarEngine.addDays(today, 5), defaultChoice: 'ablehnen',
       data: { buyer: buyerId, buyerName, fee, max: maxPay, wish: wish ? 1 : 0, bigger: bigger ? 1 : 0 } };
     msg.eventRef = ref;
-    pushMessage(g.messages, msg);
+    pushMessage(personOf(g).messages, msg);
     return; // höchstens ein Angebot pro Stichtag
   }
 }
@@ -267,7 +268,7 @@ export function monthlySquadHarmony(g: Game, today: string): void {
     if (after < 30 && Math.random() < 0.25) shiftMorale(p, -1);
   }
   if (newlyUnhappy.length) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'general', from: 'Co-Trainer',
       subject: `Unruhe in der Kabine: ${newlyUnhappy.map((x) => x.p.lastName).join(', ')}`,
       shortText: 'Unzufriedene Spieler – andere Vereine werden aufmerksam.',

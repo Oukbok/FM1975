@@ -14,6 +14,7 @@ import {
 import { staffEffectsOf } from './staffGame';
 import { dataScoutingBonus } from '../engine/infrastructure';
 import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 function seasonStart(date: string): number {
   const y = Number(date.slice(0, 4));
@@ -49,7 +50,7 @@ export function approachForeignYouth(g: Game, playerId: string): string {
   bookTransfer(mine, res.fee, true, `${p.fullName} (Ausbildungsentschädigung)`, date, true);
   bookTransfer(from, res.fee, false, `${p.fullName} (Ausbildungsentschädigung)`, date, false);
   recordTransfer(p, from.name, mine.name, Math.round(res.fee * economyScale(yearOf(date))), date);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date, category: 'transfer', from: 'Leiter Jugendakademie',
     subject: `${p.fullName} kommt in unsere Jugend`,
     shortText: `Ausbildungsentschädigung an ${from.name} gezahlt.`,
@@ -86,7 +87,7 @@ export function youthPoachingAtSeasonChange(g: Game, date: string): void {
     bookTransfer(mine, fee, false, `${p.fullName} (Ausbildungsentschädigung)`, date, true);
     bookTransfer(to, fee, true, `${p.fullName} (Ausbildungsentschädigung)`, date, false);
     recordTransfer(p, mine.name, to.name, Math.round(fee * economyScale(year)), date);
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date, category: 'transfer', from: 'Leiter Jugendakademie',
       subject: `${to.name} wirbt ${p.fullName} ab`,
       shortText: 'Eines unserer größten Talente verlässt uns.',

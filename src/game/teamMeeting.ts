@@ -21,6 +21,7 @@ import {
 } from './dressingRoomGame';
 import { recordBook } from './clubRecords';
 import type { Game } from './state';
+import { personOf } from './person';
 
 const days = (a: string, b: string) => (Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000;
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
@@ -307,7 +308,7 @@ export function meetingHintDaily(g: Game, today: string): void {
   if (dr.flags?.includes(key)) return;
   if (occ.kind === 'spiel' && (!occ.game || days(today, occ.game.date) !== 2)) return;
   setFlag(dr, key);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'training', from: 'Co-Trainer',
     subject: occ.kind === 'spiel' ? `Vor dem großen Spiel: ${occ.title}` : `Kabine: ${occ.title}`,
     shortText: 'Eine Mannschaftsversammlung könnte jetzt helfen.',

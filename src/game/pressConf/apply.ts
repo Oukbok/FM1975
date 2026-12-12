@@ -110,7 +110,7 @@ export function finishConference(g: Game, c: PressConference, picks: (number | n
     bodyText: `${c.title} · ${c.sub}\n\n${quotes.join('\n\n')}`,
   });
   msg.read = true; // gerade selbst erlebt – nicht noch einmal als „ungelesen“
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
 }
 
 // -----------------------------------------------------------------------------
@@ -241,5 +241,5 @@ function settleBets(g: Game, info: OwnMatchInfo, gf: number, ga: number, o: Matc
   const lead = good
     ? `Nach dem ${gf}:${ga} gegen ${opp} feiern Fans und Mannschaft deine mutigen Worte aus der Pressekonferenz.`
     : `Nach dem ${gf}:${ga} gegen ${opp} holt die Zeitung deine Worte aus der Pressekonferenz wieder hervor. Fans und Vorstand sind verstimmt, der Mediendruck steigt.`;
-  pushMessage(g.messages, makeMessage({ date: info.date, category: 'media', from: 'Presse', subject, shortText: lead.split('. ')[0] + '.', bodyText: `${lead}\n\n${lines.join('\n')}` }));
+  pushMessage(personOf(g).messages, makeMessage({ date: info.date, category: 'media', from: 'Presse', subject, shortText: lead.split('. ')[0] + '.', bodyText: `${lead}\n\n${lines.join('\n')}` }));
 }

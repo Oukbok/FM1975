@@ -41,6 +41,7 @@ import { CHOICE_HANDLERS } from './eventsGame';
 import { knowledgeView, potentialText } from './knowledge';
 import type { Game } from './state';
 import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 export const FOLLOW_NOTE = 'jugend_folge';
 export const FOLLOW_OFFER = 'jugend_angebot';
@@ -112,7 +113,7 @@ function sendNotice(g: Game, today: string, half: boolean): void {
     shortText: list.length ? `Ihre Verträge enden am 30.06.${y1}${half ? ' – ab jetzt dürfen andere Vereine anfragen.' : '.'}` : 'Kein Handlungsbedarf.',
     bodyText: body,
   });
-  pushMessage(g.messages, m);
+  pushMessage(personOf(g).messages, m);
 }
 
 /** Interessent für ein Talent: Verein der eigenen Spielerliga mit mindestens ähnlichem Ruf. */
@@ -145,14 +146,14 @@ export function makeYouthOffer(g: Game, p: Player, to: string, today: string): I
   });
   m.choices = [{ id: `renew:${p.id}`, label: 'Profivertrag anbieten', hint: 'Zum Verhandlungstisch' }, { id: 'let', label: 'Ziehen lassen', hint: `Ausbildungsentschädigung ≈ ${fmtPrice(fee)}` }];
   m.eventRef = { type: FOLLOW_OFFER, playerId: p.id, deadline: CalendarEngine.addDays(today, 14), defaultChoice: 'let', data: { club: to } };
-  pushMessage(g.messages, m);
+  pushMessage(personOf(g).messages, m);
   return m;
 }
 
 function maybeOffers(g: Game, today: string): void {
-  const open = new Set(g.messages.filter((m) => m.eventRef?.type === FOLLOW_OFFER && !m.eventRef.resolved).map((m) => m.eventRef!.playerId));
+  const open = new Set(personOf(g).messages.filter((m) => m.eventRef?.type === FOLLOW_OFFER && !m.eventRef.resolved).map((m) => m.eventRef!.playerId));
   for (const p of withoutFollowUp(g)) {
-    if (open.has(p.id) || (g.messages.some((m) => m.eventRef?.type === FOLLOW_OFFER && m.eventRef.playerId === p.id && m.date >= `${seasonY0(today)}-07-01`))) continue;
+    if (open.has(p.id) || (personOf(g).messages.some((m) => m.eventRef?.type === FOLLOW_OFFER && m.eventRef.playerId === p.id && m.date >= `${seasonY0(today)}-07-01`))) continue;
     if (hash01(`${p.id}|yfo|${today}`) >= offerChance(p)) continue;
     const to = suitorFor(g, p, today);
     if (to) makeYouthOffer(g, p, to, today);
@@ -178,7 +179,7 @@ export function youthFollowUpDaily(g: Game, today: string): void {
 
 /** Nach Vertragsabschluss: Knöpfe/Angebote zu diesem Spieler erledigen. */
 export function settleFollowUpMessages(g: Game, p: Player, today: string): void {
-  for (const m of g.messages) {
+  for (const m of personOf(g).messages) {
     const ref = m.eventRef;
     if (!ref || ref.resolved) continue;
     if (ref.type === FOLLOW_OFFER && ref.playerId === p.id) {
@@ -197,7 +198,7 @@ export function settleFollowUpMessages(g: Game, p: Player, today: string): void 
  * Jetzt nur Hinweis – Knöpfe, Frist und „Entscheidung nötig“ entfernen. Idempotent.
  */
 export function migrateYouthFollowNotes(g: Game): void {
-  for (const m of g.messages) {
+  for (const m of personOf(g).messages) {
     if (m.eventRef?.type !== FOLLOW_NOTE) continue;
     delete m.eventRef; delete m.choices; m.actionRequired = false;
     if (m.bodyText) m.bodyText = m.bodyText.replace(' an (Knöpfe unten oder Rechtsklick › „Profivertrag anbieten“)', ' an: Rechtsklick auf den Namen › „Profivertrag anbieten“');
@@ -250,7 +251,7 @@ export function followUpSeasonEnd(g: Game, today: string): number {
     gone.push(`• ${p.fullName} → ${to.name} (Ausbildungsentschädigung ${fmtPrice(fee)})`);
   }
   if (up.length || gone.length) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'training', from: 'Leiter Jugendakademie',
       subject: 'A-Jugend: Folgeverträge und Abgänge',
       shortText: `${up.length} mit Profivertrag im Kader${gone.length ? `, ${gone.length} zu anderen Vereinen` : ''}.`,

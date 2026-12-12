@@ -13,6 +13,7 @@ import { refreshOwnEstimates } from './potentialKnowledge';
 import type { Club, Player } from '../types';
 import type { Game } from './state';
 import { clubSquadSize } from './squadSizeGame';
+import { personOf } from './person';
 
 const MAX_SQUAD = 26;
 
@@ -37,7 +38,7 @@ export function promoteEarlyTalents(g: Game, today: string): void {
     if (!ready.length) continue;
     if (club.id === g.managedClubId && !auto) {
       const p = ready[0];
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'training', from: 'Leiter Jugendakademie',
         subject: `${p.fullName} ist reif für die Profis`,
         shortText: `Mit ${p.age} spielt er schon auf dem Niveau der ersten Mannschaft.`,

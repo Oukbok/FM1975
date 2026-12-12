@@ -13,7 +13,9 @@ export type PersonKey =
   | 'nationalJob' | 'nationalOffer' | 'nationalDeclined' | 'nationalSackable' | 'nationalOnly'
   | 'promiseTrust' | 'firedMilestones' | 'unlockedFeatures'
   | 'scouting' | 'watchlist' | 'watchLists' | 'savedTactics' | 'savedLineups' | 'pressConf'
-  | 'transferTalks' | 'loanTalks' | 'staffTalks' | 'sponsorTalks';
+  | 'transferTalks' | 'loanTalks' | 'staffTalks' | 'sponsorTalks'
+  /** Postfach: jede Person hat ihr eigenes (Nachrichten der Welt für alle stehen in `newsWire`). */
+  | 'messages';
 
 export type Person = Pick<Game, PersonKey>;
 
