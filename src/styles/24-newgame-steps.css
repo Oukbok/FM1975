@@ -235,6 +235,8 @@
 .ng-skillstep { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: auto minmax(0, 1fr); gap: var(--ng-gap); height: 100%; min-height: 0; }
 .ng-skill-head { grid-column: 1 / -1; flex-direction: row; align-items: center; gap: 28px; }
 .ng-skill-head .ng-note { margin: 0; }
+.ng-skill-notes { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
+.ng-bgcard-txt em.ng-bgcard-where { color: var(--text-2); font-weight: 600; }
 /* Schwierigkeit gleich hier (Startpunkte hängen daran), kompakte Fassung der Feinschliff-Kacheln */
 .ng-skill-diff { display: flex; gap: 10px; flex: none; }
 .ng-diff.ng-diff-s { width: 150px; padding: 10px 14px; gap: 2px; align-items: center; text-align: center; }

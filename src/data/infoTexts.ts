@@ -854,7 +854,7 @@ export const INFO_TEXTS = {
   },
   trainerAnsehen: {
     title: 'Dein Ansehen als Manager',
-    text: 'Wie angesehen du in der Branche bist (0–100). Es steigt, wenn du Saisonziele übertriffst, Titel holst oder aufsteigst, und sinkt bei Misserfolg. Je höher es schon ist, desto langsamer wächst es.',
+    text: 'Wie angesehen du in der Branche bist (0–100), im Hintergrund berechnet. Es steigt, wenn du Saisonziele übertriffst, Titel holst oder aufsteigst, und sinkt bei Misserfolg. Je höher es schon ist, desto langsamer wächst es. Ein hohes Ansehen hilft in Verhandlungen mit Spielern und Mitarbeitern, auf deine Fähigkeiten wirkt es nicht.',
     wiki: 'manager-career',
   },
   vereinsgroesse: {

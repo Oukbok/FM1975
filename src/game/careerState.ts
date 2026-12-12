@@ -139,8 +139,6 @@ export interface BoardPressureState {
   noCoach?: string;
 }
 
-const BG_BONUS: Record<string, number> = { legend: 8, ex_pro: 3, tactician: 0, rookie: -5 };
-
 export function isCareerMode(g: Game): boolean {
   return personOf(g).manager?.startMode === 'career';
 }
@@ -211,7 +209,8 @@ export function ensureCareer(g: Game): CareerState {
     return c;
   }
   const own = g.managedClubId;
-  const rep = clamp(jobLevel(g, own) + (BG_BONUS[personOf(g).manager?.background] ?? 0) - (isCareerMode(g) ? 3 : 0), 20, 92);
+  // Ruf ist passiv (Wunsch Pascal 12.12.2026): Start nach der Größe des Vereins, der Werdegang gibt Fähigkeitspunkte statt Ruf.
+  const rep = clamp(jobLevel(g, own) - (isCareerMode(g) ? 3 : 0), 20, 92);
   const first = startStint(g, true);
   backfillStint(g, first);
   personOf(g).career = { v: 1, rep, stints: [first], offers: [], declined: {}, offerCount: 0, sacked: 0, log: [], mode: 2 };
