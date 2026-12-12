@@ -97,6 +97,34 @@ for (const file of SAVES) {
       await writeFile(`${process.env.HEAPPROF}-${run}-${file.split('/').pop()}.heapprofile`, JSON.stringify(profile));
     }
     r.gameRssMB = Math.round(rendererRss());
+    if (process.env.RUN) {
+      // Zeit laufen lassen (Weiter), Fenster schließen, Tage zählen; optional CPU-Profil (RUNPROF=datei).
+      const dateOf = () => page.evaluate(() => (document.querySelector('.tn-date')?.textContent || '').trim());
+      const d0 = await dateOf();
+      if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT });
+      if (process.env.RUNPROF) { await cdp.send('Profiler.enable'); await cdp.send('Profiler.setSamplingInterval', { interval: 500 }); await cdp.send('Profiler.start'); }
+      const tEnd = Date.now() + Number(process.env.RUN);
+      let days = 0, last = d0;
+      while (Date.now() < tEnd) {
+        const btn = page.locator('.hd-continue:not(.pm-next):not(.mail):not(.compact)').first();
+        const running = await page.locator('.hd-continue.running').count();
+        if (!running) {
+          for (const sel of ['button:has-text("Simulieren")', '.mrs-foot .hd-continue', 'button:has-text("Weiter"):not(.hd-continue)', '.modal-close', 'button:has-text("Schließen")', 'button:has-text("Weiter zum")', 'button:has-text("OK")', 'button:has-text("Bestätigen")']) {
+            const b = page.locator(sel).first();
+            if (await b.isVisible().catch(() => false)) await b.click({ timeout: 1000 }).catch(() => {});
+          }
+          const quick = page.locator('.hd-continue.compact:not(.text)').first();
+          if (await quick.isVisible().catch(() => false)) await quick.click({ timeout: 2000 }).catch(() => {});
+          else if (await btn.isVisible().catch(() => false)) await btn.click({ timeout: 2000 }).catch(() => {});
+        }
+        await page.waitForTimeout(250);
+        const d = await dateOf();
+        if (d !== last) { days++; last = d; }
+      }
+      r.runDays = { from: d0, to: last, changesSeen: days };
+      if (process.env.SHOT) await page.screenshot({ path: process.env.SHOT.replace('.png', '-end.png') });
+      if (process.env.RUNPROF) { const { profile } = await cdp.send('Profiler.stop'); await writeFile(process.env.RUNPROF, JSON.stringify(profile)); }
+    }
     if (process.env.PAGES !== '0') {
       const measure = (sel, idx) => page.evaluate(async ([sel, idx]) => {
         const el = document.querySelectorAll(sel)[idx];

@@ -599,13 +599,24 @@ function youthRow(ys: WorldYouth, cid: string, c: WorldClubInfo, a: number[], i:
   const id = identity(ys, c.country, e.n, e.born, e.pos);
   const n = e.n;
   const value = worldValue([e.id, cid, '', '', '', '', e.born, e.pos, e.ov, e.pot, 0, 0, 1], year);
-  return {
-    id: e.id, kind: 'world', clubId: cid, country: c.country, level: c.level, nat: natOf(id, c.country, Math.max(year, season), e.id),
-    get name() { const m = namesOf(id, n); return `${m.first} ${m.last}`; },
-    get face() { return namesOf(id, n).face; },
-    age: season - e.born, born: e.born, pos: e.pos, ov: e.ov, pot: e.pot, value, youth: true,
-    foot: id.foot === 1 ? 'left' : id.foot === 2 ? 'both' : 'right', height: id.height,
-  };
+  return new YouthPoolRow(e.id, cid, c.country, c.level, natOf(id, c.country, Math.max(year, season), e.id), season - e.born, e.born, e.pos, e.ov, e.pot, value,
+    id.foot === 1 ? 'left' : id.foot === 2 ? 'both' : 'right', id.height, id, n);
+}
+
+/**
+ * Zeile eines Weltjugendspielers. Name und Gesicht entstehen erst beim Anzeigen (Getter auf dem Prototyp –
+ * Leistung 12/2026: vorher zwei eigene Getter-Funktionen je Zeile, bei ≈ 100 000 Zeilen viel Speicher).
+ */
+class YouthPoolRow {
+  readonly kind = 'world' as const;
+  readonly youth = true;
+  constructor(
+    readonly id: string, readonly clubId: string, readonly country: string, readonly level: number, readonly nat: string,
+    readonly age: number, readonly born: number, readonly pos: Position, readonly ov: number, readonly pot: number, readonly value: number,
+    readonly foot: string, readonly height: number, private readonly _ident: Ident, private readonly _n: number,
+  ) {}
+  get name(): string { const m = namesOf(this._ident, this._n); return `${m.first} ${m.last}`; }
+  get face(): string { return namesOf(this._ident, this._n).face; }
 }
 
 const youthRowIndex = new WeakMap<Row[], Map<string, Row>>();

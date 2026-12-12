@@ -103,18 +103,23 @@ export function legendRoom(g: Game, club: Club, def: LegendDef, date: string, s:
 // -----------------------------------------------------------------------------
 // Kennungen
 // -----------------------------------------------------------------------------
-let idCache: { g: Game; n: number; rev: number; set: Set<string>; key: Map<string, string> } | null = null;
+let idCache: { g: Game; d: Record<string, string>; rev: number; set: Set<string>; key: Map<string, string> } | null = null;
 /** Zwischenspeicher leeren (game/resetModuleState.ts). */
 export function clearLegendCache(): void { idCache = null; }
+const EMPTY_DONE: Record<string, string> = {};
+// Gültig, solange derselbe Spielstand, dasselbe `done`-Objekt und derselbe Änderungszähler. Jede Stelle, die
+// in `done` einen Eintrag hinzufügt oder löscht, zählt `bumpStars` hoch (Leistung 12/2026: vorher zählte
+// jede Abfrage alle ≈ 27 000 Schlüssel, im Saisonwechsel zehntausende Male).
 function cache(g: Game) {
-  const d = g.legends2?.done ?? {};
-  const n = Object.keys(d).length, rev = starRev(g);
-  if (idCache && idCache.g === g && idCache.n === n && idCache.rev === rev) return idCache;
+  const d = g.legends2?.done ?? EMPTY_DONE;
+  const rev = starRev(g);
+  if (idCache && idCache.g === g && idCache.d === d && idCache.rev === rev) return idCache;
   const key = new Map<string, string>();
   for (const [k, v] of Object.entries(d)) if (v !== '-' && v !== '~') key.set(v, k);
-  idCache = { g, n, rev, set: new Set(key.keys()), key };
+  idCache = { g, d, rev, set: new Set(key.keys()), key };
   return idCache;
 }
+const hasOwn = (o: object, k: string) => Object.prototype.hasOwnProperty.call(o, k);
 /** Spieler-IDs aller erschienenen Starspieler. */
 export function legendIds(g: Game): Set<string> { return cache(g).set; }
 /** Eintrag eines Spielers (undefined = kein Starspieler). */
@@ -298,7 +303,9 @@ function spawnDue(g: Game, date: string, start: boolean): void {
     const v = spawnOne(rd, def);
     if (v == null) return;
     if (def.squad && v === '-') return; // Kaderspieler ohne Platz beim Start: nichts speichern (kommt nie wieder)
+    const added = !hasOwn(st.done, key);
     st.done[key] = v;
+    if (added) bumpStars(g); // Eintrag hinzugekommen (Zwischenspeicher der Kennungen, `cache`)
     if (v !== '-' && v !== '~' && def.gamePot != null) (st.gen ??= {})[key] = [isCentury(def) ? 2 : 1, def.gamePot, Math.round(def.maturity * 100), Number(def.birth.slice(0, 4))];
   };
   for (const def of LEGENDS) { if (def.squad && !start) continue; const d = st.done[def.id]; if (!d || d === '~') run(def.id, def); }
@@ -325,7 +332,9 @@ export function defectStar(g: Game, key: string, date: string): { club: string; 
   const to = proPick(rd, def, list, legendStrengthAt(def, year - Number(def.birth.slice(0, 4)), 0.5), r);
   if (!to) return null;
   const id = putPro(rd, def, to, r, 'DDR');
+  const added = !hasOwn(st.done, key);
   st.done[key] = id;
+  if (added) bumpStars(g);
   const p = g.players[id];
   if (p) p.suspensionMatches = Math.max(p.suspensionMatches ?? 0, 30);
   bumpStars(g);
@@ -371,7 +380,7 @@ function guide(g: Game, year: number): void {
     if (!info) continue;
     const age = year - info.born;
     // Zufällige Stars nach dem Karriereende vergessen (Spielstand klein halten).
-    if (age > 37 && st.gen?.[key]) { delete st.done[key]; delete st.gen[key]; continue; }
+    if (age > 37 && st.gen?.[key]) { delete st.done[key]; delete st.gen[key]; bumpStars(g); continue; }
     const w = age <= 16 ? 1 : age === 17 ? 0.5 : 0;
     const r = seededRng(`${key}|${salt(g)}|${year}|g`);
     const target = youthTargetOf(info.pot, age, info.m, 0.5);

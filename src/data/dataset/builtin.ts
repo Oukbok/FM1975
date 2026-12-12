@@ -15,7 +15,7 @@ import { BLOCKED_NAMES } from '../namePools';
 import { ANCHORS, REVENUE_MIX } from '../../engine/economy';
 import { HISTORY } from '../history';
 import { builtinHomeFeeFactors, TRANSFER_RECORD_ANCHORS } from '../transferRecords';
-import { LEGENDS } from '../legends';
+import { BUILTIN_LEGENDS, LEGENDS, legendsArePristine } from '../legends';
 import { builtinWorldData } from '../world/index';
 import { currentAmateurPools } from './amateurPools';
 import { DATASET_FORMAT, DATASET_VERSION, Dataset } from './schema';
@@ -25,15 +25,24 @@ export const BUILTIN_ID = 'builtin';
 const clone = <T,>(x: T): T => JSON.parse(JSON.stringify(x));
 
 let pristine: Dataset | null = null;
+/** Starspieler des Schnappschusses kommen aus BUILTIN_LEGENDS (nicht ein drittes Mal im Speicher). */
+let pristineLegendsBuiltin = false;
 
 /** Der eingebaute Datensatz. Beim ersten Aufruf wird der unveränderte Code-Stand festgehalten. */
 export function builtinDataset(): Dataset {
-  if (!pristine) pristine = snapshotCurrent(BUILTIN_ID, 'Standard (1975)');
-  return clone(pristine);
+  if (!pristine) {
+    // Leistung 12/2026: Ist die Starspieler-Liste noch die eingebaute (Normalfall), hält der Schnappschuss
+    // sie nicht als eigene Kopie – sie entsteht bei jedem Aufruf wie bisher als frische Kopie.
+    pristineLegendsBuiltin = legendsArePristine();
+    pristine = snapshotCurrent(BUILTIN_ID, 'Standard (1975)', pristineLegendsBuiltin);
+  }
+  const d = clone(pristine);
+  if (pristineLegendsBuiltin) d.legendsV2 = clone(BUILTIN_LEGENDS);
+  return d;
 }
 
 /** Aktueller Stand der Tabellen im Speicher als Datensatz (für den Export). */
-export function snapshotCurrent(id: string, name: string): Dataset {
+export function snapshotCurrent(id: string, name: string, withoutLegends = false): Dataset {
   return clone({
     format: DATASET_FORMAT,
     version: DATASET_VERSION,
@@ -63,7 +72,7 @@ export function snapshotCurrent(id: string, name: string): Dataset {
     },
     economy: { anchors: ANCHORS, revenueMix: REVENUE_MIX, transferRecords: TRANSFER_RECORD_ANCHORS, homeFeeFactors: builtinHomeFeeFactors() },
     history: HISTORY,
-    legendsV2: LEGENDS,
+    legendsV2: withoutLegends ? [] : LEGENDS,
     playerPhotos: [],
     competitions: {},
     worldData: builtinWorldData(),

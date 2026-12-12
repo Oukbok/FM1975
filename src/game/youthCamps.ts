@@ -20,6 +20,7 @@
 //            +1 ausländisches Talent (Stufe Partnerschule) im Jahr (`aiCampTalents`),
 //            Zähler in `ai`. Balance: YOUTH=1 node scripts/sim.mjs 45 vorher/nachher.
 // =============================================================================
+import { bumpStars } from './starIds';
 import { CalendarEngine } from '../engine/calendar';
 import { originNat } from '../data/origins';
 import { economyScale, yearOf } from '../engine/economy';
@@ -164,7 +165,7 @@ export function takeKid(g: Game, siteId: string, kidId: string): string | null {
   g.youthPlayers[p.id] = p;
   club.youthPlayerIds.push(p.id);
   const star = g.legends2?.on ? campStar(k.id, k.lv || camp.level || 1) : 0;
-  if (star) { g.legends2!.done[`k${k.id}`] = p.id; (g.legends2!.gen ??= {})[`k${k.id}`] = [star, p.development.basePotential ?? 85, 25, k.born]; }
+  if (star) { g.legends2!.done[`k${k.id}`] = p.id; bumpStars(g); (g.legends2!.gen ??= {})[`k${k.id}`] = [star, p.development.basePotential ?? 85, 25, k.born]; }
   camp.kids = camp.kids.filter((x) => x !== k);
   camp.joined++;
   return null;
