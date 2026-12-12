@@ -28,6 +28,7 @@
 // =============================================================================
 import type { DrawComp, DrawStage } from '../types/draw';
 import { homeCup, homeCupCountry } from './nationalCups';
+import { isGerman, tr } from '../i18n';
 
 const DAY = 86400000;
 const toMs = (iso: string) => Date.parse(iso + 'T00:00:00Z');
@@ -125,6 +126,7 @@ export function drawDateFor(
 
 /** Rundenname mit Artikel: „die 1. Hauptrunde“ / „das Achtelfinale“ (gen: „der …“ / „des Achtelfinales“). */
 export function roundArticle(name: string, kasus: 'nom' | 'gen' = 'nom'): string {
+  if (!isGerman()) return `the ${tr(name)}`;
   const fem = /^\d|phase$|runde$|Play-offs/i.test(name);
   if (/Play-offs/i.test(name)) return kasus === 'gen' ? `der ${name}` : `die ${name}`;
   if (kasus === 'gen') return fem ? `der ${name}` : `des ${name}s`;
