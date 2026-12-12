@@ -83,11 +83,11 @@ function award(g: Game, st: MgrSkillState, id: string, date: string, quiet: bool
   const m = MS_BY_ID[id];
   if (!m || st.ms[id]) return;
   st.ms[id] = date;
-  grantPoint(st, { rank: m.rank, area: m.area, src: id, date });
+  grantPoint(st, { rank: m.rank, src: id, date });
   mgrLog(st, date, `Meilenstein „${m.label}“ (${RANK_LABEL[m.rank]})`);
   if (!quiet) addNews(st, id, 1, date);
   if (!quiet) {
-    const where = m.area ? { training: 'im Bereich Training', team: 'im Bereich Mannschaft', business: 'im Bereich Geschäft' }[m.area] : 'frei auf jede Fähigkeit';
+    const where = 'frei auf jede Fähigkeit';
     pushMessage(personOf(g).messages, makeMessage({
       date, category: 'milestone', from: 'Deine Laufbahn',
       subject: `Meilenstein: ${m.label}`,

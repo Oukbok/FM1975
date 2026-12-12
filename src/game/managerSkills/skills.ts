@@ -5,7 +5,7 @@
 // dunkelrot bis dunkelgrün, ui/StepBoxes.tsx). Stufe 4 ist neutral, darunter
 // schadet es, darüber wächst der Nutzen mit jeder Stufe stärker.
 // Punkte: frei aus XP (Siege, gewichtet nach Wettbewerb) und aus Meilensteinen
-// mit Rang. Der Rang bestimmt, bis zu welcher Stufe ein Punkt reicht:
+// mit Rang (je Meilenstein ein Punkt, seit 12.12.2026 ohne Bereich frei setzbar). Der Rang bestimmt, bis zu welcher Stufe ein Punkt reicht:
 // Start/XP/Bronze bis 6, Silber bis 7, Gold bis 9, Platin (große internationale
 // Titel) bis 10. Wirkung: game/managerSkills/effects.ts, Daten: state.ts.
 // =============================================================================
@@ -72,7 +72,7 @@ export const RANK_LABEL: Record<PointRank, string> = {
 
 /**
  * Startpunkte zum freien Verteilen je Schwierigkeitsgrad (Wunsch Pascal: selbst verteilen, Menge nach Schwierigkeit).
- * Dazu kommen die Fähigkeitspunkte aus dem Werdegang (`BG_POINTS`): Normal + Werdegang ≈ 24–25 Punkte auf Stufe 1,
+ * Dazu kommen die Fähigkeitspunkte aus dem Werdegang (`BG_POINTS`): Normal + Werdegang ≈ 23–24 Punkte auf Stufe 1,
  * also wie früher 16 Punkte auf Stufe 2 (Mittel Stufe 4).
  */
 export const START_POINTS: Record<'easy' | 'normal' | 'hard', number> = { easy: 26, normal: 20, hard: 14 };
@@ -81,10 +81,11 @@ export const START_POINTS: Record<'easy' | 'normal' | 'hard', number> = { easy: 
  * Fähigkeitspunkte aus dem Werdegang (Wunsch Pascal 12.12.2026: der Werdegang gibt Fähigkeitspunkte statt Ruf).
  * `area` = nur in diesem Bereich einsetzbar; `xp` = Faktor auf die Erfahrung (Newcomer lernt schneller).
  */
+// Seit 12.12.2026 (Pascal: „zu Spielstart Fähigkeitspunkte frei vergeben“) ohne Bereichsbindung.
 export const BG_POINTS: Record<'legend' | 'ex_pro' | 'tactician' | 'rookie', { n: number; area?: MgrArea; xp?: number }> = {
   legend: { n: 4 },
-  ex_pro: { n: 5, area: 'training' },
-  tactician: { n: 5, area: 'team' },
+  ex_pro: { n: 4 },
+  tactician: { n: 4 },
   rookie: { n: 3, xp: 1.25 },
 };
 

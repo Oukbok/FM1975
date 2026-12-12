@@ -14,8 +14,8 @@ export const STYLE_DE: Record<ManagerStyle, string> = { defensive: 'Defensiv', b
 
 export const BG_DE: Record<ManagerBackground, { label: string; desc: string }> = {
   legend: { label: 'Trainer-Legende', desc: 'Lange im Geschäft, kann von allem etwas.' },
-  ex_pro: { label: 'Ex-Profi', desc: 'Selbst gespielt – weiß, wie man Spieler besser macht.' },
-  tactician: { label: 'Taktik-Fuchs', desc: 'Analytiker, führt und formt eine Mannschaft.' },
+  ex_pro: { label: 'Ex-Profi', desc: 'Selbst gespielt – guter Draht zur Mannschaft.' },
+  tactician: { label: 'Taktik-Fuchs', desc: 'Analytiker mit Sinn für Details.' },
   rookie: { label: 'Newcomer', desc: 'Unbeschriebenes Blatt, lernt schneller als alle.' },
 };
 

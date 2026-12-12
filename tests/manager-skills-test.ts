@@ -37,15 +37,13 @@ ok(lv.angriff === RANK_CAP.start, `Start höchstens Stufe ${RANK_CAP.start} (ang
 ok(spentOf(lv) <= START_POINTS.normal, `Startpunkte eingehalten (${spentOf(lv)} von ${START_POINTS.normal})`);
 ok(spentOf(sanitizeStart({ angriff: 6, abwehr: 6, athletik: 6, taktik: 6, fuehrung: 6 }, START_POINTS.hard)) === START_POINTS.hard, `Schwer: Verteilung wird bei ${START_POINTS.hard} Punkten gekappt`);
 ok(MGR_BASE === 1 && Object.values(sanitizeStart({}, 20)).every((v) => v === 1), 'Grundstufe 1 (Wunsch Pascal 12.12.2026)');
-// Werdegang: Ex-Profi 5 Punkte nur für Training, Taktik-Fuchs 5 nur für Mannschaft, Legende 4 frei.
+// Werdegang (seit 12.12.2026 alle frei): Legende/Ex-Profi/Taktik-Fuchs 4, Newcomer 3.
 const exb = startBonusFor('ex_pro');
-ok(exb.n === 5 && exb.area === 'training', 'Ex-Profi: 5 Fähigkeitspunkte für Training');
-const b1 = startBudget({ angriff: 6, marketing: 3 }, 2, exb);
-ok(b1.lv.angriff === 6 && b1.lv.marketing === 3 && b1.free === 0 && b1.bonus === 0, `Werdegang-Punkte nur im Bereich, Rest aus freien Punkten (${JSON.stringify(b1)})`);
+ok(exb.n === 4 && exb.area === undefined, 'Ex-Profi: 4 freie Fähigkeitspunkte');
 const b2 = startBudget({ marketing: 6 }, 2, exb);
-ok(b2.lv.marketing === 3 && b2.bonus === 5, 'Training-Punkte gehen nicht auf Marketing');
-ok(!startCanRaise(b2, 'marketing', exb) && startCanRaise(b2, 'abwehr', exb), 'Plus nur, wo Punkte passen');
-ok(startBonusFor('legend').area === undefined && startBonusFor('rookie').n === 3, 'Legende frei, Newcomer 3 Punkte');
+ok(b2.lv.marketing === 6 && b2.free + b2.bonus === 1, `Werdegang-Punkte frei verteilbar (${JSON.stringify(b2)})`);
+ok(startCanRaise(b2, 'abwehr', exb) && !startCanRaise(b2, 'marketing', exb), 'Plus bis zur Startgrenze');
+ok(startBonusFor('legend').n === 4 && startBonusFor('rookie').n === 3, 'Legende 4, Newcomer 3 Punkte');
 
 seed = 1975;
 const g: Game = createNewGame({
@@ -55,8 +53,8 @@ const g: Game = createNewGame({
 } as any);
 const st = ensureMgrSkills(g);
 ok(st.lv.angriff === 6 && st.lv.taktik === 5 && st.lv.marketing === 4 && st.lv.abwehr === 1, 'Verteilung aus dem Spielstart übernommen');
-// Ex-Profi: Angriff 1→6 aus den 5 Training-Punkten, Taktik +4 und Marketing +3 aus den freien.
-ok(st.bank.length === START_POINTS.normal - 7 && st.bank.every((p) => p.rank === 'start' && !p.area), `Rest als Startpunkte auf dem Konto (${st.bank.length})`);
+// Ex-Profi: 4 Werdegang-Punkte + 20 freie, verteilt 5 + 4 + 3 = 12 → 12 auf dem Konto.
+ok(st.bank.length === START_POINTS.normal + 4 - 12 && st.bank.every((p) => p.rank === 'start' && !p.area), `Rest als Startpunkte auf dem Konto (${st.bank.length})`);
 ok(!!(g as any).humans?.h1?.skills, 'Ablage je Manager unter humans.h1.skills');
 
 // --- Wirkung je Stufe -----------------------------------------------------------------------------
@@ -104,9 +102,11 @@ for (const id of Object.keys(s2.ms)) ok(s2.bank.filter((p) => p.src === id).leng
 s2.bank = [{ rank: 'xp', src: 'xp', date: g.calendar.currentDate }, { rank: 'bronze', area: 'business', src: 't', date: g.calendar.currentDate }];
 s2.lv.angriff = 6;
 ok(!spendPoint(g, 'angriff'), 'Erfahrungspunkt reicht nicht über Stufe 6');
-ok(!spendPoint(g, 'taktik') || s2.lv.taktik === 6, 'Bronze „Geschäft“ nicht auf Taktik');
+s2.lv.taktik = 4;
+ok(spendPoint(g, 'taktik') && s2.lv.taktik === 5, 'Alter Bronze-Punkt mit Bereich „Geschäft“ jetzt frei (auch auf Taktik)');
 s2.bank = [{ rank: 'bronze', area: 'business', src: 't', date: g.calendar.currentDate }];
-ok(spendPoint(g, 'verhandlung') && s2.bank.length === 0, 'Bronze „Geschäft“ auf Verhandlung');
+ensureMgrSkills(g);
+ok(s2.bank.every((p) => !p.area), 'Bereichsbindung alter Stände entfernt');
 s2.bank = [{ rank: 'platinum', src: 'ec1', date: g.calendar.currentDate }];
 s2.lv.angriff = 9;
 ok(spendPoint(g, 'angriff') && s2.lv.angriff === 10, 'Platin hebt bis Stufe 10');

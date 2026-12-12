@@ -624,7 +624,7 @@ export const INFO_TEXTS = {
   },
   mgrMilestones: {
     title: 'Meilensteine',
-    text: 'Jeder Meilenstein gibt einmal einen Punkt. Manche gelten nur für einen Bereich (Training, Mannschaft, Geschäft), Titel sind frei einsetzbar. Platin gibt es nur für große internationale Titel.',
+    text: 'Jeder Meilenstein gibt einmal einen Fähigkeitspunkt, den du frei auf eine Fähigkeit deiner Wahl setzt. Sein Rang bestimmt, bis zu welcher Stufe er reicht. Platin gibt es nur für große internationale Titel.',
     wiki: 'manager-skills',
   },
   privatfamilie: {
