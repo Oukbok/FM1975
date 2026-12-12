@@ -1,26 +1,29 @@
 import { useState } from 'react';
-import { campDestination } from '../../data/campDestinations';
+import { CampDestination, campDestination } from '../../data/campDestinations';
 import { campLodging, defaultLodging } from '../../data/campLodgings';
 import { campEffectBars } from '../../engine/campPlan';
 import { economyScale, yearOf } from '../../engine/economy';
-import { campOutlook, campYear } from '../../engine/trainingCamp';
+import { campOutlook, campYear, destinationsFor } from '../../engine/trainingCamp';
 import { campGroup } from '../../game/campResult';
 import { Game } from '../../game/state';
 import { LinkedText } from '../../ui/LinkedText';
 import { CountryName } from '../../components/competition/CountryFlag';
 import { campFocusLabel, campObligation, campWindow, cancelCamp, ownBooking } from '../../game/trainingCampGame';
 import { CampBooking, CampSeason, campState, daysBetween } from '../../game/winterShared';
-import { DashBox, DashPage, KV } from '../../ui/DashPage';
+import { DashBox, DashPage, Empty, KV } from '../../ui/DashPage';
 import { fmtDM, fmtDay } from '../../ui/format';
 import { CampPlanner, planBlocked } from './camp/CampPlanner';
 import { HistoryDetail, HistoryList } from './camp/CampHistory';
 import { EffectBars } from './camp/EffectBars';
 import { campMilestones } from './campParts';
+import { CampDestCards } from './camp/CampDestCards';
 
 // =============================================================================
 // TRAININGSLAGER — Übersicht: geplante/laufende Lager mit erwarteter Wirkung,
 // Knopf „Trainingslager planen“ (Planer-Popup views/squad/camp/CampPlanner.tsx),
 // vergangene Lager mit gemessener Wirkung (Archiv), Ziele der Liga.
+// Ist ein Fenster noch offen, zeigt die große Box die buchbaren Ziele als Fotokarten
+// (Wahl Pascal 12.12.2026, Mockup „Ziele als Fotos“, camp/CampDestCards.tsx).
 // Spielablauf: game/trainingCampGame.ts · Messung: game/campResult.ts
 // =============================================================================
 const SEASONS: CampSeason[] = ['summer', 'winter'];
@@ -77,11 +80,42 @@ function BookingCard({ g, s, b, onCancel, onPlan, blocked }: {
   );
 }
 
+/** Kleine Karte je Fenster in der Box „Planen“: vorbei / frei / gebucht; das Ziel-Fenster Navy. */
+function WindowCard({ g, s, b, on }: { g: Game; s: CampSeason; b?: CampBooking; on: boolean }) {
+  const w = campWindow(g, s);
+  const past = g.calendar.currentDate > w.to;
+  const d = b ? campDestination(b.destId) : undefined;
+  const head = b ? (b.done ? 'Zurück' : 'Gebucht') : past ? 'Vorbei' : `${fmtDay(w.from)} – ${fmtDay(w.to)}`;
+  const sub = b ? `${d?.name ?? b.destId} · ${fmtDay(b.start)} – ${fmtDay(b.end)}` : past ? 'In diesem Fenster gab es kein Lager.' : 'frei · noch kein Lager geplant';
+  return (
+    <div className={`cpw-card ${on ? 'on' : ''} ${past && !b ? 'off' : ''}`} data-season={s}>
+      <span className="cp-kicker">{s === 'summer' ? 'Sommervorbereitung' : 'Winterpause'}</span>
+      <span className="cpw-head">{head}</span>
+      <span className="cpw-sub">{sub}</span>
+    </div>
+  );
+}
+
+/** Reihenfolge der Fotokarten: im Winter zuerst der Süden, im Sommer zuerst die Berge. */
+const REGION_ORDER: Record<CampSeason, CampDestination['region'][]> = {
+  winter: ['sueden', 'fern', 'alpen', 'mittelgebirge', 'kueste', 'inland'],
+  summer: ['alpen', 'mittelgebirge', 'kueste', 'inland', 'sueden', 'fern'],
+};
+
+const BRINGS: [string, string][] = [
+  ['Fitness', 'Grundlage für die Saison, je nach Klima und Plätzen'],
+  ['Teamgeist', 'gemeinsame Tage, Ausflüge, Abende'],
+  ['Taktik', 'Zeit für neue Abläufe und Formationen'],
+  ['Einnahmen', 'Testspiele vor Ort, Marketing im Ausland'],
+];
+
 export function TrainingCampView({ g, onChange }: { g: Game; onChange: () => void }) {
   const club = g.clubs[g.managedClubId];
   const st = campState(g);
   const [planner, setPlanner] = useState<CampSeason | null>(null);
   const [msg, setMsg] = useState<string | null>(null);
+  const [planDest, setPlanDest] = useState<string | undefined>();
+  const [showBooked, setShowBooked] = useState(false);
   const history = [...st.history].reverse();
   const [sel, setSel] = useState(0);
   const bookings = { summer: ownBooking(g, 'summer'), winter: ownBooking(g, 'winter') };
@@ -93,30 +127,46 @@ export function TrainingCampView({ g, onChange }: { g: Game; onChange: () => voi
   const year = campYear(g.season, open[0] ?? aiSeason);
   const cancel = (id: string) => { setMsg(cancelCamp(g, id)); onChange(); };
 
+  // Fotokarten für das nächste offene Fenster ohne Buchung (Sponsor-Pflicht: nur das Pflichtziel).
+  const target = open[0];
+  const targetYear = target ? campYear(g.season, target) : year;
+  const dests = target ? destinationsFor(target, targetYear, club.reputation, campObligation(g, club, target)).filter((x) => x.status.ok).map((x) => x.d).sort((a, b) => REGION_ORDER[target].indexOf(a.region) - REGION_ORDER[target].indexOf(b.region)) : [];
+  const [pick, setPick] = useState<string | undefined>();
+  const picked = pick && dests.some((d) => d.id === pick) ? pick : undefined;
+  const plan = (dest?: string) => { if (!target) return; setMsg(null); setPlanDest(dest); setPlanner(target); };
+  const seasonWord = target === 'winter' ? 'Winter' : 'Sommer';
+
   return (
     <DashPage>
-      <DashBox title="Geplante Lager" icon="kalender" span={2} right={`Saison ${g.season}`}>
-        <div className="cp-cards">
-          {SEASONS.map((s) => <BookingCard key={s} g={g} s={s} b={bookings[s]} onCancel={cancel} blocked={blocked[s]} onPlan={(x) => { setMsg(null); setPlanner(x); }} />)}
-        </div>
-        {msg && <div className="dnote mt8">{msg}</div>}
-      </DashBox>
-
-      <DashBox title="Planen" icon="weather" info="trainingslager">
-        <div className="cp-plan-box">
-          <button className="b3 b3-xl b3-primary cp-plan-btn" disabled={!open.length} onClick={() => { setMsg(null); setPlanner(open[0]); }}>
-            {open[0] === 'winter' ? 'Winterlager planen' : open[0] === 'summer' ? 'Sommerlager planen' : 'Trainingslager planen'}
-          </button>
-          <div className="cp-plan-note">
-            {SEASONS.map((s) => (
-              <div key={s} className="dkv"><span className="dkv-k">{s === 'summer' ? 'Sommer' : 'Winter'}</span>
-                <span className="dkv-v">{blocked[s] ?? `frei bis ${fmtDay(campWindow(g, s).to)}`}</span></div>
-            ))}
+      {target && dests.length && !showBooked ? (
+        <DashBox title={`Wohin im ${seasonWord}?`} span={2} right={`${seasonWord === 'Winter' ? 'Winterpause' : 'Vorbereitung'} ${fmtDay(campWindow(g, target).from)} – ${fmtDay(campWindow(g, target).to)} · ${dests.length} ${dests.length === 1 ? 'Ziel' : 'Ziele'} offen`}>
+          <CampDestCards list={dests} season={target} year={targetYear} rep={club.reputation} sel={picked} onSel={setPick} onPlan={plan} />
+          {msg && <div className="dnote mt8">{msg}</div>}
+        </DashBox>
+      ) : (
+        <DashBox title="Geplante Lager" span={2} right={`Saison ${g.season}`}>
+          <div className="cp-cards">
+            {SEASONS.map((s) => <BookingCard key={s} g={g} s={s} b={bookings[s]} onCancel={cancel} blocked={blocked[s]} onPlan={(x) => { setMsg(null); setPlanDest(undefined); setPlanner(x); }} />)}
           </div>
+          {msg && <div className="dnote mt8">{msg}</div>}
+        </DashBox>
+      )}
+
+      <DashBox title="Planen" info="trainingslager">
+        <div className="cpw-cards">
+          {SEASONS.map((s) => <WindowCard key={s} g={g} s={s} b={bookings[s]} on={s === target} />)}
+        </div>
+        <div className="cp-plan-box">
+          <button className="b3 b3-xl b3-primary cp-plan-btn" disabled={!target} onClick={() => plan(picked)}>
+            {picked ? `${campDestination(picked)?.name ?? picked} planen` : target === 'winter' ? 'Winterlager planen' : target === 'summer' ? 'Sommerlager planen' : 'Kein Fenster mehr frei'}
+          </button>
           {SEASONS.map((s) => {
             const ob = campObligation(g, club, s);
             return ob ? <div key={s} className="camp-oblig">Sponsor-Vertrag: {s === 'summer' ? 'Sommer' : 'Winter'}lager in {campDestination(ob)?.name}.</div> : null;
           })}
+          {target && bookings[target === 'winter' ? 'summer' : 'winter'] && (
+            <button className="b3 b3-s mt8" onClick={() => setShowBooked((v) => !v)}>{showBooked ? 'Ziele zeigen' : 'Gebuchtes Lager zeigen'}</button>
+          )}
         </div>
         <div className="dsec">Wo die Liga hinfährt ({aiSeason === 'summer' ? 'Sommer' : 'Winter'})</div>
         {aiCount.size ? [...aiCount.entries()].sort((a, b) => b[1] - a[1]).slice(0, 6).map(([id, n]) => (
@@ -129,16 +179,33 @@ export function TrainingCampView({ g, onChange }: { g: Game; onChange: () => voi
         ))}
       </DashBox>
 
-      <DashBox title="Vergangene Lager" icon="chronicle" right={history.length ? `${history.length}` : undefined}>
-        <HistoryList list={history} sel={sel} onSel={setSel} />
-      </DashBox>
-
-      <DashBox title="Gemessene Wirkung" icon="stats" span={2}>
-        <HistoryDetail h={history[sel]} />
-      </DashBox>
+      {history.length ? (
+        <>
+          <DashBox title="Vergangene Lager" right={`${history.length}`}>
+            <HistoryList list={history} sel={sel} onSel={setSel} />
+          </DashBox>
+          <DashBox title="Gemessene Wirkung" span={2}>
+            <HistoryDetail h={history[sel]} />
+          </DashBox>
+        </>
+      ) : (
+        <>
+          <DashBox title="Was ein Lager bringt">
+            <div className="cpb-grid">
+              {BRINGS.map(([k, t]) => <div key={k} className="cpb-item"><b>{k}</b><span>{t}</span></div>)}
+            </div>
+          </DashBox>
+          <DashBox title="Vergangene Lager" span={2}>
+            <Empty icon="weather" className="cpb-empty">
+              <span className="cpb-empty-head">Noch kein Lager</span>
+              Nach dem ersten Lager stehen hier Ziel, Kosten, Testspiele und die gemessene Wirkung auf Fitness und Teamgeist.
+            </Empty>
+          </DashBox>
+        </>
+      )}
 
       {planner && (
-        <CampPlanner g={g} season={planner} onClose={() => setPlanner(null)}
+        <CampPlanner g={g} season={planner} initialDest={planDest} onClose={() => setPlanner(null)}
           onBooked={(m) => { setPlanner(null); setMsg(m); onChange(); }} />
       )}
     </DashPage>
