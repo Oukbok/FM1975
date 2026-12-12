@@ -27,6 +27,7 @@ import { isRivalOfMine } from './rivalryGame';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { PLOT_BY_ID, PLOT_KINDS, canSite, cleanSites, isOwned, migratePlots, plotPrice, plotsOf } from '../engine/groundsPlots';
 import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const addDays = (d: string, n: number) => new Date(Date.parse(d + 'T00:00:00Z') + Math.round(n) * 86400000).toISOString().slice(0, 10);
@@ -41,7 +42,7 @@ const manualBuild = (g: Game) => !(g as any).simAutoManage || !!(g as { simManua
 const isMine = (g: Game, c: Club) => c.id === g.managedClubId && manualBuild(g);
 
 function msg(g: Game, date: string, from: string, subject: string, body: string, short?: string) {
-  pushMessage(g.messages, makeMessage({ date, category: 'board', from, subject, shortText: short ?? body.split('\n')[0].slice(0, 120), bodyText: body }));
+  pushMessage(personOf(g).messages, makeMessage({ date, category: 'board', from, subject, shortText: short ?? body.split('\n')[0].slice(0, 120), bodyText: body }));
 }
 
 // -----------------------------------------------------------------------------

@@ -169,7 +169,7 @@ export function relegationWarning(g: Game): string {
 export function relegationStartNotice(g: Game): void {
   const warn = relegationWarning(g);
   if (!warn) return;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: g.calendar.currentDate, category: 'board', from: 'Vorstand',
     subject: 'Unterste Liga: Abstieg bedeutet das Ende deiner Amtszeit',
     shortText: 'Die Abstiegsplätze sind in der Tabelle rot markiert.',
@@ -209,7 +209,7 @@ function seal(g: Game, today: string, info: DropInfo): void {
   const head = `${club.name} beendet die Saison auf Platz ${pos} der ${g.leagues.playerDivision.name} und steigt in den Amateurbereich ab. `
     + `Der Vorstand trennt sich zum Saisonende von dir.\n\n`;
   if (!offers.length) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'board', from: 'Vorstand',
       subject: `Abstieg: Deine Amtszeit bei ${club.name} endet`,
       shortText: 'Mit dem Abstieg in den Amateurbereich endet deine Amtszeit zum Saisonende.',
@@ -232,7 +232,7 @@ function seal(g: Game, today: string, info: DropInfo): void {
   });
   msg.choices = offers.map((o) => ({ id: `o:${o.id}`, label: o.clubName, hint: `zum 1. Juli · Ziel: ${o.goal}` }));
   msg.eventRef = { type: 'career_sacked', deadline: offers[0].deadline, defaultChoice: `o:${offers[0].id}`, data: { offer: offers[0].id } };
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
 }
 
 /** Täglich (game/day.ts): Warnung bei Abstiegsgefahr, Stichtag nach dem letzten Ligaspiel. */
@@ -249,7 +249,7 @@ export function relegationDaily(g: Game, today: string): void {
     if (!info.own) return;
     const club = g.clubs[g.managedClubId];
     const pos = g.table.rows.findIndex((r) => r.clubId === club.id) + 1;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'board', from: 'Vorstand',
       subject: `Abstiegsplatz: Deine Amtszeit steht auf dem Spiel`,
       shortText: `Platz ${pos} – Abstieg bedeutet das Ende deiner Amtszeit.`,
@@ -309,7 +309,7 @@ export function relegationSeasonEnd(g: Game): boolean {
     const open = c.offers.find((o) => o.forced && !!g.clubs[o.clubId]);
     const o = open ?? relegationOffers(g, today, drop.ids, c.rep, sim(g))[0];
     if (o) {
-      for (const m of g.messages) {
+      for (const m of personOf(g).messages) {
         const ref = m.eventRef;
         if (ref && !ref.resolved && ref.type === 'career_sacked') { ref.resolved = `o:${o.id}`; m.actionRequired = false; m.resultText = `Du wechselst zum 1. Juli zu ${o.clubName}.`; }
       }

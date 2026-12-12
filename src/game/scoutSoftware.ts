@@ -154,7 +154,7 @@ export function softwareMonthly(g: Game, today: string): void {
   for (const x of s.subs) {
     const p = PRODUCT_BY_ID[x.id];
     if (!p || (x.end && x.end <= today)) {
-      if (p) pushMessage(g.messages, makeMessage({
+      if (p) pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'transfer', from: 'Scouting',
         subject: `Abo beendet: ${p.name}`,
         shortText: 'Die Kündigung ist wirksam.',

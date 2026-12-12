@@ -39,6 +39,7 @@ const year0 = (g: Game) => Number(g.season.slice(0, 4));
 import { applyContractExtras, termsSummary } from './contractClausesGame';
 import { rivalInterest, staffAccuracy } from './contractCtx';
 import { isLastYearYouth, normalizeYouthEnd, ownTalkPlayer, settleFollowUpMessages } from './youthFollowUp';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -311,7 +312,7 @@ export function submitRenewal(g: Game, pid: string, raw: ContractTerms, locks: C
 const SETTLED_BY_CONTRACT = new Set(['berater']);
 /** Offene Gehaltsforderungen dieses Spielers als erledigt markieren (Wunsch Pascal: nach dem Vertrag keine offene Entscheidung mehr). */
 function settleWageDemands(g: Game, p: Player, today: string): void {
-  for (const m of g.messages) {
+  for (const m of personOf(g).messages) {
     const ref = m.eventRef;
     if (!ref || ref.resolved || ref.playerId !== p.id || !SETTLED_BY_CONTRACT.has(ref.type)) continue;
     ref.resolved = 'vertrag';
@@ -344,7 +345,7 @@ function applyRenewal(g: Game, p: Player, t: ContractTerms, today: string): stri
   moraleJolt(g, p, 6, 'Vertrag verlängert', today);
   const st = p.contract.talks?.neg;
   const sum = termsSummary(t);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'contract', from: 'Sportdirektor', relatedId: p.id,
     subject: `${p.fullName} verlängert bis ${p.contract.expiryDate.slice(0, 4)}`,
     shortText: `Neues Gehalt: ${fmtWage(p.contract.weeklyWage)}.`,
@@ -373,7 +374,7 @@ function applyFollowUp(g: Game, p: Player, t: ContractTerms, today: string): str
   if (t.agent > 0) { book(club.finances, today, -Math.round(t.agent * scale), 'transfer_expense', `Beraterprovision ${p.fullName}`, true); club.finances.transferBudget -= t.agent; }
   if (t.promises.length) p.promises = [...(p.promises ?? []), ...t.promises.map((type) => ({ type, madeOn: today, season: seasonLabel(Number(g.season.slice(0, 4)) + 1), result: undefined }))];
   const st = p.contract.talks?.neg;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'contract', from: 'Sportdirektor', relatedId: p.id,
     subject: `${p.fullName} unterschreibt seinen ersten Profivertrag`,
     shortText: `Ab 1. Juli im Profikader – ${fmtWage(wage)}, bis ${endYear}.`,

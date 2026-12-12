@@ -16,7 +16,7 @@ let lastTab: SettingsTab = 'spiel';
 function defaultsFor(s: AppSettings): AppSettings {
   return {
     ...s, ...DEFAULT_SETTINGS,
-    desk: undefined, fontLift: false, prematchScreen: true, transferWindowShow: true, matchReport: 'immer', pressConf: 'occasional',
+    desk: undefined, fontLift: false, prematchScreen: true, oppReportFirst: true, transferWindowShow: true, matchReport: 'immer', pressConf: 'occasional',
     awardsShow: 'an', indoorShow: 'an', indoorSpeed: 'normal', indoorScoring: 'schnitt', ratingStepwise: false,
     drawShowV: s.drawShowV, soundV: s.soundV, speedV: s.speedV, lastMatchMode: s.lastMatchMode,
   };

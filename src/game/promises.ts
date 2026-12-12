@@ -67,7 +67,7 @@ function brokenConsequences(g: Game, p: Player, label: string, date: string, why
     const worried = m.promises?.some((x) => !x.result);
     m.contract.satisfaction = clamp((m.contract.satisfaction ?? 60) - (worried ? 4 : 2), 0, 100);
   }
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date, category: 'contract', from: p.fullName,
     subject: `Versprechen gebrochen: ${label}`,
     shortText: wantsOut ? `${p.lastName} fühlt sich getäuscht und will weg.` : `${p.lastName} fühlt sich getäuscht.`,
@@ -85,7 +85,7 @@ export function breakNoRivalSale(g: Game, p: Player, buyerName: string, date: st
     const m = g.players[id];
     if (m && m.id !== p.id) m.contract.satisfaction = clamp((m.contract.satisfaction ?? 60) - 3, 0, 100);
   }
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date, category: 'contract', from: 'Co-Trainer', subject: `Zusage gebrochen: ${p.lastName} geht zum Rivalen`,
     shortText: `Du hattest ${p.lastName} zugesagt, ihn nie an einen Rivalen abzugeben.`,
     bodyText: `${p.fullName} wechselt zu ${buyerName} – obwohl du ihm bei der Verpflichtung zugesagt hattest, ihn nie an einen Rivalen abzugeben. In der Kabine wird darüber geredet. Glaubwürdigkeit jetzt ${trustOf(g)}.`,
@@ -117,7 +117,7 @@ export function checkPromises(g: Game, today: string): void {
       if (md === '01-02') {
         if (pr.type === 'stammplatz' && matches >= 8 && startShare < 0.45) {
           p.contract.satisfaction = clamp((p.contract.satisfaction ?? 60) - 6, 0, 100);
-          pushMessage(g.messages, makeMessage({
+          pushMessage(personOf(g).messages, makeMessage({
             date: today, category: 'contract', from: p.fullName, subject: `${p.lastName} erinnert an den versprochenen Stammplatz`,
             shortText: `Bisher stand er in ${Math.round(startShare * 100)} % der Spiele in der Startelf.`,
             bodyText: `„Mir wurde ein Stammplatz versprochen. Bisher stand ich in ${Math.round(startShare * 100)} % der Ligaspiele in der Startelf.“ Bis zum Saisonende braucht er mindestens 60 %.`,

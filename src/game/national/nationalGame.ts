@@ -52,6 +52,7 @@ import { natTournamentName } from '../../data/competitions/overrides';
 import { archiveTournament, type PastTournament } from './tournamentArchive';
 import { fillById } from './fill';
 import { campaignField, finishCampaigns, planCampaigns, playCampaignDate, type NlSeed, type QualCampaign } from './qualification';
+import { personOf } from '../person';
 
 export interface IntlWindow {
   from: string; dates: string[]; matches: NtMatch[]; label: string; squads: Record<string, string[]>; done?: boolean;
@@ -189,7 +190,7 @@ function startWindow(g: Game, st: NationalState, w: IntlWindow): void {
   // Nachricht: eigene Abstellungen
   const own = [...squads.values()].flat().filter((c) => c.full && c.clubId === g.managedClubId);
   if (own.length) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: g.calendar.currentDate, category: 'general', from: 'Verband', subject: `Länderspiele: ${own.length} Spieler abgestellt`,
       shortText: own.map((c) => c.name).join(', '),
       bodyText: `Zu den Länderspielen am ${w.dates.map(fmtD).join(' und ')} (${w.label}) sind abgestellt:\n${own.map((c) => `• ${c.name} (${natName(c.nat)})`).join('\n')}\n\nSie fehlen dir bis einschließlich ${fmtD(until)} und kommen weniger frisch zurück. Überblick: Wettbewerbe › Nationalteams.`,
@@ -247,9 +248,9 @@ function bookMatches(g: Game, matches: NtMatch[], squads: Record<string, string[
           p.injury = inj; p.availability = 'injured'; recordInjury(p, inj);
           if (p.clubId === g.managedClubId) {
             inj.told = true;
-            pushMessage(g.messages, makeMessage({
+            pushMessage(personOf(g).messages, makeMessage({
               date: today, category: 'injury', from: 'Mannschaftsarzt', subject: `${p.fullName} verletzt von der Nationalmannschaft zurück`,
-              shortText: `${inj.description}, ${inj.totalDays} Tage`, bodyText: `${p.fullName} hat sich beim Länderspiel ${natName(m.a)} – ${natName(m.b)} verletzt: ${inj.description}. Ausfallzeit etwa ${inj.totalDays} Tage.`,
+              shortText: `${inj.description}, ${inj.totalDays === 1 ? '1 Tag' : `${inj.totalDays} Tage`}`, bodyText: `${p.fullName} hat sich beim Länderspiel ${natName(m.a)} – ${natName(m.b)} verletzt: ${inj.description}. Ausfallzeit etwa ${inj.totalDays === 1 ? '1 Tag' : `${inj.totalDays} Tage`}.`,
             }));
           }
         }
@@ -355,7 +356,7 @@ function setupTournament(g: Game, st: NationalState, def: TournamentDef, today: 
       : def.spread
       ? 'Die Spiele sind über mehrere Monate verteilt und laufen neben der Saison – deine Spieler bleiben dir dabei erhalten.'
       : 'Sie reisen eine Woche vor dem Anpfiff ins Quartier und fehlen dir, bis ihre Mannschaft ausscheidet – mit einem starken Turnier steigt ihr Marktwert.';
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'media', from: 'Pressestelle', subject: `${name} ${def.year} ${t.place}: die Aufgebote stehen`,
       shortText: own.length ? `${own.length} Spieler von dir fahren hin.` : homeIn ? `${natName(home)} ist dabei.` : homeLine || `${t.teams.length} Mannschaften spielen um den Titel.`,
       bodyText: `Vom ${fmtD(def.start)}${def.start.slice(0, 4) !== def.end.slice(0, 4) ? def.start.slice(0, 4) : ''} bis ${fmtD(def.end)}${def.end.slice(0, 4)} spielen ${t.teams.length} Mannschaften ${t.place}.\n${homeLine}\n${own.length ? `\nAus deinem Kader nominiert:\n${own.map((c) => `• ${c.name} (${natName(c.nat)})`).join('\n')}\n\n${away}` : ''}\nSpielplan und Ergebnisse: Wettbewerbe › ${def.kind === 'WM' || def.kind === 'EM' ? def.kind : 'Kontinentalturniere'}.`,
@@ -383,7 +384,7 @@ function tournamentDaily(g: Game, st: NationalState, t: Tournament | null, today
   if (t.teams.includes(home) && t.out[home] === addDaysISO(today, -1)) {
     const res = t.result[home];
     const title = isChampionResult(res);
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'media', from: 'Pressestelle', subject: title ? `${natName(home)} ist ${res}!` : `${KIND_SHORT[t.kind]} ${t.year}: Aus für ${natName(home)} (${res})`,
       shortText: title ? 'Das ganze Land feiert.' : isYouthKind(t.kind) ? 'Die Auswahl reist heim.' : 'Die Nationalspieler kehren heim.',
       bodyText: title ? `${natName(home)} gewinnt die ${natTournamentName(t.kind, t.year)} ${t.place}. Die Spieler kommen gefeiert zurück – die Begeisterung trägt durch die nächsten Wochen.` : `${natName(home)} ${outPhrase(res)}.${isYouthKind(t.kind) ? '' : ' Die Nationalspieler sind ab sofort zurück bei ihren Vereinen.'}`,

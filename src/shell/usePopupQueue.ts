@@ -25,6 +25,7 @@ import type { Game } from '../game/state';
 import type { PlayerDevReveal } from '../types';
 import type { DrawComp } from '../types/draw';
 import { clubMgmt } from '../game/clubMgmt';
+import { personOf } from '../game/person';
 
 /**
  * Fenster gesehen → passende Nachricht der letzten Tage als gelesen markieren, damit dieselbe
@@ -33,7 +34,7 @@ import { clubMgmt } from '../game/clubMgmt';
 export function markShownRead(g: Game, prefix: string, contains = ''): void {
   const today = g.calendar.currentDate;
   const from = new Date(Date.parse(today.slice(0, 10) + 'T00:00:00Z') - 3 * 86400000).toISOString().slice(0, 10);
-  for (const m of g.messages ?? []) {
+  for (const m of personOf(g).messages ?? []) {
     if (!m.read && !m.choices?.length && m.date >= from && m.date <= today && m.subject.startsWith(prefix) && m.subject.includes(contains)) m.read = true;
   }
 }

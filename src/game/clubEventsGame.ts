@@ -26,6 +26,7 @@ import { ensureEnvironment } from './environmentGame';
 import { CHOICE_HANDLERS } from './eventsGame';
 import { Game } from './state';
 import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -277,7 +278,7 @@ export function monthlyClubEvents(g: Game, today: string): void {
     msg.eventRef = { type: `club:${pickE.type}`, deadline: CalendarEngine.addDays(today, 7), defaultChoice: ev.defaultChoice, data: ev.data };
   }
   ev.apply?.();
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
 }
 
 for (const e of EVENTS) {
@@ -301,7 +302,7 @@ function maybeWorldCupEuphoria(g: Game, today: string): void {
   const factor = 1.05 + Math.round(r() * 5) / 100;
   clubMgmt(g).euphoria = { from: today, to: `${year + 1}-06-30`, factor };
   applyEuphoria(g);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'media', from: 'Sportpresse', subject: 'WM-Euphorie im ganzen Land',
     shortText: `Nach dem starken Turnier der Nationalelf rechnen alle Vereine mit ${Math.round((factor - 1) * 100)} % mehr Zuschauern.`,
     bodyText: `Die Nationalmannschaft hat bei der Weltmeisterschaft begeistert. Die Stadien werden in dieser Saison voller sein – überall im Land, bis zur Kapazitätsgrenze.`,

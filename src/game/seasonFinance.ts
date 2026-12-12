@@ -28,6 +28,7 @@ import { freezeRetired } from './formerPlayers';
 import { memberMonthlySalary } from '../engine/staffPeople';
 import { isHumanClub, humanClubIds } from './humanData';
 import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 /** Leistungswert 0..1 der Vorsaison je Verein (für die TV-Verteilung). */
 export type PerfMap = Record<string, number>;
@@ -98,7 +99,7 @@ export function openFinancialSeason(g: Game, newSeason: string, date: string, pr
   for (const c of league) {
     const v = checkLicense(c, newSeason, year, { inEurope: inEurope.has(c.id) });
     if (c.id === g.managedClubId && v.level !== 'ok') {
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date, category: 'board', from: 'Lizenzierungsausschuss',
         subject: v.level === 'ban' ? 'Lizenz nur unter Auflagen' : v.text.startsWith('Die Kaderkostenquote') ? 'Verwarnung: Kaderkostenquote' : 'Verwarnung: Finanzielles Fairplay',
         shortText: v.text.slice(0, 90), bodyText: v.text, actionRequired: false,
@@ -117,7 +118,7 @@ export function openFinancialSeason(g: Game, newSeason: string, date: string, pr
     onLeave: (p) => freezeRetired(g, p, date, 'abroad'), // Geehrte behalten ihr Profil (game/formerPlayers.ts)
   });
   if (news.length) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date, category: 'transfer', from: 'Sportpresse',
       subject: 'Transfersommer: Die wichtigsten Wechsel der Liga',
       shortText: news[0], bodyText: news.slice(0, 12).map((x) => `• ${x}`).join('\n'), actionRequired: false,
@@ -135,7 +136,7 @@ export function openFinancialSeason(g: Game, newSeason: string, date: string, pr
     // Gehaltsrahmen (Wochen-Grundgehalt, 1975-Werte): etwa 60 % des Umsatzes für Spieler
     // samt Betreuerstab und Prämien (WAGE_OVERHEAD).
     mine.finances.wageBudget = Math.round((0.6 * rev) / economyScale(year) / 52 / WAGE_OVERHEAD / 100) * 100;
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date, category: 'board', from: 'Vorstand',
       subject: `Transferbudget ${newSeason}: ${fmt(mine.finances.transferBudget * economyScale(year))}`,
       shortText: banned ? 'Wegen der Lizenzauflagen gibt es kein Transferbudget.' : 'Der Vorstand gibt Mittel für Neuzugänge frei.',
@@ -147,7 +148,7 @@ export function openFinancialSeason(g: Game, newSeason: string, date: string, pr
     }));
   }
   if (mine?.finances.tvAnnual) {
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date, category: 'board', from: 'Finanzabteilung',
       subject: `TV-Gelder ${newSeason}: ${fmt(mine.finances.tvAnnual)}`,
       shortText: 'Verteilung der zentralen Vermarktung steht fest.',

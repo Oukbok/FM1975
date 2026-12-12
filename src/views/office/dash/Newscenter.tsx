@@ -27,6 +27,7 @@ import { InboxFilterBar, matchesFilter, needsDecision, type InboxFilter } from '
 import { hashStr, messagePoses, pressPhotoFor } from '../../../data/pressPhotos';
 import { newsPhotoFor } from '../../../data/newsPhotos';
 import { messagePlayerPhoto } from '../../../game/playerPhotos';
+import { personOf } from '../../../game/person';
 
 
 /** Rahmen des Newscenters je Jahrzehnt (Wunsch Pascal 12/2026, Variante A): bis 1979 die Akte,
@@ -44,7 +45,7 @@ const wd = (iso: string) => WD_FULL[new Date(iso.slice(0, 10) + 'T00:00:00Z').ge
 export function Newscenter({ g, onGoto, onWatch, onChange, openPlayer }: {
   g: Game; onGoto: (s: Screen) => void; onWatch: (id: string) => void; onChange: () => void; openPlayer: (id: string) => void;
 }) {
-  const msgs = g.messages ?? [];
+  const msgs = personOf(g).messages ?? [];
   const [filter, setFilter] = useState<InboxFilter>('all');
   const today = g.calendar.currentDate;
   const [selId, setSelId] = useState<string | null>(() => startSelection(g, msgs));
@@ -71,7 +72,7 @@ export function Newscenter({ g, onGoto, onWatch, onChange, openPlayer }: {
   // Roter Brief „Nachrichten“ (GameShell): zur ältesten Nachricht springen, die eine Entscheidung verlangt.
   useEffect(() => {
     const jump = () => {
-      const m = oldestPendingDecision(g.messages ?? []);
+      const m = oldestPendingDecision(personOf(g).messages ?? []);
       if (!m) return;
       setFilter('all'); setSelId(m.id);
       if (!m.read) { m.read = true; onChange(); }

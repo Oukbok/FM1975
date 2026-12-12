@@ -144,9 +144,8 @@ export function composeHome(cc: string, year: number): ComposedHome | null {
   const groups = (cc !== 'ger' && !raw.t2?.length ? gapGroups(cc, year, row.t1) : null) ?? rowGroups(row);
   const keys = homeGroupKeys(groups.length);
   groups.forEach((ids, i) => second.push({ group: keys[i] ?? null, name: leagueLabel(cc, 2, { n: groups.length, i }), clubs: mk(ids) }));
-  // Gerade Vereinszahl (Spielplan-Generator): überzählige schwächste fallen weg.
-  if (tier1.length % 2) tier1.pop();
-  for (const s of second) if (s.clubs.length % 2) s.clubs.pop();
+  // Ungerade Vereinszahl wie in der echten Liga (z. B. England 1987/88 mit 21): der Spielplan gibt je Spieltag
+  // einem Verein spielfrei (engine/league.ts generateFixtures), niemand fällt weg (Wunsch Pascal 12/2026).
   return { cc, year, tier1, second: second.filter((s) => s.clubs.length >= 4), fromData: true, row };
 }
 
@@ -217,11 +216,9 @@ export function ddrSeedsFor(year: number): { ober: SimClub[]; liga: SimClub[] } 
     t2.forEach((id, i) => { if (!share.has(id)) share.set(id, 0.55 + 0.45 * (i / Math.max(1, t2.length - 1))); });
   }
   const liga = mk(t2, 102).sort((a, b) => b.strength - a.strength || a.id.localeCompare(b.id)).slice(0, 16);
-  if (ober.length % 2) ober.pop();
-  if (liga.length % 2) liga.pop();
+  // Ungerade Oberliga: Spielfrei statt Wegfallen (generateFixtures); die DDR-Liga ist mit 16 ohnehin gerade.
   const oberIds = new Set(ober.map((s) => s.id));
   const fallback = DDR_LIGA_SEEDS.filter((s) => !oberIds.has(s.id)).map((s) => ({ ...s }));
-  if (fallback.length % 2) fallback.pop();
   return ober.length >= 6 ? { ober, liga: liga.length >= 6 ? liga : fallback } : null;
 }
 

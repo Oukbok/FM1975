@@ -28,13 +28,14 @@ import { yearsAtClub } from './playerWishesGame';
 import { sponsorDayOffers } from './sponsorGame';
 import type { Game } from './state';
 import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const squadOf = (g: Game, club: Club) => club.playerIds.map((id) => g.players[id]).filter((p): p is Player => !!p && !p.isYouth);
 const sign = (n: number) => (n > 0 ? `+${n}` : n < 0 ? `−${-n}` : '0');
 const toneOf = (n: number): Tone => (n > 0 ? 'pos' : n < 0 ? 'neg' : '');
 const msg = (g: Game, date: string, from: string, subject: string, body: string, relatedId?: string) =>
-  pushMessage(g.messages, makeMessage({ date, category: 'board', from, subject, shortText: body.split('\n')[0].slice(0, 120), bodyText: body, relatedId }));
+  pushMessage(personOf(g).messages, makeMessage({ date, category: 'board', from, subject, shortText: body.split('\n')[0].slice(0, 120), bodyText: body, relatedId }));
 function fanMood(g: Game, d: number): [number, number] {
   const env = clubMgmt(g).environment;
   if (!env) return [0, 0];
@@ -211,7 +212,7 @@ function youthDay(g: Game, club: Club, act: PlannedActivity, plan: PlanMeta, tod
     m.choices = [{ id: 'aufnehmen', label: n > 1 ? 'Alle aufnehmen' : 'In die Akademie aufnehmen', hint: 'kostenlos' }, { id: 'ablehnen', label: 'Absagen' }];
     m.eventRef = { type: TYPE_YOUTH, deadline: addDays(today, 10), defaultChoice: 'aufnehmen', data: { ids: players.map((p) => p.id).join(',') } };
   }
-  pushMessage(g.messages, m);
+  pushMessage(personOf(g).messages, m);
   act.label = `Jugendsichtungstag: ${n} Talent${n === 1 ? '' : 'e'}`;
 }
 const addDays = (iso: string, n: number) => { const d = new Date(iso + 'T00:00:00Z'); d.setUTCDate(d.getUTCDate() + n); return d.toISOString().slice(0, 10); };

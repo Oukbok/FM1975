@@ -54,7 +54,7 @@ function addXp(g: Game, st: MgrSkillState, xp: number, date: string, quiet = fal
   if (!got) return;
   mgrLog(st, date, got > 1 ? `${got} Erfahrungspunkte erhalten` : 'Erfahrungspunkt erhalten');
   if (!quiet) addNews(st, 'xp', got, date);
-  if (!quiet) pushMessage(g.messages, makeMessage({
+  if (!quiet) pushMessage(personOf(g).messages, makeMessage({
     date, category: 'milestone', from: 'Deine Laufbahn',
     subject: got > 1 ? `${got} neue Fähigkeitspunkte` : 'Neuer Fähigkeitspunkt',
     shortText: 'Deine Erfahrung bringt dir einen Punkt für deine Fähigkeiten.',
@@ -87,7 +87,7 @@ function award(g: Game, st: MgrSkillState, id: string, date: string, quiet: bool
   if (!quiet) addNews(st, id, 1, date);
   if (!quiet) {
     const where = m.area ? { training: 'im Bereich Training', team: 'im Bereich Mannschaft', business: 'im Bereich Geschäft' }[m.area] : 'frei auf jede Fähigkeit';
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date, category: 'milestone', from: 'Deine Laufbahn',
       subject: `Meilenstein: ${m.label}`,
       shortText: `${m.text} Dafür gibt es einen Punkt (${RANK_LABEL[m.rank]}).`,

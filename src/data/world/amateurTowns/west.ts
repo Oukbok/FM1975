@@ -5,7 +5,7 @@ export const TOWNS_WEST: Record<string, string[]> = {
     'Stoke', 'Lincoln', 'Northampton', 'Southend', 'Exeter', 'Torquay', 'Cheltenham', 'Chester', 'Burslem',
     'Macclesfield', 'Rochdale', 'Accrington', 'Morecambe', 'Barrow', 'Workington', 'Darlington', 'Hartlepool',
     'Halifax', 'Chesterfield', 'Burton', 'Kidderminster', 'Wycombe', 'Aldershot', 'Crawley', 'Stevenage', 'Dagenham',
-    'Barnet', 'Wimbledon', 'Brentford', 'Gateshead', 'Weymouth', 'Bath', 'Gloucester', 'Worcester', 'Telford',
+    'Barnet', 'Merton', 'Brentford', 'Gateshead', 'Weymouth', 'Bath', 'Gloucester', 'Worcester', 'Telford',
     'Nuneaton', 'Kettering', 'Boston', 'Scarborough', 'Harrogate', 'Fleetwood', 'Southport', 'Altrincham',
     'Northwich', 'Tamworth', 'Hinckley', 'Rushden', 'Maidstone', 'Dover', 'Woking', 'Sutton', 'Bromley',
     'Northfleet', 'Eastleigh', 'Salisbury', 'Truro', 'Nailsworth', 'Corby', 'Wellingborough', 'Bedford', 'Hitchin',

@@ -119,7 +119,7 @@ function pushOffer(g: Game, o: JobOffer): void {
     { id: 'nein', label: 'Ablehnen' },
   ];
   msg.eventRef = { type: OFFER_TYPE, deadline: o.deadline, defaultChoice: (g as any).simCareerAccept ? 'ja' : 'nein', data: { offer: o.id } };
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
 }
 
 /**
@@ -185,7 +185,7 @@ function sackedTodayOffer(g: Game, today: string, rng: () => number): void {
 
 function resolveOtherOffers(g: Game, keepId?: string): void {
   const c = ensureCareer(g);
-  for (const m of g.messages) {
+  for (const m of personOf(g).messages) {
     const ref = m.eventRef;
     if (!ref || ref.resolved || (ref.type !== OFFER_TYPE && ref.type !== SACK_TYPE) || ref.data?.offer === keepId) continue;
     ref.resolved = 'verfallen';
@@ -273,7 +273,7 @@ function sack(g: Game, today: string, midSeason: boolean): boolean {
   });
   msg.choices = offers.map((o) => ({ id: `o:${o.id}`, label: o.clubName, hint: `${o.when === 'sofort' ? 'sofort' : 'zum 1. Juli'} · Ziel: ${o.goal}` }));
   msg.eventRef = { type: SACK_TYPE, deadline: offers[0].deadline, defaultChoice: `o:${offers[0].id}`, data: { offer: offers[0].id } };
-  pushMessage(g.messages, msg);
+  pushMessage(personOf(g).messages, msg);
   return true;
 }
 
@@ -298,7 +298,7 @@ function boardCheck(g: Game, today: string): void {
     if (c.lastChance !== g.season) {
       c.lastChance = g.season;
       own.boardConfidence = 18;
-      pushMessage(g.messages, makeMessage({
+      pushMessage(personOf(g).messages, makeMessage({
         date: today, category: 'board', from: 'Vorstand', subject: 'Ultimatum des Vorstands',
         shortText: 'Letzte Chance: Ohne Wende bist du deinen Job los.',
         bodyText: `Platz ${o.pos}, Ziel „${own.boardExpectation}“. Der Vorstand stellt dir ein Ultimatum: Ändert sich bis zum nächsten Monat nichts, trennen wir uns.`,
@@ -321,7 +321,7 @@ function boardCheck(g: Game, today: string): void {
 export function migrateCareer(g: Game): void {
   // Abstieg aus der untersten Liga (game/relegationGame.ts): Entlassung, Angebote und Wechsel dieser Saison gelten.
   if (personOf(g).career?.releg?.season === g.season) { personOf(g).career.mode = 2; return; }
-  for (const m of g.messages) {
+  for (const m of personOf(g).messages) {
     const ref = m.eventRef;
     if (!ref || ref.resolved || (ref.type !== OFFER_TYPE && ref.type !== SACK_TYPE)) continue;
     ref.resolved = 'verfallen';

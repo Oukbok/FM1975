@@ -171,7 +171,7 @@ export function handOverTo(g: Game, s: Successor): string {
     c.rep = Math.max(20, Math.min(90, c.rep * 0.75 + 12 + (who.fuehrung - 50) * 0.15));
     personOf(g).manager = { ...g.manager, name: `${who.first} ${who.last}`, firstName: who.first, lastName: who.last, birthYear: Number(who.birth.slice(0, 4)), birthDate: who.birth, background: who.bg, avatarSeed: `succ_${s.ref}_${today}` };
     careerLog(g, `Generationswechsel: ${personOf(g).manager.name} übernimmt von ${oldName}.`);
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'board', from: 'Vereinsvorstand', subject: `${personOf(g).manager.name} übernimmt`,
       shortText: `${oldName} übergibt den Verein.`,
       bodyText: `Auf der Pressekonferenz sitzt ${oldName} ein letztes Mal vorne – daneben ${who.label}.\n\nAnsehen ${Math.round(before)} → ${Math.round(c.rep)}. Du spielst ab jetzt als ${personOf(g).manager.name} weiter.`,
@@ -185,7 +185,7 @@ export function handOverTo(g: Game, s: Successor): string {
   if (bonus > 0) {
     const c = ensureCareer(g);
     c.rep = Math.min(95, c.rep + bonus);
-    pushMessage(g.messages, makeMessage({
+    pushMessage(personOf(g).messages, makeMessage({
       date: today, category: 'milestone', from: 'Vereinschronist', subject: `Das Vermächtnis von ${oldName}`,
       shortText: `Vermächtnis ${score.total} – der Nachfolger erbt +${bonus} Ansehen.`,
       bodyText: `${score.seasons} Saisons, ${score.pieces} Erinnerungsstücke im Museum, ${score.players} Spieler im Sammelalbum. Wer so ein Erbe antritt, bekommt Kredit: +${bonus} Ansehen für ${managerName(g)}.`,
@@ -202,7 +202,7 @@ export function generationsYearly(g: Game, today: string): void {
   const key = age >= 78 ? 78 : age >= 68 ? 68 : 0;
   if (!key || (ls as { told?: number }).told === key) return;
   (ls as { told?: number }).told = key;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date: today, category: 'board', from: 'Vereinsvorstand',
     subject: key >= 78 ? 'Zeit für einen Nachfolger' : 'Wie lange noch?',
     shortText: key >= 78 ? 'Der Vorstand bittet dich, die Übergabe vorzubereiten.' : 'Der Vorstand fragt vorsichtig nach deinen Plänen.',

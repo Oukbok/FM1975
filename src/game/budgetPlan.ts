@@ -26,6 +26,7 @@ import { formatMoney } from '../engine/economy';
 import { forecastSeason, IncomeSplit, incomeSoFar, personnelSoFar, sumIncome } from './budgetForecast';
 import { Game } from './state';
 import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 export type BudgetKey = 'wages' | 'transfers' | 'infra' | 'youth' | 'other';
 export type BudgetSplit = Record<BudgetKey, number>;
@@ -345,7 +346,7 @@ export function closeBudgetPlan(g: Game, season: string, date: string): void {
   const f = (v: number) => formatMoney(v, year);
   const inc = sumIncome(income), plan = sumIncome(p.income);
   const dev = Math.round((inc / Math.max(1, plan) - 1) * 100);
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date, category: 'board', from: 'Finanzberater',
     subject: `Budgetbilanz ${season}: Kontostand ${f(balanceEnd)}`,
     shortText: balanceEnd >= p.reserveMin ? 'Die Reserve des Vorstands ist gehalten.' : 'Die Reserve des Vorstands wurde unterschritten.',

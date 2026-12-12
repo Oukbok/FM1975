@@ -15,6 +15,7 @@ import { generateYouthPlayer } from '../engine/youth';
 import { makeMessage, pushMessage } from '../engine/messages';
 import { Club, Player, Position, YOUTH_AGE_CLASS_LABEL, YOUTH_AGE_CLASS_ORDER, YouthAgeClass, youthAgeClass } from '../types';
 import { Game } from './state';
+import { personOf } from './person';
 
 export const YOUTH_TEAM_SIZE: Record<YouthAgeClass, number> = { G: 10, F: 12, E: 14, D: 16, C: 20, B: 20, A: 22 };
 export const CLASS_AGES: Record<YouthAgeClass, number[]> = { G: [7], F: [8, 9], E: [10, 11], D: [12, 13], C: [14, 15], B: [16, 17], A: [18, 19] };
@@ -152,7 +153,7 @@ export function ensureYouthTeams(g: Game, date: string): void {
 /** Nachricht zum Jahreswechsel der Jugend. */
 export function youthChangeMessage(g: Game, date: string, leaving: string[], added: number): void {
   if (!leaving.length && !added) return;
-  pushMessage(g.messages, makeMessage({
+  pushMessage(personOf(g).messages, makeMessage({
     date, category: 'training', from: 'Leiter Jugendakademie',
     subject: `Jugend: ${leaving.length} Abgänge, ${added} Neuzugänge`,
     shortText: 'Die Jugendmannschaften sind für die neue Saison aufgestellt.',

@@ -30,6 +30,7 @@ import { anyClubName, anyClubRep, leanClubs } from './staffLean';
 import { staffMovedTo } from './staffWorld';
 import type { Game } from './state';
 import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const KEY = new Set(['cheftrainer', 'cotrainer', 'torwarttrainer', 'mannschaftsarzt', 'physio_haupt', 'sportdirektor', 'sportl_leiter', 'head_performance']);
@@ -155,7 +156,7 @@ export function aiStaffOffers(g: Game, today: string, rng: () => number = Math.r
   if (!mine) return;
   const year = yearOf(today);
   const myRep = mine.reputation ?? 60;
-  const open = new Set(g.messages.filter((x) => x.eventRef?.type === STAFF_OFFER_TYPE && !x.eventRef.resolved).map((x) => x.eventRef!.playerId));
+  const open = new Set(personOf(g).messages.filter((x) => x.eventRef?.type === STAFF_OFFER_TYPE && !x.eventRef.resolved).map((x) => x.eventRef!.playerId));
   const cands = clubMgmt(g).staff.filter((m) => m.quality >= 79 && !open.has(m.id) && !hasTrait(m, 'treu') && !(m.deal?.protect && m.contractEnd && m.contractEnd > today)
     && !(m.hired && CalendarEngine.addDays(m.hired, 300) > today)).sort((a, b) => b.quality - a.quality);
   const people = g.staffWorld.people;
@@ -195,7 +196,7 @@ export function aiStaffOffers(g: Game, today: string, rng: () => number = Math.r
     ];
     const ref: MessageEventRef = { type: STAFF_OFFER_TYPE, playerId: m.id, deadline: CalendarEngine.addDays(today, 5), defaultChoice: 'ablehnen', data: { buyer: b.id, buyerName: bName, fee, wish: wish.score } };
     msg.eventRef = ref;
-    pushMessage(g.messages, msg);
+    pushMessage(personOf(g).messages, msg);
     return;
   }
 }

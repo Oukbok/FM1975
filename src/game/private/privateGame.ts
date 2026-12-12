@@ -46,7 +46,7 @@ function msg(g: Game, subject: string, shortText: string, bodyText: string, choi
     m.choices = choices;
     m.eventRef = { type, deadline: add(today, 10), defaultChoice: def ?? choices[choices.length - 1].id, data };
   }
-  pushMessage(g.messages, m);
+  pushMessage(personOf(g).messages, m);
 }
 
 // -----------------------------------------------------------------------------

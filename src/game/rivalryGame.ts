@@ -30,6 +30,7 @@ import { stadiumComfort } from '../engine/stadiumStandard';
 import { retiredPlayer } from './formerProfile';
 import type { ClubEnvironment } from '../engine/environment';
 import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -136,7 +137,7 @@ export function archFoes(g: Game): string[] {
 function moodJolt(env: ClubEnvironment, d: number): void { env.fanMood = clamp(env.fanMood + d, 0, 100); }
 
 function msg(g: Game, date: string, subject: string, shortText: string, bodyText: string, from = 'Fanbeauftragter'): void {
-  pushMessage(g.messages, makeMessage({ date, category: 'media', from, subject, shortText, bodyText }));
+  pushMessage(personOf(g).messages, makeMessage({ date, category: 'media', from, subject, shortText, bodyText }));
 }
 
 function feud(g: Game, st: FanState, clubId: string, reason: FeudReason, date: string, text: string, scale = 1): void {

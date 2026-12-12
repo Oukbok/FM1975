@@ -28,6 +28,7 @@ import { youthInvestOf } from './youthInvest';
 import { dateWords, freeInStartPhase, openStartPhase, reopenOffer, startPhaseEnd } from './sponsorStart';
 import { isHumanClub } from './humanData';
 import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const sim = (g: Game) => !!(g as any).simAutoManage;
@@ -55,7 +56,7 @@ function log(c: Club, date: string, text: string, amount?: number): void {
 }
 
 function msg(g: Game, date: string, subject: string, body: string, actionRequired = false): void {
-  pushMessage(g.messages, makeMessage({ date, category: 'board', from: 'Marketingabteilung', subject, shortText: body.split('\n')[0].slice(0, 110), bodyText: body, actionRequired }));
+  pushMessage(personOf(g).messages, makeMessage({ date, category: 'board', from: 'Marketingabteilung', subject, shortText: body.split('\n')[0].slice(0, 110), bodyText: body, actionRequired }));
 }
 
 /** Spiegel für ältere Anzeigen (Trikot/Banden im alten Format, 1975-Basis). */
