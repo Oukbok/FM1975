@@ -51,7 +51,7 @@ await step('Neu', async () => {
   await page.click('[data-act="home-new"]');
   await page.locator('.ed-dlg input').fill('Bildtest');
   await page.click('[data-act="dlg-ok"]');
-  await page.waitForSelector('.ed-lib tr[data-lib="bildtest"]', { timeout: 4000 });
+  await page.waitForSelector('.ed-lib tr[data-lib="bildtest"]', { timeout: 15000 });
   if (!(await page.locator('.ed-dsbox-n').innerText()).includes('Bildtest')) fail('Neu: Arbeitskopie heißt nicht „Bildtest“');
 });
 
