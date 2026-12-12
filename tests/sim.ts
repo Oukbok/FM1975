@@ -43,7 +43,7 @@ import { speedNote, speedSeason, speedSummary } from './simSpeed';
 import { gbSummary, gbTrack, seasonAwardsTrack } from './simAwards';
 import { hallSummary, hallTrack } from './simHall';
 import { legacyFx, legacyPoints } from '../src/engine/clubLegacy';
-import { managerDaily, managerInit, managerReport } from './simManager';
+import { managerDaily, managerInit, managerReport, mgrOff } from './simManager';
 import { MANAGER_UI, managerMatchDay } from './simManagerMatch';
 import { goalsSummary, goalsTrack } from './simGoals';
 import { campAfter, campBefore, campInit, campModeFromEnv, campSeasonReport, campSeasonStart, campSummary } from './simCamp';
@@ -474,6 +474,7 @@ let structErrors = 0;
 /** Ein Tag: ohne Manager-Autopilot im Hintergrund; mit (MANAGER=1) wie die Oberfläche mit Pause vor eigenen Spielen. */
 function dayStep(game: Game): void {
   if (!managerMode) { processDay(game, HEADLESS_UI); return; }
+  if (mgrOff.has('match')) { processDay(game, HEADLESS_UI); return; }
   if (!processDay(game, MANAGER_UI)) managerMatchDay(game);
 }
 if (process.env.AI) aiReport(g);

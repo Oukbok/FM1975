@@ -47,13 +47,16 @@ const ALWAYS = new Set(['cheftrainer', 'cotrainer', 'mannschaftsarzt', 'masseur'
 
 export const managerStats = { hires: 0, extended: 0, letGo: 0, replaced: 0 };
 
+/** Für Vergleichsläufe: MGR_OFF=staff,build,inbox,plans,match schaltet Teile des Autopiloten ab. */
+export const mgrOff = new Set((process.env.MGR_OFF ?? '').split(',').filter(Boolean));
+
 export function managerInit(g: Game): void {
   const x = g as G;
   x.simAutoManage = true;
-  x.simOwnStaff = true;
+  x.simOwnStaff = !mgrOff.has('staff');
   x.simCareer = true;
-  x.simManualBuild = true; // Akademie, Camps, Stadion und Gelände baut der Manager selbst (tests/simManagerBuild.ts)
-  x.simHuman = true; // Postfach eines Menschen (game/simHuman.ts), beantwortet in tests/simManagerInbox.ts
+  x.simManualBuild = !mgrOff.has('build'); // Akademie, Camps, Stadion und Gelände baut der Manager selbst (tests/simManagerBuild.ts)
+  x.simHuman = !mgrOff.has('inbox'); // Postfach eines Menschen (game/simHuman.ts), beantwortet in tests/simManagerInbox.ts
   ensureStaff(g);
 }
 
@@ -149,12 +152,14 @@ function renew(g: Game): void {
 /** Täglich aus tests/sim.ts: Termine wie ein Mensch (Frühjahr verlängern, Sommer umbauen, Monatsanfang Lücken). */
 export function managerDaily(g: Game): void {
   const md = g.calendar.currentDate.slice(5);
-  if (md === '04-15') renew(g);
-  if (md === '07-03') fill(g, true);
-  else if (md.endsWith('-02')) fill(g, false);
-  managerBuildDaily(g);
-  managerInboxDaily(g);
-  managerPlansDaily(g);
+  if (!mgrOff.has('staff')) {
+    if (md === '04-15') renew(g);
+    if (md === '07-03') fill(g, true);
+    else if (md.endsWith('-02')) fill(g, false);
+  }
+  if (!mgrOff.has('build')) managerBuildDaily(g);
+  if (!mgrOff.has('inbox')) managerInboxDaily(g);
+  if (!mgrOff.has('plans')) managerPlansDaily(g);
   if (new Date(`${g.calendar.currentDate}T00:00:00Z`).getUTCDay() === 0) spendSkills(g);
 }
 
