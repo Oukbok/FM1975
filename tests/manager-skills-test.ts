@@ -31,7 +31,7 @@ const ok = (c: boolean, msg: string) => { console.log(`${c ? 'OK  ' : 'FEHL'} ${
 const ui: DayUi = { onOwnMatch: () => {}, onRatingCeremony: () => {}, onSeasonEnd: () => {}, onOwnMatchDue: () => {}, onCupDraw: () => false, onCampEnd: () => false, onTransferWindow: () => false, onIndoorShow: () => false };
 
 // --- Startverteilung ------------------------------------------------------------------------------
-const want = { angriff: 9, abwehr: 6, athletik: 6, marketing: 5 };
+const want = { angriff: 12, abwehr: 6, athletik: 6, marketing: 5 };
 const lv = sanitizeStart(want, START_POINTS.normal);
 ok(lv.angriff === RANK_CAP.start, `Start höchstens Stufe ${RANK_CAP.start} (angriff ${lv.angriff})`);
 ok(spentOf(lv) <= START_POINTS.normal, `Startpunkte eingehalten (${spentOf(lv)} von ${START_POINTS.normal})`);
@@ -42,7 +42,8 @@ const exb = startBonusFor('ex_pro');
 ok(exb.n === 4 && exb.area === undefined, 'Ex-Profi: 4 freie Fähigkeitspunkte');
 const b2 = startBudget({ marketing: 6 }, 2, exb);
 ok(b2.lv.marketing === 6 && b2.free + b2.bonus === 1, `Werdegang-Punkte frei verteilbar (${JSON.stringify(b2)})`);
-ok(startCanRaise(b2, 'abwehr', exb) && !startCanRaise(b2, 'marketing', exb), 'Plus bis zur Startgrenze');
+ok(startCanRaise(b2, 'abwehr', exb) && startCanRaise(b2, 'marketing', exb), 'Plus frei bis Stufe 10 (Wunsch Pascal 12.12.2026)');
+ok(!startCanRaise(startBudget({ marketing: 10 }, 20), 'marketing'), 'Start höchstens Stufe 10');
 ok(startBonusFor('legend').n === 4 && startBonusFor('rookie').n === 3, 'Legende 4, Newcomer 3 Punkte');
 
 seed = 1975;

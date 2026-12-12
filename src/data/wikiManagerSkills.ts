@@ -34,11 +34,11 @@ Beim Spielstart beginnt jede Fähigkeit auf Stufe 1. Im Schritt **Fähigkeiten**
 | Taktik-Fuchs | 4 | frei |
 | Newcomer | 3 | frei, dazu 25 % mehr Erfahrung aus Spielen |
 
-Zum Start reicht ein Punkt bis Stufe 6. Was du nicht verteilst, bleibt auf dem Konto. Der Werdegang ändert deinen Ruf nicht: Der Ruf entsteht im Spiel (Artikel Managerkarriere).
+Zum Start verteilst du frei bis Stufe 10. Was du nicht verteilst, bleibt auf dem Konto. Der Werdegang ändert deinen Ruf nicht: Der Ruf entsteht im Spiel (Artikel Managerkarriere).
 
 ## Neue Punkte
 - **Erfahrung:** Jeder Sieg bringt Erfahrung, je nach Wettbewerb. 1. Liga 10, 2. Liga 6, darunter 3; Landespokal 6 bis 25 (Finale); Europapokal 15 bis 40 (Pokal der Landesmeister). Ein Remis bringt ein Drittel, ein Sieg gegen einen klar stärkeren Gegner das Doppelte. Ist der Balken voll, gibt es einen **freien Punkt bis Stufe 6**, den du selbst setzt. Jeder weitere Balken ist etwas länger.
-- **Meilensteine:** Wie Erfolge. Jeder gibt einmal einen Punkt mit Rang: **Bronze** bis Stufe 6, **Silber** bis 7, **Gold** bis 9, **Platin** bis 10. Jeden Punkt setzt du frei auf eine Fähigkeit deiner Wahl. **Stufe 10 gibt es nur mit Platin**, also nur für große internationale Titel. Titel bringen zusätzlich Erfahrung.
+- **Meilensteine:** Wie Erfolge. Jeder gibt einmal einen Punkt mit Rang: **Bronze** bis Stufe 6, **Silber** bis 7, **Gold** bis 9, **Platin** bis 10. Jeden Punkt setzt du frei auf eine Fähigkeit deiner Wahl. **Im Spiel gibt es Stufe 10 nur mit Platin**, also nur für große internationale Titel. Titel bringen zusätzlich Erfahrung.
 
 Vergebene Punkte bleiben, umverteilen geht nicht.
 

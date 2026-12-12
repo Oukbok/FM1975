@@ -7,7 +7,7 @@ import { BG_DE, DIFF_DE, type NewGameDraft } from './draft';
 import { MGR_SKILLS, START_POINTS } from '../../game/managerSkills/skills';
 
 // Schritt „Fähigkeiten“ (Wunsch Pascal 8.12.2026): Startpunkte selbst verteilen, Menge nach Schwierigkeitsgrad.
-// Alle Fähigkeiten beginnen auf Stufe 1 (bis 12.12.2026: 2), beim Start höchstens bis Stufe 6. Dazu die
+// Alle Fähigkeiten beginnen auf Stufe 1 (bis 12.12.2026: 2), beim Start frei bis Stufe 10 (Pascal 12.12.2026, vorher bis 6). Dazu die
 // Fähigkeitspunkte aus dem Werdegang (Schritt Charakter, BG_POINTS), ggf. nur für einen Bereich. Übrige Punkte bleiben auf dem Konto
 // (Privat › Fähigkeiten). Logik game/managerSkills/. Ansicht: Kartenraster 4 × 2 (Mockup 04, 12.12.2026).
 // Seit 11.12.2026 direkt nach dem Charakter (vor Realismus, Feinschliff): Die Schwierigkeit wählt man deshalb hier
@@ -40,7 +40,7 @@ export function StepSkills({ d, set }: { d: NewGameDraft; set: (p: Partial<NewGa
           ))}
         </div>
         <div className="ng-skill-notes">
-          <p className="ng-note">Alles startet auf Stufe {MGR_BASE}, also unter dem Normalwert {MGR_NEUTRAL} – daher die Abzüge. Zum Start geht es bis Stufe {RANK_CAP.start}, höher nur mit Erfahrung und Erfolgen im Spiel. Freie Punkte verfallen nicht, du verteilst sie später unter Privat › Fähigkeiten.</p>
+          <p className="ng-note">Alles startet auf Stufe {MGR_BASE}, also unter dem Normalwert {MGR_NEUTRAL} – daher die Abzüge. Du verteilst frei bis Stufe {RANK_CAP.start}. Freie Punkte verfallen nicht, du verteilst sie später unter Privat › Fähigkeiten.</p>
           <p className="ng-note">{bonusLine}</p>
         </div>
       </section>
