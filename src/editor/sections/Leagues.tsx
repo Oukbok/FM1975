@@ -213,7 +213,7 @@ const GROUPS = [
   { value: 'suedwest', label: 'Südwest' }, { value: 'bayern', label: 'Bayern' },
 ];
 const DIV_COLS: Col[] = [
-  { key: 'name', label: 'Name' },
+  { key: 'name', label: 'Name', loc: true },
   { key: 'tier', label: 'Ebene', type: 'number' },
   { key: 'group', label: 'Staffel', type: 'select', optional: true, emptyLabel: 'eingleisig', options: GROUPS, csv: LEAGUE_GROUP },
   { key: 'teamCount', label: 'Vereine', type: 'number', hint: 'gerade Zahl' },
@@ -245,11 +245,11 @@ function Divisions({ rows, onChange, act }: { rows: DivisionTarget[]; onChange: 
 }
 
 const REFORM_COLS: Col[] = [
-  { key: 'title', label: 'Titel' },
+  { key: 'title', label: 'Titel', loc: true },
   { key: 'effectiveSeason', label: 'Ab Saison', hint: 'z. B. 1981/82' },
   { key: 'reformId', label: 'Kennung', hint: 'Eingebaute Reformen haben eigene Übergangsregeln, die über die Kennung verknüpft sind' },
-  { key: 'description', label: 'Beschreibung', type: 'longtext' },
-  { key: 'qualificationRule', label: 'Qualifikation', type: 'longtext' },
+  { key: 'description', label: 'Beschreibung', type: 'longtext', loc: true },
+  { key: 'qualificationRule', label: 'Qualifikation', type: 'longtext', loc: true },
 ];
 
 function GermanPyramid({ ds, onChange, reform, setReform }: P & { reform: number; setReform: (i: number) => void }) {

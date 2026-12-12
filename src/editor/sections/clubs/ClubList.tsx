@@ -50,7 +50,7 @@ export function orderRows(ds: Dataset, base: ClubRow[], filter: ClubFilter, year
     }
     return true;
   });
-  return list.sort((a, b) => TIER_RANK[a.tier] - TIER_RANK[b.tier] || a.place - b.place || a.name.localeCompare(b.name, 'de'));
+  return list.sort((a, b) => TIER_RANK[a.tier] - TIER_RANK[b.tier] || a.place - b.place || a.name.localeCompare(b.name, undefined));
 }
 
 const TIER_SET = [{ value: 't1', label: '1. Liga' }, { value: 't2', label: '2. Liga' }, { value: 't2b', label: '2. Liga, 2. Staffel' }, { value: 'none', label: 'keine Liga' }];

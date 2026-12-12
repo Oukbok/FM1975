@@ -1,4 +1,5 @@
 import { memo, useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
+import { bindContent } from './contentLang';
 import Icon from '../components/Icon';
 import { Sidebar } from './Sidebar';
 import { touchClubIndex } from './clubRef';
@@ -208,6 +209,7 @@ export default function EditorApp() {
   };
 
   if (!ds) return <div className="ed-app ed-loading">Lade Editor …</div>;
+  bindContent(ds);
   const cur = SECTIONS.find((s) => s.key === sec)!;
   const nErr = issues ? issues.filter((i) => i.level === 'error').length : null;
   const nWarn = issues ? issues.length - (nErr ?? 0) : null;

@@ -11,6 +11,8 @@ import type { Dataset } from '../../data/dataset/schema';
 import { BUILTIN_PRESS, BUILTIN_PRESS_FILES } from '../../data/pressConf/pool';
 import { checkQuestion } from '../../game/pressConf/conditions';
 import type { PcTone, PressQuestionDef } from '../../game/pressConf/types';
+import { isBaseLang, langName, useContentLang } from '../contentLang';
+import { LocInput } from '../LocInput';
 import { JsonBlock } from '../JsonBlock';
 import { useNavTarget } from '../nav';
 import { CardSec } from './LegendCard';
@@ -53,6 +55,10 @@ function fxText(fx: Record<string, unknown>): string {
 
 function QuestionCard({ ds, r, onChange, onCopy, onSelect }: P & { r: Row; onCopy: () => void; onSelect: (id: string) => void }) {
   const d = r.d;
+  const lang = useContentLang();
+  // Andere Sprache als die Grundsprache: jede Zeile ist ein Feld für die Fassung in dieser Sprache.
+  const loc = !isBaseLang();
+  const line = (s: string) => (loc ? <LocInput long value={s} onBase={() => undefined} onChange={onChange} /> : s);
   const errs = checkQuestion(d);
   const builtin = r.state !== 'own';
   const own = (ds.pressQuestions ??= []);
@@ -87,15 +93,17 @@ function QuestionCard({ ds, r, onChange, onCopy, onSelect }: P & { r: Row; onCop
       <div className="ed-cbody">
         {errs.length > 0 && <div className="ed-explain ed-pq-err">Fehler: {errs.join(' · ')} – die Frage wird im Spiel nicht gestellt.</div>}
         <CardSec title={`Fragen (${d.ask.length} Fassungen)`}>
-          <ul className="ed-pq-asks">{d.ask.map((a, i) => <li key={i}>{a}</li>)}</ul>
+          {loc && <div className="ed-explain">Fassung der Texte in <b translate="no">{langName(lang)}</b>. Platzhalter wie <code>{'{gegner}'}</code> bleiben unverändert stehen. Ein leeres Feld zeigt im Spiel den Text des Spiels.</div>}
+          <ul className={`ed-pq-asks ${loc ? 'loc' : ''}`}>{d.ask.map((a, i) => <li key={i}>{line(a)}</li>)}</ul>
         </CardSec>
         <CardSec title={`Antworten (${d.answers.length}, im Spiel werden drei gezeigt)`}>
           <div className="ed-pq-answers">
             {d.answers.map((a, i) => (
               <div key={i} className="ed-pq-ans">
                 <div className="ed-pq-ans-h"><b>{TONE[a.tone] ?? a.tone}</b><span className="ed-dim">{fxText(a.fx as Record<string, unknown>)}</span></div>
-                {a.say.map((s, j) => <div key={j} className="ed-pq-say">{s}</div>)}
-                {a.head?.length ? <div className="ed-dim">Schlagzeile: {a.head.join(' / ')}</div> : null}
+                {a.say.map((s, j) => <div key={j} className="ed-pq-say">{line(s)}</div>)}
+                {a.head?.length ? (loc ? a.head.map((h, j) => <div key={j} className="ed-pq-say"><span className="ed-dim">Schlagzeile</span>{line(h)}</div>) : <div className="ed-dim">Schlagzeile: {a.head.join(' / ')}</div>) : null}
+                {loc && a.react?.map((h, j) => <div key={j} className="ed-pq-say"><span className="ed-dim">Reaktion</span>{line(h)}</div>)}
               </div>
             ))}
           </div>

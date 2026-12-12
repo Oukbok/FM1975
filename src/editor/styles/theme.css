@@ -32,6 +32,11 @@ body { background: var(--ed-desk); }
 /* ---- Felder ------------------------------------------------------------------- */
 .ed-in { height: 32px; padding: 0 9px; border: 1px solid var(--border); border-radius: var(--r-s); background: var(--elevated); color: var(--text); font-size: 13.5px; }
 textarea.ed-in { height: auto; padding: 6px 9px; }
+/* Felder je Sprache (LocInput): Kürzel der Sprache rechts im Feld, eigene Fassung kräftiger. */
+.ed-loc { position: relative; display: flex; min-width: 0; width: 100%; }
+.ed-loc > .ed-in { flex: 1; min-width: 0; width: 100%; padding-inline-end: 38px; box-sizing: border-box; }
+.ed-loc-tag { position: absolute; inset-inline-end: 6px; top: 7px; padding: 1px 5px; border: 1px solid var(--border); border-radius: var(--r-s); font-size: 10.5px; font-weight: 600; line-height: 14px; letter-spacing: 0.4px; text-transform: uppercase; color: var(--text-3); background: var(--panel-2); pointer-events: auto; }
+.ed-loc.own .ed-loc-tag { color: var(--navy-fg); border-color: var(--navy-fg); }
 .ed-in:focus { border-color: var(--navy-fg); box-shadow: 0 0 0 2px var(--ed-focus-soft); }
 button.sel3.sel3.ed-sel { height: 32px; min-height: 32px; border-color: var(--border); background: var(--elevated); border-radius: var(--r-s); }
 .ed-label { font-size: 12.5px; font-weight: 600; color: var(--text-2); }

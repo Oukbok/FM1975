@@ -46,27 +46,27 @@ export function resolveLang(setting: string | undefined | null): Lang {
 
 /** Übersetzt einen Text (ohne Treffer: Original); Werte für {0}, {1} … */
 export function t(de: string, ...args: unknown[]): string {
-  if (lang === 'de' || !catalog) return format(de, args);
+  if (!catalog) return format(de, args);
   const hit = translateWith(catalog, de);
   return format(hit ?? de, args);
 }
 
 /** Übersetzt beliebigen fertigen Text, falls bekannt (sonst unverändert). */
 export function tr(text: string): string {
-  if (lang === 'de' || !catalog) return text;
+  if (!catalog) return text;
   return translateWith(catalog, text) ?? text;
 }
 
 /** Doppeldeutiges Wort mit Zusammenhang: zuerst „Wort@ctx“, sonst wie t(). Beispiel:
  *  tx('Abschluss', 'attr') = „Finishing“, ohne Zusammenhang „Wrap-up“ (Saisonende). */
 export function tx(de: string, ctx: string): string {
-  if (lang === 'de' || !catalog) return de;
+  if (!catalog) return de;
   return translateWith(catalog, `${de}@${ctx}`) ?? translateWith(catalog, de) ?? de;
 }
 
 /** Nur der wörtliche Eintrag (ohne Muster) oder null – für Grammatik-Regeln mit #symbol#/{slot}. */
 export function exactText(text: string): string | null {
-  if (lang === 'de' || !catalog) return null;
+  if (!catalog) return null;
   return catalog.exact.get(text.replace(/\s+/g, " ").trim()) ?? null;
 }
 
@@ -77,7 +77,7 @@ export function lookupText(text: string): string | null {
 
 /** Eine Zeile „Wettbewerb: Runde: Ereignis“: wörtlich, sonst je Abschnitt zwischen den Doppelpunkten. */
 export function trLine(text: string): string {
-  if (lang === 'de' || !catalog || !text.trim()) return text;
+  if (!catalog || !text.trim()) return text;
   const whole = exactText(text);
   if (whole != null) return whole;
   if (!text.includes(': ')) return lookupText(text) ?? text;
@@ -116,17 +116,71 @@ export function lookupLines(text: string): string | null {
 }
 
 async function activate(l: Lang) {
-  if (l === 'de') {
+  const dicts = l === 'de' ? [] : await loadDicts(l);
+  lang = l;
+  undo = [];
+  const own = content?.[l];
+  if (l === 'de' && !(own && Object.keys(own).length)) {
     catalog = null;
-    lang = 'de';
     uninstallDomTranslation();
     return;
   }
-  const dicts = await loadDicts(l);
   catalog = buildCatalog(dicts);
-  lang = l;
-  installLocalePatch(numLocale);
+  applyContent();
+  if (l !== 'de') installLocalePatch(numLocale);
   installDomTranslation();
+}
+
+// ---------------------------------------------------------------------------
+// Texte des Datensatzes je Sprache (Feld `i18n` im Datensatz: Sprache → { Grundtext: Übersetzung }).
+// Sie liegen über den Wörterbüchern des Spiels; so lassen sich Inhalte (Chronik, Ligen, Pressefragen …)
+// in jeder Sprache pflegen, auch in solchen, die das Spiel selbst noch nicht anbietet.
+// ---------------------------------------------------------------------------
+export type ContentTexts = Record<string, Record<string, string>>;
+let content: ContentTexts | undefined;
+/** Vorige Einträge der überschriebenen Schlüssel (zum Zurücknehmen). */
+let undo: [string, string | undefined][] = [];
+const normKey = (s: string) => s.replace(/\s+/g, ' ').trim();
+
+function applyContent(): void {
+  if (!catalog) return;
+  for (const [k, v] of undo.reverse()) { if (v === undefined) catalog.exact.delete(k); else catalog.exact.set(k, v); }
+  undo = [];
+  for (const [k0, v] of Object.entries(content?.[lang] ?? {})) {
+    const k = normKey(k0);
+    if (!k || !v) continue;
+    undo.push([k, catalog.exact.get(k)]);
+    catalog.exact.set(k, v);
+  }
+  catalog.cache.clear();
+}
+
+/** Setzt die Texte des aktiven Datensatzes (oder der Arbeitskopie im Editor); `undefined` = keine. */
+export function setContentTexts(c: ContentTexts | undefined): void {
+  content = c;
+  const own = c?.[lang];
+  if (!catalog && lang === 'de' && own && Object.keys(own).length) {
+    catalog = buildCatalog([]);
+    installDomTranslation();
+  }
+  applyContent();
+  if (catalog) refreshDom();
+}
+
+/** Übersetzung des Spiels ohne die Texte des Datensatzes (Editor: Vorschlag neben dem Feld). */
+export function builtinText(text: string): string | null {
+  if (!catalog) return null;
+  const k = normKey(text);
+  const mine = undo.find((u) => u[0] === k);
+  if (mine) return mine[1] ?? null;
+  return translateWith(catalog, text);
+}
+
+/** Übersetzer einer beliebigen Spielsprache, unabhängig von der angezeigten (Editor: Vorschlag je Inhaltssprache). */
+export async function builtinFor(code: string): Promise<(text: string) => string | null> {
+  if (!LANGUAGES.some((x) => x.id === code) || code === 'de') return () => null;
+  const c = buildCatalog(await loadDicts(code as Lang));
+  return (text) => translateWith(c, text);
 }
 
 export async function initI18n(setting: string | undefined | null): Promise<void> {

@@ -15,6 +15,7 @@ import Icon from '../components/Icon';
 import { rowKey } from './nav';
 import { applyCsv, downloadText, fromCell, toCsv } from './csv';
 import Select from '../ui/Select';
+import { LocInput } from './LocInput';
 
 /** Datalist mit allen Vereins-IDs (gerendert in EditorApp). */
 export const CLUB_IDS_LIST = 'ed-club-ids';
@@ -48,6 +49,9 @@ export interface Col {
   placeholder?: (row: Record<string, unknown>) => string | undefined;
   /** CSV-Datei englisch (Wunsch Pascal): Werte beim Export übersetzen (`en`), beim Import zurück (`de`), data/dataset/english.ts. */
   csv?: { en: Record<string, string>; de: Record<string, string> };
+  /** Inhaltstext, der je Sprache gepflegt wird (Namen, Beschreibungen): Feld zeigt und bearbeitet die
+   *  gewählte Sprache der Inhalte (`LocInput`, contentLang.ts). Nur für `text` und `longtext`. */
+  loc?: boolean;
   /** Geldbetrag in EUR: zeigt „6,33 Mrd. €“, beim Bearbeiten die genaue Zahl (nur Zeitreihen, `SeriesTable`). */
   money?: boolean;
   /** Anteil 0…1: zeigt und nimmt Prozent („12 %“), gespeichert als Bruch (nur `SeriesTable`). */
@@ -63,7 +67,7 @@ export function compareValues(a: unknown, b: unknown): number {
   if (x == null || x === '') return y == null || y === '' ? 0 : 1;
   if (y == null || y === '') return -1;
   if (typeof x === 'number' && typeof y === 'number') return x - y;
-  return String(x).localeCompare(String(y), 'de', { numeric: true, sensitivity: 'base' });
+  return String(x).localeCompare(String(y), undefined, { numeric: true, sensitivity: 'base' });
 }
 
 /** Sortier-Zustand für eigene Tabellen: `sorted(indices, get)` + `head(key, label)`. */
@@ -138,6 +142,10 @@ export function Cell({ row, col, onChange }: { row: Record<string, unknown>; col
       onBlur={(e) => { if (e.target.value !== joined) set(e.target.value.split(',').map((x) => x.trim()).filter(Boolean)); }} />;
   }
   if (t === 'multi') return <MultiPick row={row} col={col} v={v} set={set} />;
+  if (col.loc && (t === 'text' || t === 'longtext')) {
+    return <LocInput value={v == null ? '' : String(v)} long={t === 'longtext'} placeholder={col.placeholder?.(row)} onChange={onChange}
+      onBase={(nv) => set(nv === '' && col.optional ? undefined : nv)} />;
+  }
   if (t === 'longtext') return <textarea className="ed-in ed-long" value={(v as string) ?? ''} onChange={(e) => set(e.target.value)} />;
   if (col.listId) {
     return <input className="ed-in" list={col.listId} value={v == null ? '' : String(v)} placeholder={col.placeholder?.(row)}

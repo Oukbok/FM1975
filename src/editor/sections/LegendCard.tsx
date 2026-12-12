@@ -23,12 +23,12 @@ import { clubAtStart, legendCountry, LegendFace, LegendFlag, legendFlag, starNum
 
 export type CardTab = 'person' | 'values' | 'career' | 'images';
 
-const COUNTRY_OPTS = Object.entries(LEGEND_COUNTRIES).map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label, 'de'));
+const COUNTRY_OPTS = Object.entries(LEGEND_COUNTRIES).map(([value, label]) => ({ value, label })).sort((a, b) => a.label.localeCompare(b.label, undefined));
 const POS_OPTS = (ALL_POSITIONS as string[]).map((x) => ({ value: x, label: x }));
 /** Nebenpositionen als Kürzel, Hauptposition ausgenommen. */
 const pos2Opts = (main: string) => (ALL_POSITIONS as string[]).filter((x) => x !== main).map((x) => ({ value: x, label: x }));
 /** Fähigkeiten nach Namen sortiert; gespeichert wird der englische Schlüssel (Datensatz englisch, Wunsch Pascal). */
-const ATTR_OPTS = (Object.keys(ATTRIBUTE_LABELS_DE) as AttributeKey[]).map((k) => ({ value: k, label: ATTRIBUTE_LABELS_DE[k] })).sort((a, b) => a.label.localeCompare(b.label, 'de'));
+const ATTR_OPTS = (Object.keys(ATTRIBUTE_LABELS_DE) as AttributeKey[]).map((k) => ({ value: k, label: ATTRIBUTE_LABELS_DE[k] })).sort((a, b) => a.label.localeCompare(b.label, undefined));
 const STAR_OPTS = STAR_STEPS.map((x) => ({ value: String(x), label: `${starWord(x)} Sterne` }));
 const FOOT_OPTS = [{ value: 'right', label: 'rechts' }, { value: 'left', label: 'links' }, { value: 'both', label: 'beidfüßig' }];
 const num = (key: string, label: string, hint?: string, step = 1): Col => ({ key, label, type: 'number', step, hint });
