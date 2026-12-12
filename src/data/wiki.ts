@@ -4660,7 +4660,7 @@ Unter **Jugend → Akademie** entscheidest du, wie viel du in den Nachwuchs stec
 Eine Investition zahlt sich typischerweise erst nach **3–6 Jahren** aus. Wer kürzt, verliert schneller, als er aufgebaut hat.
 
 ## Die Bausteine
-Jeder Baustein hat Stufen mit **Baukosten**, **Bauzeit** und **jährlichem Unterhalt** (Preise wachsen mit der Epoche). Neue Stufen werden erst in ihrer Zeit verfügbar.
+Jeder Baustein hat Stufen mit **Baukosten**, **Bauzeit** und **jährlichem Unterhalt** (Preise wachsen mit der Epoche). Neue Stufen werden erst in ihrer Zeit verfügbar; die Seite zeigt je Baustein nur die Stufen, die es schon gibt – kommt eine neue hinzu, erscheint sie dort.
 
 | Baustein | Stufen | Wirkung |
 |---|---|---|
