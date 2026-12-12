@@ -1083,15 +1083,11 @@
 [data-fs] .kb-pl .kb-council { font-size: .75em; }
 
 /* 28-squadviews.css */
-[data-fs] .lu-pl .sqv-grade { font-size: calc(22px * var(--s)); }
 [data-fs] .lu-pl .sqv-apps small,
 [data-fs] .lu-pl .sqv-cs small,
 [data-fs] .lu-pl .sqv-intl small { font-size: calc(15px * var(--s)); }
 [data-fs] .lu-pl .sqv-share .mk-num { font-size: calc(17px * var(--s)); }
-[data-fs] .sqv-headtabs button { font-size: 17.6px; }
 [data-fs] .sqv-count { font-size: 17.6px; }
-[data-fs] .sqv-sel-label { font-size: 17.6px; }
-[data-fs] .sqv-pager-name { font-size: 18px; }
 
 /* 28-marketinfo.css */
 [data-fs] .mib-status { font-size: var(--fs-m); }

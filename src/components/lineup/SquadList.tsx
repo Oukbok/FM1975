@@ -1,6 +1,8 @@
 // =============================================================================
 // Aufstellung: Kaderliste links (Startelf / Ersatzbank / Reserve) mit Spalten
 // und Sortierung je Abschnitt. Zeilen sind Ziehquelle und Ablageziel.
+// Ansichten Übersicht/Leistung/Karriere: squadViews.tsx (Wunsch Pascal 12.12.2026). Keine Spalte
+// „Eig.“: die Stärke steht in der Startelf für die aufgestellte Position, sonst für die volle Stärke.
 // =============================================================================
 import { YouthCallTag } from '../player/YouthCallTag';
 import SuspensionCard from '../status/SuspensionCard';
@@ -8,9 +10,10 @@ import FaceThumb from '../FaceThumb';
 import { PlayerCell } from '../playerList/PlayerListCells';
 import { useState, type PointerEvent as RPE, type ReactNode } from 'react';
 import type { Player, Position } from '../../types';
-import { POSITION_NAMES_DE, positionSuitability, suitabilityColor } from '../../engine/positions';
+import { POSITION_NAMES_DE, positionSuitability } from '../../engine/positions';
+import { vColor } from '../../ui/format';
 import { NatFlagTip } from '../competition/CountryFlag';
-import { viewCols, subMode, SubStars, type Col, type SquadViewKey } from './squadViews';
+import { viewCols, strengthCol, type Col, type SquadView } from './squadViews';
 import { PosTag } from '../PosBadge';
 import { fitProps, listFit } from './FitGlow';
 
@@ -24,6 +27,10 @@ const isOut = (p: Player) => p.availability !== 'available' || !!p.injury || p.s
 export function rowSuit(r: ListRow): number {
   return positionSuitability(r.p, r.pos ?? r.p.naturalPosition);
 }
+
+/** Angezeigte Stärke: in der Startelf die Stärke auf der aufgestellten Position, auf Bank/Reserve
+ *  die volle Stärke (Gesamtstärke) – rutscht beim Herausnehmen zurück (Wunsch Pascal 12.12.2026). */
+export const rowStrength = (r: ListRow): number => (r.slotId && r.pos ? positionSuitability(r.p, r.pos) : r.p.overall);
 
 function sortVal(r: ListRow, k: SortKey, idx: number, cols: Col[]): number | string {
   const p = r.p;
@@ -39,7 +46,7 @@ function sortVal(r: ListRow, k: SortKey, idx: number, cols: Col[]): number | str
 // Sortierung nach Nr./Name über die Spielerspalte (Klick sortiert nach Name).
 const HEAD_COLS: Col[] = [
   { k: 'pos', label: 'Pos.', title: 'Position in der Aufstellung bzw. Stammposition', w: 'pl-w-slot', cell: () => null },
-  { k: 'name', label: 'Spieler', title: 'Name (darunter Rückennummer und Stammposition)', w: 'pl-w-player', cell: () => null },
+  { k: 'name', label: 'Spieler', title: 'Name (darunter Nationalität, Rückennummer und Stammposition)', w: 'pl-w-player', cell: () => null },
 ];
 
 /** Abschnitt eines Ablageziels: Startelf (Slots/xi), Bank oder Reserve. */
@@ -48,20 +55,18 @@ const drop2kind = (k: string | null) => !k ? null : k.startsWith('slot:') || k =
 /** Unbesetzter Platz der Startelf (bleibt in der Liste als leere Position stehen). */
 export interface FreeSlot { slotId: string; pos: Position }
 
-export default function SquadList({ xi, free = [], slotOrder = [], bench, reserve, benchSize, captainId, hover, dragId, full, glowSrcPos, onDown, view = 'base' }: {
+export default function SquadList({ xi, free = [], slotOrder = [], bench, reserve, benchSize, captainId, hover, dragId, full, glowSrcPos, onDown, view = 'over' }: {
   xi: ListRow[]; free?: FreeSlot[]; slotOrder?: string[]; bench: ListRow[]; reserve: ListRow[]; benchSize: number; captainId: string | null;
   hover: string | null; dragId: string | null; full: 'bench' | 'xi' | null;
   /** Beim Ziehen vom Feld (FitGlow): Position des gezogenen Spielers; Bank/Reserve leuchten nach ihrer Eignung dafür. */
   glowSrcPos?: Position | null;
   onDown: (e: RPE, p: Player) => void;
-  /** Ansicht (Mockups 12/2026, squadViews.tsx). */
-  view?: SquadViewKey;
+  /** Ansicht Übersicht / Leistung / Karriere (squadViews.tsx). */
+  view?: SquadView;
 }) {
   const [sort, setSort] = useState<SortKey>('pos');
-  const eigCol: Col = { k: 'eig', label: 'Eig.', title: 'Eignung auf der Position (Reserve: Stammposition)', w: 'pl-w-suit', cls: 'ctr', cell: () => null, sort: (r) => -rowSuit(r) };
-  const vcols = viewCols(view, eigCol);
+  const vcols = viewCols(view, strengthCol((r) => -rowStrength(r)));
   const COLS = [...HEAD_COLS, ...vcols];
-  const sm = subMode(view);
   const maxMin = Math.max(1, ...[...xi, ...bench, ...reserve].map((r) => r.p.seasonStats?.minutesPlayed ?? 0));
   const sorted = (rows: ListRow[]) => rows.map((r, i) => ({ r, v: sortVal(r, sort, i, vcols) }))
     .sort((a, b) => (a.v < b.v ? -1 : a.v > b.v ? 1 : 0)).map((x) => x.r);
@@ -69,7 +74,12 @@ export default function SquadList({ xi, free = [], slotOrder = [], bench, reserv
   const row = (r: ListRow) => {
     const p = r.p;
     const glow = listFit(glowSrcPos, p, !!r.slotId);
-    const suit = glow ?? rowSuit(r);
+    const st = glow ?? rowStrength(r);
+    const fullTxt = st !== p.overall ? ` (volle Stärke ${p.overall})` : '';
+    const strength = () => (
+      <b className={`mk-ov ${glow != null ? 'lu-stglow' : ''}`} style={{ color: vColor(st) }}
+        title={glow != null && glowSrcPos ? `Stärke auf ${glowSrcPos}${fullTxt}` : r.slotId && r.pos ? `Stärke auf ${r.pos}${fullTxt}` : 'Volle Stärke'}>{st}</b>
+    );
     const drop = r.slotId ? `slot:${r.slotId}` : r.benchIndex != null ? `bench:${r.benchIndex}` : 'reserve';
     const fp = fitProps(glow);
     const flag = p.injury || p.availability === 'injured' ? <span className="lu-flag neg">verletzt</span>
@@ -80,12 +90,10 @@ export default function SquadList({ xi, free = [], slotOrder = [], bench, reserv
         <td className="lu-c-pos"><PosTag pos={r.pos ?? p.naturalPosition} className={r.pos ? undefined : 'lu-pos-dim'} /></td>
         <td className="pl-c-player">
           <PlayerCell r={{ id: p.id, name: p.fullName, pos: p.naturalPosition, age: p.age, player: p }}
-            sub={<>{sm !== 'pos' && <span className="sqv-subflag"><NatFlagTip nat={p.nationality} height={11} /></span>}{p.shirtNumber ? <span className="lu-nr">{p.shirtNumber}</span> : null}{sm === 'flagstars' ? <SubStars p={p} /> : sm === 'flagage' ? <span className="sqv-subage">{p.age} Jahre</span> : (POSITION_NAMES_DE[p.naturalPosition] ?? p.naturalPosition)}</>}
+            sub={<><span className="sqv-subflag"><NatFlagTip nat={p.nationality} height={11} /></span>{p.shirtNumber ? <span className="lu-nr">{p.shirtNumber}</span> : null}{POSITION_NAMES_DE[p.naturalPosition] ?? p.naturalPosition}</>}
             tag={<>{captainId === p.id && <span className="lu-cap" title="Kapitän">K</span>}<YouthCallTag p={p} short />{flag}</>} />
         </td>
-        {vcols.map((c) => c.k === 'eig'
-          ? <td key="eig" className="ctr"><span className="lu-suit" style={{ borderColor: suitabilityColor(suit) }} title={glow != null && glowSrcPos ? `Eignung auf ${glowSrcPos}` : undefined}>{suit}</span></td>
-          : <td key={c.k} className={c.cls ?? ''}>{c.cell(r, { maxMin })}</td>)}
+        {vcols.map((c) => <td key={c.k} className={c.cls ?? ''}>{c.cell(r, { maxMin, strength })}</td>)}
       </tr>
     );
   };
