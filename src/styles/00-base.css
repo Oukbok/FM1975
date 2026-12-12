@@ -391,6 +391,19 @@
   --camp-card-ink: #ffffff;
   --camp-card-ink-2: rgba(255, 255, 255, 0.86);
   --camp-card-tag: rgba(10, 16, 28, 0.75);
+  /* Foto-Stil (ui/photo/PhotoKit.tsx, Wahl Pascal 12.12.2026): Schleier, Schrift und Linien auf Fotos */
+  --pk-veil-b: linear-gradient(180deg, rgba(10, 16, 28, 0.05) 0%, rgba(10, 16, 28, 0.25) 45%, rgba(10, 16, 28, 0.86) 100%);
+  --pk-veil-l: linear-gradient(90deg, rgba(10, 16, 28, 0.88) 0%, rgba(10, 16, 28, 0.6) 42%, rgba(10, 16, 28, 0.08) 75%);
+  --pk-veil-f: rgba(10, 16, 28, 0.62);
+  --pk-veil-card: linear-gradient(180deg, rgba(10, 16, 28, 0) 30%, rgba(10, 16, 28, 0.82) 100%);
+  --pk-ink: #ffffff;
+  --pk-ink-2: rgba(255, 255, 255, 0.86);
+  --pk-ink-3: rgba(255, 255, 255, 0.74);
+  --pk-line: rgba(255, 255, 255, 0.25);
+  --pk-bar-bg: rgba(255, 255, 255, 0.22);
+  --pk-tag: rgba(10, 16, 28, 0.75);
+  --pk-shadow: 0 2px 12px rgba(0, 0, 0, 0.35);
+  --pk-drawn: repeating-linear-gradient(135deg, rgba(255, 255, 255, 0.04) 0 2px, transparent 2px 11px);
   /* Motiv (Pascal reicht eigene Fotos nach; Themes/Test können es tauschen) */
   /* Früher Stadion-/Büro-Foto; der Look „Akte“ (31-dossier.css) zeigt Papier. Die Fotos liegen weiter in
      images/, werden aber nicht mehr ausgeliefert (scripts/build.mjs NOT_SHIPPED). */

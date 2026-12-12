@@ -529,7 +529,7 @@ export const INFO_TEXTS = {
   },
   bilanz: {
     title: 'Bilanz über die Jahre',
-    text: 'Je Saison links die Einnahmen, rechts die Ausgaben (rot), gestapelt nach Bereichen. Fünf Saisons passen in die Breite, ältere erreichst du durch Scrollen. Schraffiert sind Kreditauszahlung und Tilgung: Sie bewegen das Konto, zählen aber nicht zum Ergebnis. Beträge in der Währung ihrer Zeit, nicht inflationsbereinigt.',
+    text: 'Ergebnis jeder Saison: Einnahmen minus Ausgaben, ohne Kreditauszahlung und Tilgung (sie bewegen das Konto, zählen aber nicht zum Ergebnis). Blau Gewinn, rot Verlust. Zwölf Saisons passen in die Breite, ältere über die Pfeile. Klick auf eine Säule zeigt die Saison auf der ganzen Seite. Beträge in der Währung ihrer Zeit.',
     wiki: 'finance-credit',
   },
   bilanzKennzahlen: {
@@ -538,13 +538,13 @@ export const INFO_TEXTS = {
     wiki: 'finance-credit',
   },
   bilanzSaison: {
-    title: 'Saison im Detail',
-    text: 'Die gewählte Saison (Klick auf eine Säule) mit allen Bereichen. Ergebnis = Einnahmen minus Ausgaben ohne Kreditauszahlung und Tilgung.',
+    title: 'Woher das Geld kommt',
+    text: 'Die fünf größten Einnahmen der gewählten Saison mit Betrag und Anteil an allen Einnahmen (ohne Kreditauszahlung).',
     wiki: 'finance-credit',
   },
   bilanzJahre: {
-    title: 'Zehn Jahre im Überblick',
-    text: 'Summe der Ergebnisse, durchschnittliche Einnahmen, Anteil der Spielergehälter und beste/schwächste Saison der letzten zehn abgeschlossenen Spielzeiten.',
+    title: 'Wohin es geht',
+    text: 'Alle Ausgaben der gewählten Saison als Balken, darunter Kreditauszahlung/Tilgung und für die letzten zehn abgeschlossenen Spielzeiten: Summe der Ergebnisse, durchschnittliche Einnahmen, Anteil der Spielergehälter und beste/schwächste Saison der letzten zehn abgeschlossenen Spielzeiten.',
     wiki: 'finance-credit',
   },
   rechtsform: {
