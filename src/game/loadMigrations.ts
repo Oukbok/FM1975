@@ -118,6 +118,8 @@ import { setCompetitionDate } from '../data/competitions/overrides';
 import { migrateAlbum } from './legacy/album';
 import { migrateMemorabilia } from './legacy/museum';
 import { migrateFamilies } from './families';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 /** Bereitet einen gerade gelesenen Spielstand zum Weiterspielen vor (verändert `g`). */
 /**
@@ -187,8 +189,8 @@ export function prepareLoadedGame(g: Game): void {
     if (p && !p.history?.attributeSnapshots?.length) snapshotAttributes(p, g.calendar.currentDate, 'Stand beim Laden');
   }
   // Alte Spielstände kennen den Wochen-Trainingsplan noch nicht → nachrüsten.
-  if (!g.trainingPlan || !Array.isArray(g.trainingPlan.days) || g.trainingPlan.days.length !== 7) {
-    g.trainingPlan = createDefaultWeeklyPlan();
+  if (!clubMgmt(g).trainingPlan || !Array.isArray(clubMgmt(g).trainingPlan.days) || clubMgmt(g).trainingPlan.days.length !== 7) {
+    clubMgmt(g).trainingPlan = createDefaultWeeklyPlan();
   }
   // Alte Spielstände ohne erweiterte Aufstellung → Startelf/Positionen nachrüsten.
   for (const c of Object.values(g.clubs) as any[]) {
@@ -306,14 +308,14 @@ export function prepareLoadedGame(g: Game): void {
   // Alte Spielstände ohne Epochen-/Timeline-System → nachrüsten. Die bis zur
   // aktuellen Saison fälligen Meilensteine werden STILL angewandt (Effekte wie
   // Punktesystem/Feature-Flags korrekt setzen), ohne die Inbox zu überfluten.
-  if (!Array.isArray(g.firedMilestones)) g.firedMilestones = [];
-  if (!Array.isArray(g.unlockedFeatures)) g.unlockedFeatures = [];
-  if (g.firedMilestones.length === 0) {
+  if (!Array.isArray(personOf(g).firedMilestones)) personOf(g).firedMilestones = [];
+  if (!Array.isArray(personOf(g).unlockedFeatures)) personOf(g).unlockedFeatures = [];
+  if (personOf(g).firedMilestones.length === 0) {
     // ALLE bis zur aktuellen Saison fälligen Meilensteine still anwenden
     // (Effekte wie Punktesystem/Feature-Flags korrekt setzen) und als
     // ausgelöst markieren, ohne die Inbox rückwirkend zu fluten.
     for (const ev of timelineEventsUpTo(g.season)) {
-      g.firedMilestones.push(ev.id);
+      personOf(g).firedMilestones.push(ev.id);
       applyTimelineEffect(g, ev);
     }
   }
@@ -334,9 +336,9 @@ export function prepareLoadedGame(g: Game): void {
   retrofitFrische(g.players);
   retrofitFrische(g.youthPlayers);
   // Block p11 (Mitarbeiter / Marketing / Kalender) → fehlende Felder nachrüsten.
-  if (!Array.isArray(g.hiredStaff)) g.hiredStaff = [];
-  if (!g.marketing || typeof g.marketing !== 'object') g.marketing = {};
-  if (!Array.isArray(g.activities)) g.activities = [];
+  if (!Array.isArray(clubMgmt(g).hiredStaff)) clubMgmt(g).hiredStaff = [];
+  if (!clubMgmt(g).marketing || typeof clubMgmt(g).marketing !== 'object') clubMgmt(g).marketing = {};
+  if (!Array.isArray(clubMgmt(g).activities)) clubMgmt(g).activities = [];
   // Mehrstufiges Ligasystem (SAVE_VERSION 4) → alte Einliga-Spielstände auf die
   // neue Struktur heben: bestehende Profivereine bleiben Tier 1 (Spielerliga),
   // die 2. Liga Nord/Süd wird als aggregierte Sim-Ligen ergänzt.

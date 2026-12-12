@@ -4,6 +4,7 @@ import { MAX_FOERDER, setFoerder } from '../../game/staffGame';
 import { DashBox } from '../../ui/DashPage';
 import { InfoTip } from '../../ui/InfoTip';
 import Select from '../../ui/Select';
+import { clubMgmt } from '../../game/clubMgmt';
 
 // =============================================================================
 // Trainingsphilosophie je Saisonphase + Förderspieler (wenig Klickarbeit pro
@@ -14,14 +15,14 @@ const FOCI: TrainingFocus[] = ['balance', 'belastung', 'technik', 'regeneration'
 
 export function PhilosophyBox({ g, onChange, hideFoerder = false }: { g: Game; onChange: () => void; hideFoerder?: boolean }) {
   const now = phaseOf(g.calendar.currentDate);
-  const focus = g.trainingFocus ?? {};
+  const focus = clubMgmt(g).trainingFocus ?? {};
   const club = g.clubs[g.managedClubId];
   const squad = (club?.playerIds ?? []).map((id) => g.players[id]).filter(Boolean)
     .sort((a, b) => a.age - b.age || b.overall - a.overall);
-  const foerder = g.foerderSpieler ?? [];
+  const foerder = clubMgmt(g).foerderSpieler ?? [];
 
   const setFocus = (ph: SeasonPhase, f: TrainingFocus) => {
-    g.trainingFocus = { ...(g.trainingFocus ?? {}), [ph]: f };
+    clubMgmt(g).trainingFocus = { ...(clubMgmt(g).trainingFocus ?? {}), [ph]: f };
     onChange();
   };
   const toggleFoerder = (id: string) => {

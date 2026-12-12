@@ -18,12 +18,13 @@ import { blockFactorFn } from './trainerTeam';
 import { ownFixtures, weekInfos } from './trainingWeek';
 import { ownCampDays, inWinterBreak } from './winterShared';
 import { campDestination } from '../data/campDestinations';
+import { clubMgmt } from './clubMgmt';
 
 
 /** Vorlage für eine kommende Woche vormerken (null = Vormerkung löschen). Die laufende Woche wird sofort geladen. */
 export function setWeekTemplate(g: Game, monday: string, tplId: string | null): void {
   const today = g.calendar.currentDate;
-  const plan = g.trainingPlan;
+  const plan = clubMgmt(g).trainingPlan;
   if (monday <= mondayOf(today)) {
     if (tplId) applyTemplate(plan, tplId, yearOf(today));
     return;
@@ -35,7 +36,7 @@ export function setWeekTemplate(g: Game, monday: string, tplId: string | null): 
 
 /** Fällige Vormerkungen anwenden (aus ownTrainingDay). Gibt die geladene Vorlage zurück. */
 export function applyScheduledTemplate(g: Game, today: string): string | null {
-  const plan = g.trainingPlan;
+  const plan = clubMgmt(g).trainingPlan;
   const s = plan.schedule;
   if (!s) return null;
   const due = Object.keys(s).filter((k) => k <= today).sort();
@@ -85,11 +86,11 @@ export function seasonWeeks(g: Game): SeasonWeek[] {
   const today = g.calendar.currentDate;
   const year = yearOf(today);
   const end = seasonEnd(g);
-  const sched = g.trainingPlan.schedule ?? {};
+  const sched = clubMgmt(g).trainingPlan.schedule ?? {};
   const factor = blockFactorFn(g);
   const camps = ownCampDays(g);
   const fixtures = ownFixtures(g, mondayOf(today), addDaysISO(end, 7));
-  let days: DaySlots[] = g.trainingPlan.days.map((d) => ({ ...d }));
+  let days: DaySlots[] = clubMgmt(g).trainingPlan.days.map((d) => ({ ...d }));
   let tplId = matchingTemplate(days, year);
   const out: SeasonWeek[] = [];
   for (let mon = mondayOf(today); mon <= end; mon = addDaysISO(mon, 7)) {

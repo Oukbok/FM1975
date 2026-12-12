@@ -12,6 +12,7 @@ import { fmtDM, fmtDay } from '../ui/format';
 import { Game, homeCountryKey } from './state';
 import { countryName } from './worldPool';
 import { IndoorTournament, IndoorWinter, indoorState } from './winterShared';
+import { clubMgmt } from './clubMgmt';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -62,7 +63,7 @@ export function declinePenalty(g: Game, t: IndoorTournament, today: string): voi
   const st = indoorState(g);
   const home = g.clubs[g.managedClubId]?.city === t.city;
   const loss = t.kind === 'masters' ? 1.5 : home ? 2.5 : 1;
-  if (g.environment) g.environment.fanMood = clamp(g.environment.fanMood - loss, 0, 100);
+  if (clubMgmt(g).environment) clubMgmt(g).environment.fanMood = clamp(clubMgmt(g).environment.fanMood - loss, 0, 100);
   st.snub += t.kind === 'masters' ? 1.5 : 1;
   pushMessage(g.messages, makeMessage({
     date: today, category: 'media', from: 'Pressestelle',

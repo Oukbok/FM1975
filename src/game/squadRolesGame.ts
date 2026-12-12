@@ -30,6 +30,8 @@ import { eraRules } from '../engine/match/era';
 import { moraleJolt } from './moraleJolt';
 import type { Game } from './state';
 import type { SPStatus } from './seasonPromisesGame';
+import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const pct = (x: number) => `${Math.round(x * 100)} %`;
@@ -112,7 +114,7 @@ export function squadPlanOf(g: Game, club: Club): SquadPlan {
   const year = roleYear(g);
   const fit: Record<string, Player> = {};
   for (const p of squad) fit[p.id] = { ...p, injury: null as unknown as Player['injury'], suspensionMatches: 0, availability: 'available', frische: 100 } as Player;
-  const human = club.id === g.managedClubId && !(g as Game & { simAutoManage?: boolean }).simAutoManage && (club.tactics?.startingXI?.length ?? 0) >= 11;
+  const human = isHumanClub(g, club.id) && !(g as Game & { simAutoManage?: boolean }).simAutoManage && (club.tactics?.startingXI?.length ?? 0) >= 11;
   const lu = resolveLineup(club, fit, human, eraRules(year).benchSize, { year, league: true, plan: true });
   const plan: SquadPlan = { xi: new Set(lu.xi.map((x) => x.p.id)), bench: lu.bench.map((p) => p.id), key };
   PLAN.set(club, plan);
@@ -172,7 +174,7 @@ export function migrateRoles(g: Game): void {
 
 /** Rollen gibt es nur im eigenen Profikader: Abgänge (Verkauf, Leihe, Jugend) verlieren sie. */
 function dropForeignRoles(g: Game): void {
-  for (const p of Object.values(g.players)) if (p.role && (p.clubId !== g.managedClubId || p.isYouth)) delete p.role;
+  for (const p of Object.values(g.players)) if (p.role && (!isHumanClub(g, p.clubId) || p.isYouth)) delete p.role;
 }
 
 // -----------------------------------------------------------------------------
@@ -319,13 +321,13 @@ function settleRoles(g: Game, club: Club, squad: Player[], today: string): void 
     if (r.h.length > 8) r.h.splice(0, r.h.length - 8);
     if (!isRolePromise(r.src) || v === 'excused') continue;
     if (v === 'kept') {
-      g.promiseTrust = clamp((g.promiseTrust ?? 70) + 2, 0, 100);
+      personOf(g).promiseTrust = clamp((personOf(g).promiseTrust ?? 70) + 2, 0, 100);
       r.sat = clamp(r.sat + 5, 0, 100);
       moraleJolt(g, p, 3, `Zusage eingehalten: ${roleLabel(r.r)}`, today);
       continue;
     }
     broken++;
-    g.promiseTrust = clamp((g.promiseTrust ?? 70) - 8, 0, 100);
+    personOf(g).promiseTrust = clamp((personOf(g).promiseTrust ?? 70) - 8, 0, 100);
     p.contract.satisfaction = clamp((p.contract.satisfaction ?? 60) - 15, 0, 100);
     r.sat = clamp(r.sat - 10, 0, 100);
     moraleJolt(g, p, -12, `Zusage gebrochen: ${roleLabel(r.r)}`, today);
@@ -336,7 +338,7 @@ function settleRoles(g: Game, club: Club, squad: Player[], today: string): void 
       date: today, category: 'contract', from: p.fullName, relatedId: p.id,
       subject: `Zusage nicht gehalten: ${p.lastName} als ${roleLabel(r.r)}`,
       shortText: `${pct(s.minShare)} der möglichen Minuten statt mindestens ${pct(roleNeed(r.r, roleYear(g)) * 0.85)}.`,
-      bodyText: `${p.fullName}: „Ich sollte ${roleLabel(r.r)} sein. Gespielt habe ich ${pct(s.minShare)} der Minuten, die möglich waren.“\n\nSeine Zufriedenheit und Moral sinken${out ? ', er will den Verein verlassen' : ''}. Deine Glaubwürdigkeit sinkt auf ${g.promiseTrust}. Der Kaderstatus bleibt für die neue Saison vereinbart – oder du sprichst mit ihm darüber.`,
+      bodyText: `${p.fullName}: „Ich sollte ${roleLabel(r.r)} sein. Gespielt habe ich ${pct(s.minShare)} der Minuten, die möglich waren.“\n\nSeine Zufriedenheit und Moral sinken${out ? ', er will den Verein verlassen' : ''}. Deine Glaubwürdigkeit sinkt auf ${personOf(g).promiseTrust}. Der Kaderstatus bleibt für die neue Saison vereinbart – oder du sprichst mit ihm darüber.`,
     }));
   }
   if (broken >= 2) for (const p of squad) if (p.role && isRolePromise(p.role.src)) p.contract.satisfaction = clamp((p.contract.satisfaction ?? 60) - 2, 0, 100);

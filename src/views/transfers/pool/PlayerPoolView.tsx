@@ -23,6 +23,7 @@ import { Pager } from '../../../ui/SubTabsPager';
 import { MarketTable, sortRows, type MarketSort, type MarketSortKey } from '../MarketTable';
 import { MarketInfoBox } from '../MarketInfoBox';
 import { EMPTY_FILTER, FilterButton, filterCount, passes, type MarketFilter } from '../MarketFilter';
+import { personOf } from '../../../game/person';
 
 type Preset = 'best' | 'talents' | 'youth' | 'home' | 'abroad' | 'scouted';
 const PAGE = 100;
@@ -49,7 +50,7 @@ export function PlayerPoolView({ g, onChange = () => {} }: { g: Game; onChange?:
       if (preset === 'youth' && r.age > 18) return false;
       if (preset === 'home' && r.country !== 'Deutschland') return false;
       if (preset === 'abroad' && r.country === 'Deutschland') return false;
-      if (preset === 'scouted' && !(g.scouting?.reports[r.id] || activeJob(g, r.id))) return false;
+      if (preset === 'scouted' && !(personOf(g).scouting?.reports[r.id] || activeJob(g, r.id))) return false;
       return passes(f, r, info.get(r.id), homeCountryOf(g).toUpperCase());
     });
     return byValue ? out : sortRows(out, info, key);

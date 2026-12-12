@@ -1,6 +1,7 @@
 // Kopfleiste des laufenden Spiels: Logo, Hauptnavigation, Kontostand, Zahnrad-Menü und
 // der Weiter-Knopf (feste Breite in allen Zuständen, CSS 18-header.css).
 import { useEffect, useRef, useState } from 'react';
+import { tr } from '../i18n';
 import ClubCrest from '../components/ClubCrest';
 import Icon from '../components/Icon';
 import type { OwnMatchInfo } from '../game/ownMatch';
@@ -13,6 +14,7 @@ import { homeCountryKey, homeCountryOf } from '../game/state';
 import { COUNTRY_BY_CC } from '../data/world/countries';
 import { natName } from '../game/national/nationalGame';
 import type { AppSettings } from '../engine/save';
+import { personOf } from '../game/person';
 
 export interface HeaderMenu {
   settings: () => void; wiki: () => void; achievements: () => void;
@@ -49,7 +51,7 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
   // Aktive Hauptkategorie für die Navigation.
   const navMatched = cats.find((c) => c.dash === screen || c.subs.some((s) => s.screen === screen));
   // Abstieg aus der untersten Liga ohne neuen Verein: der Saisonwechsel führt zum Abschluss-Bildschirm (game/relegationGame.ts).
-  const ends = seasonOver && g.career?.releg?.season === g.season && !g.career.pendingMove && !g.career.offers?.length;
+  const ends = seasonOver && personOf(g).career?.releg?.season === g.season && !personOf(g).career.pendingMove && !personOf(g).career.offers?.length;
   const hdrBtnLabel = seasonOver ? (ends ? 'Abschluss' : 'Neue Saison') : running ? 'Pause' : 'Weiter';
 
   return (
@@ -118,10 +120,10 @@ export function HeaderBar({ g, settings, onSettings, screen, setScreen, saveMsg,
               <button className="menu-dd-item" role="menuitem" onClick={pick(menu.save)}><Icon name="save" /> <span>Speichern</span></button>
               {!menu.ironman && <button className="menu-dd-item" role="menuitem" onClick={pick(menu.load)}><Icon name="loadGame" /> <span>Laden</span></button>}
               <div className="menu-dd-sep" />
-              <button className="menu-dd-item" role="menuitem" onClick={pick(() => { if (confirm(menu.ironman ? 'Zurück zum Hauptmenü? Das Spiel wird vorher gespeichert.' : 'Zurück zum Hauptmenü? Nicht gespeicherter Fortschritt geht verloren.')) menu.exit(); })}>
+              <button className="menu-dd-item" role="menuitem" onClick={pick(() => { if (confirm(tr(menu.ironman ? 'Zurück zum Hauptmenü? Das Spiel wird vorher gespeichert.' : 'Zurück zum Hauptmenü? Nicht gespeicherter Fortschritt geht verloren.'))) menu.exit(); })}>
                 <Icon name="mainmenu" /> <span>Hauptmenü</span>
               </button>
-              <button className="menu-dd-item danger" role="menuitem" onClick={pick(() => { if (confirm(menu.ironman ? 'Spiel beenden? Das Spiel wird vorher gespeichert.' : 'Spiel wirklich beenden? Nicht gespeicherter Fortschritt geht verloren.')) menu.exit(); })}>
+              <button className="menu-dd-item danger" role="menuitem" onClick={pick(() => { if (confirm(tr(menu.ironman ? 'Spiel beenden? Das Spiel wird vorher gespeichert.' : 'Spiel wirklich beenden? Nicht gespeicherter Fortschritt geht verloren.'))) menu.exit(); })}>
                 <Icon name="quit" /> <span>Spiel beenden</span>
               </button>
             </div>

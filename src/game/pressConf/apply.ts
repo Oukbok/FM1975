@@ -30,6 +30,7 @@ const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v
 
 export { riskOf } from './risk';
 import { riskOf } from './risk';
+import { personOf } from '../person';
 export const RISK_MULT = [1, 1.4, 2.2] as const;
 /** Grundmaß der Abrechnung (Extremfall Derby-Kampfansage, groß, perfekt ≈ +10 Fan-Stimmung). */
 export const PAYOUT = 0.5;
@@ -142,7 +143,7 @@ function koResult(g: Game, info: OwnMatchInfo, o: MatchOutcome): 'weiter' | 'rau
 
 /** Beim Abschluss des eigenen Spiels (game/ownMatch.ts): Ansagen einlösen, Runde danach vormerken. */
 export function afterOwnMatch(g: Game, info: OwnMatchInfo, o: MatchOutcome): void {
-  if (g.nationalOnly) return;
+  if (personOf(g).nationalOnly) return;
   const st = pcState(g);
   // Eine vorgemerkte Runde gehört nur zu ihrem Spiel: mit dem nächsten Spiel verfällt sie.
   st.pendingPost = undefined;

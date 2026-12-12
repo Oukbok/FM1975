@@ -19,6 +19,8 @@ import { calculateTable } from '../engine/league';
 import { ClubPhilosophy } from '../engine/environment';
 import { corporateSeason, externalShare, maxExternalFor, ownershipOf } from './corporateGame';
 import { aiCreditMonthly, aiCreditSeason, listedSeason } from './creditGame';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -33,7 +35,7 @@ function prevSeason(season: string): string {
 }
 
 function shiftFans(g: Game, delta: number): void {
-  if (g.environment) g.environment.fanMood = clamp(g.environment.fanMood + delta, 0, 100);
+  if (clubMgmt(g).environment) clubMgmt(g).environment.fanMood = clamp(clubMgmt(g).environment.fanMood + delta, 0, 100);
 }
 
 // -----------------------------------------------------------------------------
@@ -113,7 +115,7 @@ export function currentNamingOffers(g: Game): NamingRights[] {
   if (cur) offers.unshift({ ...cur, annualValue: Math.round(cur.annualValue * 1.1), fromYear: cur.untilYear, untilYear: cur.untilYear + 5 });
   // Nach einer gescheiterten Verhandlung am Verhandlungstisch (game/sponsorTalk.ts) meldet sich die Firma eine Weile nicht.
   const today = g.calendar.currentDate;
-  return offers.filter((o) => !((g.sponsorTalks?.[`naming:${o.sponsor}`]?.blockedUntil ?? '') > today));
+  return offers.filter((o) => !((personOf(g).sponsorTalks?.[`naming:${o.sponsor}`]?.blockedUntil ?? '') > today));
 }
 
 const NAMING_FAN_COST: Record<ClubPhilosophy, number> = { glamour: 0.4, offensiv: 0.8, jugend: 1, kampf: 1.3, bodenstaendig: 1.3 };
@@ -127,8 +129,8 @@ export function acceptNaming(g: Game, offer: NamingRights): string {
   club.namingRights = { ...offer };
   club.stadium.name = offer.arenaName;
   let fanCost = 0;
-  if (!renewal && g.environment) {
-    fanCost = Math.round((3 + g.environment.tradition / 12) * NAMING_FAN_COST[g.environment.philosophy]);
+  if (!renewal && clubMgmt(g).environment) {
+    fanCost = Math.round((3 + clubMgmt(g).environment.tradition / 12) * NAMING_FAN_COST[clubMgmt(g).environment.philosophy]);
     shiftFans(g, -fanCost);
   }
   pushMessage(g.messages, makeMessage({
@@ -165,7 +167,7 @@ export function outsource(g: Game): string {
   const year = yearOf(today);
   club.corporate = { since: year, investorShare: 0, capitalRaised: chk.capital };
   book(club.finances, today, chk.capital, 'other', 'Kapital aus der Ausgliederung', true);
-  const fan = g.environment ? OUTSOURCE_FAN[g.environment.philosophy] - (g.environment.tradition > 70 ? 3 : 0) : 0;
+  const fan = clubMgmt(g).environment ? OUTSOURCE_FAN[clubMgmt(g).environment.philosophy] - (clubMgmt(g).environment.tradition > 70 ? 3 : 0) : 0;
   shiftFans(g, fan);
   club.boardConfidence = clamp((club.boardConfidence ?? 60) + 8, 0, 100);
   pushMessage(g.messages, makeMessage({
@@ -202,11 +204,11 @@ export function sellInvestorShare(g: Game, share: number): string {
   corp.capitalRaised += q.price;
   book(club.finances, today, q.price, 'other', `Anteilsverkauf an ${corp.investorName} (${share} %)`, true);
   const eraF = year >= 2015 ? 1.4 : year >= 2005 ? 1.2 : 1;
-  const philF = g.environment?.philosophy === 'glamour' ? 0.5 : g.environment?.philosophy === 'bodenstaendig' || g.environment?.philosophy === 'kampf' ? 1.3 : 1;
+  const philF = clubMgmt(g).environment?.philosophy === 'glamour' ? 0.5 : clubMgmt(g).environment?.philosophy === 'bodenstaendig' || clubMgmt(g).environment?.philosophy === 'kampf' ? 1.3 : 1;
   const fan = -Math.round((4 + share / 3) * eraF * philF);
   shiftFans(g, fan);
   club.boardConfidence = clamp((club.boardConfidence ?? 60) + 4, 0, 100);
-  const protest = (g.environment?.fanMood ?? 60) < 45;
+  const protest = (clubMgmt(g).environment?.fanMood ?? 60) < 45;
   pushMessage(g.messages, makeMessage({
     date: today, category: 'board', from: 'Vorstand',
     subject: `${corp.investorName} steigt ein (${corp.investorShare} %)`,
@@ -215,7 +217,7 @@ export function sellInvestorShare(g: Game, share: number): string {
       + 'Der Investor erwartet Rendite: Von jedem Gewinn geht sein Anteil als Ausschüttung an ihn, und die Ziele werden ehrgeiziger. '
       + `Fan-Stimmung ${fan}.` + (protest ? '\n\nIn der Kurve hängen Banner gegen den Investor – beim nächsten Heimspiel ist mit Protesten zu rechnen.' : ''),
   }));
-  if (protest && g.environment) club.stadium.averageAttendanceRate = Math.max(0.3, club.stadium.averageAttendanceRate - 0.02);
+  if (protest && clubMgmt(g).environment) club.stadium.averageAttendanceRate = Math.max(0.3, club.stadium.averageAttendanceRate - 0.02);
   return `${share} % an ${corp.investorName} verkauft.`;
 }
 

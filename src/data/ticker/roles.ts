@@ -7,8 +7,11 @@
 // Jede Zeile eine Handlung mit Ausgang (Wunsch Pascal 7.12.2026: keine Zustandssätze).
 // =============================================================================
 import type { Grammar } from './grammar';
+import { ROLE_TEXT_CLASSIC } from './rolesClassic';
 
 export const ROLE_TEXT: Grammar = {
+  // Grundrollen und ältere Spezialrollen (33 Rollen) in rolesClassic.ts
+  ...ROLE_TEXT_CLASSIC,
   role_sch: [
     '{p} beackert die ganze Seite – eben noch an der Eckfahne, jetzt grätscht er an der eigenen Strafraumgrenze.',
     '{p} schiebt als Schienenspieler weit nach vorn, fünf Mann im Angriff – seine Flanke klärt {d} zum Einwurf.',

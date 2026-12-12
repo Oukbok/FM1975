@@ -33,6 +33,7 @@ import { Game } from './state';
 import {
   canCourse, canExtend, compensationOf, demandOf, EXTEND_MAX_YEARS, moveBlocker, offerContract, replacedBy, sendToCourse, severanceOf,
 } from './trainerTeam';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -66,7 +67,7 @@ export interface StaffTalkState {
 
 export interface Lever { text: string; side: 1 | -1; w: number }
 
-const talks = (g: Game) => (g.staffTalks ??= {});
+const talks = (g: Game) => (personOf(g).staffTalks ??= {});
 const COACH_ROLES = new Set(['cheftrainer', 'cotrainer']);
 
 /** Eigener Mitarbeiter oder Person vom Arbeitsmarkt. */
@@ -141,7 +142,7 @@ export function staffTermsLine(g: Game, m: StaffMember, role: string, t: StaffTe
 /** Grund, warum (gerade) nicht verhandelt werden kann – sonst null. */
 export function staffTalkBlocker(g: Game, m: StaffMember, own: boolean, role = m.roleId): string | null {
   const today = g.calendar.currentDate;
-  const prev = g.staffTalks?.[m.id];
+  const prev = personOf(g).staffTalks?.[m.id];
   if (prev?.blockedUntil && prev.blockedUntil > today) return `${m.name} will nach dem Abbruch erst ab ${CalendarEngine.formatDate(prev.blockedUntil)} wieder reden.`;
   if (own) { const c = canExtend(g, m); return c.ok ? null : c.reason ?? 'Verlängerung noch nicht möglich.'; }
   return moveBlocker(g, m, role);
@@ -174,7 +175,7 @@ export function openStaffTalk(g: Game, id: string, role?: string): StaffTalkStat
   const { m, own } = who;
   const today = g.calendar.currentDate;
   const useRole = own ? m.roleId : role ?? m.roleId;
-  const prev = g.staffTalks?.[id];
+  const prev = personOf(g).staffTalks?.[id];
   if (prev && prev.role === useRole && prev.status === 'open' && CalendarEngine.addDays(prev.last, 30) >= today) return prev;
   const block = staffTalkBlocker(g, m, own, useRole);
   if (block) return block;
@@ -200,7 +201,7 @@ export interface StaffTalkResult { ok: boolean; done: boolean; text: string }
 /** Eine Runde: Angebot abgeben. */
 export function submitStaffOffer(g: Game, id: string, raw: StaffTerms, locks: StaffClause[] = [], replaceId?: string): StaffTalkResult {
   const who = staffPerson(g, id);
-  const st = g.staffTalks?.[id];
+  const st = personOf(g).staffTalks?.[id];
   if (!who || !st || st.status !== 'open') return { ok: false, done: true, text: 'Kein offenes Gespräch.' };
   const { m, own } = who;
   const today = g.calendar.currentDate;
@@ -247,7 +248,7 @@ export function submitStaffOffer(g: Game, id: string, raw: StaffTerms, locks: St
 
 /** Gespräch von dir aus beenden. */
 export function cancelStaffTalk(g: Game, id: string): void {
-  const st = g.staffTalks?.[id];
+  const st = personOf(g).staffTalks?.[id];
   if (!st || st.status !== 'open') return;
   st.status = 'failed';
   st.endNote = 'Du hast die Verhandlung beendet.';
@@ -317,7 +318,7 @@ export function staffTalkView(g: Game, id: string, role?: string, replaceId?: st
   const who = staffPerson(g, id);
   if (!who) return null;
   const { m, own } = who;
-  const prev = g.staffTalks?.[id] ?? null;
+  const prev = personOf(g).staffTalks?.[id] ?? null;
   const useRole = own ? m.roleId : role ?? prev?.role ?? m.roleId;
   const opened = openStaffTalk(g, id, useRole);
   const scale = economyScale(yearOf(g.calendar.currentDate));

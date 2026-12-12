@@ -33,6 +33,8 @@ import { Game, bumpMorale } from './state';
 import {
   CampBooking, CampSeason, campState, competitiveDays, daysBetween, indoorState, ownIndoorDays, summerWindow, winterWindow,
 } from './winterShared';
+import { isHumanClub } from './humanData';
+import { clubMgmt } from './clubMgmt';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -256,7 +258,7 @@ function planAiCamps(g: Game, s: CampSeason, w: { from: string; to: string }, to
     }
   }
   for (const c of leagueClubs(g)) {
-    if (c.id === g.managedClubId) continue;
+    if (isHumanClub(g, c.id)) continue;
     const pick = aiCampChoice(s, year, c.reputation, c.finances.balance, scale, rng, {
       style: c.coach?.style, philosophy: c.coach?.philosophy, obligation: campObligation(g, c, s),
     });
@@ -392,7 +394,7 @@ function finishCamp(g: Game, b: CampBooking, today: string): void {
   if (sponsor > 0) book(club.finances, today, sponsor, 'sponsorship', `Marketing-Erlöse ${d.name}`, true);
   if (o.brandIntl > 0) addBrand(ensureBrand(club), { international: o.brandIntl });
   const fan = o.fanMood - o.criticism;
-  if (fan !== 0 && g.environment) g.environment.fanMood = clamp(g.environment.fanMood + fan, 0, 100);
+  if (fan !== 0 && clubMgmt(g).environment) clubMgmt(g).environment.fanMood = clamp(clubMgmt(g).environment.fanMood + fan, 0, 100);
   // Messung: Vorher/Nachher je Spieler, Gesamterfolg, Gewinner/Verlierer.
   const deltas = [...group.pros, ...group.youth, ...group.stayed].map((p) =>
     playerDelta(p, before.get(p.id)!, group.youth.includes(p), injuredBy.get(p.id), incidents.includes(p.fullName)));

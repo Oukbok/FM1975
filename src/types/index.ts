@@ -752,6 +752,8 @@ export interface Player {
   injuryRecur?: { c: string; d: string };
   /** Karriereende wegen einer Verletzung (ISO der Rückkehr): hört im Sommer auf (game/squads.ts). */
   injuryCareerEnd?: string;
+  /** Medizincheck eines KI-Käufers hat ein verdecktes Problem übersehen (game/aiMedical.ts): Verein c, Tag d; die Presse meldet den Fehlkauf, wenn es aufbricht. */
+  medMiss?: { c: string; d: string };
   /**
    * Scouting-Einschätzung des Potenzials als Sterne-RANGE (Minimum).
    * Solange der Spieler jung/unerfahren ist, liefert das Scouting nur einen
@@ -2279,6 +2281,8 @@ export type Difficulty = 'easy' | 'normal' | 'hard';
 /** Gesammelte Optionen für ein neues Spiel (aus dem Erstellungs-Screen). */
 export interface NewGameOptions {
   managedClubId: string;
+  /** Begleitete erste Saison (game/coachGuide.ts); fehlt = an. App.tsx legt den Zustand an. */
+  coachGuide?: boolean;
   manager: ManagerProfile;
   difficulty: Difficulty;
   /** Realistische Kader (an) oder zufälligere Streuung (aus). */

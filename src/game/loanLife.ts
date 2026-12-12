@@ -26,6 +26,7 @@ import { isHomegrown } from './clubHonours';
 import { homeCountryOf, type Game } from './state';
 import { repairSquadLists } from './squads';
 import { noteLoan } from './transferLog';
+import { isHumanClub } from './humanData';
 
 const seasonYearOf = (g: Game) => parseInt(g.season.slice(0, 4), 10);
 /** Leihregeln der laufenden Saison im Heimatland. */
@@ -91,8 +92,8 @@ export function makeLoan(g: Game, p: Player, from: Club, to: Club, today: string
   if (t.fee > 0) {
     to.finances.transferBudget -= t.fee;
     from.finances.transferBudget += t.fee;
-    bookTransfer(to, t.fee, true, `${p.fullName} (Leihgebühr)`, today, to.id === g.managedClubId);
-    bookTransfer(from, t.fee, false, `${p.fullName} (Leihgebühr)`, today, from.id === g.managedClubId);
+    bookTransfer(to, t.fee, true, `${p.fullName} (Leihgebühr)`, today, isHumanClub(g, to.id));
+    bookTransfer(from, t.fee, false, `${p.fullName} (Leihgebühr)`, today, isHumanClub(g, from.id));
   }
   if (from.tactics?.startingXI?.includes(p.id)) from.tactics.startingXI = from.tactics.startingXI.filter((id) => id !== p.id);
   recordTransfer(p, from.name, to.name, Math.round(t.fee * economyScale(yearOf(today))), today, 'loan');
@@ -134,8 +135,8 @@ export function buyLoaned(g: Game, p: Player, fee: number, today: string, label:
   if (!holder || !parent) return;
   holder.finances.transferBudget -= fee;
   parent.finances.transferBudget += fee;
-  bookTransfer(holder, fee, true, `${p.fullName} (${label})`, today, holder.id === g.managedClubId);
-  bookTransfer(parent, fee, false, `${p.fullName} (${label})`, today, parent.id === g.managedClubId);
+  bookTransfer(holder, fee, true, `${p.fullName} (${label})`, today, isHumanClub(g, holder.id));
+  bookTransfer(parent, fee, false, `${p.fullName} (${label})`, today, isHumanClub(g, parent.id));
   recordTransfer(p, parent.name, holder.name, Math.round(fee * economyScale(yearOf(today))), today);
 }
 
@@ -211,8 +212,8 @@ function wageShares(g: Game, today: string): void {
     if (!holder || !parent) continue;
     const nominal = Math.round(p.contract.weeklyWage * 4.33 * (1 - d.share) * scale);
     if (nominal <= 0) continue;
-    book(parent.finances, today, -nominal, 'wages', `Leihe ${p.fullName}: Gehaltsanteil`, parent.id === g.managedClubId);
-    book(holder.finances, today, nominal, 'other', `Leihe ${p.fullName}: Gehaltsanteil vom Stammverein`, holder.id === g.managedClubId);
+    book(parent.finances, today, -nominal, 'wages', `Leihe ${p.fullName}: Gehaltsanteil`, isHumanClub(g, parent.id));
+    book(holder.finances, today, nominal, 'other', `Leihe ${p.fullName}: Gehaltsanteil vom Stammverein`, isHumanClub(g, holder.id));
   }
 }
 

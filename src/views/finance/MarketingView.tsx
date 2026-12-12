@@ -11,6 +11,7 @@ import { Game } from '../../game/state';
 import { DashBox, DashPage, KV, Kpi } from '../../ui/DashPage';
 import { fmtDM, fmtDMfull } from '../../ui/format';
 import { SignBoxes } from '../../ui/StepBoxes';
+import { clubMgmt } from '../../game/clubMgmt';
 
 // =============================================================================
 // MARKETING — Werbe-Regler je Kanal, epochenabhängig (Block p11)
@@ -20,7 +21,7 @@ export function MarketingView({ g, onChange }: { g: Game; onChange: () => void }
   const curYear = yearOf(g.calendar.currentDate);
   const scale = economyScale(curYear);
   const mdScale = clubPriceScale(club, curYear); // Preis je Besucher (Stadionumsatz ÷ Zuschauer-Nachfrage, Liga-Ebene)
-  const budgets = g.marketing ?? (g.marketing = {});
+  const budgets = clubMgmt(g).marketing ?? (clubMgmt(g).marketing = {});
 
   const setUnits = (id: string, units: number) => {
     const area = MARKETING_BY_ID[id];

@@ -16,6 +16,7 @@ import { jobLevel, managerWageFor } from '../careerState';
 import {
   cpi, firstNamesFor, HOMES, housing, LAST_NAMES, storyById, type PlanKey, type Sex, type SkillKey,
 } from '../../data/privateLife';
+import { personOf } from '../person';
 
 export type Role = 'self' | 'partner' | 'kind' | 'ex' | 'eltern' | 'alt';
 export type KidPath = 'offen' | 'spieler' | 'manager' | 'eigen';
@@ -132,7 +133,7 @@ export const kidsOf = (st: PrivateState, of = st.selfId) => Object.values(st.per
 
 /** Jahresgehalt des Managers (1975-Basis). */
 export function salaryOf(g: Game): number {
-  const rep = g.career?.rep ?? 50;
+  const rep = personOf(g).career?.rep ?? 50;
   return managerWageFor(jobLevel(g, g.managedClubId), rep);
 }
 
@@ -213,7 +214,7 @@ export function ensurePrivate(g: Game): PrivateState {
   }
   const today = g.calendar.currentDate;
   const year = +today.slice(0, 4);
-  const m = g.manager;
+  const m = personOf(g).manager;
   const r = rand(`priv|${g.managedClubId}|${m?.name ?? ''}|${m?.birthYear ?? 0}`);
   const [first0, ...rest] = (m?.name ?? 'Der Manager').split(' ');
   const first = m?.firstName || first0;

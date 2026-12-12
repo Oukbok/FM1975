@@ -21,6 +21,7 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { rawStandCaps } from '../engine/seating';
 import type { Club, ClubLegend, NamingRights, StandId, StandName } from '../types';
 import type { Game } from './state';
+import { clubMgmt } from './clubMgmt';
 
 export const STAND_SPONSOR_YEAR = 2005;
 export const MAX_LEGENDS = 11;
@@ -34,7 +35,7 @@ function hash(s: string): number {
   return h >>> 0;
 }
 const seasonOf = (date: string) => { const y = Number(date.slice(0, 4)); const s = Number(date.slice(5, 7)) >= 7 ? y : y - 1; return `${s}/${String((s + 1) % 100).padStart(2, '0')}`; };
-function shiftFans(g: Game, d: number): void { if (g.environment) g.environment.fanMood = clamp(g.environment.fanMood + d, 0, 100); }
+function shiftFans(g: Game, d: number): void { if (clubMgmt(g).environment) clubMgmt(g).environment.fanMood = clamp(clubMgmt(g).environment.fanMood + d, 0, 100); }
 
 /** Namenszusatz je Tribüne: Geraden = „Tribüne“, hinter dem Tor = „Kurve“, Ecken = „Ecke“. */
 export function standSuffix(id: StandId): string {
@@ -154,7 +155,7 @@ export function acceptStandOffer(g: Game, id: StandId, idx: number): string | nu
   const names = (club.standNames ??= {});
   const before = names[id];
   names[id] = { ...o };
-  const tradition = g.environment?.tradition ?? 50;
+  const tradition = clubMgmt(g).environment?.tradition ?? 50;
   shiftFans(g, before?.kind === 'legend' ? -(8 + tradition / 12) : -(1 + tradition / 40));
   pushMessage(g.messages, makeMessage({
     date: g.calendar.currentDate, category: 'board', from: 'Vermarktung', subject: `${STAND[id].name}: Namensrechte an ${o.sponsor}`,

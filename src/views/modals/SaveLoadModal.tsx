@@ -1,6 +1,7 @@
 import { AppSettings } from '../../engine/save';
 import type { Game } from '../../game/state';
 import { pressFreq, setPressFreq, pressFreqOf } from '../../game/pressConf/freq';
+import { coachGuideOn, setCoachGuide } from '../../game/coachGuide';
 import { SettingsScreen } from '../../screens/SettingsScreen';
 import { SaveBrowser } from '../../components/SaveBrowser';
 
@@ -10,8 +11,13 @@ export function SettingsModal({ g, settings, onClose, onSave }: {
 }) {
   // Interview-Häufigkeit gehört dem Manager (game/pressConf/freq.ts): im Fenster der Wert des Spielstands,
   // beim Speichern in den Spielstand; die Vorgabe für neue Spiele bleibt unberührt.
-  const shown: AppSettings = { ...settings, pressConf: pressFreq(g) };
-  const save = (s: AppSettings) => { setPressFreq(g, pressFreqOf(s.pressConf)); onSave({ ...s, pressConf: settings.pressConf }); };
+  // Ebenso die Co-Trainer-Hinweise der ersten Saison (game/coachGuide.ts).
+  const shown: AppSettings = { ...settings, pressConf: pressFreq(g), coachGuide: coachGuideOn(g) };
+  const save = (s: AppSettings) => {
+    setPressFreq(g, pressFreqOf(s.pressConf));
+    if (!!s.coachGuide !== coachGuideOn(g)) setCoachGuide(g, !!s.coachGuide);
+    onSave({ ...s, pressConf: settings.pressConf, coachGuide: settings.coachGuide });
+  };
   return (
     <div className="modal-overlay stw-overlay" onClick={onClose}>
       {/* Papierfenster mit Reitern, feste Größe (screens/SettingsScreen.tsx, CSS 31-settings.css). */}

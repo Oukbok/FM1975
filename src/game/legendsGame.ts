@@ -46,6 +46,7 @@ import { setStarYouthCheck, setWorldYouthValues, worldYouthEntry } from './world
 import { applyCareerContract, applyCareerHistory, careerCand, careerCutoff, startStation } from './legendCareer';
 import { CAREER_END } from '../data/legends';
 import { isRealSquadClub, pruneRealSquads } from './realSquads';
+import { isHumanClub } from './humanData';
 
 export interface LegendsState {
   on: boolean;
@@ -471,7 +472,7 @@ export function clubMeets(g: Game, c: Club, def: LegendDef): boolean {
  */
 export function rescueLegends(g: Game, stay: Set<string>, date: string, noWorld: (clubId: string) => boolean): void {
   if (!g.legends2?.on) return;
-  const targets = Object.values(g.clubs).filter((c) => stay.has(c.id) && isLeagueClub(c) && c.id !== g.managedClubId);
+  const targets = Object.values(g.clubs).filter((c) => stay.has(c.id) && isLeagueClub(c) && !isHumanClub(g, c.id));
   if (!targets.length) return;
   for (const pid of legendIds(g)) {
     const youth = g.youthPlayers[pid], pro = g.players[pid];

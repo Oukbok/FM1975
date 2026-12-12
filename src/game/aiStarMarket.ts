@@ -13,6 +13,7 @@
 // Die Spitze wird dadurch nicht breiter (es entstehen keine neuen Stars), aber
 // die Stars sammeln sich bei den großen Vereinen.
 // =============================================================================
+import { aiMedical, aiMedNews, noteAiMedMiss } from './aiMedical';
 import { bookAiSigning } from './signingFees';
 import { GROUP_OF, POS_GROUPS, SquadAssessment } from '../engine/aiManager';
 import { hasTransferBan } from '../engine/clubEconomy';
@@ -27,6 +28,7 @@ import { willJoin } from './playerWishesGame';
 import { MIN_SQUAD } from './squads';
 import { aiCanLose, aiForeignRoom } from './aiForeign';
 import { clubSquadSize } from './squadSizeGame';
+import { clubMgmt } from './clubMgmt';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const r5k = (v: number) => Math.round(v / 5000) * 5000;
@@ -76,13 +78,18 @@ function tryBuy(ctx: RoundCtx, buyer: Club, p: Player, budget: number, credit: n
   if (maxPay < pos.walkaway) return false;
   const join = willJoin(g, p, buyer, rng);
   if (!join.ok || !aiCanPay(g, buyer, join.wishes.demand.min, year, 0, p)) return false;
-  const fee = r5k(clamp((pos.walkaway + Math.min(pos.asking, maxPay)) / 2, pos.walkaway, maxPay));
+  // Medizincheck des Käufers (game/aiMedical.ts).
+  const med = aiMedical(g, p, buyer, r5k(clamp((pos.walkaway + Math.min(pos.asking, maxPay)) / 2, pos.walkaway, maxPay)));
+  if (med.act !== 'go') g.aiMarket?.news.push(aiMedNews(buyer, p, med));
+  if (med.act === 'drop') { ctx.busy.add(p.id); return false; }
+  const fee = med.fee;
   const name = p.fullName;
   // Über dem Budget: zweite Hälfte als Rate in einem Jahr (wie beim Spieler, game/transferTalks.ts).
   const upfront = fee > budget ? r5k(fee / 2) : fee;
   transferPlayer(g, p, seller, buyer, upfront, today);
+  noteAiMedMiss(g, p, med);
   if (upfront < fee) {
-    (g.transferInstallments ??= []).push({ due: CalendarEngine.addDays(today, 365), amount: fee - upfront, from: buyer.id, to: seller.id, name: p.fullName, kind: 'rate' });
+    (clubMgmt(g).transferInstallments ??= []).push({ due: CalendarEngine.addDays(today, 365), amount: fee - upfront, from: buyer.id, to: seller.id, name: p.fullName, kind: 'rate' });
     buyer.finances.transferBudget -= fee - upfront;
   }
   p.contract.weeklyWage = Math.round(join.wishes.demand.min);

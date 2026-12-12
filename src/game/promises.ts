@@ -22,10 +22,11 @@ import { CalendarEngine } from '../engine/calendar';
 import { personaOf } from '../engine/persona';
 import { moraleJolt } from './moraleJolt';
 import { Game } from './state';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
-export function trustOf(g: Game): number { return g.promiseTrust ?? 70; }
+export function trustOf(g: Game): number { return personOf(g).promiseTrust ?? 70; }
 
 export function givePromises(g: Game, p: Player, types: PromiseType[], date: string): void {
   p.promises = (p.promises ?? []).filter((x) => x.result);
@@ -41,7 +42,7 @@ function settle(g: Game, p: Player, type: PromiseType, kept: boolean, date: stri
   if (kept) {
     p.contract.satisfaction = clamp((p.contract.satisfaction ?? 60) + 8, 0, 100);
     moraleJolt(g, p, 5, `Versprechen eingehalten: ${PROMISES[type].label}`, date);
-    g.promiseTrust = clamp(trustOf(g) + 5, 0, 100);
+    personOf(g).promiseTrust = clamp(trustOf(g) + 5, 0, 100);
     return;
   }
   brokenConsequences(g, p, PROMISES[type].label, date, why);
@@ -51,7 +52,7 @@ function settle(g: Game, p: Player, type: PromiseType, kept: boolean, date: stri
 function brokenConsequences(g: Game, p: Player, label: string, date: string, why?: string): void {
   p.contract.satisfaction = clamp((p.contract.satisfaction ?? 60) - 25, 0, 100);
   if (!moraleJolt(g, p, -22, `Versprechen gebrochen: ${label}`, date)) shiftMorale(p, -2);
-  g.promiseTrust = clamp(trustOf(g) - 15, 0, 100);
+  personOf(g).promiseTrust = clamp(trustOf(g) - 15, 0, 100);
   const pe = personaOf(p);
   const wantsOut = pe.loyalitaet < 55 || pe.ehrgeiz >= 65;
   if (wantsOut) {
@@ -78,7 +79,7 @@ function brokenConsequences(g: Game, p: Player, label: string, date: string, why
 export function breakNoRivalSale(g: Game, p: Player, buyerName: string, date: string): void {
   if (!p.contract.noRivalSale) return;
   p.contract.noRivalSale = undefined;
-  g.promiseTrust = clamp(trustOf(g) - 15, 0, 100);
+  personOf(g).promiseTrust = clamp(trustOf(g) - 15, 0, 100);
   // Der Spieler geht ohnehin – die Fans und die Kabine merken es sich.
   for (const id of g.clubs[g.managedClubId]?.playerIds ?? []) {
     const m = g.players[id];

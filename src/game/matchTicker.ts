@@ -20,6 +20,7 @@ import { rating } from '../engine/match/team';
 import type { Side } from '../engine/match/types';
 import { Narrator, type Line, type LineKind } from '../data/ticker/narrator';
 import type { Game } from './state';
+import { personOf } from './person';
 
 /** So viele eigene Spiele behalten ihren vollen Ticker. */
 export const TICKER_KEEP = 10;
@@ -90,7 +91,7 @@ export function runNarrated(sim: MatchSim, mySide: Side): Line[] {
 export function recordTicker(g: Game, sim: MatchSim, date: string, mySide: Side, kind: 'liga' | 'pokal' | 'euro', lines: Line[], watched: boolean, fl?: MatchTicker['fl']): void {
   const H = sim.home.club, A = sim.away.club;
   const rank = (id: string) => (kind === 'liga' && g.table.rows.some((r) => r.played > 0) ? g.table.rows.find((r) => r.clubId === id)?.position ?? null : null);
-  const coach = (s: Side) => (s === mySide ? g.manager?.name : sim.team(s).club.coach?.name) ?? '–';
+  const coach = (s: Side) => (s === mySide ? personOf(g).manager?.name : sim.team(s).club.coach?.name) ?? '–';
   const strength = (s: Side) => Math.round(onPitch(sim.team(s)).reduce((x, m) => x + rating(m), 0) / 11);
   const sg: Record<string, number> = {};
   for (const l of lines) if (l.scorerId && sg[l.scorerId] == null) sg[l.scorerId] = sim.players[l.scorerId]?.seasonStats?.goals ?? 0;

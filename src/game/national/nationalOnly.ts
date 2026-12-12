@@ -18,14 +18,15 @@ import { hashStr } from '../../engine/leagues';
 import { natName } from './nationalGame';
 import { activeJob, nationalJob, nextCycleDef, tKey, tLong } from './nationalJob';
 import { allStrengths } from './pool';
+import { personOf } from '../person';
 
 type G = Game & { simAutoManage?: boolean };
 
-export const isNationalOnly = (g: Game): boolean => g.nationalOnly === true;
+export const isNationalOnly = (g: Game): boolean => personOf(g).nationalOnly === true;
 
 /** Beim Anlegen (game/newGame.ts) direkt nach dem Spielstand – vor Budget und Briefing. */
 export function startNationalOnly(g: Game): void {
-  g.nationalOnly = true;
+  personOf(g).nationalOnly = true;
   (g as G).simAutoManage = true;
 }
 
@@ -76,7 +77,7 @@ export function purgeClubMessages(g: Game, resolve?: (m: InboxMessage) => void):
 
 /** Begrüßung des Verbands statt des Vereinsvorstands (ersetzt die Vereinsnachricht). */
 export function nationalWelcome(g: Game, nat: string): void {
-  const name = g.manager.name;
+  const name = personOf(g).manager.name;
   const land = natName(nat);
   // Vereinsbegrüßung und die Amtsantritts-Nachricht („neben deinem Verein …“) ersetzt diese eine Nachricht.
   const job = activeJob(g);

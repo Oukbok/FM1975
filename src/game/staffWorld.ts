@@ -39,6 +39,8 @@ import {
 import { recordBook } from './clubRecords';
 import { aiStaffSeason, ensureAiStaff } from './staffAi';
 import { headMovedTo } from './worldCoaches';
+import { isHumanClub } from './humanData';
+import { clubMgmt } from './clubMgmt';
 
 export interface StaffWorldLog { season: string; exPros: number; outsiders: number; promoted: number; retired: number; hires: number }
 export interface StaffWorld {
@@ -88,7 +90,7 @@ export function aiRunsOwnStaff(g: Game): boolean {
 /** KI-Vereine mit vollem Kader im Heimatland (in Simulationen auch der eigene, den dann die KI führt). */
 export function aiClubs(g: Game): Club[] {
   const sim = aiRunsOwnStaff(g);
-  return Object.values(g.clubs).filter((c) => isLeagueClub(c) && (sim || c.id !== g.managedClubId));
+  return Object.values(g.clubs).filter((c) => isLeagueClub(c) && (sim || !isHumanClub(g, c.id)));
 }
 
 export function contractEndIn(date: string, years: number): string {
@@ -127,7 +129,7 @@ export function ensureStaffWorld(g: Game, rngIn?: () => number): StaffWorld {
 /** Älterer Spielstand: einmal erklären, was neu ist – und was dem eigenen Trainerteam fehlt. */
 function announceStaff2(g: Game): void {
   if ((g as Game & { simAutoManage?: boolean }).simAutoManage || !g.clubs[g.managedClubId]) return;
-  const staff = g.staff ?? [];
+  const staff = clubMgmt(g).staff ?? [];
   const head = staff.some((m) => m.roleId === 'cheftrainer');
   const co = staff.filter((m) => m.roleId === 'cotrainer').length;
   pushMessage(g.messages, makeMessage({
@@ -429,7 +431,7 @@ export function headCoachMarket(g: Game, onlyFree: boolean): StaffMember[] {
   if (!onlyFree) {
     const today = g.calendar.currentDate;
     for (const c of aiClubs(g)) {
-      if (!c.coach || c.id === g.managedClubId) continue;
+      if (!c.coach || isHumanClub(g, c.id)) continue;
       // Vertrag des KI-Trainers: zwei bis drei Jahre ab Amtsantritt, mindestens bis zum nächsten Sommer (nicht gespeichert).
       const since = c.coach.since || today;
       let end = yearOf(since) + (Number(since.slice(5, 7)) >= 7 ? 1 : 0) + 1 + (hashSeed(c.coach.id) % 2);
@@ -494,7 +496,7 @@ export function marketForRole(g: Game, roleId: string | 'all'): StaffMember[] {
 /** Alte Spielstände: Fähigkeiten/Verträge des eigenen Stabs + Arbeitsmarkt anlegen bzw. erweitern. */
 export function migrateStaffPeople(g: Game, rngIn?: () => number): void {
   const rng = rngIn ?? seededRng(`staffmig:${g.managedClubId}:${g.calendar.currentDate}`);
-  for (const m of g.staff ?? []) {
+  for (const m of clubMgmt(g).staff ?? []) {
     skillsFromQuality(m, rng);
     if (!m.contractEnd) m.contractEnd = contractEndIn(g.calendar.currentDate, 1 + (Number(g.calendar.currentDate.slice(5, 7)) >= 7 ? 1 : 0));
   }

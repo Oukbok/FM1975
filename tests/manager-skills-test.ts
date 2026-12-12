@@ -15,7 +15,8 @@ import { book } from '../src/engine/financeBook';
 import { bindGameIds } from '../src/game/resetModuleState';
 import { migrateManagerSkills, xpForResult } from '../src/game/managerSkills/apply';
 import { mgrFeeFactor, mgrIncomeFactor, mgrTrainFactor, mgrYouthPotBonus } from '../src/game/managerSkills/effects';
-import { MGR_SKILLS, RANK_CAP, START_POINTS } from '../src/game/managerSkills/skills';
+import { MGR_BASE, MGR_MAX, MGR_SKILLS, RANK_CAP, START_POINTS } from '../src/game/managerSkills/skills';
+import { MILESTONES } from '../src/game/managerSkills/milestones';
 import { ensureMgrSkills, mgrSkillsPeek, sanitizeStart, spendPoint, spentOf } from '../src/game/managerSkills/state';
 import { Game } from '../src/game/state';
 
@@ -97,6 +98,33 @@ ok(spendPoint(g, 'verhandlung') && s2.bank.length === 0, 'Bronze „Geschäft“
 s2.bank = [{ rank: 'platinum', src: 'ec1', date: g.calendar.currentDate }];
 s2.lv.angriff = 9;
 ok(spendPoint(g, 'angriff') && s2.lv.angriff === 10, 'Platin hebt bis Stufe 10');
+
+// --- Fenster beim Punktgewinn ----------------------------------------------------------------------
+ok((s2.news?.length ?? 0) > 0 && s2.news!.some((x) => x.src === 'xp'), `Vormerkung fürs Fenster (${s2.news?.map((x) => `${x.src}×${x.n}`).join(', ')})`);
+ok((s2.news ?? []).filter((x) => x.src === 'xp').length <= 1, 'Erfahrung im Fenster zusammengefasst');
+
+// --- Maximalstufe erreichbar (Wunsch Pascal 12.12.2026) ----------------------------------------------
+// Alle Meilensteine + 30 Erfahrungspunkte + normale Startpunkte: jede Fähigkeit muss auf 10 kommen.
+const cnt = (r: string) => MILESTONES.filter((m) => m.rank === r).length;
+console.log(`     Meilensteine: ${MILESTONES.length} (Platin ${cnt('platinum')}, Gold ${cnt('gold')}, Silber ${cnt('silver')}, Bronze ${cnt('bronze')})`);
+ok(cnt('platinum') >= MGR_SKILLS.length, `Genug Platin für alle Fähigkeiten auf 10 (${cnt('platinum')})`);
+const d0 = g.calendar.currentDate;
+s2.lv = Object.fromEntries(MGR_SKILLS.map((k) => [k, MGR_BASE])) as any;
+s2.bank = [
+  ...Array.from({ length: START_POINTS.normal }, () => ({ rank: 'start' as const, src: 'start', date: d0 })),
+  ...Array.from({ length: 30 }, () => ({ rank: 'xp' as const, src: 'xp', date: d0 })),
+  ...MILESTONES.map((m) => ({ rank: m.rank, area: m.area, src: m.id, date: d0 })),
+];
+for (let L = MGR_BASE + 1; L <= MGR_MAX; L++) for (const k of MGR_SKILLS) if (s2.lv[k] < L) spendPoint(g, k);
+ok(MGR_SKILLS.every((k) => s2.lv[k] === MGR_MAX), `Alle Fähigkeiten auf 10 erreichbar (${MGR_SKILLS.map((k) => s2.lv[k]).join(' ')})`);
+// Ohne die Erfolge einer Ausnahmekarriere (verborgene Meilensteine) nicht alles auf 10.
+s2.lv = Object.fromEntries(MGR_SKILLS.map((k) => [k, MGR_BASE])) as any;
+s2.bank = [
+  ...Array.from({ length: START_POINTS.normal + 30 }, () => ({ rank: 'xp' as const, src: 'xp', date: d0 })),
+  ...MILESTONES.filter((m) => !m.hidden).map((m) => ({ rank: m.rank, area: m.area, src: m.id, date: d0 })),
+];
+for (let L = MGR_BASE + 1; L <= MGR_MAX; L++) for (const k of MGR_SKILLS) if (s2.lv[k] < L) spendPoint(g, k);
+ok(!MGR_SKILLS.every((k) => s2.lv[k] === MGR_MAX), `Ohne verborgene Meilensteine nicht alles auf 10 (${MGR_SKILLS.map((k) => s2.lv[k]).join(' ')})`);
 
 // --- Alter Spielstand -----------------------------------------------------------------------------
 delete (g as any).humans.h1.skills;

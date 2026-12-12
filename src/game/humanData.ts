@@ -11,6 +11,11 @@ import type { AlbumState } from './legacy/album';
 export const HUMAN_ID = 'h1';
 
 export interface HumanBundle {
+  /**
+   * Verein dieses Menschen (Mehrspieler, docs/systems/multiplayer.md). Heute nur für weitere Menschen gesetzt;
+   * der Verein des Menschen am Zug steht weiter in `g.managedClubId`. Fehlt = Verein ist `g.managedClubId`.
+   */
+  clubId?: string;
   /** Sammelalbum (game/legacy/album.ts). */
   album?: AlbumState;
   /** Vermächtnis: Amtszeiten der Generationen (game/legacy/generations.ts). */
@@ -39,6 +44,8 @@ export interface HumanBundle {
    * Gilt nur, solange der Spieler bei diesem Verein ist. Fehlt = noch nicht nachgetragen (alte Stände).
    */
   known?: Record<string, string>;
+  /** Begleitete erste Saison: Co-Trainer-Hinweise (game/coachGuide.ts). Fehlt = keine Hinweise (alte Stände). */
+  guide?: import('./coachGuide').CoachGuideState;
 }
 
 /** Grundidee der Taktik eines Menschen (nur für den Verein `clubId`). */
@@ -64,4 +71,39 @@ export function humanData(g: Game, id: string = HUMAN_ID): HumanBundle {
 /** Nur lesen, ohne anzulegen (Anzeigen). */
 export function humanDataPeek(g: Game, id: string = HUMAN_ID): HumanBundle | undefined {
   return (g as G).humans?.[id];
+}
+
+// -----------------------------------------------------------------------------
+// WER IST MENSCH? (Mehrspieler Schritt 1, docs/systems/multiplayer.md)
+// Spiel-Logik, die KI-Vereine von menschlich geführten trennt, fragt immer hier –
+// nie über `=== g.managedClubId`. Mit einem Menschen ist das genau dasselbe.
+// -----------------------------------------------------------------------------
+
+/** Alle menschlichen Manager (heute genau einer). */
+export function humanIds(g: Game): string[] {
+  const all = (g as G).humans;
+  const ids = all ? Object.keys(all) : [];
+  return ids.includes(HUMAN_ID) ? ids : [HUMAN_ID, ...ids];
+}
+
+/** Manager, der gerade am Zug ist (heute immer der einzige). */
+export function activeHumanId(_g: Game): string {
+  return HUMAN_ID;
+}
+
+/** Vereine, die ein Mensch führt: der Verein am Zug zuerst. */
+export function humanClubIds(g: Game): string[] {
+  const out: string[] = g.managedClubId ? [g.managedClubId] : [];
+  const all = (g as G).humans;
+  if (all) for (const k in all) { const c = all[k].clubId; if (c && !out.includes(c)) out.push(c); }
+  return out;
+}
+
+/** Führt ein Mensch diesen Verein? (Statt `id === g.managedClubId` in der Spiel-Logik.) */
+export function isHumanClub(g: Game, clubId: string | null | undefined): boolean {
+  if (clubId === g.managedClubId) return true;
+  const all = (g as G).humans;
+  if (!all || !clubId) return false;
+  for (const k in all) if (all[k].clubId === clubId) return true;
+  return false;
 }

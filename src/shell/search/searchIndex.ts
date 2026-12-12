@@ -23,6 +23,7 @@ import { watchLists } from '../../game/watchlist';
 import { countryName, worldClubs, WP_FIELD as W } from '../../game/worldPool';
 import { MENU_STRUCTURE, NATIONAL_MENU } from '../navigation';
 import { haysOf, keysOf, type SearchEntry } from './searchCore';
+import { clubMgmt } from '../../game/clubMgmt';
 
 /** Reiter des dritten Menüs, die man direkt suchen kann (Seite + Reiter). */
 const EXTRA_PAGES: { label: string; area: string; screen: string; tab: [string, string]; also?: string }[] = [
@@ -117,7 +118,7 @@ export function buildSearchIndex(g: Game, prof?: Record<string, number>): Search
       target: { t: 'staff', own: ownStaff, team: TEAM_ROLE_IDS.has(roleId) },
     });
   };
-  for (const m of g.staff ?? []) addStaff(m.id, m.name, m.roleId, own, 8, true);
+  for (const m of clubMgmt(g).staff ?? []) addStaff(m.id, m.name, m.roleId, own, 8, true);
   for (const m of g.staffWorld?.people ?? []) addStaff(m.id, m.name, m.roleId, m.clubId, m.clubId ? 3 : 2, false);
   for (const c of Object.values(g.clubs)) if (c.coach && c.id !== own && isLeagueClub(c)) addStaff(COACH_ID_PREFIX + c.coach.id, c.coach.name, 'cheftrainer', c.id, 4, false);
   for (const c of g.coachPool ?? []) addStaff(COACH_ID_PREFIX + c.id, c.name, 'cheftrainer', undefined, 2, false);

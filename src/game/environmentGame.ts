@@ -19,12 +19,13 @@ import { makeMessage, pushMessage } from '../engine/messages';
 import { expectationShift } from './clubBusiness';
 import { groundsMoodBonus } from '../engine/grounds';
 import { fansMonthly, fansMoodBonus, fansSeasonChange, rivalWeight } from './rivalryGame';
+import { clubMgmt } from './clubMgmt';
 
 export function ensureEnvironment(g: Game): ClubEnvironment {
   const club = g.clubs[g.managedClubId];
-  if (!g.environment) g.environment = initEnvironment(club, Object.values(g.clubs).filter(isLeagueClub));
-  if (club) club.members = g.environment.members;
-  return g.environment;
+  if (!clubMgmt(g).environment) clubMgmt(g).environment = initEnvironment(club, Object.values(g.clubs).filter(isLeagueClub));
+  if (club) club.members = clubMgmt(g).environment.members;
+  return clubMgmt(g).environment;
 }
 
 function ownMatches(g: Game, clubId: string): Match[] {
