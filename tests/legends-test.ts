@@ -156,7 +156,7 @@ for (const l of LEGENDS) {
     if (p.fullName !== `${l.firstName} ${l.lastName}` || p.dateOfBirth !== l.birth) fail(`${l.id}: Name/Geburt falsch`);
     if (p.development.consistency !== l.hidden.consistency || p.development.tempo !== l.hidden.tempo) fail(`${l.id}: verdeckte Werte nicht übernommen`);
     if (Math.abs(maturity(p) - l.maturity) > 1e-9 || tempoOf(p) !== l.hidden.tempo) fail(`${l.id}: Körperuhr/Tempo nicht wirksam`);
-    if (!p.isYouth && p.clubId === g.managedClubId) fail(`${l.id}: Profi beim eigenen Verein`);
+    if (!l.squad && !p.isYouth && p.clubId === g.managedClubId) /* echte Kaderspieler dürfen im eigenen Verein stehen */ fail(`${l.id}: Profi beim eigenen Verein`);
   }
   if (/legend|legende/i.test(pid)) fail(`${l.id}: Kennung verrät die Legende`);
   const home = worldKeyOf(l.country, 1975);
@@ -279,7 +279,8 @@ for (const [label, o] of [['Start 2010', { startYear: 2010 }], ['Heimatland Engl
   const full = [...ids].filter((id) => whereOf(gx, id)?.full && !gx.youthPlayers[id]).length;
   const lands = new Map<string, number>();
   for (const id of ids) { const at = whereOf(gx, id); if (at) lands.set(at.land, (lands.get(at.land) ?? 0) + 1); }
-  const own = [...ids].filter((id) => gx.players[id]?.clubId === gx.managedClubId).length;
+  const squadPids = new Set(LEGENDS.filter((l) => l.squad).map((l) => gx.legends2!.done[l.id]));
+  const own = [...ids].filter((id) => !squadPids.has(id) && gx.players[id]?.clubId === gx.managedClubId).length;
   if (own) fail(`${label}: ${own} Profis beim eigenen Verein`);
   // Seit den Jahrgangslisten (~10 je Jahrgang) sind beim späten Start viel mehr Stars da; Maßstab: Anteil statt fester Zahl.
   if (full > Math.max(25, ids.size * 0.2)) fail(`${label}: ${full} von ${ids.size} Profis in der Spielerliga (Masseneinwanderung)`);
