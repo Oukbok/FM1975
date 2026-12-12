@@ -32,6 +32,8 @@ import { devContextFor } from '../src/game/staffGame';
 import { BLOCKS_BY_ID } from '../src/engine/weeklyTraining';
 import type { Game } from '../src/game/state';
 import type { Player } from '../src/types';
+import { clubMgmt } from '../src/game/clubMgmt';
+import { personOf } from '../src/game/person';
 
 const store = new Map<string, string>();
 (globalThis as any).localStorage = {
@@ -113,7 +115,7 @@ const a = fit.find((p) => p.naturalPosition !== 'TW')!;
   ok(JSON.stringify(regState(g).league?.ids ?? null) === listBefore || !regState(g).league?.ids.includes(a.id), 'Meldeliste nach der Rückkehr unverändert sauber');
   ok(!leagueListOf(club.id)?.has(a.id), 'nach der Rückkehr nicht mehr gemeldet');
   ok(!Object.values(t.lineupMap ?? {}).includes(a.id) && !t.startingXI.includes(a.id) && t.captainId !== a.id, 'aus Aufstellung/Kapitän entfernt');
-  ok(g.messages.some((m) => m.relatedId === a.id && /zurück in der Jugend/.test(m.subject)), 'Nachricht „zurück in der Jugend“');
+  ok(personOf(g).messages.some((m) => m.relatedId === a.id && /zurück in der Jugend/.test(m.subject)), 'Nachricht „zurück in der Jugend“');
   ok(youth(g).length === sizeBefore, 'Jugendmannschaft wieder vollzählig');
 }
 
@@ -215,15 +217,15 @@ const a = fit.find((p) => p.naturalPosition !== 'TW')!;
   ok(!rl.xi.some((s2) => s2.p.id === u.id) && !rl.bench.some((b2) => b2.id === u.id), 'Match-Engine: weder Startelf noch Bank');
   const apps0 = u.careerStats.appearances;
   until(g3, addDays('1975-09-01', 13));
-  ok(!!g3.youthProTraining?.[u.id], `nach 13 Tagen noch im Profitraining (${g3.calendar.currentDate})`);
+  ok(!!clubMgmt(g3).youthProTraining?.[u.id], `nach 13 Tagen noch im Profitraining (${g3.calendar.currentDate})`);
   until(g3, addDays('1975-09-01', 15));
-  ok(!g3.youthProTraining?.[u.id] && g3.messages.some((m) => m.relatedId === u.id && /wieder im Jugendtraining/.test(m.subject)), 'nach 2 Wochen zurück, Nachricht');
+  ok(!clubMgmt(g3).youthProTraining?.[u.id] && personOf(g3).messages.some((m) => m.relatedId === u.id && /wieder im Jugendtraining/.test(m.subject)), 'nach 2 Wochen zurück, Nachricht');
   ok(u.careerStats.appearances === apps0 || !!g3.youthPlayers[u.id], 'kein Einsatz bei den Profis');
 
   // 7) Dauerhaft, Höchstzahl, Abzug am Profitraining -------------------------------
-  ok(startProTraining(g3, u.id) === null && !g3.youthProTraining![u.id].until, 'dauerhaft (ohne Ende)');
+  ok(startProTraining(g3, u.id) === null && !clubMgmt(g3).youthProTraining![u.id].until, 'dauerhaft (ohne Ende)');
   until(g3, addDays(g3.calendar.currentDate, 35));
-  ok(!!g3.youthProTraining?.[u.id], `dauerhaft: nach 5 Wochen noch dabei (${g3.calendar.currentDate})`);
+  ok(!!clubMgmt(g3).youthProTraining?.[u.id], `dauerhaft: nach 5 Wochen noch dabei (${g3.calendar.currentDate})`);
   ok(crowdMalus(3) === 0 && Math.abs(crowdMalus(4) - 0.02) < 1e-9 && Math.abs(crowdMalus(7) - 0.08) < 1e-9 && Math.abs(crowdMalus(8) - 0.08) < 1e-9, 'Abzug: bis 3 frei, je weiterem −2 %, höchstens −8 %');
   const f0 = youthCrowdFactor(g3);
   const block = BLOCKS_BY_ID['kondition'];
@@ -246,7 +248,7 @@ const a = fit.find((p) => p.naturalPosition !== 'TW')!;
   // Speichern/Laden
   saveGame('pt', { name: 'pt', managerName: 't', clubName: 't', clubId: g3.managedClubId, season: g3.season, gameDate: g3.calendar.currentDate }, g3);
   const s3 = loadGame<Game>('pt')!; prepareLoadedGame(s3.game);
-  ok(JSON.stringify(s3.game.youthProTraining) === JSON.stringify(g3.youthProTraining) && proTrainingCount(s3.game).total === n.total, 'Laden: Mittraining erhalten');
+  ok(JSON.stringify(clubMgmt(s3.game).youthProTraining) === JSON.stringify(clubMgmt(g3).youthProTraining) && proTrainingCount(s3.game).total === n.total, 'Laden: Mittraining erhalten');
   for (const p of proTrainees(g3)) endProTraining(g3, p.id);
   ok(proTrainees(g3).length === 0 && proTrainingCount(g3).called === 2, 'Beenden: nur noch die Abgestellten');
 }

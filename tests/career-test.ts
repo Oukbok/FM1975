@@ -21,6 +21,7 @@ import { careerData, games } from '../src/game/managerView';
 import { aiLoanRound, aiLoansSeasonEnd, optionWanted } from '../src/game/aiLoans';
 import { aiBosmanSales, aiEarlyRenewals, aiPreContracts } from '../src/game/aiContracts';
 import { Game } from '../src/game/state';
+import { personOf } from '../src/game/person';
 
 let seed = 1975;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -37,7 +38,7 @@ function run(g: Game, until: string, max = 1200): void {
   while (g.calendar.currentDate < until && !CalendarEngine.isSeasonOver(g.calendar) && guard++ < max) processDay(g, HEADLESS_UI);
 }
 const roundtrip = (g: Game): Game => JSON.parse(JSON.stringify(g)) as Game;
-const careerMsgs = (g: Game) => g.messages.filter((m) => m.eventRef?.type === 'career_offer' || m.eventRef?.type === 'career_sacked');
+const careerMsgs = (g: Game) => personOf(g).messages.filter((m) => m.eventRef?.type === 'career_offer' || m.eventRef?.type === 'career_sacked');
 
 // -----------------------------------------------------------------------------
 // 1) Keine Jobangebote, kein Wechsel – eine ganze Saison im Karriere-Modus mit Ansehen 90
@@ -54,7 +55,7 @@ run(g, '1976-07-01');
 if (!CalendarEngine.isSeasonOver(g.calendar)) fail('Saison nicht zu Ende');
 if (g.managedClubId !== 'boc') fail('Vereinswechsel trotz Abschaltung');
 if (c.offers.length || c.offerCount || c.sacked || c.pendingMove || careerMsgs(g).length) fail('Jobangebot/Entlassung ausgelöst');
-const pressMsgs = g.messages.filter((m) => m.eventRef?.type === PRESSURE_TYPE);
+const pressMsgs = personOf(g).messages.filter((m) => m.eventRef?.type === PRESSURE_TYPE);
 console.log(`Saison 1975/76 mit Ansehen 90 und Vertrauen ab 5: keine Angebote, kein Wechsel; Druck-Nachrichten gegen den Trainer: ${pressMsgs.length}, Trainer: ${headCoachRows(g).map((e) => `${e.name} (${e.live ? 'im Amt' : e.end})`).join(', ')}`);
 
 // -----------------------------------------------------------------------------
@@ -83,7 +84,7 @@ if (!d2 || d2.tally.n <= mlog.n) fail('laufende Saison fehlt in der Anzeige');
 if (d2.seasons.length !== 2 || !d2.seasons[0].live) fail('Saisons-Tabelle falsch');
 // Rekonstruktion (alter Spielstand ohne Managerbilanz): Liga aus dem Archiv wie gespeichert.
 const g3 = roundtrip(g);
-delete (g3.career as any).mgr;
+delete (personOf(g3).career as any).mgr;
 const rebuilt = ensureMgr(g3)!;
 if (JSON.stringify(rebuilt.seasons['1975/76']?.L) !== JSON.stringify(s0.L)) fail(`Rekonstruktion Liga ${rebuilt.seasons['1975/76']?.L} ≠ ${s0.L}`);
 if (rebuilt.n !== mlog.n) fail(`Rekonstruktion Spielzahl ${rebuilt.n} ≠ ${mlog.n}`);
@@ -96,13 +97,13 @@ const gm = fresh('han');
 const cm = ensureCareer(gm);
 const fake = (id: string, type: string) => ({ id, date: gm.calendar.currentDate, category: 'board', from: 't', subject: 's', shortText: '', bodyText: '', read: false,
   actionRequired: true, choices: [{ id: 'ja', label: 'Annehmen' }], eventRef: { type, deadline: '1975-12-31', defaultChoice: 'nein', data: { offer: 'jo_x' } } }) as any;
-gm.messages.push(fake('a', 'career_offer'), fake('b', 'career_sacked'));
+personOf(gm).messages.push(fake('a', 'career_offer'), fake('b', 'career_sacked'));
 cm.offers.push({ id: 'jo_x', clubId: 'mgl', clubName: 'Mönchengladbach', tier: 1, level: 80, when: 'saisonende', wage: 1, goal: 'x', budget: 1, date: '1975-08-01', deadline: '1975-12-31' } as any);
 cm.pendingMove = { ...cm.offers[0], fromId: 'han', reason: 'wechsel' } as any;
 cm.lastChance = gm.season;
-if (pendingDecisions(gm.messages).length < 2) fail('Testaufbau: Entscheidungen fehlen');
+if (pendingDecisions(personOf(gm).messages).length < 2) fail('Testaufbau: Entscheidungen fehlen');
 migrateCareer(gm); migrateCareer(gm);
-if (pendingDecisions(gm.messages).some((m) => m.eventRef?.type.startsWith('career_'))) fail('Karriere-Entscheidung sperrt „Weiter“ weiter');
+if (pendingDecisions(personOf(gm).messages).some((m) => m.eventRef?.type.startsWith('career_'))) fail('Karriere-Entscheidung sperrt „Weiter“ weiter');
 if (cm.offers.length || cm.pendingMove || cm.lastChance || cm.mode !== 2) fail('Migration unvollständig');
 cm.pendingMove = { ...(fake('c', 'x') as any), clubId: 'mgl', fromId: 'han', reason: 'wechsel' }; // Altlast ohne Laden
 run(gm, '1976-07-01');
@@ -121,7 +122,7 @@ run(gp, '1975-10-31');
 const club = gp.clubs.mgl;
 const at = (d: string, conf: number) => { gp.calendar.currentDate = d; club.boardConfidence = conf; boardPressureDaily(gp, d); };
 at('1975-11-01', 10);
-const ask = pendingDecisions(gp.messages).find((m) => m.eventRef?.type === PRESSURE_TYPE);
+const ask = pendingDecisions(personOf(gp).messages).find((m) => m.eventRef?.type === PRESSURE_TYPE);
 if (!ask || ask.eventRef?.data?.coach !== coach.id) fail('keine Druck-Nachricht gegen den Trainer');
 if (!ask.choices?.some((x) => x.id === 'entlassen') || !ask.choices.some((x) => x.id === 'stuetzen')) fail('Wahl fehlt');
 chooseEventOption(gp, ask, 'stuetzen');
@@ -140,7 +141,7 @@ const confAfter = club.boardConfidence;
 if (st.backed || confAfter !== (gapNow <= 0 ? 34 : 20)) fail(`Nachprüfung ohne Wende: ${confAfter} (Abstand ${gapNow})`);
 st.n = 0; st.last = undefined;
 at('1976-01-01', 15);
-const ask2 = pendingDecisions(gp.messages).find((m) => m.eventRef?.type === PRESSURE_TYPE);
+const ask2 = pendingDecisions(personOf(gp).messages).find((m) => m.eventRef?.type === PRESSURE_TYPE);
 if (!ask2) fail('zweite Druck-Nachricht fehlt');
 chooseEventOption(gp, ask2, 'entlassen');
 if (headCoachNow(gp)) fail('Trainer nicht entlassen');
@@ -151,7 +152,7 @@ if (club.boardConfidence !== 21) fail(`Vertrauen nach Entlassung ${club.boardCon
 // Ohne Trainer: einmalige Mahnung, keine Entscheidung.
 st.n = 0; st.last = undefined;
 at('1976-02-01', 5); at('1976-03-01', 5);
-if (gp.messages.filter((m) => m.subject === 'Vorstand vermisst einen Cheftrainer').length !== 1) fail('Mahnung ohne Trainer nicht genau einmal');
+if (personOf(gp).messages.filter((m) => m.subject === 'Vorstand vermisst einen Cheftrainer').length !== 1) fail('Mahnung ohne Trainer nicht genau einmal');
 if (gp.managedClubId !== 'mgl' || careerMsgs(gp).length) fail('Manager entlassen');
 console.log(`Vorstandsdruck: Rückendeckung (+4 bei Wende, ${confAfter === 20 ? '−10 ohne' : '+4 Ziel erreicht'}), Entlassung auf Druck → ${ended.name} ${ended.r.w}-${ended.r.d}-${ended.r.l}, Mahnung ohne Trainer`);
 

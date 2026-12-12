@@ -14,6 +14,8 @@ import { clearPendingGoldenBall } from '../src/game/goldenBallGame';
 import { SAVE_VERSION } from '../src/engine/save';
 import { CalendarEngine } from '../src/engine/calendar';
 import type { Game } from '../src/game/state';
+import { clubMgmt } from '../src/game/clubMgmt';
+import { personOf } from '../src/game/person';
 
 const out = process.argv[2] || 'test-output/relegation2';
 mkdirSync(out, { recursive: true });
@@ -29,9 +31,9 @@ function dump(g: Game, file: string): void {
   const copy = JSON.parse(JSON.stringify(g)) as Game;
   clearPendingAwards(copy); clearPendingGoldenBall(copy);
   if (copy.briefing) copy.briefing.pending = false;
-  if (copy.budget) copy.budget.pending = false;
+  if (clubMgmt(copy).budget) clubMgmt(copy).budget.pending = false;
   const club = copy.clubs[copy.managedClubId];
-  const meta = { slot: 'sim', name: `${club.name} · ${copy.season}`, managerName: copy.manager.name, clubName: club.name, clubId: club.id, season: copy.season, gameDate: copy.calendar.currentDate, savedAt: `${copy.calendar.currentDate}T12:00:00.000Z`, version: SAVE_VERSION };
+  const meta = { slot: 'sim', name: `${club.name} · ${copy.season}`, managerName: personOf(copy).manager.name, clubName: club.name, clubId: club.id, season: copy.season, gameDate: copy.calendar.currentDate, savedAt: `${copy.calendar.currentDate}T12:00:00.000Z`, version: SAVE_VERSION };
   writeFileSync(`${out}/${file}`, 'LZ1:' + compressToUTF16(JSON.stringify({ meta, game: copy })));
   console.log('Stand', `${out}/${file}`, copy.calendar.currentDate);
 }

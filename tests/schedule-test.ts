@@ -31,6 +31,7 @@ import { calendarEra, MAKEUP_BEFORE_LAST } from '../src/data/matchCalendarRules'
 import { clubCommitments, fixtureWatchDaily, harmonizeSeason } from '../src/game/fixtureWatch';
 import { leagueClubs, startNextSeason } from '../src/game/season';
 import type { Match } from '../src/types';
+import { personOf } from '../src/game/person';
 
 let seed = 1987;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -44,7 +45,7 @@ const g: Game = createNewGame({
   manager: { name: 'Test', nationality: 'GER', birthYear: 1940, style: 'balanced', background: 'newcomer' } as any,
   difficulty: 'normal' as any, realisticSquads: true, injuriesEnabled: true, speedMs: 300,
 });
-const fresh = JSON.stringify({ messages: g.messages });
+const fresh = JSON.stringify({ messages: personOf(g).messages });
 const euroClubs = allEuroClubs();
 const leagueIds = leagueClubs(g).map((c) => c.id);
 const amIds = Object.keys(g.clubs).filter((id) => id.startsWith('am'));
@@ -58,7 +59,7 @@ function buildSeason(y: number, tier: number, size: number) {
   const ids = size === 18 ? leagueIds : [...leagueIds, ...amIds.slice(-(size - 18))];
   const clubs = ids.map((id) => g.clubs[id]);
   g.season = seasonLabel(y);
-  g.messages = JSON.parse(fresh).messages;
+  personOf(g).messages = JSON.parse(fresh).messages;
   g.fixtures = generateFixtures(clubs, `${y}-08-15`, { tier, spread: true });
   for (const m of g.fixtures) m.involvesPlayerClub = m.homeClubId === g.managedClubId || m.awayClubId === g.managedClubId;
   (g.leagues as any).playerDivision = { ...g.leagues!.playerDivision, tier };
@@ -220,7 +221,7 @@ if (!process.env.SKIP_B) {
     }
     const moved = fx.filter((m) => m.moved);
     console.log(`B) ${tag} im Tagesablauf: ${moved.filter((m) => m.moved!.makeup).length} Nachholspiele, ${moved.filter((m) => !m.moved!.makeup).length} Verlegungen, Folgetage ${bad}`
-      + `; Nachrichten Spielabsage ${h.messages.filter((m) => m.subject.startsWith('Spielabsage')).length}, Verlegung ${h.messages.filter((m) => m.subject.startsWith('Spielverlegung')).length}`);
+      + `; Nachrichten Spielabsage ${personOf(h).messages.filter((m) => m.subject.startsWith('Spielabsage')).length}, Verlegung ${personOf(h).messages.filter((m) => m.subject.startsWith('Spielverlegung')).length}`);
     if (season === 0) startNextSeason(h);
   }
 }

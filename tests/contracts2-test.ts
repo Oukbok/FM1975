@@ -16,6 +16,7 @@ import { handleContractExpiry } from '../src/game/contracts';
 import { personaOf } from '../src/engine/persona';
 import { economyScale } from '../src/engine/economy';
 import { Player } from '../src/types';
+import { clubMgmt } from '../src/game/clubMgmt';
 
 let seed = 11;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -144,7 +145,7 @@ console.log('4) Abschluss');
   const q = squadOf(g4).sort((a, b) => b.overall - a.overall)[4];
   prep(g4, q, '1979-10-02');
   g4.clubs[g4.managedClubId].finances.wageBudget = squadOf(g4).reduce((s, x) => s + x.contract.weeklyWage, 0);
-  g4.budget = { ...(g4.budget ?? {} as any), plan: undefined } as any;
+  clubMgmt(g4).budget = { ...(clubMgmt(g4).budget ?? {} as any), plan: undefined } as any;
   const before = q.contract.weeklyWage;
   const rr = submitRenewal(g4, q.id, { ...termsOfContract(q, 3), wage: before * 3 });
   ok(rr.refused && q.contract.weeklyWage === before, 'Gehaltsbudget-Grenze greift: ' + rr.text);

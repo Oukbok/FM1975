@@ -4,6 +4,7 @@
 import { createNewGame } from '../src/game/newGame';
 import { archiveRetired } from '../src/game/archive';
 import { familiesOf, familiesYearly, appsFor } from '../src/game/families';
+import { personOf } from '../src/game/person';
 
 let fails = 0;
 const ok = (cond: unknown, label: string) => { console.log(`${cond ? 'OK  ' : 'FEHL'} ${label}`); if (!cond) fails++; };
@@ -32,7 +33,7 @@ for (const p of legends) {
 ok(appsFor(legends[0], me.id) >= 180, 'Pflichtspiele aus den Stationen gezählt');
 const kids = familiesOf(g).kids;
 ok(kids.length >= 3 && kids.length <= 16, `Söhne bei ${kids.length} von 20 Legenden`);
-ok(g.messages.some((m) => m.subject.startsWith('Abschied einer Legende')), 'Abschiedsnachricht im Posteingang');
+ok(personOf(g).messages.some((m) => m.subject.startsWith('Abschied einer Legende')), 'Abschiedsnachricht im Posteingang');
 const again = kids.length;
 archiveRetired(g, legends[0], '1977-06-30');
 ok(familiesOf(g).kids.length === again, 'Kein doppelter Sohn bei erneutem Aufruf');
@@ -50,7 +51,7 @@ for (const k of joined.slice(0, 5)) {
   ok(p.naturalPosition === k.pos && p.preferredFoot === k.foot, `${p.fullName}: Position ${p.naturalPosition}, Fuß ${p.preferredFoot}`);
   ok(me.youthPlayerIds.includes(p.id), `${p.fullName}: in der eigenen Jugend`);
 }
-ok(g.messages.some((m) => m.subject.startsWith('Ein bekannter Name in der Jugend')), 'Nachricht beim Eintritt');
+ok(personOf(g).messages.some((m) => m.subject.startsWith('Ein bekannter Name in der Jugend')), 'Nachricht beim Eintritt');
 
 console.log(fails ? `\n${fails} FEHLER` : '\nAlles OK');
 process.exit(fails ? 1 : 0);

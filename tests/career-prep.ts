@@ -12,6 +12,7 @@ import { quickHire } from '../src/game/trainerTeam';
 import { dismiss } from '../src/game/trainerTeam';
 import { Game } from '../src/game/state';
 import { makeMessage, pushMessage } from '../src/engine/messages';
+import { personOf } from '../src/game/person';
 
 const [inp, out] = process.argv.slice(2);
 const raw = readFileSync(inp, 'utf8');
@@ -32,7 +33,7 @@ if (!process.env.NOPRESS) askAboutCoach(g, today, false);
 const msg = makeMessage({ date: today, category: 'board', from: 'Präsident', subject: 'Altes Jobangebot (früher)', shortText: '–', bodyText: 'Angebot (Altstand)', actionRequired: true });
 msg.choices = [{ id: 'ja', label: 'Annehmen' }, { id: 'nein', label: 'Ablehnen' }];
 msg.eventRef = { type: 'career_offer', deadline: '2099-01-01', defaultChoice: 'nein', data: { offer: 'jo_alt' } };
-pushMessage(g.messages, msg);
+pushMessage(personOf(g).messages, msg);
 delete (g as any).simAutoManage;
 // Andere Fenster der Kette (Gala, Ehrungen) stören die Screenshots nicht.
 if ((g as any).goldenBall) delete (g as any).goldenBall.pending;

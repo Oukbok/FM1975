@@ -17,6 +17,7 @@ import { personalFactors, personalValue, speaks } from '../src/engine/harmonyPer
 import { addHarmonyEvent, harmonyTeamEvent, lineupHarmony, migrateHarmony, pairHarmony, playerHarmonyBoost } from '../src/game/harmonyGame';
 import type { Game } from '../src/game/state';
 import type { Club, Player } from '../src/types';
+import { personOf } from '../src/game/person';
 
 let fails = 0;
 const check = (ok: boolean, msg: string) => { if (!ok) fails++; console.log(`${ok ? 'ok  ' : 'FEHL'} ${msg}`); };
@@ -145,11 +146,11 @@ const P = g.players;
   check(personalValue([]) === 60 && personalValue([{ key: 'x', pts: -80, text: '' }]) === 0, 'Persönliches: Grundwert 60, begrenzt auf 0–100');
   // Streit → Reibung, Nachricht, Schlichten
   const [s1, s2] = [P[x], P[y]];
-  const msgs0 = g.messages.length;
+  const msgs0 = personOf(g).messages.length;
   check(addHarmonyEvent(g, me, s1, s2, 's', 'kritik', g.calendar.currentDate, 90), 'Streit lässt sich eintragen');
   const ph = pairHarmony(g, x, y)!;
   check(ph.grade === 'reibung' && ph.feud && ph.boost === -0.03 && /^Streit nach öffentlicher Kritik im /.test(ph.reasons[0]), `Streit → Stufe Reibung, −3 %, Grund zuerst: „${ph.reasons[0]}“`);
-  check(g.messages.length === msgs0 + 1 && /Streit/.test(g.messages[0].subject), 'Nachricht an den eigenen Verein bei Streit zwischen Stammspielern');
+  check(personOf(g).messages.length === msgs0 + 1 && /Streit/.test(personOf(g).messages[0].subject), 'Nachricht an den eigenen Verein bei Streit zwischen Stammspielern');
   check(!addHarmonyEvent(g, me, s1, s2, 's', 'rangelei', g.calendar.currentDate, 90), 'kein zweites Ereignis für dasselbe Paar');
   let settled = false;
   for (let i = 0; i < 12 && !settled; i++) { harmonyTeamEvent(g, `1975-09-${String(10 + i).padStart(2, '0')}`); settled = !pairHarmony(g, x, y)!.feud; }

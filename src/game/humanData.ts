@@ -4,13 +4,14 @@
 // gebündelt unter `game.humans[<id>]` ab statt lose im Spielstand. Heute gibt es
 // genau einen Menschen (`HUMAN_ID`). Optionales Feld, alte Spielstände brauchen nichts.
 // =============================================================================
-import type { Game } from './state';
+import type { Game, PersonFields } from './state';
 import type { AlbumState } from './legacy/album';
 
 /** Kennung des (heute einzigen) menschlichen Managers. */
 export const HUMAN_ID = 'h1';
 
-export interface HumanBundle {
+/** Bündel eines Menschen: persönliche Spielstand-Felder (`PersonFields`, Zugriff `personOf(g)`) und Sammlungen. */
+export interface HumanBundle extends Partial<PersonFields> {
   /**
    * Verein dieses Menschen (Mehrspieler, docs/systems/multiplayer.md). Heute nur für weitere Menschen gesetzt;
    * der Verein des Menschen am Zug steht weiter in `g.managedClubId`. Fehlt = Verein ist `g.managedClubId`.
@@ -66,6 +67,8 @@ export interface TacticBase {
 }
 
 type G = Game & { humans?: Record<string, HumanBundle> };
+
+/** Alte flache Spielstände und neue Spiele: Felder der Person und des Vereins in die Bündel (game/person.ts, game/clubMgmt.ts). */
 
 /** Daten eines Menschen (legt das Bündel bei Bedarf an). */
 export function humanData(g: Game, id: string = HUMAN_ID): HumanBundle {

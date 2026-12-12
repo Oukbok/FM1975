@@ -16,6 +16,8 @@ import { loadGameSync as loadGame, saveGameSync as saveGame } from '../src/engin
 import { CalendarEngine } from '../src/engine/calendar';
 import type { Game } from '../src/game/state';
 import { createHash } from 'node:crypto';
+import { clubMgmt } from '../src/game/clubMgmt';
+import { personOf } from '../src/game/person';
 
 const store = new Map<string, string>();
 (globalThis as any).localStorage = {
@@ -31,19 +33,19 @@ const ok = (c: unknown, msg: string) => { console.log(`${c ? 'OK  ' : 'FEHL'} ${
 const ui: DayUi = { onOwnMatch() {}, onRatingCeremony() {}, onSeasonEnd() {}, onCupDraw: () => false, onCampEnd: () => false, onTransferWindow: () => false, onIndoorShow: () => false };
 const mgr = { name: 'Test Tester', nationality: 'GER', birthYear: 1940, style: 'balanced', background: 'ex_pro' } as any;
 const build = (s: number): Game => { seed = s; return createNewGame({ managedClubId: 'muc', manager: mgr, difficulty: 'normal' as any, realisticSquads: true, injuriesEnabled: true, speedMs: 300, nationalTeam: 'NED', nationalOnly: true } as any); };
-const fp = (g: Game) => createHash('sha1').update(JSON.stringify([g.calendar.currentDate, g.table.rows, nationalJob(g)?.record, nationalJob(g)?.trust, g.messages.length])).digest('hex').slice(0, 12);
+const fp = (g: Game) => createHash('sha1').update(JSON.stringify([g.calendar.currentDate, g.table.rows, nationalJob(g)?.record, nationalJob(g)?.trust, personOf(g).messages.length])).digest('hex').slice(0, 12);
 
 const t0 = Date.now();
 const g = build(7);
 ok(isNationalOnly(g) && (g as any).simAutoManage === true, 'Spielstart: nationalOnly + Platzhalter-Verein bei der KI');
 ok(activeJob(g)?.nat === 'NED', `Amt: ${activeJob(g)?.nat}, Vertrag ${activeJob(g)?.untilKey}, Ziel „${activeJob(g)?.goal?.label}“`);
-ok(!g.budget?.pending, 'kein Saisonbudget-Fenster für den Platzhalter-Verein');
-ok(g.messages[0]?.from === 'Verband' && !g.messages.some((m) => m.from === 'Vereinsvorstand'), `Begrüßung vom Verband: „${g.messages[0]?.subject}“`);
-ok(g.messages.every((m) => nationalOnlyKeeps(g, m)), `Spielstart ohne Vereinsnachrichten (${g.messages.map((m) => m.from).join(', ')})`);
+ok(!clubMgmt(g).budget?.pending, 'kein Saisonbudget-Fenster für den Platzhalter-Verein');
+ok(personOf(g).messages[0]?.from === 'Verband' && !personOf(g).messages.some((m) => m.from === 'Vereinsvorstand'), `Begrüßung vom Verband: „${personOf(g).messages[0]?.subject}“`);
+ok(personOf(g).messages.every((m) => nationalOnlyKeeps(g, m)), `Spielstart ohne Vereinsnachrichten (${personOf(g).messages.map((m) => m.from).join(', ')})`);
 
 // Saison durchspielen: jeder Tag muss weiterlaufen (processDay darf nie dauerhaft anhalten).
 let stuck = 0, days = 0, clubMsgDays = 0, clubMsgEx = '';
-const clubMsgs = (x: Game) => x.messages.filter((m) => !nationalOnlyKeeps(x, m) || ['match', 'board', 'training', 'cup', 'contract'].includes(m.category) && m.from !== 'Verband');
+const clubMsgs = (x: Game) => personOf(x).messages.filter((m) => !nationalOnlyKeeps(x, m) || ['match', 'board', 'training', 'cup', 'contract'].includes(m.category) && m.from !== 'Verband');
 while (!CalendarEngine.isSeasonOver(g.calendar) && days < 420) {
   const d = g.calendar.currentDate;
   processDay(g, ui);
@@ -56,22 +58,22 @@ ok(CalendarEngine.isSeasonOver(g.calendar), `Saison 1 läuft durch: ${days} Tage
 const own = g.fixtures.filter((f) => f.involvesPlayerClub);
 ok(own.length > 0 && own.every((f) => f.status === 'finished'), `Spiele des Platzhalter-Vereins im Hintergrund gespielt (${own.filter((f) => f.status === 'finished').length}/${own.length})`);
 // Posteingang/Kalender ohne den Platzhalter-Verein (Wunsch Pascal 12/2026).
-const left = [...new Set(g.messages.map((m) => m.from))];
+const left = [...new Set(personOf(g).messages.map((m) => m.from))];
 ok(clubMsgDays === 0, `Posteingang ohne Vereinsnachrichten an allen Tagen (${clubMsgDays} Tage mit Vereinsnachricht${clubMsgEx ? ', z. B. ' + clubMsgEx : ''}); Absender: ${left.join(', ')}`);
-ok(g.messages.some((m) => m.from === 'Verband'), 'Verbandsnachrichten bleiben');
+ok(personOf(g).messages.some((m) => m.from === 'Verband'), 'Verbandsnachrichten bleiben');
 const evs = [...buildDayEventsMap(g).values()].flat();
 const clubEv = evs.filter((e) => e.kind !== 'Länderspiel' || (e.screen && !['nationalteam', 'nationalteams'].includes(e.screen)));
 ok(clubEv.length === 0 && evs.length > 0, `Kalender nur Länderspiele: ${evs.length} Termine, davon Verein ${clubEv.length}${clubEv[0] ? ' (' + clubEv[0].line + ' → ' + clubEv[0].screen + ')' : ''}`);
 const rec = nationalJob(g)?.record.total;
 ok(rec && rec.p > 0, `Länderspiele verbucht: ${rec?.p} (${rec?.w}-${rec?.d}-${rec?.l}), Vertrauen ${nationalJob(g)?.trust}, Amt ${activeJob(g) ? 'läuft' : 'beendet: ' + nationalJob(g)?.ended?.reason}`);
-const nom = g.messages.filter((m) => m.eventRef?.type === 'nt_nominate');
+const nom = personOf(g).messages.filter((m) => m.eventRef?.type === 'nt_nominate');
 ok(nom.length > 0 && nom.every((m) => m.eventRef?.resolved), `Nominierungen: ${nom.length}, alle erledigt`);
 ok(!g.over, 'kein Spielende');
 // Offene Entscheidungen über den Verein würden die Zeit anhalten (shell: pendingDecisions) – es darf keine geben.
-const open = g.messages.filter((m) => m.choices?.length && m.eventRef && !m.eventRef.resolved && !String(m.eventRef.type).startsWith('nt_'));
-const allClub = g.messages.filter((m) => m.choices?.length && !String(m.eventRef?.type ?? '').startsWith('nt_'));
+const open = personOf(g).messages.filter((m) => m.choices?.length && m.eventRef && !m.eventRef.resolved && !String(m.eventRef.type).startsWith('nt_'));
+const allClub = personOf(g).messages.filter((m) => m.choices?.length && !String(m.eventRef?.type ?? '').startsWith('nt_'));
 ok(open.length === 0, `keine offenen Vereins-Entscheidungen (${open.length}; Vereins-Entscheidungen insgesamt ${allClub.length}: ${[...new Set(allClub.map((m) => m.eventRef?.type))].join(', ')})`);
-const offers = g.messages.filter((m) => m.eventRef?.type === 'nt_offer');
+const offers = personOf(g).messages.filter((m) => m.eventRef?.type === 'nt_offer');
 ok(activeJob(g) || offers.length > 0, `nach Amtsende neues Angebot/Amt: ${activeJob(g) ? 'Amt ' + activeJob(g)!.nat : '–'} (Angebote ${offers.length}: ${offers.map((m) => m.subject.replace('Angebot: Nationaltrainer von ', '')).join(', ')})`);
 
 // Saisonwechsel + weitere Tage
@@ -80,7 +82,7 @@ ok(!g.over && g.season !== '1975/76', `Saisonwechsel → ${g.season}, Platzhalte
 const more = Math.max(10, Number(process.argv[2]) || 40);
 for (let i = 0; i < more; i++) processDay(g, ui);
 ok(g.calendar.currentDate > `${g.season.slice(0, 4)}-07-${String(Math.min(28, more)).padStart(2, '0')}`, `${more} Tage in der neuen Saison bis ${g.calendar.currentDate}`);
-ok(!g.budget?.pending, `Saisonbudget nicht offen (${g.budget?.pending ?? 'keins'})`);
+ok(!clubMgmt(g).budget?.pending, `Saisonbudget nicht offen (${clubMgmt(g).budget?.pending ?? 'keins'})`);
 
 // Speichern/Laden
 saveGame('no-test', { name: 'n', managerName: 'T', clubName: '-', clubId: g.managedClubId, season: g.season, gameDate: g.calendar.currentDate } as any, g);

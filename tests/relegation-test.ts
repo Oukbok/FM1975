@@ -24,6 +24,8 @@ import { clearPendingAwards } from '../src/game/seasonAwardsGame';
 import { clearPendingGoldenBall } from '../src/game/goldenBallGame';
 import { CalendarEngine } from '../src/engine/calendar';
 import type { Game } from '../src/game/state';
+import { clubMgmt } from '../src/game/clubMgmt';
+import { personOf } from '../src/game/person';
 
 const store = new Map<string, string>();
 (globalThis as any).localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => { store.set(k, v); }, removeItem: (k: string) => { store.delete(k); }, key: (i: number) => [...store.keys()][i] ?? null, get length() { return store.size; } };
@@ -63,24 +65,24 @@ async function main(): Promise<void> {
     ownDropInfo(g);
     ok(g.ids?.n === idsBefore, 'Trockenlauf verbraucht keine laufenden Nummern');
     ok(/Ende deiner Amtszeit/.test(relegationWarning(g)) && /Spiel ist dann zu Ende/.test(relegationWarning(g)), `Warnsatz: ${relegationWarning(g)}`);
-    ok(g.messages.some((m) => m.category === 'board' && /Ende deiner Amtszeit/.test(m.subject) && /rot markiert/.test(m.bodyText)), 'Nachricht des Vorstands zum Spielbeginn warnt');
+    ok(personOf(g).messages.some((m) => m.category === 'board' && /Ende deiner Amtszeit/.test(m.subject) && /rot markiert/.test(m.bodyText)), 'Nachricht des Vorstands zum Spielbeginn warnt');
     ok(seasonTasks(g).some((t) => t.id === 'abstieg-amtszeit'), 'Briefing-Aufgabe „Abstieg bedeutet das Ende deiner Amtszeit“');
     forceLast(g);
     ok(ownDropInfo(g).own, 'erzwungener letzter Platz zählt als Abstiegsplatz');
     runTo(g, seasonEnd(g));
     const c = ensureCareer(g);
     ok(c.releg?.season === '1975/76', `Stichtag nach dem letzten Ligaspiel: Amtszeit besiegelt am ${c.releg?.date}`);
-    const note = g.messages.find((m) => /Deine Amtszeit bei/.test(m.subject));
+    const note = personOf(g).messages.find((m) => /Deine Amtszeit bei/.test(m.subject));
     ok(!!note && !note.eventRef && /Spiel zu Ende/.test(note.bodyText), `Nachricht des Vorstands: „${note?.subject}“`);
-    ok(g.messages.some((m) => /Abstiegsplatz: Deine Amtszeit/.test(m.subject)), 'Warnung des Vorstands während der Rückrunde');
+    ok(personOf(g).messages.some((m) => /Abstiegsplatz: Deine Amtszeit/.test(m.subject)), 'Warnung des Vorstands während der Rückrunde');
     ok(CalendarEngine.isSeasonOver(g.calendar) && !g.over, 'Saison zu Ende gespielt, Spiel noch nicht beendet');
     if (process.env.DUMP_OVER) {
       // Stand am Saisonende vor dem Abschluss (tests/gameover-shots.mjs klickt „Abschluss“).
-      const meta = { slot: 'sim', name: `${name(g, own)} · ${g.season}`, managerName: g.manager.name, clubName: name(g, own), clubId: own, season: g.season, gameDate: g.calendar.currentDate, savedAt: '1976-06-30T12:00:00.000Z', version: SAVE_VERSION };
+      const meta = { slot: 'sim', name: `${name(g, own)} · ${g.season}`, managerName: personOf(g).manager.name, clubName: name(g, own), clubId: own, season: g.season, gameDate: g.calendar.currentDate, savedAt: '1976-06-30T12:00:00.000Z', version: SAVE_VERSION };
       const copy = JSON.parse(JSON.stringify(g)) as Game; // ohne die im Test nie gezeigten Fenster (Gala, Ehrungen, Briefing, Budget)
       clearPendingAwards(copy); clearPendingGoldenBall(copy);
       if (copy.briefing) copy.briefing.pending = false;
-      if (copy.budget) copy.budget.pending = false;
+      if (clubMgmt(copy).budget) clubMgmt(copy).budget.pending = false;
       writeFileSync(process.env.DUMP_OVER, 'LZ1:' + compressToUTF16(JSON.stringify({ meta, game: copy })));
       console.log(`     Stand geschrieben: ${process.env.DUMP_OVER}`);
     }
@@ -109,9 +111,9 @@ async function main(): Promise<void> {
     ok(/neuen Verein/.test(relegationWarning(g)), 'Warnsatz nennt die Entlassung');
     forceLast(g);
     const rep0 = ensureCareer(g).rep;
-    for (let i = 0; i < 1200 && !g.messages.some((m) => m.eventRef?.type === 'career_sacked'); i++) tick(g);
+    for (let i = 0; i < 1200 && !personOf(g).messages.some((m) => m.eventRef?.type === 'career_sacked'); i++) tick(g);
     const c = ensureCareer(g);
-    const msg = g.messages.find((m) => m.eventRef?.type === 'career_sacked');
+    const msg = personOf(g).messages.find((m) => m.eventRef?.type === 'career_sacked');
     ok(c.releg?.season === '2004/05' && !!msg && (msg.choices?.length ?? 0) >= 1 && c.rep < rep0, `Entlassung mit ${msg?.choices?.length} Angeboten (${msg?.choices?.map((x) => x.label).join(', ')}), Ansehen ${rep0} → ${c.rep}`);
     const drop = ownDropInfo(g).ids;
     ok(c.offers.every((x) => x.forced && !drop.includes(x.clubId) && g.table.rows.some((r) => r.clubId === x.clubId) && x.level <= c.rep + 12), 'Angebote: Vereine der Liga, die nicht absteigen, passend zum Ansehen');
@@ -129,7 +131,7 @@ async function main(): Promise<void> {
     const my = g.clubs[g.managedClubId];
     ok(!!my && my.isPlayerControlled && my.playerIds.length >= 16 && g.table.rows.every((r) => (g.clubs[r.clubId]?.playerIds.length ?? 0) >= 15),
       `neue Spielerliga ${g.leagues.playerDivision.name}: ${g.table.rows.length} Vereine mit vollem Kader, eigener Kader ${my?.playerIds.length}`);
-    ok(g.messages.some((m) => /Willkommen bei/.test(m.subject)) && ensureCareer(g).stints.length === 2 && ensureCareer(g).stints[0].end === 'entlassen', 'Karriere: zweite Station, erste endet mit Entlassung');
+    ok(personOf(g).messages.some((m) => /Willkommen bei/.test(m.subject)) && ensureCareer(g).stints.length === 2 && ensureCareer(g).stints[0].end === 'entlassen', 'Karriere: zweite Station, erste endet mit Entlassung');
     ok(g.fixtures.filter((m) => m.involvesPlayerClub).length >= 30, 'Spielplan mit dem neuen Verein');
     runTo(g, '2005-12-15');
     const row = g.table.rows.find((r) => r.clubId === target)!;
@@ -188,13 +190,13 @@ async function main(): Promise<void> {
     const g = createNewGame({ managedClubId: 'boc', manager: { name: 'Test', nationality: 'GER', birthYear: 1940, style: 'balanced', background: 'ex_pro', startMode: 'manager' } as any, difficulty: 'normal' as any, realisticSquads: true, injuriesEnabled: true, speedMs: 300 });
     const info = ownDropInfo(g);
     ok(!info.lowest && !info.spots && relegationWarning(g) === '', '1. Liga: keine Abstiegsplätze in den Unterbau, kein Warnsatz');
-    ok(!seasonTasks(g).some((t) => t.id === 'abstieg-amtszeit') && !g.messages.some((m) => /Ende deiner Amtszeit/.test(m.bodyText)), 'keine Warnung in Briefing/Saisonziel');
+    ok(!seasonTasks(g).some((t) => t.id === 'abstieg-amtszeit') && !personOf(g).messages.some((m) => /Ende deiner Amtszeit/.test(m.bodyText)), 'keine Warnung in Briefing/Saisonziel');
     forceLast(g);
     runTo(g, seasonEnd(g));
     startNextSeason(g);
     ok(!g.over && g.managedClubId === 'boc' && g.leagues.playerDivision.tier === 2 && !ensureCareer(g).releg, `Abstieg in die ${g.leagues.playerDivision.name}, Spiel läuft weiter`);
     // Seit 1975 gibt es die Amateurligen als 3. Ebene: die 2. Liga ist nicht mehr die unterste Liga.
-    ok(!ownDropInfo(g).lowest && !g.messages.some((m) => /Saisonziel/.test(m.subject) && m.date >= '1976-07-01' && /Ende deiner Amtszeit/.test(m.bodyText)), '2. Liga ist nicht die unterste Liga: Saisonziel ohne Amtszeit-Warnung');
+    ok(!ownDropInfo(g).lowest && !personOf(g).messages.some((m) => /Saisonziel/.test(m.subject) && m.date >= '1976-07-01' && /Ende deiner Amtszeit/.test(m.bodyText)), '2. Liga ist nicht die unterste Liga: Saisonziel ohne Amtszeit-Warnung');
   }
 
   console.log(fails ? `\n${fails} FEHLER` : '\nAlle Prüfungen bestanden.');

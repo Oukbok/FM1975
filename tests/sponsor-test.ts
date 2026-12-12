@@ -18,6 +18,7 @@ import {
 } from '../src/game/sponsorGame';
 import type { SponsorDeal } from '../src/types/sponsor';
 import { startPhaseUntil } from '../src/game/sponsorStart';
+import { personOf } from '../src/game/person';
 
 let seed = 1975;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -97,7 +98,7 @@ ok((ai.commerce?.deals?.length ?? 0) >= 4, `KI-Verein hat zum Start ${ai.commerc
 const startDeals = me.commerce?.deals ?? [];
 ok(startDeals.length >= 4 && startDeals.every((d) => d.inherited), `Eigener Verein: ${startDeals.length} Verträge vom Vorgänger übernommen`);
 ok(startDeals.every((d) => me.commerce!.dealOffers!.some((o) => o.reopen === d.id && o.renewal)), 'Für jeden übernommenen Vertrag liegt ein Neuverhandlungs-Angebot vor');
-ok(g.messages.some((m) => /Alle Verträge sind bis .* offen/.test(m.subject) && !m.actionRequired), 'Hinweis-Mail zum Start (Hinweis, keine Entscheidung)');
+ok(personOf(g).messages.some((m) => /Alle Verträge sind bis .* offen/.test(m.subject) && !m.actionRequired), 'Hinweis-Mail zum Start (Hinweis, keine Entscheidung)');
 ok(startPhaseUntil(g) === '1975-08-31', `Startphase bis ${startPhaseUntil(g)}`);
 {
   const d0 = startDeals.find((d) => d.slot === 'ausruester')!;

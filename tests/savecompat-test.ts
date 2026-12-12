@@ -30,6 +30,8 @@ import { migrateTacticsRefs } from '../src/game/tacticsRefsMigration';
 import { hasRealOrgName, neutralText } from '../src/data/neutralNames';
 import { NEUTRAL_NAMES_V } from '../src/game/neutralNamesMigration';
 import { ccOfCountry, localClubName, looksGerman, profileFor } from '../src/data/clubNames/index';
+import { clubMgmt } from '../src/game/clubMgmt';
+import { personOf } from '../src/game/person';
 
 // --- Umgebung wie tests/season-test.ts: localStorage, feste Uhr, fester Zufall --
 const store = new Map<string, string>();
@@ -121,7 +123,7 @@ function invariants(g: Game, refs: boolean): string[] {
     if (p.isYouth || p.world || !g.clubs[p.clubId]) continue;
     if (owner.get(p.id) !== p.clubId) { add(`Spieler ${p.id} (clubId ${p.clubId}) steht in keinem Kader`); }
   }
-  const dupMsg = g.messages.length - new Set(g.messages.map((m) => m.id)).size;
+  const dupMsg = personOf(g).messages.length - new Set(personOf(g).messages.map((m) => m.id)).size;
   if (dupMsg) add(`${dupMsg} doppelte Nachrichten-IDs`);
   const fxIds = g.fixtures.map((m) => m.id);
   if (fxIds.length !== new Set(fxIds).size) add('doppelte Spiel-IDs im Spielplan');
@@ -165,7 +167,7 @@ function invariants(g: Game, refs: boolean): string[] {
   if (!g.calendar?.currentDate || !/^\d{4}-\d{2}-\d{2}$/.test(g.calendar.currentDate)) add(`Datum ${g.calendar?.currentDate}`);
   // Mitarbeiterwerte auf der Skala 1–99 (game/staffScaleMigration.ts): Markierung gesetzt, keine Werte der alten Skala 1–20 mehr.
   if (g.staffScale !== 99) add(`Mitarbeiter-Skala ${g.staffScale}`);
-  const staff = [...(g.staff ?? []), ...(g.staffWorld?.people ?? [])];
+  const staff = [...(clubMgmt(g).staff ?? []), ...(g.staffWorld?.people ?? [])];
   for (const m of staff) {
     const vals = [m.quality, ...Object.values(m.skills ?? {}), ...Object.values(m.pot ?? {})] as number[];
     if (vals.some((v) => !finite(v) || v < 1 || v > 99)) { add(`Mitarbeiter ${m.id}: Wert außerhalb 1–99`); break; }

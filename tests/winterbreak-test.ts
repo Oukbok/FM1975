@@ -18,6 +18,7 @@ import { campWindow } from '../src/game/trainingCampGame';
 import { competitiveDays, indoorState, winterWindow } from '../src/game/winterShared';
 import { indoorPhase } from '../src/data/indoorHistory';
 import { leagueClubs, startNextSeason } from '../src/game/season';
+import { personOf } from '../src/game/person';
 
 let seed = 1987;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -159,15 +160,15 @@ for (const y of [1976, 1984, 1986, 1987, 1990, 1993, 1996, 1997, 1998, 2000, 200
   const t = st.current.tournaments[0];
   if (!t.clubIds.includes(g.managedClubId)) { t.clubIds = [g.managedClubId, ...t.clubIds.slice(0, 5)]; t.own = null; }
   t.date = '1978-12-18';
-  const msgs = g.messages.length;
+  const msgs = personOf(g).messages.length;
   const n1 = reconcileIndoor(g, st.current, '1978-12-01', () => undefined);
   const n2 = reconcileIndoor(g, st.current, '1978-12-01', () => undefined);
   check(n1 >= 1 && n2 === 0, `Altstand 1978: Abgleich nicht idempotent (${n1}, ${n2})`);
   check(t.date >= win.from && t.date <= win.to, `Altstand 1978: Turnier am ${t.date} nicht in der Pause`);
-  check(g.messages.length > msgs && g.messages[0].subject.startsWith('Hallenturnier'), 'Altstand 1978: keine Nachricht zur Verlegung');
+  check(personOf(g).messages.length > msgs && personOf(g).messages[0].subject.startsWith('Hallenturnier'), 'Altstand 1978: keine Nachricht zur Verlegung');
   const bc = new BreakCache(g);
   for (const x of allTournaments(st.current)) for (const id of x.clubIds) check(bc.fits(id, x.date, x.days), `Altstand 1978: ${x.name} ${x.date} – ${id} außerhalb der Pause`);
-  console.log(`Altstand 1978/79: Pokal 20.12./23.12. → Pause ab ${win.from}; Turnier 18.12. → ${t.date} (${g.messages[0].subject})`);
+  console.log(`Altstand 1978/79: Pokal 20.12./23.12. → Pause ab ${win.from}; Turnier 18.12. → ${t.date} (${personOf(g).messages[0].subject})`);
 }
 
 // 4) Echte Saison im Tagesablauf: Liga/Pokal/Europapokal kollisionsfrei, Sim-Ligen

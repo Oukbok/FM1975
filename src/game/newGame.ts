@@ -68,7 +68,9 @@ import { needsOverlay, worldOverlay } from '../engine/worldData';
 import { leagueLabel } from '../data/leagueNames';
 import { setHomeLabel, type LeagueDivision, type LeagueGroup } from '../engine/leagues';
 import { applyTimelineEffect, fireTimelineForSeason } from './season';
-import { Game, hashSeed, migrateCommerce } from './state';
+import { FlatGame, Game, hashSeed, migrateCommerce } from './state';
+import { bundleClubMgmt, clubMgmt } from './clubMgmt';
+import { bundlePerson, personOf } from './person';
 import { nationalWelcome, startNationalOnly } from './national/nationalOnly';
 import { initSponsorship } from './sponsorGame';
 import { InboxMessage, NewGameOptions, YOUTH_ENTRY_AGE } from '../types';
@@ -287,7 +289,7 @@ function createNewGameInner(opts: NewGameOptions): Game {
     const ober = ddrOwn !== DDR_OBERLIGA_ID;
     leagues.otherDivisions.push(buildDivision({ id: ober ? DDR_OBERLIGA_ID : DDR_LIGA_ID, name: ober ? 'DDR-Oberliga' : 'DDR-Liga', tier: ober ? 101 : 102, group: 'nordost' }, other.map((s) => s.id), pointSystem, season, ligaStart));
   } else if (isGer && year <= 1990) leagues.otherDivisions.push(...buildDdrDivisions(simClubs, pointSystem, season, ligaStart, legacy ? undefined : ddrSeedsFor(year) ?? undefined));
-  const g0: Game = {
+  const flat: FlatGame = {
     clubs: world.clubs, players: world.players, youthPlayers: world.youthPlayers,
     fixtures, table, calendar,
     pointSystem, managedClubId: opts.managedClubId, season,
@@ -321,6 +323,10 @@ function createNewGameInner(opts: NewGameOptions): Game {
     ...(ddrStart ? { ddrHome: true as const } : {}),
     clubNamesLocal: true, // Vereinsnamen schon in Landessprache (game/clubNameMigration.ts)
   };
+  // Felder des Vereins und der Person in ihre Bündel (Mehrspieler, game/clubMgmt.ts, game/person.ts).
+  bundleClubMgmt(flat);
+  bundlePerson(flat);
+  const g0: Game = flat;
   // Nur Nationaltrainer: Platzhalter-Verein läuft über die KI (game/national/nationalOnly.ts) – vor Budget/Briefing.
   if (opts.nationalOnly && opts.nationalTeam) startNationalOnly(g0);
   applyHomeModules(g0); // jetzt mit der Stadt des eigenen Vereins (Währung des Nachfolgestaats, data/currencySuccessors.ts)
@@ -354,8 +360,8 @@ function createNewGameInner(opts: NewGameOptions): Game {
   refreshMarketValues(g0.players, year);
   g0.mvSpread = 1; // Marktwerte schon nach dem modernen Markt (loadMigrations.ts `migrateMarketSpread`)
   // Grundausstattung des Stabs: Cheftrainer, Co-Trainer nach Vereinsgröße, Masseur, Mannschaftsarzt (game/trainerTeam.ts).
-  g0.staff = startingStaff(g0);
-  g0.hiredStaff = g0.staff.map((m) => m.roleId);
+  clubMgmt(g0).staff = startingStaff(g0);
+  clubMgmt(g0).hiredStaff = (clubMgmt(g0).staff ?? []).map((m) => m.roleId);
   refreshOwnEstimates(g0); // eigener Kader: Trainerteam + Jahre im Verein (game/potentialKnowledge.ts)
   const startTier = levelOfTier(g0.leagues.playerDivision.tier);
   for (const c of leagueClubs) { c.finances.commercialAnnual = commercialAnnualFor(c, startTier, year); c.finances.leagueTier = startTier; }
@@ -416,12 +422,12 @@ function createNewGameInner(opts: NewGameOptions): Game {
   bindMarketing(g0);
   bindHonours(g0, true); // Vereinsauszeichnungen: leere Wirkungstabelle für das neue Spiel
   // Privatleben: Familie, Freizeit, Vermögen; Hintergrundgeschichte nur noch in alten Spielständen (game/private/).
-  if (opts.privateLife === false) g0.privateOff = true;
+  if (opts.privateLife === false) personOf(g0).privateOff = true;
   else startPrivateLife(g0);
   // Zusätzlich Nationaltrainer (Option im Assistenten, game/national/nationalJob.ts).
-  if (opts.nationalSackable === false) g0.nationalSackable = false;
+  if (opts.nationalSackable === false) personOf(g0).nationalSackable = false;
   if (opts.nationalTeam) startNationalJob(g0, opts.nationalTeam);
-  if (g0.nationalOnly && opts.nationalTeam) nationalWelcome(g0, opts.nationalTeam);
+  if (personOf(g0).nationalOnly && opts.nationalTeam) nationalWelcome(g0, opts.nationalTeam);
   // Kader beim Spielstart voll bekannt, als kenne man den Verein schon länger (Wunsch Pascal 12/2026).
   const own = g0.clubs[g0.managedClubId];
   if (own) { markKnown(g0, own.playerIds); refreshOwnEstimates(g0); }

@@ -19,6 +19,8 @@ import { loadGameSync as loadGame, saveGameSync as saveGame } from '../src/engin
 import { prepareLoadedGame } from '../src/game/loadMigrations';
 import { Game } from '../src/game/state';
 import { createHash } from 'node:crypto';
+import { clubMgmt } from '../src/game/clubMgmt';
+import { personOf } from '../src/game/person';
 
 // --- Umgebung: localStorage, verstellbare Uhr, fester Zufall -----------------
 const store = new Map<string, string>();
@@ -66,17 +68,34 @@ function build(o: Opts, rngSeed: number, now: number): Game {
   (g as any).simAutoManage = true; // Entscheidungen/Angebote automatisch (wie test:season)
   return g;
 }
-const plain = (g: Game) => JSON.parse(JSON.stringify(g));
-const sha = (x: unknown) => createHash('sha1').update(JSON.stringify(x)).digest('hex').slice(0, 12);
+/** Bündel je Person/Verein (Mehrspieler 12/2026) wieder flach legen, damit Stände vor und nach dem Umbau vergleichbar sind. */
+const PERSON = ['manager', 'career', 'private', 'privateOff', 'nationalJob', 'nationalOffer', 'nationalDeclined', 'nationalSackable', 'nationalOnly',
+  'promiseTrust', 'scouting', 'watchlist', 'watchLists', 'savedTactics', 'savedLineups', 'pressConf', 'transferTalks', 'loanTalks', 'staffTalks', 'sponsorTalks', 'messages'];
+const CLUB = ['staff', 'hiredStaff', 'trainingPlan', 'trainingFocus', 'budget', 'marketing', 'marketingFx', 'marketingBrand', 'activities', 'planResults',
+  'environment', 'youthCamps', 'foerderSpieler', 'youthNotes', 'youthProTraining', 'youthApproaches', 'devReportSnapshot'];
+function flatten(p: any): any {
+  if (p.mgmt) { for (const b of Object.values(p.mgmt) as any[]) Object.assign(p, b); delete p.mgmt; }
+  const h = p.humans?.h1;
+  if (h) {
+    for (const k of PERSON) if (k in h) { p[k] = h[k]; delete h[k]; }
+    if (!Object.keys(h).length) delete p.humans.h1;
+    if (!Object.keys(p.humans).length) delete p.humans;
+  }
+  return p;
+}
+/** JSON mit sortierten Schlüsseln (Reihenfolge der Felder zählt nicht). */
+const canon = (x: unknown): string => JSON.stringify(x, (_k, v) => (v && typeof v === 'object' && !Array.isArray(v) ? Object.fromEntries(Object.keys(v).sort().map((k) => [k, v[k]])) : v));
+const plain = (g: Game) => flatten(JSON.parse(JSON.stringify(g)));
+const sha = (x: unknown) => createHash('sha1').update(canon(x)).digest('hex').slice(0, 12);
 
 /** Fingerabdruck: Gesamtstand + lesbare Teile (Tabelle, Kontostände, Stärken, Transfers, IDs). */
 function fingerprint(g: Game) {
   const p = plain(g) as Game;
   const ids = {
-    msgs: p.messages.map((m) => m.id),
+    msgs: (p as any).messages.map((m) => m.id),
     events: p.calendar.events.map((e) => e.id),
     tx: Object.values(p.clubs).flatMap((c: any) => (c.finances?.transactions ?? []).map((t: any) => t.id)),
-    staff: (p.staff ?? []).map((s: any) => s.id),
+    staff: ((p as any).staff ?? []).map((s: any) => s.id),
     players: Object.keys(p.players).length + Object.keys(p.youthPlayers).length,
   };
   return {
@@ -119,6 +138,10 @@ function play(o: Opts, rngSeed: number, now: number): FP {
 const auto = process.env.AUTO === '1';
 const g = build({ club: process.env.CLUB || 'fra', ...(process.env.YEAR ? { year: Number(process.env.YEAR) } : {}) }, 4711, RealDate.UTC(2026, 0, 1));
 if (!auto) delete (g as any).simAutoManage;
+// GUARD=1: alte flache Felder (Person/Verein) dürfen nicht mehr gelesen werden – jeder Zugriff wirft (Mehrspieler-Umbau).
+if (process.env.GUARD === '1') {
+  for (const k of [...PERSON, ...CLUB]) if (!(k in g)) Object.defineProperty(g, k, { get() { throw new Error(`alter Zugriff auf g.${k}`); }, set() { throw new Error(`alter Schreibzugriff auf g.${k}`); }, enumerable: false });
+}
 for (let i = 0; i < DAYS; i++) tick(g);
 const fp = fingerprint(g);
 console.log('HASH', fp.date, fp.all, fp.table, fp.money, fp.strength, fp.transfers, fp.ids);

@@ -13,6 +13,7 @@ import { renewCtx } from '../src/game/contractTalk';
 import { wishesFor } from '../src/game/playerWishesGame';
 import { refusalFor } from '../src/game/transferRefusal';
 import { Game } from '../src/game/state';
+import { personOf } from '../src/game/person';
 
 let seed = 23;
 Math.random = () => { seed = (seed * 16807) % 2147483647; return seed / 2147483647; };
@@ -126,7 +127,7 @@ ok(activeAgents(g2.agents!).map((x) => x.name).join(',') === names75, 'Gleicher 
   own4.finances.transferBudget = 30_000_000; own4.finances.wageBudget = 5_000_000;
   let d = '2005-06-01';
   while (d < '2005-09-01') { g4.calendar.currentDate = d; agentOffersDaily(g4, d); d = CalendarEngine.addDays(d, 1); }
-  const offers = g4.messages.filter((m) => m.eventRef?.type === AGENT_OFFER);
+  const offers = personOf(g4).messages.filter((m) => m.eventRef?.type === AGENT_OFFER);
   console.log(`Sommer 2005: ${offers.length} Angebote – ${offers.map((m) => `${m.date} ${m.subject}`).join(' | ')}`);
   ok(offers.length >= 1 && offers.length <= 6, 'Ein Sommerfenster bringt wenige Angebote (1–6)');
   ok(offerChance(g4, 2005, 3) < offerChance(g4, 2005, 0) * 0.5, 'Jedes Angebot senkt die Chance auf weitere');
@@ -134,12 +135,12 @@ ok(activeAgents(g2.agents!).map((x) => x.name).join(',') === names75, 'Gleicher 
   if (m0) {
     const p = g4.players[m0.eventRef!.playerId!];
     const txt = chooseEventOption(g4, m0, 'gespraech');
-    ok(!!g4.transferTalks?.some((t) => t.playerId === p.id) || /nicht|Sperre|Fenster/.test(txt), `Angebot annehmen startet das Gespräch (${txt.slice(0, 80)})`);
+    ok(!!personOf(g4).transferTalks?.some((t) => t.playerId === p.id) || /nicht|Sperre|Fenster/.test(txt), `Angebot annehmen startet das Gespräch (${txt.slice(0, 80)})`);
   }
   const quiet = fresh();
   quiet.calendar.currentDate = '1980-07-07';
   agentOffersDaily(quiet, '1980-07-07');
-  ok(!quiet.messages.some((m) => m.eventRef?.type === AGENT_OFFER), 'Vor 1988 keine Angebote');
+  ok(!personOf(quiet).messages.some((m) => m.eventRef?.type === AGENT_OFFER), 'Vor 1988 keine Angebote');
   // Heilen: zerrüttet → monatlich +2.
   const a4 = activeAgents(g4.agents!)[0];
   deskOf(g4).rel[a4.id] = -70;

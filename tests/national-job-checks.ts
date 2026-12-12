@@ -16,6 +16,7 @@ import { prepareLoadedGame } from '../src/game/loadMigrations';
 import { candidatesByNation } from '../src/game/national/pool';
 import type { Game } from '../src/game/state';
 import { ensureCareer } from '../src/game/careerState';
+import { personOf } from '../src/game/person';
 
 type Ok = (c: unknown, l: string) => void;
 const ui: DayUi = { onOwnMatch() {}, onRatingCeremony() {}, onSeasonEnd() {}, onCupDraw: (d) => d.involvesMe, onCampEnd: () => true, onTransferWindow: () => true, onIndoorShow: () => false };
@@ -33,13 +34,13 @@ export function runJobChecks(ok: Ok, full: boolean): void {
   (a as any).simAutoManage = true;
   const ja = nationalJob(a)!;
   ok(ja && ja.nat === 'GER' && ja.untilKey === 'EM 1976' && ja.goal && ja.trust === 60, `Spielstart mit Nationalteam: ${ja?.nat}, Vertrag ${ja?.untilKey}, Ziel „${ja?.goal?.label}“ (Rang ${ja?.goal?.rank})`);
-  ok(a.messages.some((m) => /Nationaltrainer: Deutschland/.test(m.subject)), 'Begrüßung des Verbandes');
+  ok(personOf(a).messages.some((m) => /Nationaltrainer: Deutschland/.test(m.subject)), 'Begrüßung des Verbandes');
   const plain = createNewGame(opts());
   ok(!nationalJob(plain), 'ohne Option kein nationalJob');
 
   // 2) Nominierungstermin vor dem ersten Fenster
   let nomMsg: any = null;
-  runTo(a, '1975-12-01', () => { if (!nomMsg) nomMsg = a.messages.find((m) => m.eventRef?.type === 'nt_nominate'); });
+  runTo(a, '1975-12-01', () => { if (!nomMsg) nomMsg = personOf(a).messages.find((m) => m.eventRef?.type === 'nt_nominate'); });
   const w0 = nationalState(a).windows[0];
   ok(nomMsg && nomMsg.date < w0.from && nomMsg.choices?.length === 2, `Termin „Aufgebot nominieren“ am ${nomMsg?.date} (Fenster ab ${w0.from})`);
   const cal = jobCalendar(a);
@@ -87,23 +88,23 @@ export function runJobChecks(ok: Ok, full: boolean): void {
   const old = JSON.parse(JSON.stringify(plain)) as Game;
   prepareLoadedGame(old);
   runTo(old, '1975-09-20');
-  ok(!nationalJob(old) && !old.messages.some((m) => m.eventRef?.type?.startsWith('nt_')), 'alter Spielstand ohne Feld: keine Nationaltrainer-Nachrichten');
+  ok(!nationalJob(old) && !personOf(old).messages.some((m) => m.eventRef?.type?.startsWith('nt_')), 'alter Spielstand ohne Feld: keine Nationaltrainer-Nachrichten');
 
   // 6) Entlassung bei sehr geringem Vertrauen, abschaltbar
   const c = JSON.parse(JSON.stringify(a)) as Game; prepareLoadedGame(c);
   const jc = activeJob(c)!; jc.trust = 18;
   bookOwnMatch(c, { date: c.calendar.currentDate, stage: 'Test', a: 'GER', b: 'MLT', ga: 0, gb: 3 }, 'Test', false, 0.9);
   ok(!activeJob(c) && nationalJob(c)?.ended?.reason === 'sacked' && nationalJob(c)!.history.some((h) => h.what === 'end'), 'Entlassung: Job endet sauber, Daten bleiben');
-  const d = JSON.parse(JSON.stringify(a)) as Game; prepareLoadedGame(d); d.nationalSackable = false;
+  const d = JSON.parse(JSON.stringify(a)) as Game; prepareLoadedGame(d); personOf(d).nationalSackable = false;
   activeJob(d)!.trust = 5;
   bookOwnMatch(d, { date: d.calendar.currentDate, stage: 'Test', a: 'GER', b: 'MLT', ga: 0, gb: 3 }, 'Test', false, 0.9);
   ok(!!activeJob(d), 'Option „Entlassung möglich“ aus: keine Entlassung');
 
   // 7) Rücktritt kostet Ansehen
   const e = JSON.parse(JSON.stringify(a)) as Game; prepareLoadedGame(e);
-  const rep0 = e.career?.rep ?? 0;
+  const rep0 = personOf(e).career?.rep ?? 0;
   resignNationalJob(e);
-  ok(nationalJob(e)?.ended?.reason === 'resigned' && (e.career?.rep ?? 0) < rep0, `Rücktritt: Ansehen ${rep0} → ${e.career?.rep}`);
+  ok(nationalJob(e)?.ended?.reason === 'resigned' && (personOf(e).career?.rep ?? 0) < rep0, `Rücktritt: Ansehen ${rep0} → ${personOf(e).career?.rep}`);
 
   if (!full) return;
   // 8) Qualifikation, Turnier, Bewertung, Vertrag
@@ -114,7 +115,7 @@ export function runJobChecks(ok: Ok, full: boolean): void {
   const t = j.history.find((h) => h.what === 'tourn');
   const em = nationalState(a).archive.find((x) => x.kind === 'EM' && x.year === 1976);
   ok(q?.result === 'nicht qualifiziert' || t, `Turnier bewertet: ${t ? `${t.result}, Vertrauen ${t.delta}` : 'nicht dabei'} (EM-Sieger ${em?.winner})`);
-  const offer = a.messages.find((m) => m.eventRef?.type === 'nt_contract');
+  const offer = personOf(a).messages.find((m) => m.eventRef?.type === 'nt_contract');
   ok(offer || j.ended, `Vertrag: ${offer ? 'Angebot zur Verlängerung' : `beendet (${j.ended?.reason})`}`);
   if (offer && !offer.eventRef!.resolved) {
     chooseEventOption(a, offer, 'accept');
@@ -123,14 +124,14 @@ export function runJobChecks(ok: Ok, full: boolean): void {
   // 9) Angebot mitten im Spiel (nur ohne Amt, mit Ansehen)
   const f = JSON.parse(JSON.stringify(a)) as Game; prepareLoadedGame(f);
   if (activeJob(f)) resignNationalJob(f);
-  f.career!.rep = 92;
+  personOf(f).career!.rep = 92;
   const tourn = nationalState(f).tourn!;
-  for (let k = 0; k < 6 && !f.nationalOffer; k++) nationalVacancies(f, { ...tourn, year: tourn.year }, f.calendar.currentDate);
-  const om = f.messages.find((m) => m.eventRef?.type === 'nt_offer');
+  for (let k = 0; k < 6 && !personOf(f).nationalOffer; k++) nationalVacancies(f, { ...tourn, year: tourn.year }, f.calendar.currentDate);
+  const om = personOf(f).messages.find((m) => m.eventRef?.type === 'nt_offer');
   ok(om, `Angebot eines Verbandes: ${om?.subject ?? 'keins'}`);
   if (om) { chooseEventOption(f, om, 'accept'); ok(activeJob(f) && (nationalJob(f)!.prev?.length ?? 0) >= 1, `angenommen: ${activeJob(f)?.nat}, frühere Amtszeit in prev`); }
   const h = JSON.parse(JSON.stringify(plain)) as Game; prepareLoadedGame(h); ensureCareer(h).rep = 20;
   nationalVacancies(h, tourn, h.calendar.currentDate);
-  ok(!h.nationalOffer, 'ohne Ansehen kein Angebot');
+  ok(!personOf(h).nationalOffer, 'ohne Ansehen kein Angebot');
   ok(startNationalJob(h, 'NED') && !startNationalJob(h, 'BEL'), 'nur eine Nationalmannschaft gleichzeitig');
 }

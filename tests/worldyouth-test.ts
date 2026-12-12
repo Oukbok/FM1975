@@ -18,6 +18,7 @@ import { poolRows } from '../src/game/playerPool';
 import { worldYouthPoolRows } from '../src/game/worldYouth';
 import type { Game } from '../src/game/state';
 import { youthCarryChecks } from './youthcarry-checks';
+import { personOf } from '../src/game/person';
 
 function fail(msg: string): never { console.error('FEHLER:', msg); process.exit(1); }
 function ok(c: boolean, msg: string) { if (!c) fail(msg); console.log('  ok', msg); }
@@ -61,7 +62,7 @@ const rows = poolRows(g).rows.filter((r) => r.id.startsWith('wy'));
 ok(rows.length === count(g), `alle im Spielerpool (${rows.length})`);
 
 console.log('2. Saisonwechsel: Alterung, Aufrücken, neuer Jahrgang, Abwerbung');
-g.scouting = { v: 1, jobs: [], reports: { [tw.id]: { k: 0.9, date: '1975-07-01' } } };
+personOf(g).scouting = { v: 1, jobs: [], reports: { [tw.id]: { k: 0.9, date: '1975-07-01' } } };
 let promoted = 0;
 const sizes: number[] = [];
 for (let s = 0; s < 12; s++) {
@@ -84,7 +85,7 @@ const moved = g.worldPool!.p.find((w) => w[W.first] === ww[W.first] && w[W.last]
 // Auch möglich: ein KI-Verein der Spielerliga hat ihn gekauft (game/starMarket.ts) – dann ist er ein voller Spieler.
 const bought = moved ? undefined : Object.values(g.players).find((p) => p.firstName === ww[W.first] && p.lastName === ww[W.last] && Number(p.dateOfBirth.slice(0, 4)) === ww[W.born]);
 ok(!!moved || !!bought, `${ww[W.first]} ${ww[W.last]} ist aufgerückt (${bought ? `gekauft von ${bought.clubId}` : moved?.[W.club] === top.id ? 'eigener Verein' : `jetzt ${moved?.[W.club]}`}, Stärke ${moved?.[W.ov] ?? bought?.overall})`);
-ok(!!moved && !!g.scouting.reports[moved[W.id]] && !g.scouting.reports[tw.id], 'Scouting-Bericht zieht mit');
+ok(!!moved && !!personOf(g).scouting.reports[moved[W.id]] && !personOf(g).scouting.reports[tw.id], 'Scouting-Bericht zieht mit');
 const youngPros = g.worldPool!.p.filter((w) => 1987 - w[W.born] <= 21).length;
 ok(youngPros > 3000, `junge Profis aus der Jugend (${youngPros} ≤ 21 Jahre)`);
 const size12 = kb(g.worldYouth);
@@ -145,12 +146,12 @@ const terms = youthTripTerms(h, target.id, 8);
 ok(terms.abroad && terms.days === 56 && terms.seen === 22, `${target.name}: ${terms.days} Tage, ${terms.seen} von ${terms.players} Spielern, Kenntnis ${terms.k.toFixed(2)}`);
 const err = startYouthTrip(h, target.id, 8);
 ok(!err, `Sichtung gestartet ${err ?? ''}`);
-const msgs = h.messages.length;
+const msgs = personOf(h).messages.length;
 for (let i = 0; i < 90 && youthTripOf(h, target.id); i++) day(h);
 const yr = youthRowsOf(h, target.id);
 const got = yr.filter((r) => scoutReport(h, r.id) != null);
 ok(!youthTripOf(h, target.id) && got.length === terms.seen && got.every((r) => Math.abs(scoutReport(h, r.id)! - terms.k) < 0.02), `Ergebnis = Prognose: ${got.length} Berichte (Kenntnis ${terms.k.toFixed(2)})`);
-ok(h.messages.length > msgs && h.messages.some((m) => m.subject.includes('Jugend-Sichtung')), 'Nachricht bei Rückkehr');
+ok(personOf(h).messages.length > msgs && personOf(h).messages.some((m) => m.subject.includes('Jugend-Sichtung')), 'Nachricht bei Rückkehr');
 ok((scoutingOf(h).youthLog ?? []).length === 2, 'Sichtungen im Verlauf');
 const after = youthTripTerms(h, target.id, 4);
 ok(after.known === after.players && !!startYouthTrip(h, target.id, 4), 'vorhandenes Wissen: gut bekannte Jugend wird nicht erneut gesichtet');
