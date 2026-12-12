@@ -76,7 +76,7 @@ export function InstrPopup({ t, year, players, base, k: k0, onApply, onClose }: 
               const on = i === a.i;
               return (
                 <button key={o.label} type="button" className={`tip-opt${on ? ' on' : ''}${a.ok[i] ? '' : ' locked'}`} data-opt={i} aria-pressed={on} aria-disabled={!a.ok[i] || undefined} onClick={() => pick(i)}>
-                  <span className="hd"><span className={`twz-rad${on ? ' on' : ''}`} /><span className="nm">{o.label}</span><TacticSymbol k={k} lv={i} size={38} /></span>
+                  <span className="hd"><span className={`twz-rad${on ? ' on' : ''}`} /><span className="nm">{o.label}</span><TacticSymbol k={k} lv={i} size={38} tone={d.opts.length} /></span>
                   <span className="tx">{o.text}</span>
                   {!a.ok[i] && <span className="lk"><Icon name="lockClosed" size={13} />{a.reason[i]}</span>}
                 </button>
@@ -85,7 +85,7 @@ export function InstrPopup({ t, year, players, base, k: k0, onApply, onClose }: 
           </div>
           <div className="tip-mid sb-keep">
             <div className="tip-top">
-              <TacticSymbol k={k} lv={a.i} size={92} />
+              <TacticSymbol k={k} lv={a.i} size={92} tone={d.opts.length} />
               <div><h3>{d.opts[a.i].label}</h3><p className="twz-txt">{d.opts[a.i].text}</p></div>
             </div>
             <div className="tip-room"><span>Spielraum deiner Grundidee</span><b>{room}</b></div>
@@ -110,7 +110,7 @@ export function InstrPopup({ t, year, players, base, k: k0, onApply, onClose }: 
           <div className="tip-group">
             {group.map((x) => (
               <button key={x} type="button" className={`tip-g${x === k ? ' on' : ''}`} data-instr={x} onClick={() => setK(x)}>
-                <TacticSymbol k={x} lv={st[x].i} size={34} />
+                <TacticSymbol k={x} lv={st[x].i} size={34} tone={INSTR_BY_KEY[x].opts.length} />
                 <span className="l">{INSTR_BY_KEY[x].label}</span>
                 <span className="v">{INSTR_BY_KEY[x].opts[st[x].i].label}</span>
               </button>

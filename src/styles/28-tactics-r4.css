@@ -34,6 +34,10 @@
 .tix-pips i { width: 15px; height: 5px; border-radius: 2px; background: var(--border-soft); }
 .tix-pips i.ok { background: var(--text-4); }
 .tix-pips i.on { background: var(--navy-mark); }
+/* Leiste als Farbskala (Mockup D): gewählte Stufe kräftig und höher, erreichbare blass, gesperrte sehr blass */
+.tix-pips.tone i { opacity: .16; }
+.tix-pips.tone i.ok { opacity: .42; }
+.tix-pips.tone i.on { opacity: 1; height: 8px; }
 .tix-room-note { border: 1px dashed var(--border); border-radius: 6px; padding: 10px 14px; display: flex; flex-direction: column; gap: 6px; min-height: 0; overflow: hidden; }
 .tix-room-note p { margin: 0; font-size: 17px; line-height: 1.45; color: var(--text-2); }
 .tix-room-note p .game-icon { vertical-align: -2px; color: var(--navy-fg); }
