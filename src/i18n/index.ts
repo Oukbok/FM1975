@@ -75,6 +75,34 @@ export function lookupText(text: string): string | null {
   return catalog ? translateWith(catalog, text) : null;
 }
 
+/** Mehrzeiliger Text (Meldungen, Kalender-Tooltips): wörtlich als Ganzes, sonst Zeile für Zeile,
+ *  Aufzählungen „• Titel – Text“ je Teil. Muster greifen so nie über Zeilen hinweg. null = nichts übersetzt. */
+export function lookupLines(text: string): string | null {
+  if (!catalog) return null;
+  if (!text.includes('\n')) return lookupText(text);
+  const whole = exactText(text);
+  if (whole != null) return whole;
+  let any = false;
+  const part = (s: string) => exactText(s) ?? lookupText(s);
+  // Zeilen „Wettbewerb: Runde: Ereignis“ je Abschnitt, damit kein Muster über die Doppelpunkte greift.
+  const one = (s: string) => {
+    if (!s.trim()) return s;
+    const r = exactText(s) ?? (s.includes(': ') ? null : lookupText(s));
+    if (r != null) { any = true; return r; }
+    if (!s.includes(': ')) return s;
+    return s.split(': ').map((x) => { const y = part(x); if (y != null) any = true; return y ?? x; }).join(': ');
+  };
+  const out = text.split('\n').map((l) => {
+    const m = /^(\s*•\s*)(.*)$/.exec(l);
+    if (!m) return one(l);
+    const r = lookupText(m[2]);
+    if (r != null) { any = true; return m[1] + r; }
+    const d = /^(.*?) – (.*)$/.exec(m[2]);
+    return d ? `${m[1]}${one(d[1])} – ${one(d[2])}` : l;
+  }).join('\n');
+  return any ? out : null;
+}
+
 async function activate(l: Lang) {
   if (l === 'de') {
     catalog = null;

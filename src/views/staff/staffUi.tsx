@@ -10,6 +10,7 @@ import {
   COACH_SKILLS, type CoachSkill, roleFit, ROLE_SKILLS, SKILL_LABEL, TEAM_ROLES, TEAM_ROLE_IDS,
 } from '../../engine/staffSkills';
 import { vBar } from '../../ui/format';
+import { tr } from '../../i18n';
 
 export type StaffScope = 'team' | 'club';
 
@@ -70,7 +71,7 @@ export function topSkills(m: StaffMember, n = 3): { k: CoachSkill; v: number }[]
   const s = m.skills ?? {};
   return COACH_SKILLS.map((k) => ({ k, v: Math.round(s[k] ?? 1) })).sort((a, b) => b.v - a.v).slice(0, n);
 }
-export const topSkillsText = (m: StaffMember, n = 3): string => topSkills(m, n).map((x) => `${SKILL_LABEL[x.k]} ${x.v}`).join(' · ');
+export const topSkillsText = (m: StaffMember, n = 3): string => topSkills(m, n).map((x) => `${tr(SKILL_LABEL[x.k])} ${x.v}`).join(' · ');
 
 /** Zeile „Beschriftung … Wert“ (Faktenliste im Profil und im Verhandlungsfenster). */
 export function Fact({ k, children, strong }: { k: ReactNode; children: ReactNode; strong?: boolean }) {

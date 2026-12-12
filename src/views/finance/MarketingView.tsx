@@ -12,6 +12,7 @@ import { DashBox, DashPage, KV, Kpi } from '../../ui/DashPage';
 import { fmtDM, fmtDMfull } from '../../ui/format';
 import { SignBoxes } from '../../ui/StepBoxes';
 import { clubMgmt } from '../../game/clubMgmt';
+import { t as tt } from '../../i18n';
 
 // =============================================================================
 // MARKETING — Werbe-Regler je Kanal, epochenabhängig (Block p11)
@@ -60,7 +61,7 @@ export function MarketingView({ g, onChange }: { g: Game; onChange: () => void }
 
   return (
     <DashPage>
-      <DashBox title="Werbekanäle" info="werbekanaele" icon="marketing" span={2} right={`${areas.length} verfügbar${future.length ? ` · nächster ab ${future[0].unlockYear}` : ''}`}>
+      <DashBox title="Werbekanäle" info="werbekanaele" icon="marketing" span={2} right={future.length ? tt('{0} verfügbar · nächster ab {1}', areas.length, future[0].unlockYear) : tt('{0} verfügbar', areas.length)}>
         {areas.map((a) => {
           const avail = marketingAvailable(a, curYear);
           const units = budgets[a.id] ?? 0;
