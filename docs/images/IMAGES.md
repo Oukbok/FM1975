@@ -287,15 +287,17 @@ Unten im Bild Ruhe lassen (dort steht Text bzw. die Jahreszahl), Motiv eher oben
 
 | Datei | Motiv | Größe | Einsatz |
 |---|---|---|---|
-| `newgame/era-1975.webp` | Libero-Zeit: Betonränge, Flutlichtmasten, Holzbanden, Zuschauer in Parkas, Schwarzweiß-Fernsehkamera | 1920×1080 (16:9) | Schritt Epoche, Startjahr 1975–79 |
-| `newgame/era-1980.webp` | Kraft und Kondition, halbleere Kurve im Regen, Aschenbahn | 1920×1080 | 1980–86 |
-| `newgame/era-1987.webp` | Das Fernsehen kommt: Ü-Wagen, erste Werbebanden, Video-Kamerakran | 1920×1080 | 1987–91 |
-| `newgame/era-1992.webp` | Rückpassregel und Meisterliga: Torwart mit dem Ball am Fuß, Flutlicht, Sitzschalen | 1920×1080 | 1992–94 |
-| `newgame/era-1995.webp` | Bosman: Spieler mit Koffer vor dem Stadion, Vertragsmappe, bunte 90er-Trikots | 1920×1080 | 1995–99 |
-| `newgame/era-2000.webp` | Euro und Leistungszentren: Nachwuchsplätze, Jugendinternat, Euro-Münzen auf Taktiktafel | 1920×1080 | 2000–04 |
-| `newgame/era-2005.webp` | Arenen und Heim-WM: neue Arena mit Membrandach, volle Ränge, Fahnenmeer | 1920×1080 | 2005–10 |
-| `newgame/era-2011.webp` | Gegenpressing und Daten: Analyst vor Bildschirmen, Pressing-Grafik auf Tablet | 1920×1080 | 2011–19 |
-| `newgame/era-2020.webp` | Fünf Wechsel, volle Kalender: Bank mit vielen Ersatzspielern, LED-Banden | 1920×1080 | 2020–29 |
+| `newgame/era-1975.webp` | Libero-Zeit: Betonränge, Flutlichtmasten, Holzbanden, Zuschauer in Parkas, Fernsehkamera auf Holzpodest | 1920×1080 (16:9) | Schritt Epoche, Startjahr 1975–79 |
+| `newgame/era-1980.webp` | Kraft und Kondition: Zweikampf im Regen auf schwerem Boden, Aschenbahn, halbleere Ränge | 1920×1080 | 1980–84 |
+| `newgame/era-1985.webp` | Das Fernsehen kommt: Ü-Wagen, erste Werbebanden, Kamerakran | 1920×1080 | 1985–89 |
+| `newgame/era-1990.webp` | Neue Regeln: Torwart mit dem Ball am Fuß, Flutlicht, Sitzschalen | 1920×1080 | 1990–94 |
+| `newgame/era-1995.webp` | Bosman: Spieler mit Rollkoffer und Vertragsmappe vor dem Stadion, Schaufenster mit 90er-Trikots | 1920×1080 | 1995–99 |
+| `newgame/era-2000.webp` | Leistungszentren: Jugendtrainer mit Nachwuchsgruppe auf Kunstrasen, Internat | 1920×1080 | 2000–04 |
+| `newgame/era-2005.webp` | Neue Arenen: volle Arena mit Ringdach, Schals in gemischten Farben | 1920×1080 | 2005–09 |
+| `newgame/era-2010.webp` | Gegenpressing und Daten: Analyst vor Bildschirmen, Pressing-Grafik auf Tablet | 1920×1080 | 2010–14 |
+| `newgame/era-2015.webp` | Weltstars: Spielertunnel vor dem Einlaufen, Kameramann und Fotografen | 1920×1080 | 2015–19 |
+| `newgame/era-2020.webp` | Fünf Wechsel, volle Kalender: Bank mit vielen Ersatzspielern, LED-Banden | 1920×1080 | 2020–24 |
+| `newgame/era-2025.webp` | Daten und volle Kalender: Co-Trainer mit Tablet und Spieler mit GPS-Weste auf der Bank, Seilkamera | 1920×1080 | 2025–29 |
 | `newgame/era-2030.webp` | Zukunft: Hightech-Arena, LED-Dach, Drohnenkamera | 1920×1080 | ab 2030 |
 | `newgame/realism-historic.webp` | Alte Chronik/Archivbücher mit Wimpeln, „Geschichte, wie sie war“ | 900×1200 (3:4) | Schritt Realismus, Karte Historisch |
 | `newgame/realism-standard.webp` | Weggabelung/Weiche: Fußball auf einer Landkarte mit mehreren Pfaden | 900×1200 | Karte Lebendige Geschichte |

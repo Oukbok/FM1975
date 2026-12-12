@@ -6,8 +6,7 @@ import { countryPointSystem, COUNTRY_BY_CC } from '../../data/world/countries';
 import { domesticRulesFor } from '../../data/registrationRules';
 import { CURRENCIES } from '../../data/currencies';
 import { activeTimeline } from '../../data/timeline';
-import { eraFor } from '../../data/briefings/eraTips';
-import { ERA_IMAGE_FILES, hasNewGameImage } from '../../data/newgameImages';
+import { eraImageFile, hasNewGameImage } from '../../data/newgameImages';
 
 export interface EraRule { k: string; label: string; value: string; note: string; changed?: boolean }
 
@@ -60,29 +59,34 @@ export function comingUp(y: number, n = 4, cc = 'ger'): { year: number; title: s
   return activeTimeline(cc === 'gdr' ? 'ger' : cc, true).filter((e) => e.year > y && e.year <= y + 12).slice(0, n).map((e) => ({ year: e.year, title: e.title }));
 }
 
-/** Kurzer Text zur Epoche (eigene Zeilen, keine echten Namen). */
-const EPOCH_TEXT: [number, string][] = [
-  [1975, 'Libero, Manndeckung und Stehplätze. Trikotwerbung ist neu, Fernsehgeld kaum der Rede wert: Ein Verein lebt von seinen Zuschauern, und ein guter Jahrgang aus der eigenen Jugend kann alles verändern.'],
-  [1980, 'Kraft und Kondition prägen das Spiel, die Ränge leeren sich. Wer jetzt klug wirtschaftet und auf Talente setzt, steht da, wenn das Geld zurückkommt.'],
-  [1987, 'Das Privatfernsehen entdeckt den Fußball. Die Einnahmen steigen sprunghaft – und mit ihnen die Gehälter. Im Osten öffnet sich bald die Grenze.'],
-  [1992, 'Die Rückpassregel macht das Spiel schneller, der Pokal der Landesmeister wird zur Meisterliga. Torhüter müssen plötzlich mitspielen.'],
-  [1995, 'Bosman und die Drei-Punkte-Regel: Spieler gehen nach Vertragsende ablösefrei, die Kader werden international. Wer Verträge verschlafen lässt, verliert seine Stars umsonst.'],
-  [2000, 'Euro, Fernsehkrise und Leistungszentren. Ein Medienkonzern bricht weg, viele Vereine geraten ins Wanken – und die Jugendarbeit wird Pflicht.'],
-  [2005, 'Neue Arenen, ein Fußballsommer im eigenen Land und volle Stadien. Das Spiel wird schneller, die Vermarktung professionell.'],
-  [2011, 'Gegenpressing, Datenanalyse und Fernsehmilliarden. Die Großen werden größer – wer mithalten will, braucht Ideen statt nur Geld.'],
-  [2020, 'Fünf Wechsel, volle Terminkalender und neue Geldgeber aus aller Welt. Der Abstand zwischen Arm und Reich war nie größer.'],
-  [2030, 'Die Zukunft: Ab hier schreibt deine Spielwelt die Geschichte selbst weiter.'],
+/** Abschnitte des Startjahrs, alle 5 Jahre ein Bild (Wunsch Pascal 12.12.2026): Titel, kurzer Text und Bild.
+ *  International gehalten – kein Land, keine Landesfahne, keine Währung (das Spiel startet in jedem Land).
+ *  Bilder `images/newgame/era-<jahr>.webp`, Startjahre dazwischen nehmen den Abschnitt davor. */
+const EPOCH_STAGES: { from: number; label: string; text: string }[] = [
+  { from: 1975, label: 'Die Zeit von Libero und Manndeckung', text: 'Libero, Manndeckung und Stehplätze. Trikotwerbung kommt gerade erst auf, Fernsehgeld ist kaum der Rede wert: Ein Verein lebt von seinen Zuschauern, und ein guter Jahrgang aus der eigenen Jugend kann alles verändern.' },
+  { from: 1980, label: 'Kraft, Kondition und leere Ränge', text: 'Kraft und Kondition prägen das Spiel, die Ränge leeren sich. Wer jetzt klug wirtschaftet und auf Talente setzt, steht da, wenn das Geld zurückkommt.' },
+  { from: 1985, label: 'Das Fernsehen entdeckt den Fußball', text: 'Kameras, Übertragungswagen und die ersten großen Fernsehverträge. Die Einnahmen steigen – und mit ihnen die Gehälter. Wer jetzt plant, profitiert vom Geld, das bald kommt.' },
+  { from: 1990, label: 'Grenzen fallen, Regeln ändern sich', text: 'Grenzen öffnen sich, Spieler aus dem Osten wechseln erstmals frei. Bald kommen Rückpassregel und Meisterliga – Torhüter müssen plötzlich mitspielen.' },
+  { from: 1995, label: 'Bosman und die Drei-Punkte-Regel', text: 'Bosman und die Drei-Punkte-Regel: Spieler gehen nach Vertragsende ablösefrei, die Kader werden international. Wer Verträge verschlafen lässt, verliert seine Stars umsonst.' },
+  { from: 2000, label: 'Fernsehkrise und Leistungszentren', text: 'Fernsehgelder brechen ein, viele Vereine geraten ins Wanken. Wer jetzt in Leistungszentren und eigene Talente investiert, erntet in ein paar Jahren.' },
+  { from: 2005, label: 'Neue Arenen und volle Stadien', text: 'Neue Arenen, große Turniere und volle Ränge. Das Spiel wird schneller, die Vermarktung professionell.' },
+  { from: 2010, label: 'Gegenpressing und Datenanalyse', text: 'Gegenpressing, Datenanalyse und Fernsehmilliarden. Die Großen werden größer – wer mithalten will, braucht Ideen statt nur Geld.' },
+  { from: 2015, label: 'Fernsehmilliarden und Weltstars', text: 'Fernsehverträge in Milliardenhöhe und Fans auf allen Kontinenten. Stars werden zu Weltmarken, die Ablösen explodieren – wer gut einkauft, muss noch besser verkaufen.' },
+  { from: 2020, label: 'Fünf Wechsel und volle Terminkalender', text: 'Fünf Wechsel, volle Terminkalender und neue Geldgeber aus aller Welt. Der Abstand zwischen Arm und Reich war nie größer.' },
+  { from: 2025, label: 'Daten, Investoren und volle Kalender', text: 'Daten auf jeder Position, Geldgeber aus aller Welt und Spiele fast im Drei-Tage-Takt. Wer seinen Kader klug rotiert, hält die Saison durch.' },
+  { from: 2030, label: 'Ein Blick in die Zukunft', text: 'Die Zukunft: Ab hier schreibt deine Spielwelt die Geschichte selbst weiter.' },
 ];
-export function epochText(y: number): string {
-  let t = EPOCH_TEXT[0][1];
-  for (const [from, txt] of EPOCH_TEXT) if (y >= from) t = txt;
-  return t;
+function stageOf(y: number) {
+  let st = EPOCH_STAGES[0];
+  for (const e of EPOCH_STAGES) if (y >= e.from) st = e;
+  return st;
 }
+export const epochText = (y: number): string => stageOf(y).text;
 
-/** Name der Epoche (wie im Saison-Briefing) und Bild der Epoche (Platzhalter, wenn noch nicht vorhanden). */
+/** Titel und Bild des Abschnitts (Platzhalter, wenn das Bild noch fehlt). */
 export function epochOf(y: number): { label: string; from: number; image: string | null; file: string } {
-  const e = eraFor(y);
-  const file = ERA_IMAGE_FILES[e.from] ?? `era-${e.from}.webp`;
+  const e = stageOf(y);
+  const file = eraImageFile(e.from);
   return { label: e.label, from: e.from, file, image: hasNewGameImage(file) ? `assets/newgame/${file}` : null };
 }
 
