@@ -48,8 +48,9 @@ export function symbolSvg(key: InstrKey, lv: number): string {
       const lanes = [10, 18.8, 27.6, 36.4, 45.2];
       lanes.slice(1).forEach(x => { s += `<line x1="${x}" y1="9" x2="${x}" y2="55" ${o} stroke-width="1" stroke-dasharray="2 3" ${faint}/>`; });
       const spread = [4, 9, 14, 18, 21][lv];
-      s += arrow(32, 46, 32 - spread, 18) + arrow(32, 46, 32 + spread, 18) + pdot(32, 48, 3);
-      if (lv <= 1) s += arrow(32, 44, 32, 16);
+      // Wunsch Pascal 12.12.2026: „Mitte“ nur der mittlere Pfeil, „Eher Mitte“ nur die beiden schrägen.
+      if (lv === 0) s += arrow(32, 46, 32, 16) + pdot(32, 48, 3);
+      else s += arrow(32, 46, 32 - spread, 18) + arrow(32, 46, 32 + spread, 18) + pdot(32, 48, 3);
       break; }
     case 'cross': { // Flanken: Bahn in den Strafraum
       s = `<rect x="10" y="6" width="44" height="30" rx="2" ${o} stroke-width="1.6" ${faint}/><rect x="20" y="6" width="24" height="12" ${o} stroke-width="1.6" ${faint}/><path d="M27 6v-0M10 36h44" ${o} stroke-width="1.6" ${faint}/>`;
