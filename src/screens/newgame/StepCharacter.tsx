@@ -7,21 +7,30 @@ import { loadImage, renderPortrait } from '../../editor/PortraitEditor';
 import { CountryFlag } from '../../components/competition/CountryFlag';
 import { NATIONALITIES } from '../../data/countryFlags';
 import { ManagerBackground, ManagerStyle, Player } from '../../types';
+import { bgPointsOf } from '../../game/managerSkills/skills';
 import Select from '../../ui/Select';
 import {
   BG_DE, birthYearsFor, MONTHS, NewGameDraft, STYLE_DE, ageAtStart, allPreviewClubs, daysInMonth, draftFaceImage, fullName, managerFace,
 } from './draft';
 
 // Schritt 2: Charakter (nach dem Startjahr: Geburtsjahre und Vereinslisten richten sich danach) — Profilbild
-// (Porträt + Galerie, eigenes Bild), Persönliches + Herkunft, Werdegang (= Ruf zu Beginn, mit Erklärung) und Spielstil.
+// (Porträt + Galerie, eigenes Bild), Persönliches + Herkunft, Werdegang (= Fähigkeitspunkte, Wunsch Pascal 12.12.2026:
+// nicht mehr Ruf – der Ruf entsteht im Spiel und steht in Privat › Karriere) und Spielstil.
 const FLAG_OF: Record<string, string> = { Österreich: 'Oesterreich', Dänemark: 'Daenemark', Türkei: 'Tuerkei', Rumänien: 'Rumaenien' };
 
-/** Ruf zu Beginn und Stärken je Werdegang (game/careerState.ts BG_BONUS, game/private/privateState.ts). */
-const BG_FACTS: Record<ManagerBackground, { rep: string; perks: string[] }> = {
-  legend: { rep: '+8', perks: ['Medien lieben dich', 'Großes Netzwerk'] },
-  ex_pro: { rep: '+3', perks: ['Draht zur Mannschaft', 'Kennt die Kabine'] },
-  tactician: { rep: '±0', perks: ['Taktik-Wissen', 'Gut vorbereitet'] },
-  rookie: { rep: '−5', perks: ['Niemand erwartet etwas', 'Viel Luft nach oben'] },
+/** Fähigkeitspunkte je Werdegang (game/managerSkills/skills.ts BG_POINTS) und Stärken (game/private/privateState.ts). */
+const BG_PERKS: Record<ManagerBackground, string[]> = {
+  legend: ['Medien lieben dich', 'Großes Netzwerk'],
+  ex_pro: ['Draht zur Mannschaft', 'Kennt die Kabine'],
+  tactician: ['Taktik-Wissen', 'Gut vorbereitet'],
+  rookie: ['Niemand erwartet etwas', 'Viel Luft nach oben'],
+};
+/** Wo die Werdegang-Punkte gelten (feste Sätze für die Übersetzung; Werte in BG_POINTS). */
+const BG_WHERE: Record<ManagerBackground, string> = {
+  legend: 'Frei verteilbar',
+  ex_pro: 'Nur für Training',
+  tactician: 'Nur für Mannschaft',
+  rookie: 'Frei verteilbar, 25 % mehr Erfahrung',
 };
 
 const ClubSel = ({ value, onChange, exclude, label, year }: { value: string; onChange: (v: string) => void; exclude?: string; label: string; year: number }) => {
@@ -166,20 +175,21 @@ export function StepCharacter({ d, set }: { d: NewGameDraft; set: (p: Partial<Ne
       </section>
 
       <section className="ng-panel">
-        <h3 className="ng-h">Werdegang · Ruf zu Beginn</h3>
+        <h3 className="ng-h">Werdegang · Fähigkeitspunkte</h3>
         <div className="ng-bgcards">
           {(Object.keys(BG_DE) as ManagerBackground[]).map((b) => (
             <button key={b} type="button" data-bg={b} className={`ng-bgcard ${d.background === b ? 'on' : ''}`} onClick={() => set({ background: b })}>
-              <span className="ng-bgcard-rep">{BG_FACTS[b].rep}<small>Ruf</small></span>
+              <span className="ng-bgcard-rep">+{bgPointsOf(b).n}<small>Punkte</small></span>
               <span className="ng-bgcard-txt"><b>{BG_DE[b].label}</b><small>{BG_DE[b].desc}</small>
-                <em>{BG_FACTS[b].perks.join(' · ')}</em></span>
+                <em className="ng-bgcard-where">{BG_WHERE[b]}</em>
+                <em>{BG_PERKS[b].join(' · ')}</em></span>
             </button>
           ))}
         </div>
         <div className="ng-rep-help">
-          <h3 className="ng-h">Was der Ruf bewirkt</h3>
-          <p>Der Ruf ist dein Ansehen als Trainer. Er entscheidet, welche Vereine und Nationalteams dir Angebote machen: Wer weit über deinem Ruf steht, meldet sich nicht. Er bestimmt auch dein Gehalt, und nach einer Entlassung kommen Angebote nur von Vereinen in Reichweite deines Rufs.</p>
-          <p>Ein besserer Tabellenplatz als erwartet, Titel und Aufstiege heben ihn. Ein schlechterer Platz als erwartet und Entlassungen senken ihn. Je höher er schon ist, desto langsamer steigt er.</p>
+          <h3 className="ng-h">Was der Werdegang bringt</h3>
+          <p>Dein Werdegang gibt dir Fähigkeitspunkte zusätzlich zu den Punkten der Schwierigkeit. Du verteilst sie im nächsten Schritt auf deine Fähigkeiten wie Training, Taktik oder Verhandlung. Manche Werdegänge binden ihre Punkte an einen Bereich.</p>
+          <p>Deinen Ruf wählst du nicht. Er beginnt nach der Größe deines Vereins und wächst mit Erfolgen. Du siehst ihn unter Privat › Karriere. Er bestimmt, wer dir Angebote macht, und hilft in Verhandlungen, wirkt aber nicht auf deine Fähigkeiten.</p>
         </div>
       </section>
     </div>

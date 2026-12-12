@@ -2,15 +2,16 @@
 // MANAGER-FÄHIGKEITEN — Zustand je Manager (game.humans[id].skills, Mehrspieler-Regel)
 // -----------------------------------------------------------------------------
 // Stufen, Punktekonto (jeder Punkt mit Rang und ggf. Bereich), Erfahrung (XP),
-// erreichte Meilensteine. Startstufen: alle 2, dazu Startpunkte nach
-// Schwierigkeitsgrad, im Spielstart frei verteilt (ManagerProfile.skills).
+// erreichte Meilensteine. Startstufen: alle 1 (bis 12.12.2026: 2), dazu Startpunkte nach
+// Schwierigkeitsgrad und Fähigkeitspunkte aus dem Werdegang (BG_POINTS, ggf. an einen
+// Bereich gebunden), im Spielstart frei verteilt (ManagerProfile.skills).
 // Alte Spielstände: `migrateManagerSkills` (loadMigrations) legt den Zustand an,
 // verteilt nichts und trägt bereits gewonnene Titel als Meilensteine nach.
 // =============================================================================
 import { humanData, humanDataPeek, HUMAN_ID } from '../humanData';
 import type { Game } from '../state';
 import {
-  AREA_OF, MGR_BASE, MGR_MAX, MGR_SKILLS, RANK_CAP, START_POINTS,
+  AREA_OF, bgPointsOf, MGR_BASE, MGR_MAX, MGR_SKILLS, RANK_CAP, START_POINTS,
   type MgrArea, type MgrSkill, type PointRank,
 } from './skills';
 import { personOf } from '../person';
@@ -70,17 +71,47 @@ export function startPointsFor(diff: string | undefined): number {
   return START_POINTS[(diff === 'easy' || diff === 'hard' ? diff : 'normal') as keyof typeof START_POINTS];
 }
 
-/** Gültige Startverteilung (Spielstart): alle Stufen 2…Startgrenze, Summe der Zusätze ≤ Startpunkte. */
-export function sanitizeStart(lv: Partial<Record<MgrSkill, number>> | undefined, points: number): Record<MgrSkill, number> {
+/** Fähigkeitspunkte aus dem Werdegang (n, ggf. Bereich). */
+export type StartBonus = { n: number; area?: MgrArea };
+
+/** Startpunkte nach dem Verteilen: frei übrig, Werdegang-Punkte übrig (Werdegang-Punkte werden in ihrem Bereich zuerst genommen). */
+export interface StartBudget { lv: Record<MgrSkill, number>; free: number; bonus: number }
+
+/**
+ * Gültige Startverteilung (Spielstart): alle Stufen Grundstufe…Startgrenze, Zusätze aus Startpunkten (`points`, frei)
+ * und Werdegang-Punkten (`bonus`, nur in ihrem Bereich, ohne Bereich frei). Zu viel wird von hinten gekappt.
+ */
+export function startBudget(lv: Partial<Record<MgrSkill, number>> | undefined, points: number, bonus?: StartBonus): StartBudget {
   const out = blankLevels();
-  let left = points;
+  let free = points;
+  let bon = bonus?.n ?? 0;
   for (const k of MGR_SKILLS) {
     const want = Math.max(MGR_BASE, Math.min(RANK_CAP.start, Math.round(lv?.[k] ?? MGR_BASE)));
-    const add = Math.min(left, want - MGR_BASE);
-    out[k] = MGR_BASE + add;
-    left -= add;
+    const fits = !bonus?.area || bonus.area === AREA_OF[k];
+    while (out[k] < want) {
+      if (fits && bon > 0) bon--;
+      else if (free > 0) free--;
+      else break;
+      out[k]++;
+    }
   }
-  return out;
+  return { lv: out, free, bonus: bon };
+}
+
+export function sanitizeStart(lv: Partial<Record<MgrSkill, number>> | undefined, points: number, bonus?: StartBonus): Record<MgrSkill, number> {
+  return startBudget(lv, points, bonus).lv;
+}
+
+/** Werdegang-Punkte eines Werdegangs als StartBonus. */
+export function startBonusFor(bg: string | undefined): StartBonus {
+  const b = bgPointsOf(bg);
+  return { n: b.n, area: b.area };
+}
+
+/** Kann diese Fähigkeit im Spielstart noch eine Stufe bekommen? */
+export function startCanRaise(b: StartBudget, k: MgrSkill, bonus?: StartBonus): boolean {
+  if (b.lv[k] >= RANK_CAP.start) return false;
+  return b.free > 0 || (b.bonus > 0 && (!bonus?.area || bonus.area === AREA_OF[k]));
 }
 
 export function spentOf(lv: Record<MgrSkill, number>): number {
@@ -92,17 +123,24 @@ export function mgrSkillsPeek(g: Game, id = HUMAN_ID): MgrSkillState | undefined
   return humanDataPeek(g, id)?.skills;
 }
 
-/** Zustand anlegen: Spielstart mit Verteilung aus dem Assistenten, sonst alle 2 und volle Startpunkte auf dem Konto. */
+/** Zustand anlegen: Spielstart mit Verteilung aus dem Assistenten, sonst alle auf der Grundstufe und volle Start- und Werdegang-Punkte auf dem Konto. */
 export function ensureMgrSkills(g: Game, id = HUMAN_ID): MgrSkillState {
   const h = humanData(g, id);
   if (h.skills?.v === 1) return h.skills;
   const pts = startPointsFor(g.difficulty);
-  const chosen = personOf(g).manager?.skills;
-  const lv = chosen ? sanitizeStart(chosen as Partial<Record<MgrSkill, number>>, pts) : blankLevels();
-  const left = pts - spentOf(lv);
+  const m = personOf(g).manager;
+  const bonus = startBonusFor(m?.background);
+  const b = startBudget(m?.skills as Partial<Record<MgrSkill, number>> | undefined, pts, bonus);
+  const lv = m?.skills ? b.lv : blankLevels();
+  const free = m?.skills ? b.free : pts;
+  const bon = m?.skills ? b.bonus : bonus.n;
   const today = g.calendar.currentDate;
+  const bank: MgrPoint[] = [
+    ...Array.from({ length: Math.max(0, free) }, () => ({ rank: 'start' as const, src: 'start', date: today })),
+    ...Array.from({ length: Math.max(0, bon) }, () => ({ rank: 'start' as const, src: 'bg', date: today, ...(bonus.area ? { area: bonus.area } : {}) })),
+  ];
   const st: MgrSkillState = {
-    v: 1, lv, bank: Array.from({ length: Math.max(0, left) }, () => ({ rank: 'start' as const, src: 'start', date: today })),
+    v: 1, lv, bank,
     xp: 0, xpPts: 0, ms: {}, seen: [], games: 0, log: [],
   };
   h.skills = st;

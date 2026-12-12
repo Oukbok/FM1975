@@ -25,7 +25,16 @@ Unter **Privat › Fähigkeiten** siehst du, was du als Manager kannst. Jede Fä
 Marketing wirkt vor 1990 nur halb so stark, weil Werbung damals wenig Geld brachte. Verhandlung wirkt ab 1996 stärker (ablösefreie Wechsel, Berater). Keine Fähigkeit wirkt direkt auf die Spielstärke im Spiel.
 
 ## Startpunkte
-Beim Spielstart beginnt jede Fähigkeit auf Stufe 2. Im Schritt **Fähigkeiten** (gleich nach dem Charakter) wählst du die Schwierigkeit und verteilst deine Startpunkte selbst: **Leicht 22, Normal 16, Schwer 10.** Zum Start reicht ein Punkt bis Stufe 6. Was du nicht verteilst, bleibt auf dem Konto.
+Beim Spielstart beginnt jede Fähigkeit auf Stufe 1. Im Schritt **Fähigkeiten** (gleich nach dem Charakter) wählst du die Schwierigkeit und verteilst deine Fähigkeitspunkte selbst: **Leicht 26, Normal 20, Schwer 14**, dazu die Punkte aus deinem **Werdegang**:
+
+| Werdegang | Fähigkeitspunkte | Wo sie gelten |
+|---|---|---|
+| Trainer-Legende | 4 | frei |
+| Ex-Profi | 5 | nur Training (Angriff, Abwehr, Athletik) |
+| Taktik-Fuchs | 5 | nur Mannschaft (Taktik, Menschenführung, Jugendarbeit) |
+| Newcomer | 3 | frei, dazu 25 % mehr Erfahrung aus Spielen |
+
+Zum Start reicht ein Punkt bis Stufe 6. Was du nicht verteilst, bleibt auf dem Konto. Der Werdegang ändert deinen Ruf nicht: Der Ruf entsteht im Spiel (Artikel Managerkarriere).
 
 ## Neue Punkte
 - **Erfahrung:** Jeder Sieg bringt Erfahrung, je nach Wettbewerb. 1. Liga 10, 2. Liga 6, darunter 3; Landespokal 6 bis 25 (Finale); Europapokal 15 bis 40 (Pokal der Landesmeister). Ein Remis bringt ein Drittel, ein Sieg gegen einen klar stärkeren Gegner das Doppelte. Ist der Balken voll, gibt es einen **freien Punkt bis Stufe 6**, den du selbst setzt. Jeder weitere Balken ist etwas länger.

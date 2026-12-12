@@ -1,6 +1,6 @@
 import { InfoTip } from '../../ui/InfoTip';
 import { DIFF_DE, type NewGameDraft } from './draft';
-import { sanitizeStart, spentOf, startPointsFor } from '../../game/managerSkills/state';
+import { sanitizeStart, spentOf, startBonusFor, startPointsFor } from '../../game/managerSkills/state';
 import { Toggle } from './parts';
 import { INDOOR_MODES } from '../../game/indoorMode';
 import { STAR_AMOUNTS } from '../../game/starAmount';
@@ -18,6 +18,7 @@ const DIFF_NOTE: Record<string, string> = {
 export function StepOptions({ d, set }: { d: NewGameDraft; set: (p: Partial<NewGameDraft>) => void }) {
   // Fähigkeiten-Startpunkte hängen an der Schwierigkeit (Schritt Fähigkeiten liegt seit 11.12.2026 davor).
   const spent = spentOf(sanitizeStart(d.skills, 99));
+  const bonus = startBonusFor(d.background).n;
   const pts = startPointsFor(d.difficulty);
   return (
     <div className="ng-options">
@@ -30,7 +31,7 @@ export function StepOptions({ d, set }: { d: NewGameDraft; set: (p: Partial<NewG
             </button>
           ))}
         </div>
-        <p className="ng-note ng-diffnote">Der Schwierigkeitsgrad gilt nur für die Startbedingungen deines Vereins und deine Startpunkte für Fähigkeiten ({pts}). Auf den weiteren Spielverlauf – Spiele, Finanzen, Entwicklung, Vorstand – hat er keinen Einfluss.{!d.nationalOnly && spent > pts ? ` Du hast ${spent} Punkte verteilt – die Verteilung wird auf ${pts} gekürzt.` : ''}</p>
+        <p className="ng-note ng-diffnote">Der Schwierigkeitsgrad gilt nur für die Startbedingungen deines Vereins und deine Startpunkte für Fähigkeiten ({pts}). Auf den weiteren Spielverlauf – Spiele, Finanzen, Entwicklung, Vorstand – hat er keinen Einfluss.{!d.nationalOnly && spent > pts + bonus ? ` Du hast ${spent} Punkte verteilt – die Verteilung wird auf ${pts + bonus} gekürzt (mit Werdegang).` : ''}</p>
         {d.nationalOnly ? <p className="ng-note ng-push">Ohne Verein hat der Schwierigkeitsgrad für dich keine Wirkung – als Nationaltrainer zählt allein das Vertrauen des Verbands. <InfoTip k="ntEntlassung" /></p>
           : <p className="ng-note ng-push">Es gibt keine Entlassung als Vereinsmanager: Sinkt das Vertrauen des Vorstands stark, kürzt er dein Budget und legt dir einen Trainerwechsel nahe. Einzige Ausnahme ist der Abstieg aus der untersten Liga – {d.mode === 'career' ? 'dann wählst du unter neuen Angeboten.' : 'dann ist das Spiel zu Ende.'} <InfoTip k="abstiegAmtszeit" /></p>}
       </section>

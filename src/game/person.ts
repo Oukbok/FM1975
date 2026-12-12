@@ -25,6 +25,15 @@ export function personOf(g: Game): Person {
   return humanData(g, activeHumanId(g)) as Person;
 }
 
+/** Ruf eines menschlichen Managers, dessen Verein das ist (null = kein Mensch). Für Verhandlungen (game/playerWishesGame.ts, game/staffTalk.ts). */
+export function humanRepFor(g: Game, clubId: string): number | null {
+  if (clubId === g.managedClubId) return personOf(g).career?.rep ?? null;
+  // Hot Seat: Ruf des Menschen, der diesen Verein führt.
+  const all = (g as unknown as { humans?: Record<string, { clubId?: string; career?: { rep?: number } }> }).humans;
+  if (all) for (const k in all) if (all[k].clubId === clubId) return all[k].career?.rep ?? null;
+  return null;
+}
+
 /** Alte flache Felder in das Bündel der Person am Zug verschieben (idempotent). */
 export function bundlePerson(g: Game): void {
   const flat = g as FlatGame & Record<string, unknown>;

@@ -2,7 +2,7 @@
 // Neues Spiel – gemeinsamer Zustand des Assistenten, Beschriftungen, Angebote
 // =============================================================================
 import type { StarAmount } from '../../game/starAmount';
-import { sanitizeStart, startPointsFor } from '../../game/managerSkills/state';
+import { sanitizeStart, startBonusFor, startPointsFor } from '../../game/managerSkills/state';
 import { Difficulty, ManagerBackground, ManagerProfile, ManagerStyle, NewGameOptions } from '../../types';
 import { realismOptions, type Realism, type RealismScope } from '../../game/realism';
 import type { CSSProperties } from 'react';
@@ -13,10 +13,10 @@ import { managerFaceImage } from '../../components/faces/managerFaces';
 export const STYLE_DE: Record<ManagerStyle, string> = { defensive: 'Defensiv', balanced: 'Ausgeglichen', attacking: 'Offensiv' };
 
 export const BG_DE: Record<ManagerBackground, { label: string; desc: string }> = {
-  legend: { label: 'Trainer-Legende', desc: 'Großer Name, hohes Ansehen beim Vorstand.' },
-  ex_pro: { label: 'Ex-Profi', desc: 'Selbst gespielt – guter Draht zur Mannschaft.' },
-  tactician: { label: 'Taktik-Fuchs', desc: 'Analytiker mit Sinn für Details.' },
-  rookie: { label: 'Newcomer', desc: 'Unbeschriebenes Blatt mit Ambitionen.' },
+  legend: { label: 'Trainer-Legende', desc: 'Lange im Geschäft, kann von allem etwas.' },
+  ex_pro: { label: 'Ex-Profi', desc: 'Selbst gespielt – weiß, wie man Spieler besser macht.' },
+  tactician: { label: 'Taktik-Fuchs', desc: 'Analytiker, führt und formt eine Mannschaft.' },
+  rookie: { label: 'Newcomer', desc: 'Unbeschriebenes Blatt, lernt schneller als alle.' },
 };
 
 export const DIFF_DE: [Difficulty, string, string][] = [
@@ -175,7 +175,7 @@ export function managerProfile(d: NewGameDraft): ManagerProfile {
     ...(d.favoriteClubId ? { favoriteClubId: d.favoriteClubId } : {}),
     ...(d.avoidClubId ? { avoidClubId: d.avoidClubId } : {}),
     startMode: d.mode,
-    ...(d.skills ? { skills: sanitizeStart(d.skills, startPointsFor(d.difficulty)) } : {}),
+    ...(d.skills ? { skills: sanitizeStart(d.skills, startPointsFor(d.difficulty), startBonusFor(d.background)) } : {}),
     ...(d.mode === 'young' ? { story: d.story } : {}),
   };
 }

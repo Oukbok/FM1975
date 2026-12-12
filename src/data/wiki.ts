@@ -977,7 +977,7 @@ Beim Start erscheint ein Menü mit:
 - **Spiel verlassen** – schließt/entkoppelt die laufende Partie.
 
 ## Neues Spiel in sieben Schritten
-1. **Charakter:** Vor- und Nachname, Geburtsdatum (Alter am 1. Juli des Startjahres), Herkunft (Nationalität, optional eine zweite), **Aussehen** (Gesicht würfeln, mit Pfeilen zu früheren Gesichtern zurück – ein Charakter-Editor folgt), **Werdegang** mit deinem Ruf zu Beginn (Trainer-Legende +8, Ex-Profi +3, Taktik-Fuchs ±0, Newcomer −5) und deine Spielidee. **Herzensverein** und **„Niemals trainieren würde ich“** sind Profilangaben; den „Niemals“-Verein bietet dir im Karrieremodus keiner an.
+1. **Charakter:** Vor- und Nachname, Geburtsdatum (Alter am 1. Juli des Startjahres), Herkunft (Nationalität, optional eine zweite), **Aussehen** (Gesicht würfeln, mit Pfeilen zu früheren Gesichtern zurück – ein Charakter-Editor folgt), **Werdegang** mit deinen zusätzlichen Fähigkeitspunkten (Trainer-Legende 4 frei, Ex-Profi 5 für Training, Taktik-Fuchs 5 für Mannschaft, Newcomer 3 frei und mehr Erfahrung; Artikel Manager-Fähigkeiten) und deine Spielidee. **Herzensverein** und **„Niemals trainieren würde ich“** sind Profilangaben; den „Niemals“-Verein bietet dir im Karrieremodus keiner an.
 2. **Realismus:** Historisch, **Lebendige Geschichte** (Standard) oder Frei – und ob nur die Ligen oder Ligen und Vereine der Geschichte folgen (Artikel „Realismus: Historisch, Lebendige Geschichte, Frei“).
 3. **Epoche:** das Startjahr (1975–2027) mit Bild und Text der Epoche, den Regeln der Saison im Heimatland (Punkte je Sieg, Auswechslungen, Ausländerregel, Vertragsende mit/ohne Ablöse, Rückpassregel, Währung, geteiltes Deutschland) und „Was dich erwartet“ aus der Chronik. Unten wählst du den **Spielmodus**: Normal oder **Ironman** (ein Spielstand, kein Neuladen, Artikel „Ironman-Modus“).
 4. **Land:** alle spielbaren Länder des Startjahres nach Ligaruf; rechts das gewählte Land mit Ligaruf, Ligensystem, Währung und Regeln (bei mehreren Datensätzen auch die Wahl des Datensatzes). Eine Simulationstiefe gibt es nicht: Alle Länder spielen Spieltag für Spieltag, deine Liga Minute für Minute – das kostet auch auf schwachen Rechnern nur Millisekunden je Tag.
@@ -2223,7 +2223,9 @@ Drei Reiter (früher unter Zentrale; Privat siehe Wiki „Privatleben, Junger Ma
 Alte Spielstände werden aus Vereins-Historie, Liga-Archiv, Spielerstationen und Finanzbilanzen nachgetragen, soweit das gespeichert ist.
 
 ### Ansehen (0–100)
-Startwert = Größe deines Vereins, dazu dein Hintergrund (Legende +8, Ex-Profi +3, Neuling −5). Am Saisonende zählt, wie weit du über oder unter dem Saisonziel gelandet bist; Meisterschaft, Pokal, Europapokal und Aufstieg geben zusätzlich Ansehen. Je höher es schon ist, desto langsamer wächst es.
+Dein Ansehen (Ruf) wählst du nicht, es wird im Hintergrund berechnet. Startwert = Größe deines Vereins (der Werdegang gibt Fähigkeitspunkte, keinen Ruf). Am Saisonende zählt, wie weit du über oder unter dem Saisonziel gelandet bist; Meisterschaft, Pokal, Europapokal und Aufstieg geben zusätzlich Ansehen. Je höher es schon ist, desto langsamer wächst es.
+
+**Wirkung in Verhandlungen:** Spieler wechseln lieber zu einem angesehenen Manager (wie bei einem renommierten Trainer, ab etwa 60 ein Plus, darunter ein Minus), das senkt ihre Forderungen. Mitarbeiter geben bei einem bekannten Namen eher nach. Auf deine Fähigkeiten wirkt das Ansehen nicht.
 
 ### Vorstandsdruck – gegen den Trainer, nicht gegen dich
 Läuft es sportlich klar schlechter als das Ziel, richtet sich der Druck gegen deinen **Cheftrainer** (\`game/boardPressure.ts\`). Der Vorstand prüft am 1. jedes Monats von Oktober bis April (ab 8 Ligaspielen) und nach der Saison am 5. Juni: Vertrauen unter 30 oder klar hinter dem Ziel bei Vertrauen unter 45 (am Saisonende: Ziel um mehr als zwei Plätze verfehlt, Vertrauen unter 35). Dann legt er dir per Nachricht einen Trainerwechsel nahe – „Weiter“ hält an, bis du entscheidest (Frist 5 Tage):

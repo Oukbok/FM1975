@@ -33,7 +33,7 @@ import { Game } from './state';
 import {
   canCourse, canExtend, compensationOf, demandOf, EXTEND_MAX_YEARS, moveBlocker, offerContract, replacedBy, sendToCourse, severanceOf,
 } from './trainerTeam';
-import { personOf } from './person';
+import { humanRepFor, personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -82,7 +82,8 @@ export function staffPerson(g: Game, id: string): { m: StaffMember; own: boolean
 export function staffCtx(g: Game, m: StaffMember, role: string, own: boolean): StaffNegCtx {
   const year = yearOf(g.calendar.currentDate);
   const club = g.clubs[g.managedClubId];
-  const rep = club?.reputation ?? 60;
+  // Dein Ruf als Manager zählt mit (Wunsch Pascal 12.12.2026): Unter einem bekannten Namen arbeitet man lieber.
+  const rep = (club?.reputation ?? 60) + clamp(((humanRepFor(g, g.managedClubId) ?? 50) - 50) * 0.3, -6, 9);
   const demand = own ? Math.max(m.salaryFactor, demandOf(g, m, role)) : demandOf(g, m, role);
   const goal = club ? goalOf(g, club) : undefined;
   // Chance aufs Saisonziel: aus dem Tabellenstand, sonst die Hälfte.
@@ -115,6 +116,9 @@ export function staffLevers(g: Game, m: StaffMember, role: string, own: boolean)
   const rep = club?.reputation ?? 60;
   if (rep >= 75) out.push({ text: 'Großer Verein – hier will man arbeiten', side: 1, w: 2 });
   else if (rep < 55) out.push({ text: 'Kleiner Verein – wenig Glanz', side: -1, w: 1 });
+  const mr = humanRepFor(g, g.managedClubId);
+  if (mr != null && mr >= 75) out.push({ text: 'Dein Name zieht – unter dir will man arbeiten', side: 1, w: 2 });
+  else if (mr != null && mr < 40) out.push({ text: 'Du bist in der Branche noch kein Name', side: -1, w: 1 });
   const lvl = Math.round(roleFit(m.skills, role, m.quality));
   if (lvl >= 80) out.push({ text: 'Spitzenkraft – begehrt', side: -1, w: 2 });
   if (m.exPro && m.exPro.s >= 0.6) out.push({ text: 'Großer Name als früherer Profi', side: -1, w: 1 });
