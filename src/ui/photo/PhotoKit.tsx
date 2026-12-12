@@ -76,3 +76,28 @@ export function PhotoFigure({ label, value, sub }: { label: ReactNode; value: Re
 export function PhotoBar({ v }: { v: number }) {
   return <span className="pk-bar"><i style={{ width: `${Math.max(0, Math.min(1, v)) * 100}%` }} /></span>;
 }
+
+export interface StageAction { label: string; onClick: () => void; primary?: boolean }
+
+/**
+ * Leerzustand als Fotobühne (Wahl Pascal 12.12.2026, Mockup foto/10 Variante 1): Foto füllt die Box,
+ * unten Zeile, Titel „was fehlt“, ein Satz „wie es geht“, Knöpfe und bis zu drei Schritte.
+ */
+export function EmptyStage({ src, cap, title, sub, actions = [], steps = [] }: {
+  src?: string | null; cap?: ReactNode; title: ReactNode; sub?: ReactNode; actions?: StageAction[]; steps?: { t: string; s: string }[];
+}) {
+  return (
+    <PhotoStage src={src} cap={cap} title={title} sub={sub} className="pk-empty">
+      {actions.length > 0 && (
+        <div className="pk-actions">
+          {actions.map((a) => <button key={a.label} type="button" className={`b3 b3-l ${a.primary ? 'b3-primary' : 'pk-ghost'}`} onClick={a.onClick}>{a.label}</button>)}
+        </div>
+      )}
+      {steps.length > 0 && (
+        <div className="pk-steps" style={{ gridTemplateColumns: `repeat(${steps.length}, minmax(0, 1fr))` }}>
+          {steps.map((st, i) => <div key={i}><b>{i + 1}</b><strong>{st.t}</strong><span>{st.s}</span></div>)}
+        </div>
+      )}
+    </PhotoStage>
+  );
+}
