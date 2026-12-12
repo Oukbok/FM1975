@@ -30,6 +30,8 @@ import { acceptNaming, currentNamingOffers } from './clubBusiness';
 import { staffAccuracy } from './contractCtx';
 import { clubTierNow, rejectSponsorOffer, signSponsorOffer } from './sponsorGame';
 import { Game } from './state';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 
@@ -64,7 +66,7 @@ export interface SponsorLever { text: string; side: 1 | -1; w: number }
 /** Anlass: Angebot aus Sponsoring 2.0 oder Namensrechte am Stadion. */
 export type SponsorSource = { kind: 'deal'; offer: SponsorDealOffer } | { kind: 'naming'; offer: NamingRights };
 
-const talks = (g: Game) => (g.sponsorTalks ??= {});
+const talks = (g: Game) => (personOf(g).sponsorTalks ??= {});
 export const namingKey = (sponsor: string) => `naming:${sponsor}`;
 /** Flächen, für die du eine Verlängerungsoption verlangen kannst. */
 const OPTION_SLOTS = new Set(['brust', 'ausruester', 'premium', 'copartner']);
@@ -136,7 +138,7 @@ export function sponsorLevers(g: Game, src: SponsorSource): SponsorLever[] {
     else if ((club.stadium?.capacity ?? 0) < 25000) out.push({ text: 'Kleines Stadion', side: -1, w: 1 });
     if (currentNamingOffers(g).length >= 3) out.push({ text: 'Mehrere Interessenten für den Namen', side: 1, w: 2 });
     if (club.namingRights?.sponsor === o.sponsor) out.push({ text: 'Bisheriger Namensgeber – man kennt sich', side: 1, w: 1 });
-    if ((g.environment?.tradition ?? 50) >= 70) out.push({ text: 'Traditionsverein – Kunstnamen schrecken ab', side: -1, w: 1 });
+    if ((clubMgmt(g).environment?.tradition ?? 50) >= 70) out.push({ text: 'Traditionsverein – Kunstnamen schrecken ab', side: -1, w: 1 });
     return out;
   }
   const o = src.offer;
@@ -175,7 +177,7 @@ export function sponsorTermsLine(t: SponsorTerms, base: SponsorBase, unit: numbe
 
 /** Grund, warum (gerade) nicht verhandelt werden kann – sonst null. */
 export function sponsorTalkBlocker(g: Game, key: string): string | null {
-  const prev = g.sponsorTalks?.[key];
+  const prev = personOf(g).sponsorTalks?.[key];
   if (prev?.blockedUntil && prev.blockedUntil > g.calendar.currentDate) return `${prev.partner} will nach dem Abbruch erst ab ${CalendarEngine.formatDate(prev.blockedUntil)} wieder reden.`;
   return sourceOf(g, key) ? null : 'Das Angebot liegt nicht mehr vor.';
 }
@@ -183,7 +185,7 @@ export function sponsorTalkBlocker(g: Game, key: string): string | null {
 /** Gespräch öffnen bzw. fortsetzen. */
 export function openSponsorTalk(g: Game, key: string): SponsorTalkState | string {
   const today = g.calendar.currentDate;
-  const prev = g.sponsorTalks?.[key];
+  const prev = personOf(g).sponsorTalks?.[key];
   const src = sourceOf(g, key);
   if (prev && prev.status === 'open' && src) return prev;
   const block = sponsorTalkBlocker(g, key);
@@ -218,7 +220,7 @@ function clean(t: SponsorTerms, b: SponsorBase): SponsorTerms {
 
 /** Eine Runde: Forderung stellen. */
 export function submitSponsorDemand(g: Game, key: string, raw: SponsorTerms, locks: SponsorPoint[] = []): SponsorTalkResult {
-  const st = g.sponsorTalks?.[key];
+  const st = personOf(g).sponsorTalks?.[key];
   const src = sourceOf(g, key);
   if (!st || st.status !== 'open') return { ok: false, done: true, text: 'Kein offenes Gespräch.' };
   const today = g.calendar.currentDate;
@@ -294,7 +296,7 @@ function applyDeal(g: Game, src: SponsorSource, t: SponsorTerms, b: SponsorBase)
 
 /** Gespräch von dir aus beenden. */
 export function cancelSponsorTalk(g: Game, key: string): void {
-  const st = g.sponsorTalks?.[key];
+  const st = personOf(g).sponsorTalks?.[key];
   if (!st || st.status !== 'open') return;
   st.status = 'failed';
   st.endNote = 'Du hast die Verhandlung beendet. Das Angebot bleibt bestehen.';
@@ -329,7 +331,7 @@ export interface SponsorTalkView {
 }
 
 export function sponsorTalkView(g: Game, key: string): SponsorTalkView | null {
-  const prev = g.sponsorTalks?.[key] ?? null;
+  const prev = personOf(g).sponsorTalks?.[key] ?? null;
   const src = sourceOf(g, key);
   if (!src && !prev) return null;
   const opened = openSponsorTalk(g, key);

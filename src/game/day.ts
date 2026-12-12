@@ -120,6 +120,7 @@ import { ownProTrainingBonus, proTrainingDaily } from './youthProTraining';
 import { aiProTrainingWeekly } from './youthProTrainingAi';
 import { finishActivities, monthlyFinanceClose } from './dayFinance';
 import { setCompetitionDate } from '../data/competitions/overrides';
+import { clubMgmt } from './clubMgmt';
 
 export type { DayUi } from './dayUi';
 export { HEADLESS_UI } from './dayUi';
@@ -214,9 +215,9 @@ export function processDay(g: Game, ui: DayUi): boolean {
     applyScheduledTemplate(g, today);
     ownTrainingDay(g, myClub, today);
     // Positionstraining (eine Zielposition je Spieler, game/positionsGame.ts)
-    { const d = g.trainingPlan.days[weekdayIdx(today)]; if (d?.slot1 || d?.slot2) ownPositionTraining(g, today, 0.8 + 0.4 * ((myClub.trainingSchedule?.facilitiesQuality ?? 70) / 100)); }
+    { const d = clubMgmt(g).trainingPlan.days[weekdayIdx(today)]; if (d?.slot1 || d?.slot2) ownPositionTraining(g, today, 0.8 + 0.4 * ((myClub.trainingSchedule?.facilitiesQuality ?? 70) / 100)); }
     // Erstes Training der Saison: Versprechen-Popup (game/seasonPromisesGame.ts).
-    { const d = g.trainingPlan.days[weekdayIdx(today)]; if (seasonPromisesDaily(g, today, !!(d?.slot1 || d?.slot2))) stopForAction = true; }
+    { const d = clubMgmt(g).trainingPlan.days[weekdayIdx(today)]; if (seasonPromisesDaily(g, today, !!(d?.slot1 || d?.slot2))) stopForAction = true; }
     if (breakForm) for (const [id, f] of breakForm) { const p = g.players[id]; if (p && p.form > f) p.form = f; }
     applyFocusLoad(g, myClub, today, staffEffectsOf(g).injuryReduction);
     // Übrige Liga regeneriert normal; Manager-Verein ist über das Training abgedeckt.

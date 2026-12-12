@@ -13,6 +13,7 @@ import {
   AREA_OF, MGR_BASE, MGR_MAX, MGR_SKILLS, RANK_CAP, START_POINTS,
   type MgrArea, type MgrSkill, type PointRank,
 } from './skills';
+import { personOf } from '../person';
 
 export interface MgrPoint {
   rank: PointRank;
@@ -96,7 +97,7 @@ export function ensureMgrSkills(g: Game, id = HUMAN_ID): MgrSkillState {
   const h = humanData(g, id);
   if (h.skills?.v === 1) return h.skills;
   const pts = startPointsFor(g.difficulty);
-  const chosen = g.manager?.skills;
+  const chosen = personOf(g).manager?.skills;
   const lv = chosen ? sanitizeStart(chosen as Partial<Record<MgrSkill, number>>, pts) : blankLevels();
   const left = pts - spentOf(lv);
   const today = g.calendar.currentDate;

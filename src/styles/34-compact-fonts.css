@@ -3358,6 +3358,12 @@
 [data-fs] .ach-toast-l { font-size: var(--fs-m); }
 [data-fs] .ach-toast-t { font-size: var(--fs-xl); }
 
+/* 31-coachguide.css */
+[data-fs] .cgd-role { font-size: var(--fs-m); }
+[data-fs] .cgd-name { font-size: var(--fs-l); }
+[data-fs] .cgd-text { font-size: var(--fs-l); }
+[data-fs] .cgd-off { font-size: var(--fs-m); }
+
 /* 31-rating.css */
 [data-fs] .rv-title { font-size: var(--fs-3xl); }
 [data-fs] .rv-subtitle { font-size: var(--fs-l); }

@@ -20,6 +20,7 @@ import type { Player } from '../types';
 import { archivedSeason } from './leagueArchive';
 import { recordBook } from './clubRecords';
 import type { Game } from './state';
+import { personOf } from './person';
 
 export type Comp = 'L' | 'P' | 'E';
 /** [Siege, Remis, Niederlagen, Tore, Gegentore] */
@@ -175,7 +176,7 @@ function pushTransfer(list: MgrTransfer[], t: MgrTransfer): void {
 
 /** Empfänger für jeden Wechsel (transferLog.ts): Rekordtransfers des eigenen Vereins. */
 export function noteMgrTransfer(g: Game, p: Player, from: string, to: string, feeNominal: number, date: string): void {
-  const log = g.career?.mgr;
+  const log = personOf(g).career?.mgr;
   if (!log || feeNominal <= 0 || (from !== log.club && to !== log.club) || from === to) return;
   const base = Math.round(feeNominal / economyScale(yearOf(date)));
   if (to === log.club) pushTransfer(log.buys, [date, p.id, p.fullName, from, base, clubName(g, from)]);
@@ -216,9 +217,9 @@ function backfill(g: Game, log: MgrLog): void {
   }
   tallyGames(log, past);
   // Ansehen je Saison: rückwärts aus den gespeicherten Änderungen.
-  const st = g.career?.stints?.[g.career.stints.length - 1];
-  if (st && g.career) {
-    let rep = g.career.rep;
+  const st = personOf(g).career?.stints?.[personOf(g).career.stints.length - 1];
+  if (st && personOf(g).career) {
+    let rep = personOf(g).career.rep;
     for (const x of [...st.seasons].reverse()) {
       if (log.seasons[x.season]) log.seasons[x.season].rep = Math.round(rep * 10) / 10;
       rep -= x.dRep ?? 0;
@@ -256,7 +257,7 @@ function backfill(g: Game, log: MgrLog): void {
 
 /** Managerbilanz anlegen bzw. holen (idempotent). Vereinswechsel alter Spielstände: Bilanz beginnt neu. */
 export function ensureMgr(g: Game): MgrLog | null {
-  const c = g.career;
+  const c = personOf(g).career;
   if (!c || !g.clubs[g.managedClubId]) return null;
   if (c.mgr && c.mgr.club === g.managedClubId) return c.mgr;
   const st = c.stints[c.stints.length - 1];
@@ -277,8 +278,8 @@ export function mgrSeasonEnd(g: Game): void {
   const sc = economyScale(yearOf(g.calendar.currentDate));
   rec.tin = Math.round((club.finances.income.transferIncome ?? 0) / sc);
   rec.tout = Math.round((club.finances.expenses.transferExpense ?? 0) / sc);
-  rec.rep = g.career ? Math.round(g.career.rep * 10) / 10 : undefined;
-  rec.coach = g.career?.coaches?.filter((e) => !e.to).pop()?.name;
+  rec.rep = personOf(g).career ? Math.round(personOf(g).career.rep * 10) / 10 : undefined;
+  rec.coach = personOf(g).career?.coaches?.filter((e) => !e.to).pop()?.name;
   log.seasons[g.season] = rec;
   tallyGames(log, games);
   for (const id of club.playerIds) {

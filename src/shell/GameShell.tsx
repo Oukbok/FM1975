@@ -41,10 +41,13 @@ import { ScreenRouter } from './ScreenRouter';
 import { chainFlags, usePopupQueue } from './usePopupQueue';
 import { usePressConf } from './usePressConf';
 import { useScreenHistory } from './useScreenHistory';
+import { CoachGuideCard } from './CoachGuideCard';
 import { CONTRACT_SCREEN_EVENT, ContractOpenReq } from '../screens/contract/contractOpen';
 import { setCompetitionDate } from '../data/competitions/overrides';
 import { AchievementToast } from './AchievementToast';
 import { AchievementsScreen } from '../screens/AchievementsScreen';
+import { clubMgmt } from '../game/clubMgmt';
+import { personOf } from '../game/person';
 
 /**
  * Automatisierte Oberflächentests (Playwright setzt navigator.webdriver): die Sperre „Weiter“
@@ -136,7 +139,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
     const clubLabel = natOnly ? `Nationaltrainer ${natName(nationalJob(g)?.nat ?? '')}` : myClub.name;
     return saveGame(useSlot, {
       name: !iron && name && name.trim() ? name.trim() : `${clubLabel} · ${g.season}`,
-      managerName: g.manager.name, clubName: clubLabel, clubId: g.managedClubId,
+      managerName: personOf(g).manager.name, clubName: clubLabel, clubId: g.managedClubId,
       season: g.season, gameDate: g.calendar.currentDate, ...(iron ? { ironman: true } : {}),
     }, g).then((ok) => {
       if (ok) setCurrentSlot(useSlot);
@@ -173,7 +176,7 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
   const jumpToDecision = () => { setScreen('dashboard'); setTimeout(() => window.dispatchEvent(new Event(JUMP_DECISION_EVENT)), 0); };
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.code === 'Space' && !q.liveMatchId && !q.textMatch && !g.briefing?.pending && !g.budget?.pending && !drawOpenRef.current && !document.querySelector('.vt-root')) {
+      if (e.code === 'Space' && !q.liveMatchId && !q.textMatch && !g.briefing?.pending && !clubMgmt(g).budget?.pending && !drawOpenRef.current && !document.querySelector('.vt-root')) {
         const tag = (e.target as HTMLElement)?.tagName;
         if (tag === 'INPUT' || tag === 'SELECT' || tag === 'TEXTAREA') return;
         e.preventDefault();
@@ -308,6 +311,8 @@ export function GameShell({ game, rerender, currentSlot, setCurrentSlot, setting
         }} />
       {/* Spielergespräch von überall (Spielerprofil, Rechtsklick-Menü): views/squad/talk/talkOpen.ts */}
       <PlayerTalkHost g={g} onChange={rerender} />
+      {/* Begleitete erste Saison: Hinweise des Co-Trainers unten rechts (game/coachGuide.ts). */}
+      <CoachGuideCard g={g} screen={screen} running={running || view !== 'club'} setScreen={(s) => setScreen(s as Screen)} />
       {/* Erfolge: Prüfung nach jedem Tag + Hinweis beim Freischalten, Liste über Menü › Erfolge. */}
       <AchievementToast g={g} slot={currentSlot} onOpen={() => setAchOpen(true)} />
       {achOpen && <div className="modal-overlay stw-overlay" onClick={() => setAchOpen(false)}><AchievementsScreen g={g} onBack={() => setAchOpen(false)} /></div>}

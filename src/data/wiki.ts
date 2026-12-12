@@ -102,6 +102,22 @@ Das Feld **Suchen** im dunkelblauen Bereichskopf unter dem Vereinswappen (oder *
 - **Alle Ergebnisse zeigen** öffnet ein Fenster mit allen Treffern und einem Reiter je Gruppe. Jede Spielerzeile (Vorschau und Fenster) zeigt vor der Position das **Potenzial** (Sterne) und die **Stärke**: bei eigenen Spielern genau, bei fremden als Spanne bzw. weiße Sterne – so genau, wie dein Stab sie kennt (siehe „Spielerpool“).`,
   },
   {
+    id: 'core-guide',
+    category: 'core',
+    title: 'Begleitete erste Saison',
+    keywords: ['co-trainer', 'hinweise', 'tipps', 'einstieg', 'anfänger', 'neuling', 'hilfe', 'erste saison'],
+    body: `## Der Co-Trainer hilft beim Einstieg
+In der ersten Saison meldet sich dein **Co-Trainer** mit kurzen Hinweisen unten rechts: was gerade ansteht und wo du es findest. Die Karte blockiert nichts und erscheint nur, solange die Zeit steht.
+- **Beim ersten Besuch einer Seite** (z. B. Aufstellung, Taktik, Transfermarkt, Konto) ein Satz, worauf es dort ankommt.
+- **Zur Lage im Spiel** höchstens ein Hinweis je Tag: vor dem ersten Pflichtspiel, nach dem ersten Ergebnis, kurz vor dem Ende des Transferfensters, bei Verletzungen, drei Niederlagen in Folge, Minus auf dem Konto, Winterpause, auslaufenden Verträgen und nach zehn Spieltagen mit dem Blick auf das Saisonziel.
+- **Hinführen** springt zur passenden Seite, **Verstanden** schließt den Hinweis. Jeder Hinweis kommt nur einmal.
+
+## Abschalten
+- Im Spielstart unter **Letzte Einstellungen › Einstieg** („Begleitete erste Saison“, Standard an).
+- Im Spiel über **Hinweise aus** auf der Karte oder unter **Einstellungen › Fenster & Shows › Co-Trainer-Hinweise**. Dort lässt es sich auch wieder einschalten; dann läuft es bis zum Ende der laufenden Saison weiter.
+- Zum Saisonende verabschiedet sich der Co-Trainer und die Hinweise gehen von selbst aus.`,
+  },
+  {
     id: 'core-overview',
     category: 'core',
     title: 'Spielüberblick',

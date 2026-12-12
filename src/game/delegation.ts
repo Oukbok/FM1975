@@ -19,6 +19,8 @@ import { type CoachSkill, roleName } from '../engine/staffSkills';
 import type { StaffMember } from '../engine/staffPeople';
 import { HUMAN_ID, humanData, humanDataPeek } from './humanData';
 import type { Game } from './state';
+import { clubMgmt } from './clubMgmt';
+import { personOf } from './person';
 
 export type DelegTask = 'friendlies' | 'contracts' | 'youth' | 'press';
 export type DelegMode = 'self' | 'staff';
@@ -77,7 +79,7 @@ export function setDelegMode(g: Game, task: DelegTask, mode: DelegMode, id: stri
 /** Wer im eigenen Stab die Aufgabe übernehmen könnte (beste Person der ersten besetzten Stelle). */
 export function responsibleFor(g: Game, task: DelegTask): StaffMember | null {
   const def = DELEG_BY_ID[task];
-  const staff = g.staff ?? [];
+  const staff = clubMgmt(g).staff ?? [];
   for (const role of def.roles) {
     const ms = staff.filter((m) => m.roleId === role);
     if (ms.length) return ms.sort((a, b) => taskLevel(b, task) - taskLevel(a, task))[0];
@@ -99,7 +101,7 @@ export const whoLabel = (m: StaffMember): string => `${roleName(m.roleId)} ${m.n
 
 /** Übernimmt jemand die Aufgabe gerade? Liefert die Person oder null (selbst, niemand da, Simulation). */
 export function delegatedTo(g: Game, task: DelegTask): StaffMember | null {
-  if (isSim(g) || g.nationalOnly || !g.clubs[g.managedClubId]) return null;
+  if (isSim(g) || personOf(g).nationalOnly || !g.clubs[g.managedClubId]) return null;
   if (delegMode(g, task) !== 'staff') return null;
   return responsibleFor(g, task);
 }

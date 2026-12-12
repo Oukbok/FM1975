@@ -12,6 +12,7 @@ import type { Game } from '../../../game/state';
 import { DashBox, DashPage, Empty, KV } from '../../../ui/DashPage';
 import { fmtPrice, fmtStaffWage } from '../../../ui/format';
 import { ClubCell, dmy } from './parts';
+import { personOf } from '../../../game/person';
 
 const END_DE: Record<string, string> = {
   entlassen: 'entlassen', vertragsende: 'Vertragsende', abgeworben: 'abgeworben', ruhestand: 'Ruhestand', gegangen: 'gegangen',
@@ -23,7 +24,7 @@ function CoachNow({ g }: { g: Game }) {
   const m = headCoachNow(g);
   if (!m) return null;
   const scale = economyScale(yearOf(g.calendar.currentDate));
-  const backed = g.career?.press?.backed;
+  const backed = personOf(g).career?.press?.backed;
   const conf = g.clubs[g.managedClubId]?.boardConfidence ?? 60;
   return (
     <div className="car-coach-now">

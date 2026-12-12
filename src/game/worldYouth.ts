@@ -32,6 +32,7 @@ import { LEAGUE_DEFS } from '../data/world/leagues';
 import type { Position } from '../types';
 import type { Game } from './state';
 import { foreignOrigin, homeOriginOf, worldValue, WP_FIELD as W, type WorldClubInfo, type WorldPool, type WP } from './worldPool';
+import { personOf } from './person';
 
 export interface WorldYouth {
   v: 1;
@@ -418,13 +419,13 @@ export const promotedId = (g: Game, id: string): string | undefined => g.worldYo
 /** Verweise (Scouting-Bericht, Beobachtungslisten, laufende/wartende Scouting-Aufträge, Sichtungs-Protokoll)
  *  von einer alten auf die neue Spieler-ID übertragen. */
 export function carryRefs(g: Game, from: string, to: string): void {
-  const s = g.scouting;
+  const s = personOf(g).scouting;
   const rep = s?.reports[from];
   if (rep) { s!.reports[to] = rep; delete s!.reports[from]; }
   for (const j of s?.jobs ?? []) if (j.id === from) j.id = to;
   for (const q of s?.queue ?? []) if (q.id === from) q.id = to;
   for (const d of s?.youthLog ?? []) { const i = d.top.indexOf(from); if (i >= 0) d.top[i] = to; }
-  for (const l of g.watchLists ?? []) { const i = l.ids.indexOf(from); if (i >= 0) l.ids[i] = to; }
+  for (const l of personOf(g).watchLists ?? []) { const i = l.ids.indexOf(from); if (i >= 0) l.ids[i] = to; }
 }
 
 /** Jugendspieler in den Profikader seines Vereins (neuer Weltspieler im Pool). Rückgabe: neue ID. */

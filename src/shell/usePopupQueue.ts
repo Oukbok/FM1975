@@ -24,6 +24,7 @@ import { clearSkillNews, pendingSkillNews } from '../game/managerSkills/state';
 import type { Game } from '../game/state';
 import type { PlayerDevReveal } from '../types';
 import type { DrawComp } from '../types/draw';
+import { clubMgmt } from '../game/clubMgmt';
 
 /**
  * Fenster gesehen → passende Nachricht der letzten Tage als gelesen markieren, damit dieselbe
@@ -69,7 +70,7 @@ export function usePopupQueue(g: Game, settings: AppSettings, rerender: () => vo
   const pendingBriefing = useMemo(() => (pendingRec ? briefingOfRecord(pendingRec) : null), [pendingRec]);
   const closeBriefing = useCallback(() => { markShownRead(g, 'Saison-Briefing '); clearPendingBriefing(g); rerender(); }, [g, rerender]);
   // Saisonbudget (game/budgetPlan.ts): nach dem Briefing; `popupHold` hält alle späteren Fenster zurück.
-  const budgetDue = !pendingBriefing && !!g.budget?.pending && g.budget.pending === g.season;
+  const budgetDue = !pendingBriefing && !!clubMgmt(g).budget?.pending && clubMgmt(g).budget.pending === g.season;
   useEffect(() => { if (budgetDue) setRunning(false); }, [budgetDue]);
   const popupHold = !!pendingBriefing || budgetDue;
   // Die Besten der Saison (game/seasonAwardsGame.ts): Popup nach dem letzten Ligaspieltag.

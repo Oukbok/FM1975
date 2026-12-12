@@ -19,13 +19,14 @@ import { honourFx } from '../engine/honourEffects';
 import { planFor } from './budgetPlan';
 import { externalShare, maxExternalFor, ownershipOf } from './corporateGame';
 import { isHumanClub } from './humanData';
+import { clubMgmt } from './clubMgmt';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const mine = (g: Game) => g.clubs[g.managedClubId];
 const year = (g: Game) => yearOf(g.calendar.currentDate);
 const msg = (g: Game, from: string, subject: string, shortText: string, bodyText: string) =>
   pushMessage(g.messages, makeMessage({ date: g.calendar.currentDate, category: 'board', from, subject, shortText, bodyText }));
-const shiftFans = (g: Game, d: number) => { if (g.environment) g.environment.fanMood = clamp(g.environment.fanMood + d, 0, 100); };
+const shiftFans = (g: Game, d: number) => { if (clubMgmt(g).environment) clubMgmt(g).environment.fanMood = clamp(clubMgmt(g).environment.fanMood + d, 0, 100); };
 const shiftRep = (c: Club, d: number) => { c.reputation = Math.round(clamp(c.reputation + d, 1, 99) * 100) / 100; };
 
 /** Sperre für Kredite/Kapital: DDR vor der Wende (Trägerbetrieb statt Bank). */
@@ -96,11 +97,11 @@ export function payoffLoan(g: Game, loanId: string): string {
 // -----------------------------------------------------------------------------
 // Fans um Geld bitten
 // -----------------------------------------------------------------------------
-const membersOf = (g: Game, c: Club) => g.environment?.members ?? c.members ?? 5000;
+const membersOf = (g: Game, c: Club) => clubMgmt(g).environment?.members ?? c.members ?? 5000;
 
 export function appealView(g: Game) {
   const club = mine(g);
-  const env = g.environment;
+  const env = clubMgmt(g).environment;
   const o = appealOutlook(club, year(g), env?.fanMood ?? 55, env?.tradition ?? 50, membersOf(g, club));
   const done = (club.fanAppeals ?? []).find((a) => a.season === g.season && a.kind === 'spende');
   return { ...o, done, block: creditBlocked(g) ?? (done ? 'In dieser Saison hast du die Fans schon um Geld gebeten.' : null) };
@@ -137,7 +138,7 @@ export function askFans(g: Game): string {
 
 export function fanBondView(g: Game) {
   const club = mine(g);
-  const o = fanBondOutlook(club, year(g), g.environment?.fanMood ?? 55, membersOf(g, club));
+  const o = fanBondOutlook(club, year(g), clubMgmt(g).environment?.fanMood ?? 55, membersOf(g, club));
   const block = creditBlocked(g);
   return block ? { ...o, ok: false, reason: block } : o;
 }

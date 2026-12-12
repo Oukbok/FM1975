@@ -18,6 +18,7 @@ import { DashBox, DashPage, Empty, KV } from '../../../ui/DashPage';
 import WeekPick from '../../../ui/WeekPick';
 import Select from '../../../ui/Select';
 import { fmtPrice } from '../../../ui/format';
+import { personOf } from '../../../game/person';
 
 const pct = (x: number) => `${Math.round(x * 100)} %`;
 
@@ -30,7 +31,7 @@ export function AbroadTab({ g, onChange }: { g: Game; onChange: () => void }) {
   const [land, setLand] = useState(countries.includes('England') ? 'England' : countries[0] ?? '');
   const [weeks, setWeeks] = useState<number>(8);
   const [who, setWho] = useState<string>(staff.find((m) => !m.busy)?.id ?? '');
-  const s = g.scouting;
+  const s = personOf(g).scouting;
   const jobs = s?.abroad ?? [];
   const log = s?.abroadLog ?? [];
   const { rows } = poolRows(g);

@@ -17,6 +17,7 @@ import { InfoTip } from '../../../ui/InfoTip';
 import { Crest, clubShort } from '../press/parts';
 import { absences, ownGames, teamStatus } from './data';
 import PosBadge from '../../../components/PosBadge';
+import { clubMgmt } from '../../../game/clubMgmt';
 
 type Go = (s: Screen) => void;
 
@@ -110,7 +111,7 @@ function Bar({ label, v, info, invert }: { label: string; v: number; info?: Info
 }
 function ManagerWidget({ g, onGoto }: { g: Game; onGoto: Go }) {
   const club = g.clubs[g.managedClubId];
-  const env = g.environment;
+  const env = clubMgmt(g).environment;
   return (
     <Widget title="Managerstatus" to="karriere" onGoto={onGoto}>
       <div className="dz-kv"><span>Saisonziel<InfoTip k="saisonziel" /></span><b>{club.boardExpectation}</b></div>

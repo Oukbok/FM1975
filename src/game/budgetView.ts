@@ -18,6 +18,7 @@ import { BudgetPlan, BudgetSplit, budgetState, planRevenue, plannedReserve, wage
 import { strengthShare, sumIncome } from './budgetForecast';
 import { Game } from './state';
 import { cupName } from '../data/competitions/overrides';
+import { clubMgmt } from './clubMgmt';
 
 export interface SeasonGoal { kind: 'league' | 'cup' | 'euro'; title: string; goal: string }
 
@@ -47,7 +48,7 @@ export interface AdvisorPerson { name: string; role: string; id: string }
 
 /** Finanzberater: kaufmännischer Leiter, Schatzmeister oder Geschäftsstelle aus dem Stab; sonst der Schatzmeister des Präsidiums. */
 export function advisorOf(g: Game): AdvisorPerson {
-  const staff = g.staff ?? [];
+  const staff = clubMgmt(g).staff ?? [];
   for (const role of ['kaufm_leiter', 'schatzmeister', 'verwaltung']) {
     const m = staff.find((s) => s.roleId === role);
     if (m) return { name: m.name, role: STAFF_BY_ID[role]?.name ?? 'Finanzen', id: `staff:${m.id}` };

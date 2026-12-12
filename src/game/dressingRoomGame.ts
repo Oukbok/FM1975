@@ -38,6 +38,7 @@ import { harmonyTalk, harmonyTeamEvent } from './harmonyGame';
 import { honourFx } from '../engine/honourEffects';
 import { clubLanguage, LANG_COURSE_SPEED } from './languages';
 import { isHumanClub } from './humanData';
+import { personOf } from './person';
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, v));
 const days = (a: string, b: string) => (Date.parse(b + 'T00:00:00Z') - Date.parse(a + 'T00:00:00Z')) / 86400000;
@@ -211,12 +212,12 @@ function checkPledges(g: Game, dr: DressingRoomState, today: string): void {
     if (starts >= pl.starts0 + 2) { addBoostJolt(g, dr, p.id, 4, 'Zusage eingehalten', today, 45); continue; }
     if (today > pl.until) {
       addBoostJolt(g, dr, p.id, -10, 'Zusage nicht eingehalten', today, 60);
-      g.promiseTrust = clamp((g.promiseTrust ?? 70) - 5, 0, 100);
+      personOf(g).promiseTrust = clamp((personOf(g).promiseTrust ?? 70) - 5, 0, 100);
       logRoom(dr, today, `${p.lastName}: Einsatz versprochen, aber nicht gespielt.`);
       pushMessage(g.messages, makeMessage({
         date: today, category: 'contract', from: p.fullName, subject: `${p.lastName}: „Du hattest mir Einsätze versprochen“`,
         shortText: 'Die Zusage aus dem Einzelgespräch wurde nicht eingehalten.',
-        bodyText: `${p.fullName} hat in den vier Wochen nach eurem Gespräch keine zwei Spiele von Beginn an bestritten. Seine Moral leidet, und deine Glaubwürdigkeit sinkt (jetzt ${g.promiseTrust}).`,
+        bodyText: `${p.fullName} hat in den vier Wochen nach eurem Gespräch keine zwei Spiele von Beginn an bestritten. Seine Moral leidet, und deine Glaubwürdigkeit sinkt (jetzt ${personOf(g).promiseTrust}).`,
         relatedId: p.id,
       }));
       continue;

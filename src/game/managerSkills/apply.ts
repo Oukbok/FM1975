@@ -17,6 +17,7 @@ import { mgrYouthPotBonus } from './effects';
 import { dueMilestones, MS_BY_ID, promotionMilestones } from './milestones';
 import { ensureMgrSkills, grantPoint, mgrLog, mgrSkillsPeek, type MgrSkillState } from './state';
 import { RANK_CAP, RANK_LABEL } from './skills';
+import { personOf } from '../person';
 
 /** Erfahrung für den nächsten Punkt (wächst mit jedem Erfahrungspunkt). */
 export function xpNeed(st: Pick<MgrSkillState, 'xpPts'>): number {
@@ -63,7 +64,7 @@ function addXp(g: Game, st: MgrSkillState, xp: number, date: string, quiet = fal
 
 /** Nach jedem eigenen Pflichtspiel. */
 export function mgrAfterOwnMatch(g: Game, info: OwnMatchInfo, o: MatchOutcome): void {
-  if (g.nationalOnly) return;
+  if (personOf(g).nationalOnly) return;
   const st = ensureMgrSkills(g);
   st.games += 1;
   const hg = o.result.homeGoals, ag = o.result.awayGoals;
@@ -98,7 +99,7 @@ function award(g: Game, st: MgrSkillState, id: string, date: string, quiet: bool
 
 /** Meilensteine prüfen und vergeben (montags, beim Laden still). */
 export function checkMilestones(g: Game, quiet = false): void {
-  if (g.nationalOnly) return;
+  if (personOf(g).nationalOnly) return;
   const st = ensureMgrSkills(g);
   const own = g.clubs[g.managedClubId];
   const date = g.calendar.currentDate;
@@ -131,7 +132,7 @@ export function youthPotBonus(g: Game, cohort: Player[]): void {
 
 /** Alter Spielstand: Zustand anlegen, schon gewonnene Titel und Ziele still als Meilensteine nachtragen. Idempotent. */
 export function migrateManagerSkills(g: Game): void {
-  if (g.nationalOnly || mgrSkillsPeek(g)) return;
+  if (personOf(g).nationalOnly || mgrSkillsPeek(g)) return;
   const st = ensureMgrSkills(g);
   st.tier = playerLevel(g);
   checkMilestones(g, true);
